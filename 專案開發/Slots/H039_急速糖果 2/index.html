@@ -921,8 +921,8 @@
           windows.push(win);
           const host = win.offsetParent || document.body;
           // 精確小數位置與尺寸：輪帶複本與真格逐像素對齊，停輪換回真格時不跳 1px
-          const hostRect = host.getBoundingClientRect();
-          const boxes = cells.map((cell) => { const r = cell.getBoundingClientRect(); return { cell, x: r.left - hostRect.left - host.clientLeft + host.scrollLeft, y: r.top - hostRect.top - host.clientTop + host.scrollTop, w: r.width, h: r.height }; });
+          const hostRect = host.getBoundingClientRect(), z = cssZoomOf(host);
+          const boxes = cells.map((cell) => { const r = cell.getBoundingClientRect(); return { cell, x: (r.left - hostRect.left) / z - host.clientLeft + host.scrollLeft, y: (r.top - hostRect.top) / z - host.clientTop + host.scrollTop, w: r.width / z, h: r.height / z }; });
           const left = Math.min(...boxes.map((b) => b.x)) - 3, top = Math.min(...boxes.map((b) => b.y));   // 左右各留 3px，滾動時格子外框／光暈不被遮罩切到
           const right = Math.max(...boxes.map((b) => b.x + b.w)) + 3, bottom = Math.max(...boxes.map((b) => b.y + b.h));
           Object.assign(win.style, { left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px` });
@@ -956,6 +956,10 @@
 
       // 掉落式 Spin（照 H027 宙斯 2500 實機效果，2026-11-04）：由左到右逐輪錯開。每輪舊符號逐顆往下掉出（最下排先掉），
       // 該輪掉完後新符號逐顆從上方掉入（最下排先落定），由左到右依序停。時間依 demogameMotion（Speed 5 不隨機錯開），只做畫面，不動結果。
+      // 盤面放不下時共用程式會對 .board-shell 設 CSS zoom 等比縮小；getBoundingClientRect 回的是縮小後的尺寸，
+      // 要除回 zoom 才能當成盤面內的 left／top／width／height，否則動畫複本會再縮一次，落定時整盤跳一下（2026-11-30）
+      function cssZoomOf(el) { const z = Number(el?.currentCSSZoom); return z > 0 ? z : 1; }
+
       async function zeusDropSpin(columnsOf, render) {
         const motion = window.demogameMotion;
         const spinMs = motion ? motion.reelSpinMs() : 380;
@@ -967,8 +971,8 @@
         const host = probe.offsetParent || document.body;
         probe.remove();
         const rectIn = (node) => {
-          const r = node.getBoundingClientRect(), h = host.getBoundingClientRect();
-          return { x: r.left - h.left - host.clientLeft + host.scrollLeft, y: r.top - h.top - host.clientTop + host.scrollTop, w: r.width, h: r.height };
+          const r = node.getBoundingClientRect(), h = host.getBoundingClientRect(), z = cssZoomOf(host);
+          return { x: (r.left - h.left) / z - host.clientLeft + host.scrollLeft, y: (r.top - h.top) / z - host.clientTop + host.scrollTop, w: r.width / z, h: r.height / z };
         };
         const strip = ["hit", "symbol-cleared", "symbol-drop", "symbol-settle", "symbol-refill", "reel-spin", "demogame-grow"];
         const copyOf = (cell, box) => {
@@ -1078,15 +1082,16 @@
         if (!sources.length) { setSum(toSum); return; }
         const layerRect = fxLayer.getBoundingClientRect();
         const bRect = sumFxEl().getBoundingClientRect();
-        const tx = bRect.left - layerRect.left + bRect.width / 2;
-        const ty = bRect.top - layerRect.top + bRect.height / 2;
+        const fz = cssZoomOf(fxLayer);
+        const tx = (bRect.left - layerRect.left + bRect.width / 2) / fz;
+        const ty = (bRect.top - layerRect.top + bRect.height / 2) / fz;
         const flyMs = Math.max(200, 520 / speed());
         const stagger = Math.min(Math.max(8, 26 / speed()), 400 / sources.length);
         let i = 0;
         for (const [r, c, v] of sources) {
           const rect = multLayerEl.children[r * SIZE + c].getBoundingClientRect();
-          const sx = rect.left - layerRect.left + rect.width / 2;
-          const sy = rect.top - layerRect.top + rect.height / 2;
+          const sx = (rect.left - layerRect.left + rect.width / 2) / fz;
+          const sy = (rect.top - layerRect.top + rect.height / 2) / fz;
           const tok = document.createElement("span");
           tok.className = "tc-plus-token";
           tok.textContent = `x${v}`;

@@ -643,19 +643,18 @@
   };
   const curBet = () => BET_LEVELS[state.betIndex];
   const costMult = (mode = state.mode) => PACK[mode].cost;
-  const configCode = () => $("demogameConfigSelect").value;   // base／A／96A（A＝依押注自動切 94A／92A）
+  const configCode = () => $("demogameConfigSelect").value;   // base／A（A＝96A，2026-11-30 使用者定案只留 96A）
   const cardOn = () => {
     const input = $("cardSystemInput");
     const on = input ? input.checked && !input.disabled : window.DEMOGAME_CARD_SYSTEM_ENABLED !== false;
     return on && configCode() !== "base";
   };
-  // 2026-11-20 使用者：Config 選 A 時依押注自動分層（同 H032／Simulator 規則）：NB／EB 看實際押注（底注 × 成本倍數）、SF 看底注；
-  // 未滿 $2 → 94A，其餘 → 92A（本作沒有 Bet100 檔）。96A 仍是獨立選項，不參與分層。
+  // 2026-11-30 使用者（Demogame規範第 1 節）：同一份 config 多個 RTP 版本時，選單只放 RTP 最高那版，名稱「02-A」不加 RTP。
+  // H020 只留 96A：Config 選 A ＝ 96A，不再依押注分層（原 94A／92A 自動切已拿掉）；92A／94A 只在貼入的 RNG 碼指定時套用。
+  const TOP_TIER = RTP["96A"] ? "96A" : "92A";
   const tierCode = (mode = state.mode, bet = curBet()) => {
     const value = configCode();
-    if (value !== "A") return value;
-    const amount = bet * (mode === 3 ? 1 : PACK[mode].cost);
-    return amount < 2 && RTP["94A"] ? "94A" : "92A";
+    return value === "A" ? TOP_TIER : value;
   };
   const activeCard = (mode = state.mode, bet = curBet(), code = tierCode(mode, bet)) => CARD[code === "base" ? "92A" : code][mode];
   const fmt = (n) => Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -966,7 +965,7 @@
       } else {
         const v = $("cardRangeSelect").value;
         if (v !== "" && mode !== 3) {
-          if (!cardActive) throw new Error("指定 Card Range 需開卡片（Config 選 A／96A）");
+          if (!cardActive) throw new Error("指定 Card Range 需開卡片（Config 選 02-A）");
           if (activeCard(mode).weights[Number(v)] > 0) forcedCard = Number(v);
         }
         seed = window.demogameRng.newSeed();
@@ -1020,7 +1019,7 @@
   // ===== 共用模擬面板介面（#batch-simulation）=====
   window.demogameSimulationModes = MODES.map((m) => ({ value: m, label: PACK[m].name }));
   // 模擬區押注大小選單（共用面板）：選定的押注只用在這次模擬，不動玩家目前押注。
-  // Config 選 A 時卡片依「模擬押注＋模式」自動分層（94A／92A，同實際遊玩的 tierCode）；96A 不分層
+  // Config 選 A 時卡片用 96A（同實際遊玩的 tierCode）
   window.demogameSimulationBets = BET_LEVELS.map((level) => ({ value: level, label: `Bet ${fmt(level)}` }));
   window.demogameSimulationBetDefault = () => curBet();
   window.demogameSimulateRound = ({ mode, bet } = {}) => {
@@ -1151,11 +1150,11 @@
   function setBetIndex(index) {
     if (state.busy) return;
     state.betIndex = Math.max(0, Math.min(BET_LEVELS.length - 1, index));
-    rebuildCardSelect();   // Config A：押注換層（94A／92A）時卡片區間選單跟著換
+    rebuildCardSelect();
     updateStats();
   }
 
-  // Setting：Version／Config（Base＝卡片關；A（94A／92A 依押注）／96A＝卡片開 Oldhand）
+  // Setting：Version／Config（Base＝卡片關；A＝96A 卡片開 Oldhand）
   const MANIFEST = window.H020_VERSION_MANIFEST;
   const versions = MANIFEST ? MANIFEST.versions.map((v) => v.version).reverse() : [RTP["92A"].excel_version];
   $("versionSelect").innerHTML = versions.map((v) => `<option value="${v}">${v}</option>`).join("");
@@ -1165,24 +1164,18 @@
     if (MANIFEST && $("versionSelect").value === MANIFEST.current) params.delete("ver"); else params.set("ver", $("versionSelect").value);
     location.search = params.toString();
   });
-  // 2026-11-20 使用者：Config 只列系列——Base（卡片關）＋A（94A／92A 依押注自動切）；96A 先保留獨立選項（待使用者決定）。
-  // 名稱帶產線編號（02＝美國）：02-{A}-Base、02-A、02-96A（同共用 Config 選單命名；本作自帶選單，共用程式不重建）
+  // 2026-11-30 使用者定案：Config 只剩 Base（卡片關）＋A（＝96A）；原 02-A（94A／92A 依押注）與 02-96A 並存設計拿掉。
+  // 名稱帶產線編號（02＝美國）：02-A-Base、02-A（同共用 Config 選單命名；本作自帶選單，共用程式不重建）
   window.DEMOGAME_PRODUCT_LINE = "02";
-  const TIERED = ["92A", "94A"];
   const LINE = window.DEMOGAME_PRODUCT_LINE;
-  $("demogameConfigSelect").innerHTML = `<option value="base">${LINE}-A-Base</option>`
-    + (TIERED.some((c) => RTP[c]) ? `<option value="A">${LINE}-A</option>` : "")
-    + Object.keys(RTP).filter((c) => !TIERED.includes(c)).map((c) => `<option value="${c}">${LINE}-${c}</option>`).join("");
+  $("demogameConfigSelect").innerHTML = `<option value="base">${LINE}-A-Base</option><option value="A">${LINE}-A</option>`;
   {
-    let saved = null, code = null;
-    try { saved = localStorage.getItem("slotDemoCardSystem"); code = localStorage.getItem("h020ConfigCode"); } catch (_) {}
-    if (TIERED.includes(code)) code = "A";   // 舊記憶值 92A／94A → A
-    const has = (v) => [...$("demogameConfigSelect").options].some((o) => o.value === v);
-    $("demogameConfigSelect").value = saved === "off" ? "base" : (has(code) ? code : (RTP["96A"] ? "96A" : "A"));   // 預設維持原本的 96A
+    let saved = null;
+    try { saved = localStorage.getItem("slotDemoCardSystem"); } catch (_) {}
+    $("demogameConfigSelect").value = saved === "off" ? "base" : "A";   // 舊記憶值 92A／94A／96A 一律回 A
   }
   $("demogameConfigSelect").addEventListener("change", () => {
     const value = $("demogameConfigSelect").value, on = value !== "base";
-    try { if (on) localStorage.setItem("h020ConfigCode", value); } catch (_) {}
     const input = $("cardSystemInput");
     if (input && !input.disabled) {
       if (input.checked !== on) { input.checked = on; input.dispatchEvent(new Event("change", { bubbles: true })); }

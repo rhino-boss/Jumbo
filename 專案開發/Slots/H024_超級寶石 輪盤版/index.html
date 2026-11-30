@@ -1163,17 +1163,17 @@
     updateStats();
   }
 
-  // Setting：Config（產線編號在前；Base＝卡片關；01-A 依押注切 97A_Bet1／97A_Bet2；02 Reskin 版本由平台指定，三版各一個選項）
+  // Setting：Config（產線編號在前；Base＝卡片關；01-A 依押注切 97A_Bet1／97A_Bet2；02 Reskin 只放 RTP 最高的 96A，名稱 02-A（2026-11-30 使用者））
   window.DEMOGAME_PRODUCT_LINE = "01";
   const OPTIONS = [
     ["01|base", "01-A-Base", "01"], ["01|A", "01-A", "01"],
-    ["02|base", "02-A-Base", "02"], ...Object.keys(SETS["02"].tiers).map((c) => [`02|${c}`, `02-${c}`, "02"])
+    ["02|base", "02-A-Base", "02"], ["02|96A", "02-A", "02"]
   ];
   $("demogameConfigSelect").innerHTML = OPTIONS.map(([v, t, l]) => `<option value="${v}" data-line="${l}">${t}</option>`).join("");
   {
     let saved = null;
     try { saved = localStorage.getItem("h024ConfigValue"); } catch (_) {}
-    if (saved && !OPTIONS.some((o) => o[0] === saved)) { const [l, c] = saved.split("|"); saved = l === "01" && LEGACY[c] ? "01|A" : null; }
+    if (saved && !OPTIONS.some((o) => o[0] === saved)) { const [l, c] = saved.split("|"); saved = l === "01" && LEGACY[c] ? "01|A" : l === "02" ? "02|96A" : null; }
     $("demogameConfigSelect").value = saved || "01|A";
   }
   window.DEMOGAME_CARD_SYSTEM_ENABLED = cardOn();
