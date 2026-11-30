@@ -3449,9 +3449,9 @@
         const pick = forcedStop === null || forcedStop === undefined
           ? pickByCum(reelCumWeight)
           : pickByStop(reelCumWeight, forcedStop);
-        // 停點對齊（2026-11-30）：simulator.py 的停點＝最上排半格（得分列是停點 +1～+3）；本頁原本是停點＝第一個得分列（差一列，11/06 匯入時就存在）。
-        // 產線 02 自 5.0.0.0 起停輪權重逐格調整，必須與 simulator.py 同一對齊，Hit Rate 才對；產線 01 維持原樣，待使用者決定兩邊統一成哪一種
-        const visibleStartIndex = (pick.index - (H026_LINE === "02" ? 0 : SCORE_ROW_OFFSET) + reelLength) % reelLength;
+        // 停點對齊（2026-11-30 使用者：統一照 simulator.py）：停點＝最上排半格，得分列是停點 +1～+3（同 simulator.py generate_board 的 visible_start_idx = stop_idx）。
+        // 本頁原本是停點＝第一個得分列（比 simulator.py 少一列，11/06 匯入時就存在）；所有產線一律改成這個對齊，舊的 RNG 碼重播時盤面會差一列
+        const visibleStartIndex = pick.index % reelLength;
         reelRng.push({ reel_index: col + 1, rng_value: pick.rng_value, rng_total: pick.rng_total, stop_index: pick.index, reel_length: reelLength, forced: Boolean(pick.forced) });
         for (let row = 0; row < DISPLAY_WINDOW_SIZE; row += 1) {
           const symbol = Box.arr_reels[tableId][(visibleStartIndex + row) % reelLength][col];
