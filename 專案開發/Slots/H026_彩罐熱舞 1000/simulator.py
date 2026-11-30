@@ -557,6 +557,13 @@ RA_COMBO_BG_TABLE2_1 = 113
 RA_COMBO_FG_TABLE0_1 = 118
 RA_COMBO_FG_TABLE1_1 = 123
 RA_COMBO_FG_TABLE2_1 = 128
+# FG 各表（FG_Symbol／(2)／(3)＝累積倍數 < 10／< 20／≥ 20）的轉數與有得分轉數（2026-11-30：數值報告的「FG 各表 Hit Rate」）
+RA_FG_TABLE0_SPINS = 133
+RA_FG_TABLE0_HITS = 134
+RA_FG_TABLE1_SPINS = 135
+RA_FG_TABLE1_HITS = 136
+RA_FG_TABLE2_SPINS = 137
+RA_FG_TABLE2_HITS = 138
 
 FG_FINAL_MULTI_BUCKET_LABELS = [
     "0",
@@ -1493,6 +1500,11 @@ def run_free_game_session(
         if fg_result[0] > 0:
             fg_hit_count += 1
         fg_multiplier_sum = fg_result[3]
+        fg_table_slot = fg_result[12] - 3
+        if 0 <= fg_table_slot <= 2:
+            record_data[R_ALL, RA_FG_TABLE0_SPINS + 2 * fg_table_slot] += 1
+            if fg_result[0] > 0:
+                record_data[R_ALL, RA_FG_TABLE0_HITS + 2 * fg_table_slot] += 1
         log_combo_table_count(record_data, SCENE_FG, fg_result[12], fg_result[5])
         apply_spin_log(
             record_data,
@@ -2147,9 +2159,10 @@ def build_combo_distribution_frame(record_data, total_round, fg_spins):
 
 def build_bg_symbol_hit_frame(record_data):
     rows = []
-    labels = ["BG_Symbol", "BG_Symbol (2)", "BG_Symbol (3)"]
-    spin_indices = [RA_BG_TABLE0_SPINS, RA_BG_TABLE1_SPINS, RA_BG_TABLE2_SPINS]
-    hit_indices = [RA_BG_TABLE0_HITS, RA_BG_TABLE1_HITS, RA_BG_TABLE2_HITS]
+    # 後三列為 FG 各表（依累積倍數換表），欄名沿用 BG_Symbol
+    labels = ["BG_Symbol", "BG_Symbol (2)", "BG_Symbol (3)", "FG_Symbol", "FG_Symbol (2)", "FG_Symbol (3)"]
+    spin_indices = [RA_BG_TABLE0_SPINS, RA_BG_TABLE1_SPINS, RA_BG_TABLE2_SPINS, RA_FG_TABLE0_SPINS, RA_FG_TABLE1_SPINS, RA_FG_TABLE2_SPINS]
+    hit_indices = [RA_BG_TABLE0_HITS, RA_BG_TABLE1_HITS, RA_BG_TABLE2_HITS, RA_FG_TABLE0_HITS, RA_FG_TABLE1_HITS, RA_FG_TABLE2_HITS]
     for label, spin_idx, hit_idx in zip(labels, spin_indices, hit_indices):
         spin_count = int(record_data[R_ALL, spin_idx])
         hit_count = int(record_data[R_ALL, hit_idx])
