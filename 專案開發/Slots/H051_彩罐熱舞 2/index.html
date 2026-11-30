@@ -541,6 +541,8 @@
     .pbc-fly { position: fixed; z-index: 9999; pointer-events: none; padding: 2px 7px; border-radius: 6px; font-weight: 800; font-size: 13px; white-space: nowrap; transform: translate(-50%, -50%); }
     .pbc-fly-multi { color: #5a3000; background: linear-gradient(180deg, #ffe08a, #ff9d2e); box-shadow: 0 0 12px rgba(255, 208, 90, 0.8); }
     .pbc-fly-total { font-size: 20px; padding: 4px 12px; color: #5a3000; background: linear-gradient(180deg, #fff1b8, #ffb52e); box-shadow: 0 0 22px 6px rgba(255, 208, 90, 0.85); }
+    /* 轉末倍數作用到得分區：Mult 的倍數數字往下飛到贏分列（同 H050，只有數字、沒有底框） */
+    .pbc-fly-num { padding: 0; font-weight: 900; font-size: 24px; color: #ffd84d; text-shadow: 0 0 6px rgba(0, 0, 0, .9), 0 2px 3px rgba(0, 0, 0, .9), 0 0 12px rgba(255, 200, 60, .6); }
     /* 收集徽章＝倍數徽章同款（大小、圓角、字），只換成藍色；收到合計時維持同款 */
     #board .multi-badge.pbc-collect { background: #4aa8ff !important; color: #021710 !important; box-shadow: 0 0 10px rgba(74, 168, 255, 0.4) !important; }
     #board .cell.pbc-collected .multi-badge { animation: pbc-collect-pulse 0.38s ease-in-out 2; box-shadow: 0 0 12px 4px #8fe8ff !important; }
@@ -4617,13 +4619,13 @@
       setText(messageBarEl, localizeMessage(`WIN ${formatMoney(spin.raw_pay)}`));   // 先停在還沒乘倍數的得分
       const start = rectCenter(multPill);
       const target = rectCenter(winBar);
-      const chip = makeFlyChip(`x${spin.final_multiplier}`, multPill.getBoundingClientRect(), "pbc-fly-total");
+      const chip = makeFlyChip(`x${spin.final_multiplier}`, multPill.getBoundingClientRect(), "pbc-fly-num");
       popMultPill();
       await chip.animate([
-        { transform: "translate(-50%, -50%) scale(0.6)", opacity: 0 },
-        { transform: "translate(-50%, -50%) scale(1.6)", opacity: 1, offset: 0.3 },
-        { transform: `translate(calc(-50% + ${target.x - start.x}px), calc(-50% + ${target.y - start.y}px)) scale(1)`, opacity: 1 }
-      ], { duration: getPlaybackDelay(680), easing: "cubic-bezier(.4,0,.5,1)", fill: "forwards" }).finished.catch(() => {});
+        { transform: "translate(-50%, -50%) scale(1)" },
+        { transform: "translate(-50%, -50%) scale(1.5)", offset: 0.3 },
+        { transform: `translate(calc(-50% + ${target.x - start.x}px), calc(-50% + ${target.y - start.y}px)) scale(1.35)` }
+      ],{ duration: getPlaybackDelay(680), easing: "cubic-bezier(.4,0,.5,1)", fill: "forwards" }).finished.catch(() => {});
       chip.remove();
       if (state.debugSkipPlayback) return;
       [winBar, winValueEl].filter((el, i, list) => el && list.indexOf(el) === i).forEach((el) => el.animate([
