@@ -11,8 +11,9 @@
     /* By Game 樣式（規範 4.2.1）：標題、Feature Status、盤面、動畫、盤面訊息。共用區樣式由 demogame_common.css 提供。 */
     body.cb,
     body.cb * { box-sizing: border-box; }
-    /* 盤面寬度固定；格子依目前尺寸（5／7／9／11，JS 寫入 --size）平均分配，擴展時整盤縮放 */
-    body.cb { --size: 5; --gap: 1px; --cell-size: calc((min(388px, 100vw - 48px) - (var(--size) - 1) * var(--gap)) / var(--size)); }
+    /* 盤面寬度＝盤面區實際寬度（上限 388px，#grid-panel 為 container，cqw 依它計算）；格子依目前尺寸（5／7／9／11，JS 寫入 --size）平均分配，擴展時整盤縮放。
+       不用 --cell-size：共用 JS 會把 #board 的 --cell-size 鎖成目前格寬，擴展後格子不會縮、盤面超出（2026-11-30） */
+    body.cb { --size: 5; --gap: 1px; --board-w: min(388px, 100cqw); --cb-cell: calc((var(--board-w) - (var(--size) - 1) * var(--gap)) / var(--size)); }
 
     body.cb #feature-bar { display: flex; align-items: center; min-height: 38px; padding: 8px 12px; }
     body.cb #game-title { color: #5a88aa; font-size: 13px; font-weight: 700; letter-spacing: .5px; }
@@ -32,12 +33,12 @@
     body.cb .feature-pill.pulse { animation: cb-pulse 320ms ease; }
     @keyframes cb-pulse { 50% { transform: scale(1.12); filter: brightness(1.6); } }
 
-    body.slot-simulator.cb #grid-panel { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; }
-    body.cb .board-shell { width: 100%; position: relative; min-height: min(388px, 100vw - 48px); display: flex; align-items: center; justify-content: center; }
-    body.cb .board-grid { display: grid; grid-template-columns: repeat(var(--size), var(--cell-size)); gap: var(--gap); justify-content: center; }
+    body.slot-simulator.cb #grid-panel { container-type: inline-size; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; overflow: hidden; }
+    body.cb .board-shell { width: 100%; position: relative; min-height: var(--board-w); display: flex; align-items: center; justify-content: center; }
+    body.cb .board-grid { display: grid; grid-template-columns: repeat(var(--size), var(--cb-cell)); gap: var(--gap); justify-content: center; }
 
     body.cb .cell {
-      width: var(--cell-size); height: var(--cell-size); position: relative;
+      width: var(--cb-cell); height: var(--cb-cell); position: relative;
       display: flex; align-items: center; justify-content: center;
       border: 2px solid rgba(255, 255, 255, .25); border-radius: 6px; background: var(--c, #060d1a); overflow: hidden;
       transition: transform 160ms ease, filter 160ms ease;
@@ -46,13 +47,13 @@
        #board 重複：權重要高過共用無圖符號配色（共用依 symbol-m1… 上色），格子本身透明、顏色畫在面上 */
     body.cb #board#board#board#board .cell {
       background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
-      overflow: visible !important; perspective: calc(var(--cell-size) * 5);
+      overflow: visible !important; perspective: calc(var(--cb-cell) * 5);
     }
     body.cb .cube-wrap, body.cb .cube { position: absolute; inset: 0; transform-style: preserve-3d; }
-    body.cb .cube-wrap { transform: translateZ(calc(var(--cell-size) / -2)); transition: transform 150ms ease-out; }
+    body.cb .cube-wrap { transform: translateZ(calc(var(--cb-cell) / -2)); transition: transform 150ms ease-out; }
     /* Cluster 成形：方塊一顆顆往上浮起，整組連完後落回並變斜紋 */
     body.cb .cell.lift { z-index: 6; }
-    body.cb .cell.lift .cube-wrap { transform: translateZ(calc(var(--cell-size) * .42)); }
+    body.cb .cell.lift .cube-wrap { transform: translateZ(calc(var(--cb-cell) * .42)); }
     body.cb .cell.lift .f-front { box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .18), inset -2px -3px 0 rgba(0, 0, 0, .18), 0 10px 18px rgba(0, 0, 0, .55); }
     /* 有得分時：擴展前與派彩時，Cluster 以外的方塊壓暗 */
     /* 非得分格整片壓暗（同原廠約 21s／45s／54s 畫面）；得分格維持原亮色 */
@@ -70,15 +71,15 @@
     @keyframes cb-amt-in { 0% { transform: translate(-50%, -50%) scale(.4); } 60% { transform: translate(-50%, -50%) scale(1.15); } 100% { transform: translate(-50%, -50%) scale(1); } }
     body.cb .face {
       position: absolute; inset: 0; display: block; backface-visibility: hidden;
-      background: var(--n, var(--c)); border: max(2px, calc(var(--cell-size) * .05)) solid #0d0f14; border-radius: 2px;
+      background: var(--n, var(--c)); border: max(2px, calc(var(--cb-cell) * .05)) solid #0d0f14; border-radius: 2px;
       box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .18), inset -2px -3px 0 rgba(0, 0, 0, .18);
     }
-    body.cb .f-front { background: var(--c); transform: translateZ(calc(var(--cell-size) / 2)); }
-    body.cb .f-back { transform: rotateY(180deg) translateZ(calc(var(--cell-size) / 2)); }
-    body.cb .f-top { transform: rotateX(90deg) translateZ(calc(var(--cell-size) / 2)); filter: brightness(1.12); }
-    body.cb .f-bottom { transform: rotateX(-90deg) translateZ(calc(var(--cell-size) / 2)); filter: brightness(.78); }
-    body.cb .f-left { transform: rotateY(-90deg) translateZ(calc(var(--cell-size) / 2)); filter: brightness(.9); }
-    body.cb .f-right { transform: rotateY(90deg) translateZ(calc(var(--cell-size) / 2)); filter: brightness(.82); }
+    body.cb .f-front { background: var(--c); transform: translateZ(calc(var(--cb-cell) / 2)); }
+    body.cb .f-back { transform: rotateY(180deg) translateZ(calc(var(--cb-cell) / 2)); }
+    body.cb .f-top { transform: rotateX(90deg) translateZ(calc(var(--cb-cell) / 2)); filter: brightness(1.12); }
+    body.cb .f-bottom { transform: rotateX(-90deg) translateZ(calc(var(--cb-cell) / 2)); filter: brightness(.78); }
+    body.cb .f-left { transform: rotateY(-90deg) translateZ(calc(var(--cb-cell) / 2)); filter: brightness(.9); }
+    body.cb .f-right { transform: rotateY(90deg) translateZ(calc(var(--cb-cell) / 2)); filter: brightness(.82); }
     /* Spin 翻飛時：整盤共用一個透視點（離中心越遠，飛近時越往外散、越看得到側面） */
     /* 共用 CSS 對 #board 有 clip-path 裁切，翻飛時解除，方塊才能像原廠飛出盤面、蓋過周圍畫面 */
     body.cb #board#board#board#board.tossing { perspective: 700px; transform-style: preserve-3d; clip-path: none !important; }
@@ -87,7 +88,7 @@
     /* 中獎／黏著方塊：同色深淺斜紋（同原廠） */
     body.cb .cell.striped .f-front {
       /* 可無縫重複的 45° 斜紋圖塊（每塊邊長 --stripe），平移剛好一塊才不會出現接縫斷線 */
-      --stripe: calc(var(--cell-size) * .4);
+      --stripe: calc(var(--cb-cell) * .4);
       background-image: linear-gradient(135deg, transparent 25%, rgba(0, 0, 0, .16) 25%, rgba(0, 0, 0, .16) 50%, transparent 50%, transparent 75%, rgba(0, 0, 0, .16) 75%);
       background-size: var(--stripe) var(--stripe);
       background-repeat: repeat;
@@ -119,20 +120,20 @@
       position: absolute; inset: 0; z-index: 4; pointer-events: none;
       display: flex; align-items: center; justify-content: center; gap: 0;
       /* 黑框用 4 方向不模糊的陰影疊出（字與叉叉一起描邊，字面不會被框吃掉） */
-      --o: max(1px, calc(var(--cell-size) * .032));
+      --o: max(1px, calc(var(--cb-cell) * .032));
       filter: drop-shadow(var(--o) 0 0 #14161c) drop-shadow(calc(var(--o) * -1) 0 0 #14161c) drop-shadow(0 var(--o) 0 #14161c) drop-shadow(0 calc(var(--o) * -1) 0 #14161c);
     }
     body.cb .cb-mult b {
-      font: 700 calc(var(--cell-size) * .48) / 1 "Fredoka", "Arial Rounded MT Bold", "Segoe UI Black", sans-serif;
+      font: 700 calc(var(--cb-cell) * .48) / 1 "Fredoka", "Arial Rounded MT Bold", "Segoe UI Black", sans-serif;
       color: transparent; letter-spacing: -.02em;
       background: linear-gradient(135deg, #b4b8c0 0 48%, #ffffff 48%); -webkit-background-clip: text; background-clip: text;
     }
     body.cb .cb-mult .mx {
-      position: relative; display: inline-block; width: calc(var(--cell-size) * .36); height: calc(var(--cell-size) * .36);
+      position: relative; display: inline-block; width: calc(var(--cb-cell) * .36); height: calc(var(--cb-cell) * .36);
     }
     body.cb .cb-mult .mx::before,
     body.cb .cb-mult .mx::after {
-      content: ""; position: absolute; left: 50%; top: 50%; width: 100%; height: 38%; border-radius: calc(var(--cell-size) * .06);
+      content: ""; position: absolute; left: 50%; top: 50%; width: 100%; height: 38%; border-radius: calc(var(--cb-cell) * .06);
       background: linear-gradient(135deg, #b4b8c0 0 50%, #ffffff 50%); transform: translate(-50%, -50%) rotate(45deg);
     }
     body.cb .cb-mult .mx::after { transform: translate(-50%, -50%) rotate(-45deg); background: linear-gradient(45deg, #b4b8c0 0 50%, #f2f3f6 50%); }
