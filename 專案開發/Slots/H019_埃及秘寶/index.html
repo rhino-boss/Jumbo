@@ -2922,7 +2922,7 @@
   window.demogameAddCredit = (n) => { state.balance += n; updateStats(); };   // 餘額旁「＋」加錢（demogame_common.js）
   function updateStats() {
     setText(el.balance, money(state.balance));
-    setText(el.bet, formatBetMoney(wagerMoney()));
+    setText(el.bet, formatBetMoney((state.selectedMode === MODE_BUY || state.selectedMode === MODE_SUPER) ? betMoney() * Box.normalbet : wagerMoney()));   /* 押注欄：BF／SF 中顯示底注（2026-11-30 使用者） */
     setText(el.win, money(state.liveWin ?? state.lastWin));   // 播放中／FG 期間顯示即時得分（liveWin），平時顯示本局得分
     setText(el.rounds, String(state.roundCount));
     setText(el.rtp, state.totalBet > 0 ? `${(state.totalWin / state.totalBet * 100).toFixed(2)}%` : "0.00%");
@@ -3479,7 +3479,7 @@
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數）</script>
   <script>window.DEMOGAME_LAST_TUNING = "2026-07-14 16:16"; window.DEMOGAME_TUNING_CODE = "3M9V53";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_OVERVIEW={"expect": " Wild 中獎轉成倍數球，最終盤面倍數加總乘上整轉獎金。", "changes": ["6×5 盤面，符號任意位置達門檻即得分，中獎消除掉落", "倍數球可直接出現，也可由中獎的 Wild 轉成，倍數 2～1000x 相加後乘上整轉獎金", "4 顆以上 Scatter 觸發 15 場免費遊戲，倍數累積到該場結束，最多 50 場", "提供 Buy Feature（100 倍押注）與 Super Feature（500 倍押注）"]};</script>
-  <script src="../demogame_common.js?v=20261127-175938"></script>
+  <script src="../demogame_common.js?v=20261130-142201"></script>
 </body>
 
 </html>

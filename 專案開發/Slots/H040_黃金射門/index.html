@@ -195,8 +195,9 @@
           <h4>v0（0.0.1.8）</h4>
           <ol>
             <li>原版：自 SVN 複製 H040192_v8／H040194_v8（0.0.1.8，與 PARsheet H040192R／194R 相同，為現行上線版；v7 為 0.0.1.7 舊版）、H040191_v7 與 PARsheet H040191R，數值未改。（11/27）</li>
-            <li>命名改 97：H040192_v8 → Source/01/H040197A_Bet2.xlsx（層級 97A_Bet2）、H040194_v8 → H040197A_Bet1.xlsx（層級 97A_Bet1）；PARsheet H040192R → H040197AR_Bet2.xlsx、H040194R → H040197AR_Bet1.xlsx；H040191 用途不明，保留原名、未進 Config。（11/27）</li>
-            <li>本機快速驗證（模擬機連不上，正式場次待補）：Card-On 10⁶ 97A_Bet1 老手 NB 96.19%／92.98%、97A_Bet2 老手 NB 91.32%／91.09%、新手 NB 93.34%、BF 92.78%／92.32%，皆 ≤ 1.96σ；SCR 與工作簿一致；Retry 超限每 10⁶ 局老手 3～6、新手 13、BF 0。（11/27）</li>
+            <li>命名改 97：H040192_v8 → Source/01/H040197A_Bet2.xlsx（層級 97A_Bet2）、H040194_v8 → H040197A_Bet1.xlsx（層級 97A_Bet1）；PARsheet H040192R → H040197AR_Bet2.xlsx、H040194R → H040197AR_Bet1.xlsx；H040191（91%）不用，已刪除。（11/27）</li>
+            <li>本機快速驗證：Card-On 10⁶ 97A_Bet1 老手 NB 96.19%／92.98%、97A_Bet2 老手 NB 91.32%／91.09%、新手 NB 93.34%、BF 92.78%／92.32%，皆 ≤ 1.96σ。（11/27）</li>
+            <li>模擬機正式驗證：自然機率 NB 10⁸ 66,853%（PARsheet 66,457%）、BF 10⁷ 14,892%（14,937%）；Card-On 10⁷ 97A_Bet1 老手 NB 94.92%、BF 92.51%，97A_Bet2 老手 NB 92.09%、BF 92.49%，新手 NB 93.17%、BF 92.53%，全部 ≤ 1.96σ；Retry 超限每 10⁷ 局老手 68／70、新手 101（6 局超過 30x 上限）、BF 0。（11/30）</li>
           </ol>
         </article>
       </div>
@@ -1047,7 +1048,7 @@
   <script>window.DEMOGAME_LAST_TUNING = "2026-11-27 10:40"; window.DEMOGAME_TUNING_CODE = "R7KX3M";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;</script>
   <script>window.DEMOGAME_OVERVIEW={"competitor": "—", "expect": "得分線帶到第 3 輪的 WW 就進足球特色，5 球連中把盤面贏分一路乘上去。", "changes": ["3×3 盤面 5 條線，WW 只出現在第 3 輪", "得分線含 WW 觸發足球特色：以盤面總贏分為底踢 5 球，每球球門出現 6 個倍數（2X～500X），踢中就把累積倍數乘上去", "腳本預先決定 5 球的成敗（至少中 3 球），累積倍數最低 ×12", "Buy Feature（50 倍）保證觸發足球特色"]};</script>
-  <script src="../demogame_common.js?v=20261127-175938"></script>
+  <script src="../demogame_common.js?v=20261130-142201"></script>
   <script>
     document.dispatchEvent(new CustomEvent("demogame:card-system-change", { detail: { enabled: window.DEMOGAME_CARD_SYSTEM_ENABLED } }));
   </script>

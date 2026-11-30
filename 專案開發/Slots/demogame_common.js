@@ -1710,7 +1710,8 @@
   // 每一轉（BG 局與每一轉 FG）分數加完後停 DEMOGAME_ROUND_PAUSE_MS 再放行下一轉／Auto；固定毫秒，不受 Speed 影響。
   const DEMOGAME_ROUND_PAUSE_MS = 500;
   // 2026-11-12 使用者：長按空白鍵連續 Spin 時，局與局之間的停頓減半
-  window.demogameRoundPause = () => new Promise((resolve) => setTimeout(resolve, window.demogameSpaceHolding ? DEMOGAME_ROUND_PAUSE_MS / 2 : DEMOGAME_ROUND_PAUSE_MS));
+  // 2026-11-30 使用者：長按連續 Spin 的速度＝當前速度設定，不再另外減半
+  window.demogameRoundPause = () => new Promise((resolve) => setTimeout(resolve, DEMOGAME_ROUND_PAUSE_MS));
 
   // ===== Log（共用）=====
   // window.demogameLog(text, type)：寫一行「[HH:MM:SS] text」到 #liveLogBody 最上面（新的在上），最多 500 行。
@@ -2002,12 +2003,16 @@
     let holding = false, sawBusy = false, timer = 0;
     const stopHold = () => { holding = false; sawBusy = false; clearInterval(timer); timer = 0; window.demogameSpaceHolding = false; };
     const blocked = () => document.getElementById("demogame-guide") || document.querySelector("dialog[open]");
+    // 這局還沒結束：Spin 鈕 disabled，或 Debug 模式轉動中 Spin 鈕仍可按但顯示「Next Spin／已排入」（按了會跳過演出，連續 Spin 不可按它；2026-11-30 使用者）
+    const spinBusy = (spin) => spin.disabled || /^(next spin|queued|已排入)$/i.test(spin.textContent.trim());
     const tick = () => {
       const spin = document.getElementById("spinBtn");
       if (!holding || !spin) return stopHold();
       // 2026-11-19 使用者：FG 結算看板（[data-hold-stop]）出現時終止連續 Spin，看板不被長按關掉；要放開後重新長按才繼續
       if (document.querySelector("[data-hold-stop]")) return stopHold();
-      if (spin.disabled) { sawBusy = true; return; }
+      const banner = document.querySelector(".fg-banner");   // 觸發看板：長按照常關掉並開始 FG（Debug 模式 Spin 鈕顯示 Next Spin 時也要能關）
+      if (banner) { banner.click(); return; }
+      if (spinBusy(spin)) { sawBusy = true; return; }
       if (sawBusy && !blocked()) { sawBusy = false; spin.click(); }
     };
     addEventListener("keydown", (e) => {
@@ -2018,9 +2023,12 @@
       const guide = document.getElementById("demogame-guide");
       if (guide) { guide.click(); return; }
       if (document.querySelector("dialog[open]")) return;
+      // 看板（觸發／結算，.fg-banner）：按空白鍵跳過（2026-11-30 使用者）
+      const banner = document.querySelector(".fg-banner");
       const spin = document.getElementById("spinBtn");
-      if (spin && !spin.disabled) spin.click();
-      stopHold(); holding = true; window.demogameSpaceHolding = true; timer = setInterval(tick, 40);   // 長按中局間停頓減半（demogameRoundPause）
+      if (banner) banner.click();
+      else if (spin && !spinBusy(spin)) spin.click();
+      stopHold(); holding = true; window.demogameSpaceHolding = true; timer = setInterval(tick, 40);
     }, true);
     // 焦點在按鈕上時，瀏覽器會在 keyup 觸發該按鈕 —— 一併擋掉；放開空白鍵停止連續 Spin
     addEventListener("keyup", (e) => {
@@ -2049,7 +2057,7 @@
         if (blocked()) return;
         pressHold = true;
         const btn = document.getElementById("spinBtn");
-        if (btn && !btn.disabled) btn.click();
+        if (btn && !spinBusy(btn)) btn.click();
         stopHold(); holding = true; window.demogameSpaceHolding = true; timer = setInterval(tick, 40);
       }, 400);
     }, true);
@@ -2064,6 +2072,13 @@
       if (swallowClick && e.isTrusted && e.target.closest?.("#spinBtn")) { swallowClick = false; e.preventDefault(); e.stopImmediatePropagation(); }
     }, true);
     document.getElementById("spinBtn")?.addEventListener("contextmenu", (e) => e.preventDefault());   // 觸控長按不跳選單
+    // 2026-11-30 使用者：手機長按 Spin 會變成選字模式 —— Spin 鈕與操作列不可選字、不跳放大鏡／選單，觸控不被捲動或選字搶走（避免 pointercancel 中斷連續 Spin）
+    const noSel = document.createElement("style");
+    noSel.id = "dg-spin-noselect";
+    noSel.textContent = `#spinBtn, #spinBtn *, #m2-dock, #m2-dock * { -webkit-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; -webkit-tap-highlight-color: transparent; }
+  #spinBtn { touch-action: none !important; }`;
+    document.head.appendChild(noSel);
+    document.addEventListener("selectstart", (e) => { if (e.target.closest?.("#spinBtn, #m2-dock")) e.preventDefault(); }, true);
   })();
 
   // ===== 除錯模式：← ＝ Previous、→ ＝ Next（共用，2026-11-12 使用者）=====
@@ -5634,7 +5649,9 @@
     const firstNum = (el) => { const m = String((el || {}).textContent || "").replace(/,/g, "").match(/[0-9]+(?:\.[0-9]+)?/); return m ? Number(m[0]) : 0; };
     const baseBet = () => {
       const active = document.querySelector("#bet-mode-panel .zone-body > button.is-active, #bet-mode-panel .zone-body > button.active");
-      const mult = modeMult(active) || 1, bb = firstNum($("betBtn"));
+      // 購買類（BF／SF）亮著時押注欄顯示底注，倍數當 1；只有額外押注類才除（2026-11-30 使用者「BF SF 模式下押注要顯示基本押注」）
+      const isBuy = !!(active && (active.matches("#buyFeatureBtn, #buySuperFeatureBtn, #superFeatureBtn, .demogame-buy-btn") || /buy|super/i.test(active.id || "")));
+      const mult = isBuy ? 1 : (modeMult(active) || 1), bb = firstNum($("betBtn"));
       if (bb) {
         if (mult === 1) lastOff = bb;
         else if (!btnHasMode && lastOff && Math.abs(bb - lastOff * mult) < 1e-6 && bb !== lastOff) btnHasMode = true;
@@ -6207,6 +6224,14 @@
       c.querySelectorAll(".mode-price, .m2-sw, svg, img").forEach((n) => n.remove());
       return c.textContent.replace(/\(\s*[\d.]+\s*x\s*\)/i, "").replace(/\s+/g, " ").trim() || (zh() ? "購買特色" : "Buy Feature");
     };
+    // 花費＝單次價格 × 數量（2026-11-30 使用者）；保留原本的前後綴與小數位數
+    const costOf = (b, q) => {
+      const p = priceOf(b), m = p.match(/[0-9][0-9,]*(?:\.([0-9]+))?/);
+      if (!m || q <= 1) return p;
+      const v = Number(m[0].replace(/,/g, "")) * q, d = (m[1] || "").length;
+      const t = v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: true });
+      return p.slice(0, m.index) + t + p.slice(m.index + m[0].length);
+    };
     const setT = (sel, v) => { const e = ov.querySelector(sel); if (e && e.textContent !== v) e.textContent = v; };
 
     let confirmed = false, watch = null;
@@ -6227,11 +6252,11 @@
         + `<div class="bc-row"><span class="bc-rk">${T.qty}</span>${step("qty", "1")}</div>`
         + `<div class="bc-btns"><button type="button" class="bc-cancel">${T.cancel}</button><button type="button" class="bc-ok">${T.ok}</button></div></div>`;
       ov.hidden = false;
-      const refresh = () => [60, 200].forEach((ms) => setTimeout(() => { setT(".bc-v-bet", betText()); setT(".bc-cost", priceOf(b)); }, ms));
+      const refresh = () => [60, 200].forEach((ms) => setTimeout(() => { setT(".bc-v-bet", betText()); setT(".bc-cost", costOf(b, qty)); }, ms));
       ov.querySelectorAll(".bc-step button").forEach((x) => x.addEventListener("click", (e) => {
         e.stopPropagation();
         const plus = x.classList.contains("bc-plus");
-        if (x.dataset.k === "qty") { qty = Math.max(1, Math.min(10, qty + (plus ? 1 : -1))); setT(".bc-v-qty", String(qty)); return; }
+        if (x.dataset.k === "qty") { qty = Math.max(1, Math.min(10, qty + (plus ? 1 : -1))); setT(".bc-v-qty", String(qty)); setT(".bc-cost", costOf(b, qty)); return; }
         const g = $(plus ? "betPlusBtn" : "betMinusBtn");
         if (g && !g.disabled) g.click();
         refresh();
@@ -6259,18 +6284,32 @@
     ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ov.hidden) { e.stopPropagation(); close(); } }, true);
 
-    // 連買：上一局（含 FG、結算演出）結束、按鈕可按且畫面空下來 1.2 秒後再買
-    setInterval(() => {
-      if (!watch) return;
-      const spin = $("spinBtn"), fxe = $("m2-fx");
-      if ((spin && spin.disabled) || document.body.classList.contains("fg-mode")) { watch.busy = true; watch.since = 0; return; }
-      if (!watch.busy || watch.btn.disabled || !ov.hidden || (fxe && !fxe.hidden) || document.querySelector("dialog[open], [data-hold-stop]")) { watch.since = 0; return; }
-      if (!watch.since) { watch.since = performance.now(); return; }
-      if (performance.now() - watch.since < 1200) return;
+    // 連買：數量 N ＝接下來 N 把都是 BF，FG 結束後下一把直接買、中間不出 BG 盤面；每次的花費在該次 BF 開始時才扣（2026-11-30 使用者）
+    // 忙碌判斷：Spin 鈕 disabled、Debug 模式轉動中（Next Spin／已排入）、FG 中（Next FG／fg-mode）、購買鈕被鎖都算還沒結束
+    const gameBusy = () => {
+      const spin = $("spinBtn");
+      return !!((spin && (spin.disabled || /^(next spin|queued|已排入|next fg)$/i.test(spin.textContent.trim()))) || document.body.classList.contains("fg-mode") || (watch && watch.btn.disabled));
+    };
+    const screenFree = () => { const fxe = $("m2-fx"); return ov.hidden && !(fxe && !fxe.hidden) && !document.querySelector("dialog[open], [data-hold-stop]"); };
+    const fireNext = () => {
       const b = watch.btn;
       watch.left--; watch.busy = false; watch.since = 0;
       if (watch.left <= 0) watch = null;
       fire(b);
+    };
+    // 連買中按 Spin（含空白鍵／長按）＝買下一把 BF，不會轉一般局
+    addEventListener("click", (e) => {
+      if (!watch || !watch.busy || !e.target.closest?.("#spinBtn") || gameBusy() || !screenFree()) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      fireNext();
+    }, true);
+    setInterval(() => {
+      if (!watch) return;
+      if (gameBusy()) { watch.busy = true; watch.since = 0; return; }
+      if (!watch.busy || !screenFree()) { watch.since = 0; return; }
+      if (!watch.since) { watch.since = performance.now(); return; }
+      if (performance.now() - watch.since < 600) return;
+      fireNext();
     }, 150);
 
     const D = "html body #m2.dv #m2-buy", N = "html body #m2-buy";

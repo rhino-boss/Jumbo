@@ -143,7 +143,7 @@ CARD_SYSTEM_ENABLED = parse_env_bool("H026_CARD_SYSTEM_ENABLED", CARD_SYSTEM_ENA
 CARD_SYSTEM_IS_NEWBIE = parse_env_bool("H026_CARD_SYSTEM_IS_NEWBIE", CARD_SYSTEM_IS_NEWBIE)
 RUN_ALL_COMBINATIONS = parse_env_bool("H026_RUN_ALL_COMBINATIONS", RUN_ALL_COMBINATIONS)
 
-THREADS = max(1, max(8, os.cpu_count() - 2 or 1))
+THREADS = int(os.environ.get("H026_THREADS", min(20, max(8, (os.cpu_count() or 1) - 2))))   # 模擬機規範 §1.5：threads ≤ 20，不可吃滿整台
 FG_SPIN_CAP = 50
 FG_TRIGGER_BASE_SPINS = 12
 FG_EXTRA_SPINS_PER_SCATTER = 2

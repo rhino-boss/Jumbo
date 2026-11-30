@@ -69,7 +69,7 @@ Game Rule、Demogame 與 Help 的遊戲類型統一使用以下格式：
 | --- | --- |
 | BG／FG | Base Game（主遊戲）／Free Game（免費遊戲）。 |
 | NB／EB／BF／SF | 押注模式代號：Normal Bet（一般押注）、Extra Bet（額外押注，成本為底注 × `cost_multiplier`，例 2x）、Buy Feature（購買特色，直接進 FG，價格為底注 × 購買倍數）、Super Feature（超級特色，較高價的購買）。Log、RNG 碼、倍率線型都用這四個代號。有第二種額外押注時代號為 EB2。模式值固定 `0`＝NB、`1`＝EB、`2`＝EB2、`3`＝BF、`4`＝SF（2026-11-20 使用者；沒有的模式跳過不補位）；此代號僅新遊戲適用，既有遊戲維持原代號（例 H032、H045：`2`＝BF、`3`＝SF）（2026-11-20 使用者）。 |
-| 底注／實際押注 | 底注＝押注選單（Bet Stepper）上的金額；實際押注＝底注 × 該模式成本倍數。倍數一律＝得分 ÷ 實際押注，但 BF／SF 的倍率線型與 FG 看板用得分 ÷ 底注。 |
+| 底注／實際押注 | 底注＝押注選單（Bet Stepper）上的金額；實際押注＝底注 × 該模式成本倍數。**押注欄（`#betValue`）顯示**：一般＝底注；額外押注＝底注 × 額外押注倍數；購買特色／超級特色進行中＝**底注**（例 1.00，不是 75.00／300.00；2026-11-30 使用者）。「底注＝押注欄 ÷ 選取中模式倍數」只對額外押注成立。倍數一律＝得分 ÷ 實際押注，但 BF／SF 的倍率線型與 FG 看板用得分 ÷ 底注。 |
 | 自然機率 | 不經卡片系統、直接依 Config 的輪帶／權重抽出的結果（Config 選單的 `Base`）。 |
 | 卡片系統（Card System） | 先依目前層級 `card_system` 的卡片權重抽一張卡（一個倍率區間 `(min, max]`，或特殊類型），再以自然機率重抽整局直到倍數落在該區間；重抽上限為 `retry_limit`，超過記一次 Retry Limit Exceeded。細節以《模擬程式規範》為準，Demo 必須與 Simulator 同邏輯。 |
 | Profile（Oldhand／Newbie） | 卡片組：老手／新手。Demogame 只用 Oldhand，不提供 Newbie。 |
@@ -136,12 +136,13 @@ By Game 區域必須：
      - 矮螢幕（手機寬且高度 ≤ 860px，例：手機瀏覽器扣掉網址列）：彩金列 52px、訊息列 32px、押注卡 56px、餘額列上下內距 6px、SPIN 80px，空間留給盤面（「宙斯畫面會變小」）。
   5. 訊息橫幅：原訊息列，低調緞帶樣式（中間亮、兩端淡出），中獎文字變綠。
   6. 押注模式：一列三格寬的卡片，**沒有內容的格子不放，剩下的置中**。**一般押注不放按鈕**（預設就是一般押注）。額外押注只放一顆、做成開關（小開關接在名稱後面同一行、整組置中），所有遊戲統一：只有一種額外押注時點一下開、再點一下關；有兩種以上（例：超級寶石系列 EB1 1.5x／EB2 8x）時點一下 EB1、第二下 EB2、再點一下回一般押注，按鈕顯示目前那一種的名稱與金額。按鈕下方顯示**按下去要花的金額**＝底注 × 該模式倍數（底注＝目前押注 ÷ 選取中模式倍數；額外押注開啟不影響購買特色金額；不顯示 (2x) 與括號）。
+     - 押注欄：一般＝底注；額外押注＝底注 × 倍數；BF／SF 進行中＝底注（2026-11-30 使用者）。
      - 卡片價格＝基礎押注 × 模式倍數，**開關 EB 不可改變 BF／SF 價格**（共用程式自動判斷押注鈕是否含 EB 倍數，2026-11-27 使用者）。
      - 得獎明細格（N 消／聚集消除遊戲**一律保留**，沒得獎時是空框，同實機）：**只有 N 消（Pay Anywhere）與聚集消除（Cluster）的遊戲**才有（依 Help 判斷，可用 `window.DEMOGAME_WIN_DETAIL = true／false` 指定），且該列還有空位時才放。固定三格、細線分隔（同 dev 環境），每格「顆數｜符號圖｜金額」；**每消除一次即時更新**（盤面中獎格 `.cell.hit` 依符號數顆數，金額＝訊息列 WIN 增加的部分；同一次消除有多種符號時金額待一局結束再補），新的一列從最下面補上，只顯示最新三列、塞不下的跳過；一局結束用除錯區 `#lineList` 的正式明細校正；按 SPIN 開新局先清空。
   7. 餘額列：原本的面板樣式（標籤在上、數值在下）。
   8. 操作列：設定｜押注｜SPIN｜自動｜加速。小鈕無外框、圖示＋文字；SPIN 大圓鈕、中間雙箭頭；押注鈕開押注選單（取代 −／＋）；自動進行中換停止圖示變綠（**所有遊戲一律**：自動中顯示綠色停止方塊＋「停止」，英文介面「STOP」；各遊戲以文字 Stop／停止／ON 或 `is-active`／`active` class 表示自動中都會被判斷到，2026-11-27 使用者「所有自動按下去都要變這樣」）；加速依序 x1 → x3 → x5 → x10（即速度滑桿，上限放寬到 10）。
 - 設定：由操作列的「設定」打開，浮在遊玩區裡（不放右下角懸浮鈕）；打開時遊玩區壓暗、視窗亮藍框＋光暈；標題列＋✕，勾選做成兩格卡片（勾選中亮框），版本／Config／語言 標籤＋下拉一行一個；✕、Esc、點視窗外或壓暗處關閉。
-- **購買特色確認框（所有遊戲）**：按任何購買鈕（`.demogame-buy-btn`，含 Super Feature）先跳確認框，按購買才照遊戲原本流程開局；共用模組 buy-confirm（`#m2-buy`）。構圖參考 dev：置中大標題（＝按鈕名稱）、說明「以目前花費觸發免費遊戲。點擊「購買」開始遊戲」、花費大框（按鈕金額）、押注加減（連動遊戲的押注 −／＋）、購買數量（1～10，大於 1 時每局含 FG 結束後自動再買）、取消／購買；模擬器藍色樣式。按鈕不能按或已選取（再按是取消）時不跳框。有 Dev 模式的遊戲開 Dev 模式時改用 dev 美術（見 2.2.2）（2026-11-27 使用者「所有遊戲的 BF 都要有這個功能」）。
+- **購買特色確認框（所有遊戲）**：按任何購買鈕（`.demogame-buy-btn`，含 Super Feature）先跳確認框，按購買才照遊戲原本流程開局；共用模組 buy-confirm（`#m2-buy`）。構圖參考 dev：置中大標題（＝按鈕名稱）、說明「以目前花費觸發免費遊戲。點擊「購買」開始遊戲」、花費大框（按鈕金額 × 購買數量）、押注加減（連動遊戲的押注 −／＋）、購買數量（1～10；數量 N＝接下來 N 把都是 BF，FG 結束後下一把直接買、中間不出 BG 盤面，連買中按 Spin／空白鍵也是買下一把；每次的花費在該次 BF 開始時才扣，2026-11-30 使用者）、取消／購買；模擬器藍色樣式。按鈕不能按或已選取（再按是取消）時不跳框。有 Dev 模式的遊戲開 Dev 模式時改用 dev 美術（見 2.2.2）（2026-11-27 使用者「所有遊戲的 BF 都要有這個功能」）。
 - **所有彈窗**（設定、押注選單、說明、圖表放大、買特色確認、轉場、結算）都能**點外面（壓暗處）或按 Esc 關掉**；確認框另有標題列 ✕（2026-11-27 使用者）。
 - 押注選單與設定**同一套樣式**：亮藍框＋光暈、打開時遊玩區壓暗，選項按鈕與設定的勾選卡片同底色、同框線，跟背景分得出來（2026-11-27 使用者）。
 - 右欄：最上面標題列，接著統計、玩法簡介、倍率線型；除錯模式的上一步／下一步、指定 RNG、紀錄、版本紀錄、模擬都放右欄。
@@ -394,7 +395,7 @@ Slots/
    - 檢查：`base` 的 `excel_version` 必須等於版本第 1 碼、各層級版本第 1 碼與 `base` 相同、各層級有 `card_system`，缺層級或不符就 `throw new Error(…)`（第 1 節：不得靜默使用舊值）。
    - 同一段同步填 `#versionSelect`（每個版本一個 `<option value="四碼版本">`）與 `#configSelect`（每個系列一個 `<option value="A">A</option>`；有 Demo config 再加一個，value 含 `Demo`；多產線時加 `data-line`）；兩者的 `change` 都改網址參數後重新載入頁面。
 4. 遊戲主程式啟動時：檢查必要 config 欄位（缺就 `throw`）、畫初始盤面、寫第一行 Log `Config <名稱> loaded | Version <版本> | Card System On|Off`（重置時共用模組會只保留這一行）。
-5. 每一局（含 FG）流程：鎖住 `#spinBtn`（`disabled = true`）→ 取 RNG 碼 → 在 `demogameRng.run()` 內一次算完整局結果 → 播動畫（時間全部取 `demogameMotion`）→ 更新 Credit／Win／統計 → 呼叫 `demogameLineChart.record()`、`demogameHistory.record()` → `await demogameRoundPause()` → 解鎖 `#spinBtn`。長按 Spin、Auto 都靠 `#spinBtn.disabled` 判斷「這局結束了沒」，所以忙碌期間一定要 disabled。
+5. 每一局（含 FG）流程：鎖住 `#spinBtn`（`disabled = true`）→ 取 RNG 碼 → 在 `demogameRng.run()` 內一次算完整局結果 → 播動畫（時間全部取 `demogameMotion`）→ 更新 Credit／Win／統計 → 呼叫 `demogameLineChart.record()`、`demogameHistory.record()` → `await demogameRoundPause()` → 解鎖 `#spinBtn`。長按 Spin、Auto 都靠 `#spinBtn.disabled` 判斷「這局結束了沒」，所以忙碌期間一定要 disabled；例外是 Debug 模式轉動中 Spin 鈕可按來快轉（文字 Next Spin／已排入），長按連續 Spin 會把這兩個文字視為忙碌、不去按它，Debug 模式長按一樣連續轉且不跳過演出（2026-11-30 使用者）。
 
 ### 2.6 遊戲端必須提供的介面
 
@@ -456,7 +457,7 @@ Slots/
 | `demogameMotion.grow(cells)` | 格子陣列 → 毫秒 | 原地補牌的新符號套「長出來」動畫。 |
 | `demogameMotion.dropSpin(board, columnsOf, render)` | → Promise | 掉落類遊戲的 Spin 動畫：`columnsOf()` 回傳每欄由上到下的 `.cell` 陣列，`render()` 同步畫出結果盤面；函式先複製舊盤、呼叫 `render()`，再播舊盤掉出、新盤掉入。 |
 | `slotBuildDropMotion(rows, cols, cleared)` | `rows`＝列數或每欄列數陣列，`cleared`＝`[[row, col], …]` → `{ "row-col": { type: "new", rows, groupSize } \| { type: "settle", rows } }` | 掉落補牌時算出每格是新符號（從上方掉入）還是既有符號下移幾格。 |
-| `demogameRoundPause()` | → Promise | 每一轉算完分後呼叫（500 ms；長按連續 Spin 時 250 ms）。 |
+| `demogameRoundPause()` | → Promise | 每一轉算完分後呼叫（500 ms；長按連續 Spin 同當前速度，不另減半，2026-11-30 使用者）。 |
 | `demogameRng.takeInput()` | → `null` 或 `{ config, mode, card, opts, seed }`；格式錯誤會 `throw` | 每局開頭呼叫：有填 RNG 碼就用它的 `seed` 與 `opts`，沒有就 `demogameRng.newSeed()`。 |
 | `demogameRng.run(seed, fn)` | → `fn()` 的回傳 | 執行期間 `Math.random` 換成種子序列；整局結果（BG＋全部 FG）必須在 `fn` 內同步算完，表演用亂數放在外面。 |
 | `demogameRng.format({ config, mode, card, opts, seed })`、`parse(text)`、`seeded(seed)` | 字串／物件／亂數函式 | 產生 Log 的 `RNG <碼>`、解析碼、取得獨立的種子亂數。 |
@@ -574,7 +575,8 @@ Help 原文＝`其他/game_help.md`（中間檔放 `其他/`，Demo 以 `./其�
   4. 第 n 輪（0 起算）時間＝`reelSpinMs() + stopStaggerMs() × n`，所以由左到右依序停；全部結束後移除視窗、恢復真格顯示。
 - 前一個盤面要被捲走（2026-11-18 使用者）：下一次 Spin（含 FG 每轉、Respin）動畫的第一格必須仍是前一個盤面，由舊盤面往下捲走（輪帶類）或整欄掉出（掉落類）後，新盤面才從上方進來；**不得先把盤面換成新符號再開始滾**，也不得逐格換符號假裝滾動。輪帶類做法：滾動輪帶在動畫起點對到視窗的那幾格放前一盤每格的複本（Jumbo 大符號、Extra Reel 照實際位置與大小，清掉得分框等狀態），其餘才放隨機輪帶符號；共用 `demogameMotion.dropSpin()` 與掉落類遊戲本來就符合。新遊戲交付前以凍結動畫第一格截圖比對前一盤確認。
 - 動畫時間統一由共用 `window.demogameMotion` 提供，各遊戲不得自訂：一輪滾動到滾停 `reelSpinMs()`＝700／520／380／260／180 ms（Speed 1～5），逐輪停錯開 `stopStaggerMs()`＝120／100／80／60／0 ms；掉落補牌 `dropMs()`、原地補牌長出來 `growMs()` 都等於 `reelSpinMs()`。
-- 每一轉（BG 局與每一轉 FG）算完分後的停頓（不受 Speed 影響，Simulation 不停頓）：手動 Spin 固定停 0.5 秒（共用 `window.demogameRoundPause()`，長按連續 Spin 時減半）；**Auto 停 250ms，之後再 90ms 開始下一轉**（同 H032，2026-11-20 使用者），不得用更長的 Auto 間隔。
+- 加速（含 x10、長按連續 Spin）時，有得分的消除過程不得快到看不見、看起來像符號直接變掉：得分標示、金色轉換、消除爆開各保留最短演出（例 220／120／200 ms），消除爆開動畫的長度要跟等待時間一致（CSS 用變數），不可只縮等待讓動畫被掉落蓋掉（2026-11-30 使用者）。
+- 每一轉（BG 局與每一轉 FG）算完分後的停頓（不受 Speed 影響，Simulation 不停頓）：手動 Spin 固定停 0.5 秒（共用 `window.demogameRoundPause()`；長按連續 Spin 同當前速度，不另加速，2026-11-30 使用者）；**Auto 停 250ms，之後再 90ms 開始下一轉**（同 H032，2026-11-20 使用者），不得用更長的 Auto 間隔。
 - BG、Cascade、FG、Retrigger 與 Feature 狀態按真實流程播放。
 - FG 結束回到 BG 時，盤面還原成觸發 FG 那局的 BG 最終盤面（BF 為入場盤），Feature Status 回到基礎遊戲。
 - Config、Version、Profile、押注層級、Card System 與 Language 只顯示實際支援的內容。
@@ -625,6 +627,7 @@ Debug Mode 至少可查看：
   - 觸發看板：觸發 FG（含購買進場）後、第一場 FG 開始前顯示「免費遊戲／N 場」；有符號圖時帶觸發符號小圖（固定 72px，不得撐滿盤面蓋住文字）。
   - 結算看板：最後一場 FG 轉完（含加局全部轉完）後顯示「免費遊戲結束／總贏分／金額／倍數（總贏分 ÷ 底注，2 位小數）」，金額為整場 FG 的總贏分，不含觸發那一把的 BG 得分。
   - 關閉方式兩者相同：Auto 模式 1 秒後自動消失；非 Auto 要點盤面／看板或按 Spin 關閉。看板顯示期間背景不可捲動，看板消失後才進下一步（開始 FG／回到 BG）。
+  - 觸發與結算看板（`.fg-banner`）都可以按空白鍵跳過（2026-11-30 使用者，共用 `demogame_common.js`）。
   - 長按 SPIN／空白鍵連續 Spin 時：結算看板不可被長按關掉，連續 Spin 到結算看板就終止，操作者要放開後重新按才繼續（看板元素加 `data-hold-stop`，共用 `demogame_common.js` 看到就停止連續 Spin）；觸發看板不受此限，連續 Spin 會照常關掉並開始 FG。
   - 用共用 API（第 2.7 節）：觸發看板 `await demogameFgBanner.trigger({ spins, icon: "C1", auto: state.auto })`，結算看板 `await demogameFgBanner.end({ win, bet: 底注, format: 金額格式, auto: state.auto })`（自帶 `data-hold-stop`）；遊戲 `await` 之後才開始 FG／回到 BG。樣式由 `demogame_common.css` 提供（外觀同 H032），遊戲不另寫看板樣式。
   - API 產生的結構：在 `#board` 內 append `<div class="fg-banner dg-fg-banner" [data-hold-stop]><div class="fg-banner-card">…</div></div>`，卡片內依序 `.fg-banner-icon`（觸發符號圖，可省略）、`.fg-banner-title`、`.fg-banner-sub`、`.fg-banner-count`；點盤面、按 `#spinBtn`（顯示期間暫時解除 disabled，關閉後還原）或 Auto 1 秒後 resolve 並移除看板；期間 `<html>` 加 `dg-modal-open` 鎖背景捲動。舊遊戲（H026、H032、H039 等）自寫的 `.fg-banner` 不受共用樣式影響，可繼續使用。

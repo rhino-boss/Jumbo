@@ -11,7 +11,7 @@ FG：3／4／5 Scatter → 10／15／20 局，框整場保留；FG 中 3+ Scatte
 遊戲邏輯逐函式對照 Demo 的瀏覽器 JS 引擎（index.html：generateBoard、chooseTable、chooseEliminateMode、
 evaluateBoard、applyHitAndTransform、cascadeDrop、pickDropSymbol、revealFrames、pickFrameValue、runSpin、
 runFreeGameSequence、runRound）；亂數順序與 JS 不同，但機率分布相同。
-玩法定義見 ``game_rule.md``；執行參數一律來自 Config（``config_99A.js``，base 疊上 tiers["92A"]，等同 JS 的
+玩法定義見 ``game_rule.md``；執行參數一律來自 Config（``config_01A.js``，base 疊上 tiers["92A"]，等同 JS 的
 H026_BOX_DATA），不在本程式內重複維護輪帶、權重、Paytable 或 Feature 參數（JS 寫死的 FG 局數常數除外，見 User Settings）。
 
 Runner、BATCH_RUNS、Console 欄位與 Excel 報表版面依 ``專案需知/開發規範/模擬程式規範.md``。
@@ -62,9 +62,9 @@ except ImportError:
 
 MATH_ID = "H050"                       # 本作 Math ID（config 的 game_id 沿用彩罐熱舞 H026192A，報表檔名改用本作代號）
 GAME_NAME_FALLBACK = "三隻小豬"
-CONFIG_FILE = "config_99A.js"          # 一個產線一個系列一份 config（產線 99＝發想、系列 A）
+CONFIG_FILE = "config_01A.js"          # 一個產線一個系列一份 config（產線 01、系列 A）
 CONFIG_TIER = "AUTO"                   # AUTO＝依押注檔位選層級；明寫層級代號即 override
-EXPECTED_CONFIG_NAME = "99A"           # 驗證 config_name（game_id 沿用 H026192A，不拿來驗證）
+EXPECTED_CONFIG_NAME = "01A"           # 驗證 config_name（game_id 沿用 H026192A，不拿來驗證）
 # 檔位對應表：本作發想階段只有一層 92A，小／中／大 Bet、Newbie 全用 92{s}
 TIER_CONFIG = {"small_bet": "92{s}", "medium_bet": "92{s}", "big_bet": "92{s}"}
 NEWBIE_TIER = "92{s}"
@@ -77,26 +77,26 @@ CARD_SYSTEM_IS_NEWBIE = False
 RUN_ALL_COMBINATIONS = True
 BATCH_RUNS = [
     # --- 區塊 1：測試（流程與報表驗證）---
-    {"config_file": "config_99A.js", "tier": "AUTO", "bet_mode": 0,
+    {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0,
      "total_rounds": 10**5, "card_system_enabled": False, "card_system_is_newbie": False, "base_bet": 1.0},
-    {"config_file": "config_99A.js", "tier": "AUTO", "bet_mode": 0,
+    {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0,
      "total_rounds": 10**5, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 1.0},
     # --- 區塊 2：自然機率（Card Off；要跑哪些 Bet Mode 先跟使用者確認）---
-    # {"config_file": "config_99A.js", "tier": "AUTO", "bet_mode": 0,
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0,
     #  "total_rounds": 10**9, "card_system_enabled": False, "card_system_is_newbie": False, "base_bet": 1.0},
-    # {"config_file": "config_99A.js", "tier": "AUTO", "bet_mode": 2,
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 2,
     #  "total_rounds": 10**8, "card_system_enabled": False, "card_system_is_newbie": False, "base_bet": 1.0},
     # --- 區塊 3：SCR（Card On、彩金關；權重相同的組合只跑一筆）---
-    # {"config_file": "config_99A.js", "tier": "AUTO", "bet_mode": 0,
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0,
     #  "total_rounds": 10**8, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 1.0},
     # --- 區塊 4：正式模擬（Card On；Oldhand NB／EB／BF、Newbie）---
-    # {"config_file": "config_99A.js", "tier": "AUTO", "bet_mode": 0,
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0,
     #  "total_rounds": 10**8, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 1.0},
-    # {"config_file": "config_99A.js", "tier": "AUTO", "bet_mode": 1,
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 1,
     #  "total_rounds": 10**8, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 1.0},
-    # {"config_file": "config_99A.js", "tier": "AUTO", "bet_mode": 2,
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 2,
     #  "total_rounds": 10**7, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 1.0},
-    # {"config_file": "config_99A.js", "tier": "AUTO", "bet_mode": 0,
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0,
     #  "total_rounds": 10**8, "card_system_enabled": True, "card_system_is_newbie": True, "base_bet": 1.0},
 ]
 THREADS = max(1, min(24, os.cpu_count() or 1))   # 多程序（模擬機 24 核）

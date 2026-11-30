@@ -548,7 +548,7 @@
       0% { transform: translateY(var(--drop-start, -105%)); }
       100% { transform: translateY(0); }
     }
-    html body #board .cell.symbol-cleared { animation: h026-clear-pop 340ms cubic-bezier(.3,.6,.4,1) forwards !important; }
+    html body #board .cell.symbol-cleared { animation: h026-clear-pop var(--clear-ms, 340ms) cubic-bezier(.3,.6,.4,1) forwards !important; }
     /* 得分格不要外光暈（2026-11-04 使用者要求）：只留共用的藍框；金框格只留 2px 藍環。權重需高過共用 body #board .cell:is(.hit…) 的 !important（三個 :not(#…) 只為提高優先權）*/
     html body #board .cell:is(.hit,.fx-win):not(.symbol-cleared):not(#h026-a):not(#h026-b):not(#h026-c) { box-shadow: none !important; }
     html body #board .cell:is(.hit,.fx-win):is(.gold,.special-gold):not(.symbol-cleared):not(#h026-a):not(#h026-b):not(#h026-c) { box-shadow: 0 0 0 2px #4fc3ff !important; }
@@ -2104,6 +2104,7 @@
             <li>試調卡片（配合第 31～33 條：木頭 3～14x、BF 固定 10 局、Mult 改回所有框相加、新賠率）：小樣本自然報表（BG 6×10⁵ 轉、FG 1.6×10⁴ 場）；照幸運鑽石 92A 形狀只做倍數傾斜（不加框、連消權重）。自然：BG 528%、Hit 27.7%、木頭以上 1/10.7、磚頭 1/49、FG 1/228、FG 平均 423x、BF 平均 427x。精算：一般押注 92%（BG 72%、FG 20%、FG 平均 45.6x）、BF 92.5%、BG Hit 25%、BG 2 連消以上 11.8%、木頭以上 1/11.4、磚頭 1/482。未驗證（試調不跑 Card-On）。（11/30）</li>
             <li>輪帶與掉落權重調整（每個權重變動 0.5～2 倍，輪帶符號不動）：表 0～6 停輪權重偏向窗內 A／K／Q／J 多的位置（× exp(0.7×(低分符號數 − 中位數))，限 0.5～2 倍、同軸最大÷最小 ≤ 10）；掉落權重 A／K／Q／J ×2、M1～M5 ×0.5（含金色版）。卡片：照幸運鑽石 92A 形狀倍數傾斜後，Oldhand 一般押注 BG 欄在原形狀 ×[1/1.5, 1.5] 內讓磚頭最多且 2 連消以上 ≥ 13%；FG 週期固定 1/228。試調、小樣本（自然 BG 8×10⁵ 轉、FG 1.6×10⁴ 場）。小場次 Card-On（本機一般押注 6 萬局）：94.61%（±5.89%；BG 73.94%、FG 20.67%）、BG Hit 25.0%、BG 2 連消以上 13.1%（第 34 條 12.1%）、3 連消以上 2.8%（2.3%）、FG 每轉 Hit 37.0%、FG 結束有磚頭 74.4%（63.6%）、2 個以上 22.1%（9.1%）；BG 框：茅草以上 1/6.2、木頭以上 1/10.2、磚頭 1/237（1/513）。（11/30）</li>
             <li>v36 試調（取代第 35 條的卡片與 FG 權重；停輪與掉落權重相對線上版第 34 條各變動 0.5～2 倍，輪帶符號不動）：① BG 表 0～2、6 停輪權重偏向窗內 A／K／Q／J 多的位置（同第 35 條）；FG 表 3～5 再偏離窗內金色多的位置（× exp(−0.7×(金色數 − 中位數))）；掉落 A／K／Q／J ×2、M1～M5 ×0.5；② 磚頭框倍數權重往 15x 集中（15x 88.0%、20x 8%、25x 2.2%、30x 0.8%…，200x 以上權重 ×0.3，平均 31.83x → 20.29x；範圍仍 15～2500x）；③ FG 週期 1/228 → 1/270（FG 平均 54x）；④ 卡片：照幸運鑽石 92A 形狀倍數傾斜後，Oldhand 一般押注 BG 欄在原形狀 ×[1/3, 3] 內讓 2 連消以上最多且磚頭 ≥ 1/200。自然（小樣本 BG 8×10⁵ 轉、FG 1.6×10⁴ 場）：BG 474%、木頭以上 1/8.7、磚頭 1/36、FG 平均 282x。小場次 Card-On（本機一般押注 6 萬局；FG 另跑 3,000 場）：86.05%（±4.80%；BG 70.09%、FG 15.96%）、BG Hit 24.4%、BG 2 連消以上 14.1%、FG 每轉 Hit 42.4%、FG 2 連消以上 19.8%、FG 結束：茅草 0.69／木頭 0.94／磚頭 1.00 個，無磚 24%、1 磚 57%、2 磚以上 19%；BG 框：茅草以上 1/5.7、木頭以上 1/10.3、磚頭 1/214。試過但無效、未採用：FG 最後幾轉換金色多的表、最後 2～3 轉沒框的格子 50～80% 變金色（結束時茅草只從 0.8 → 1.0 個）。（11/30）</li>
+            <li>BF 進場輪帶（表 6）重做：進場那一轉照常判獎，但輪帶保證怎麼停都不得分、剛好 3 個 Scatter（固定 10 局）。輪帶 198 格、停輪權重全 1；第 1／3／5 輪每 3 格一個 Scatter，第 1 輪只有 M1／M3／M5／A／Q、第 2 輪只有 M2／M4／K／J。窮舉 7,762,392 個停點組合 0 得分；實跑進場 20 萬次 0 得分；BF 購買 1,500 次 RTP 92.52%。卡片未重解。</li>
           </ol>
         </article>
       </div>
@@ -2119,7 +2120,7 @@
         <label class="config-control" for="configSelect">
           Config
           <select id="configSelect">
-            <option value="config_99A.js">DRAFT</option>
+            <option value="config_01A.js">DRAFT</option>
           </select>
         </label>
         <label class="config-control" for="cardProfileSelect">
@@ -2323,18 +2324,18 @@
   </script>
 
   <script>
-    const H026_CONFIG_FILES = ["config_99A.js"];   // 三隻小豬 發想：只有一套（Card System 關）
+    const H026_CONFIG_FILES = ["config_01A.js"];   // 三隻小豬 發想：只有一套（Card System 關）
     const configFromQuery = new URLSearchParams(window.location.search).get("config");
     const H026_ACTIVE_CONFIG = H026_CONFIG_FILES.includes(configFromQuery) ? configFromQuery : H026_CONFIG_FILES[0];
-    const H026_ACTIVE_TIER = "92A";   // config_99A.js 的層級（只有一層）；RNG 碼的 Config 欄位與載入行沿用此代號
-    window.DEMOGAME_PRODUCT_LINE = "99";   // 產線編號（99＝發想遊戲）；Config 選單顯示 99-A-Base／99-A
-    // 一個產線一個系列一份 config（config_99A.js）：base 疊上 tiers[層級]（source 不疊入）展開成 H026_BOX_DATA
+    const H026_ACTIVE_TIER = "92A";   // config_01A.js 的層級（只有一層）；RNG 碼的 Config 欄位與載入行沿用此代號
+    window.DEMOGAME_PRODUCT_LINE = "01";   // 產線編號（01）；Config 選單顯示 01-A-Base／01-A
+    // 一個產線一個系列一份 config（config_01A.js）：base 疊上 tiers[層級]（source 不疊入）展開成 H026_BOX_DATA
     document.write(`<script src="./${H026_ACTIVE_CONFIG}"><\/script>`);
     document.write(`<script>
       (() => {
-        const set = window.H026_CONFIG_99A;
-        if (!set || !set.tiers) throw new Error("config_99A.js 未載入");
-        if (!set.tiers[H026_ACTIVE_TIER]) throw new Error("config_99A.js 缺少層級 " + H026_ACTIVE_TIER);
+        const set = window.H026_CONFIG_01A;
+        if (!set || !set.tiers) throw new Error("config_01A.js 未載入");
+        if (!set.tiers[H026_ACTIVE_TIER]) throw new Error("config_01A.js 缺少層級 " + H026_ACTIVE_TIER);
         const { source, ...override } = set.tiers[H026_ACTIVE_TIER];
         window.H026_BOX_DATA = { ...set.base, ...override };
       })();
@@ -2556,6 +2557,7 @@
         CARD_SYSTEM_ENABLED = code.card && Boolean(Box.card_system?.enabled ?? true);
         state.cardProfile = /newbie/i.test(code.config) ? "newbie" : "oldhand";
       }
+      if (scriptKey) CARD_SYSTEM_ENABLED = false;   // 腳本局用自然機率重抽（卡片的區間／FG 卡會擋掉或繞過腳本條件），RNG 碼記 off
       try {
         const useRange = CARD_SYSTEM_ENABLED && cardIndex !== null && betMode !== Box.mode_featurebuy;
         const rangeOverrides = useRange ? { card_range: buildCardRangeOverride(cardIndex, betMode) } : null;
@@ -2888,6 +2890,8 @@
       messageBarEl.textContent = localizeMessage(text);
       if (type === "error") appendLiveLog(`Error | ${text}`, "error");
     }
+    // 2026-11-30 使用者：加速 x10／長按連續 Spin 時，有得分不能「沒有過程就變牌」——得分、轉換、消除各保留最短演出時間
+    const CASCADE_MIN_MS = { pay: 220, multiplier: 120, clear: 200 };
     function getPlaybackDelay(ms) { return Math.max(16, Math.round(ms / state.speedMultiplier)); }
     function getReelSpinFrames() { return Math.max(2, Math.round(8 / state.speedMultiplier)); }
     function getNaturalRoundCount() { return Math.max(0, state.roundCount - state.featurebuyTriggerCount - state.forcedTriggerCount); }
@@ -2990,14 +2994,14 @@
       updateSetRngAvailability(debugInputLocked);
     }
 
-    async function waitPlaybackStep(label, fallbackMs, snapshotRenderer = null) {
+    async function waitPlaybackStep(label, fallbackMs, snapshotRenderer = null, minMs = 0) {
       if (typeof snapshotRenderer === "function") {
         state.stepSnapshots.push({ label, render: snapshotRenderer, winValue: Number(state.displayWin) || 0 });   // 記下演出到這步時 Win 的值
         state.stepViewIndex = state.stepSnapshots.length - 1;
         updateDebugControls();
       }
       if (state.debugSkipPlayback) return;
-      await sleep(getPlaybackDelay(fallbackMs));
+      await sleep(Math.max(minMs, getPlaybackDelay(fallbackMs)));   // minMs：加速時仍保留的最短演出（2026-11-30 使用者：消除不能快到看不見）
     }
 
     function closeBetMenu() {
@@ -4404,7 +4408,7 @@
           ? Box.mode_extrabet
           : Box.mode_normalbet;
       setText(balanceValueEl, formatDisplayMoney(state.displayBalance));
-      setText(betValueEl, formatDisplayMoney(coinIn(activeBetMode)));
+      setText(betValueEl, formatDisplayMoney(coinIn(activeBetMode === Box.mode_featurebuy ? null : activeBetMode)));   /* 押注欄：BF／SF 中顯示底注（2026-11-30 使用者） */ 
       setText(winValueEl, formatDisplayMoney(state.displayWin));
       setText(betBtn, `Bet ${formatBetMoney(getSelectedBetCostMoney())}`);
       setText(roundCountValueEl, state.roundCount.toLocaleString("en-US"));
@@ -4808,7 +4812,7 @@
         state.displayWin = state.displayRoundWin + liveSpinPay;   // Win 即時累加：每次消除得分就加上去
         setText(winValueEl, formatDisplayMoney(state.displayWin));
         flashBar(payMessage);
-        await waitPlaybackStep(`Cascade ${step.cascade_index} pay`, 360, renderPay);
+        await waitPlaybackStep(`Cascade ${step.cascade_index} pay`, 360, renderPay, CASCADE_MIN_MS.pay);
         const multiplierMessage = `Cascade ${step.cascade_index} | +Multiplier x${step.added_multiplier}`;
         const renderMultiplier = () => {
           renderBoard(clone(step.board_after_eliminate), { hitPositions: step.hit_positions, convertPositions: step.converted_gold_positions, frames: step.frames_after, upgraded: step.frame_upgrades });   // 金色符號轉 Wild，同時該格框升一層
@@ -4817,7 +4821,7 @@
         renderMultiplier();
         state.maxMultiplier = Math.max(state.maxMultiplier, Number(step.multiplier_sum_after_cascade || 0));
         updateSessionCards();
-        await waitPlaybackStep(`Cascade ${step.cascade_index} multiplier`, 280, renderMultiplier);
+        await waitPlaybackStep(`Cascade ${step.cascade_index} multiplier`, 280, renderMultiplier, CASCADE_MIN_MS.multiplier);
         const clearedPositions = [];
         step.board_after_eliminate.forEach((row, rowIndex) => row.forEach((cell, colIndex) => {
           if (Number(cell.symbol_id) < 0) clearedPositions.push([rowIndex, colIndex]);
@@ -4827,8 +4831,10 @@
           renderBoard(clone(step.board_after_eliminate), { clearedPositions, frames: step.frames_after });
           updateFeatureBar(spin, round, { cascadeCount: step.cascade_index, multiplier: step.multiplier_sum_after_cascade });
         };
+        const clearMs = Math.max(CASCADE_MIN_MS.clear, getPlaybackDelay(340));
+        boardEl.style.setProperty("--clear-ms", `${clearMs}ms`);   // 爆開動畫跟等待同長，加速時也能完整播完、不被掉落蓋掉
         renderClear();
-        await waitPlaybackStep(`Cascade ${step.cascade_index} clear`, 340, renderClear);   // 等消除爆開動畫（h026-clear-pop 340ms）播完
+        await waitPlaybackStep(`Cascade ${step.cascade_index} clear`, 340, renderClear, CASCADE_MIN_MS.clear);   // 等消除爆開動畫（h026-clear-pop 340ms）播完
         const dropMessage = `Cascade ${step.cascade_index} | Drop complete`;
         const renderDrop = () => {
           const dropMotion = window.slotBuildDropMotion?.(step.board_after_eliminate.length, step.board_after_eliminate[0].length, clearedPositions) || {};
@@ -4959,7 +4965,7 @@
           writeMessage("Spin");
           const { round, rngText } = runSeededRound(betMode, forceFgThisSpin, cardIndex, rngCode, scriptThisSpin);   // 先算好整局結果（含 FG），滾輪才能逐輪停在最終符號
           window.demogameLineChart?.setMode(betMode === Box.mode_featurebuy ? "BF" : null);   // Buy Feature 不是 is-active 切換，買的局顯示 BF（不記錄）；NB／EB 依按鈕
-          const rangeSet = cardIndex !== null && (rngCode ? rngCode.card : CARD_SYSTEM_ENABLED) && betMode !== Box.mode_featurebuy;
+          const rangeSet = cardIndex !== null && !scriptThisSpin && (rngCode ? rngCode.card : CARD_SYSTEM_ENABLED) && betMode !== Box.mode_featurebuy;
           appendLiveLog(`#${state.roundCount} ${roundModeLabel(round)} | Bet ${formatMoney(round.coin_in)}${rangeSet ? " | Card Range set" : ""}${forceFgThisSpin ? " | Force FG" : ""}${round.retry_count ? ` | Card retry ${round.retry_count}` : ""}${round.retry_limit_exceeded ? " | Retry limit" : ""}${rngCode ? " | Replay" : ""}`, "mode");
           appendLiveLog(`RNG ${rngText}`, "rng");   // 共用模組讓這行可點：複製並填入 #rngInput
           await animateReels(round.spins[0].board_init);
@@ -4987,8 +4993,8 @@
             recordLineChartRound(round);   // 沒有 FG 的局：BG 演完就記
           }
         }
-        // 三隻小豬：加速 x10 時每轉停頓減半（共用 0.5 秒 → 0.25 秒；長按連續 Spin 時 0.25 → 0.125 秒，2026-11-27 使用者）
-        if (Number(speedRangeEl.value) >= 10) await new Promise((resolve) => setTimeout(resolve, window.demogameSpaceHolding ? 125 : 250));
+        // 三隻小豬：加速 x10 時每轉停頓減半（共用 0.5 秒 → 0.25 秒；2026-11-27 使用者；長按連續 Spin 同當前速度，2026-11-30）
+        if (Number(speedRangeEl.value) >= 10) await new Promise((resolve) => setTimeout(resolve, 250));
         else await window.demogameRoundPause?.();   // 共用：每轉（BG 局／每轉 FG）算完分後固定停頓（時間由 demogame_common.js 決定），不受 Speed 影響，之後才放行下一轉／Auto
       } catch (error) {
         spinFailed = true;
@@ -5229,10 +5235,10 @@
       appendLiveLog(`Config ${H026_ACTIVE_CONFIG.replace(/^config_|\.js$/g, "")} loaded（層級 ${H026_ACTIVE_TIER}） | Version ${Box.excel_version || "--"} | Card System ${CARD_SYSTEM_ENABLED ? "On" : "Off"}`, "result");
     });
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-11-30 12:03"; window.DEMOGAME_TUNING_CODE = "ZZNG2X";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-11-30 14:22"; window.DEMOGAME_TUNING_CODE = "8UMB11";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
-  <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "彩罐熱舞", "expect": "金色符號在同一格反覆中獎，框從茅草一路蓋成木頭、磚頭屋，框越堅固倍數越大。", "changes": ["金框改成金色符號：不帶倍數，中獎一樣在原位轉 Wild，並在該格加茅草框", "有框的格子只要有符號被消除就升級（茅草 → 木頭 → 磚頭）；BG 每局重置框，FG 框整場保留", "連消結束框開出倍數（茅草 1～2x、木頭 3～14x、磚頭 15～2500x），Mult＝1＋所有框倍數相加，乘該局得分", "FG 局數改 3／4／5 Scatter → 10／15／20 局；FG 中再出 3 顆以上 Scatter 固定 +5 局", "輪帶改用 PG Piñata Wins（含 BF 進場盤），沒有第 3 輪整輪金色；Buy Feature 進場固定 3 顆 Scatter、10 局", "BG 補牌金色比例 R2～R4 為 45.5%", "賠率：M1 2／10／40x、M2 1／3／10x、M3 0.75／2.25／7.5x、M4 0.5／1.5／5x、M5 0.25／0.75／2.5x、A～J 0.1／0.5／1x"]};</script>
-  <script src="../demogame_common.js?v=20261127-175938"></script>
+  <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "彩罐熱舞", "expect": "金色符號在同一格反覆中獎，框從茅草一路蓋成木頭、磚頭屋，框越堅固倍數越大。", "changes": ["金框改成金色符號：不帶倍數，中獎一樣在原位轉 Wild，並在該格加茅草框", "有框的格子只要有符號被消除就升級（茅草 → 木頭 → 磚頭）；BG 每局重置框，FG 框整場保留", "連消結束框開出倍數（茅草 1～2x、木頭 3～14x、磚頭 15～2500x），Mult＝1＋所有框倍數相加，乘該局得分", "FG 局數改 3／4／5 Scatter → 10／15／20 局；FG 中再出 3 顆以上 Scatter 固定 +5 局", "輪帶改用 PG Piñata Wins（含 BF 進場盤），沒有第 3 輪整輪金色；Buy Feature 進場固定 3 顆 Scatter、10 局（進場那一轉不會得分）", "BG 補牌金色比例 R2～R4 為 45.5%", "賠率：M1 2／10／40x、M2 1／3／10x、M3 0.75／2.25／7.5x、M4 0.5／1.5／5x、M5 0.25／0.75／2.5x、A～J 0.1／0.5／1x"]};</script>
+  <script src="../demogame_common.js?v=20261130-142201"></script>
 </body>
 
 </html>
