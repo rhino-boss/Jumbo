@@ -309,7 +309,13 @@
     const heading = stats.querySelector("h3");
     if (heading) heading.insertAdjacentElement("afterend", row); else stats.insertBefore(row, stats.firstChild);
     const value = row.querySelector(".s-value");
+    // 顯示「遊戲名稱 (H0xx)」（2026-11-30 使用者）：代號取專案資料夾名開頭的 H0xx，沒有就從 #gameId 找；都沒有（發想、克隆遊戲）就照標題原樣
     const read = () => {
+      const nameEl = document.getElementById("gameName");
+      let path = ""; try { path = decodeURIComponent(location.pathname); } catch (_) { path = location.pathname; }
+      const code = (path.match(/\/(H\d{3})[_ ][^/]*\/[^/]*$/) || [])[1] || ((document.getElementById("gameId")?.textContent || "").match(/H\d{3}/) || [])[0] || "";
+      const name = nameEl ? nameEl.textContent.trim() : "";
+      if (name && code) return `${name} (${code})`;
       const parts = title.children.length ? [...title.children].filter((n) => !n.hidden).map((n) => n.textContent.trim()).filter(Boolean) : [];
       return (parts.length ? parts.join(" ") : title.textContent.trim());
     };
@@ -1797,7 +1803,7 @@
     "reset": "重置", "force fg": "強制 FG", "log": "紀錄", "clear": "清除", "simulation": "模擬", "start": "開始", "continue": "繼續",
     "running": "進行中", "retry limit exceeded": "Retry 超限", "scene": "場景", "setting": "設定",
     "debug mode": "除錯模式", "card system": "卡片系統", "image": "圖片", "show symbol id": "顯示符號 ID", "version": "版本", "language": "語言",
-    "help": "說明", "guide": "導覽","change log": "修改紀錄", "version log": "版本紀錄", "previous": "上一步", "next": "下一步",
+    "help": "Help", "guide": "導覽","change log": "修改紀錄", "version log": "版本紀錄", "previous": "上一步", "next": "下一步",
     "cascade distribution": "消除分布", "cascades": "消除次數", "history": "歷史紀錄", "report": "報告", "game overview": "玩法簡介", "competitor": "競品", "previous title": "前作", "gameplay": "玩法", "expectation": "期待", "multiplier distribution": "倍率線型", "bg max multiplier": "BG 最大倍數", "fg max multiplier": "FG 最大倍數", "double-click to play offline. no server needed.": "雙擊即可離線遊玩，不需伺服器。"
   };
   const SHARED_SKIP = "#helpContent, #helpDialog .help-body, #changeLogBody, #liveLogBody, #rngList, #lineList, #spinResultList, script, style, svg";
@@ -1960,6 +1966,17 @@
   }
 
   setupTitleActions();
+
+  // 重置＝回到剛進這個網頁的狀態（2026-11-30 使用者）：不管在 BG、FG 進行中或演出中，直接重新載入頁面；
+  // 版本／Config 在網址上會保留，語言以外的偏好（新老手、卡片開關、符號 ID）存在 localStorage 也會保留。
+  // 在 document 的 capture 階段攔下，遊戲自己與共用的逐項清除就不再執行。
+  document.addEventListener("click", (event) => {
+    const button = event.target && event.target.closest ? event.target.closest("#resetBtn") : null;
+    if (!button) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    window.location.reload();
+  }, true);
 
   function placeSimulationAfterChangeLog() {
     const simulation = document.getElementById("batch-simulation");
@@ -5350,6 +5367,7 @@
     background: rgba(51, 187, 255, .06) !important; color: var(--sim-text, #dceeff) !important; font: 700 12px/1 "Segoe UI", system-ui, sans-serif !important; }
   html body.slot-simulator.m2 #m2 > #settings-wrap #demogameTitleActions > :is(a, button):hover { border-color: var(--sim-blue, #33bbff) !important; background: rgba(51, 187, 255, .14) !important; }
   html body.slot-simulator.m2 #m2 > #settings-wrap #demogameTitleActions > :is(a, button)::before { content: none !important; }
+  html body.slot-simulator.m2 #m2 > #settings-wrap #demogameTitleActions > #helpBtn { text-transform: none !important; }   /* 「Help」照原樣大小寫（2026-11-30 使用者） */
   html body.slot-simulator.m2 #settings-wrap > .setting-body { display: flex !important; flex-direction: column !important; align-items: stretch !important; flex-wrap: nowrap !important; gap: 12px !important; }
   html body.slot-simulator.m2 #settings-wrap > .setting-body > * { margin: 0 !important; }
   html body.slot-simulator.m2 #settings-wrap .setting-toggle-group { display: flex !important; flex-wrap: wrap !important; gap: 8px 16px !important; margin: 0 !important; padding-bottom: 12px; border-bottom: 1px solid var(--sim-surface); }

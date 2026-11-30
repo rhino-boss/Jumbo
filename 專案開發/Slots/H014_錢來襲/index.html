@@ -245,6 +245,8 @@
             <li>建立 Reskin 92／94／96 版：<code>Source/02/H014192A／194A／196A.xlsx</code>（含 _Extra），以產線 01 的 5.0.1.0（H014197A_Bet2）為底，自然機率（輪帶、R4、Respin、轉盤）不變；卡片只負責 Game RTP（Reskin 數學模型規範 §1.4.1）：老手 NB／EB＝版本−5%（87／89／91%）、新手 NB／EB＝版本−4%（88／90／92%）。（11/26）</li>
             <li>卡片解法：各押注 Card_Bet 有得分區間等比縮放（老手 ×0.943～0.990、新手 ×0.955～1.000），差額移到沒得分區間；原權重 ≥ 1 的區間維持 ≥ 1（可出現的得分元素不變），檔內 RTP 精確到 0.0000%。Hit 例：92 版老手 NB Bet1 14.39% → 13.60%。96 版新手權重＝產線 01 原卡片。新手卡片放新工作表 <code>Card_new_player</code>（config_02A.js 的 <code>card_system_newbie</code>）。（11/26）</li>
             <li>模擬機 10⁶ Card-On 驗證（60 組，Retry 超限 0）：57 組 ≤ 1.96σ；92A 老手 EB Bet10（−2.03σ）、94A 新手 EB Bet5（−2.13σ）、96A 老手 NB Bet10（+2.37σ）換種子重跑為 +1.77σ／−0.14σ／+0.21σ，判定為隨機波動。（11/27）</li>
+            <li>02 92A 卡片改回沿用 SVN 原檔（<code>Slot/IGaming/H014/02/H014192A</code>／<code>_Extra</code> 原封複製），取消 EB 候選；老手卡片 RTP 為 SVN 的 92%（非版本−5%），SVN 無新手卡，92A 新手卡片暫留 11/26 版。（11/30）</li>
+            <li>版本重新對應：SVN 的 H014192A／_Extra 實為 96 版，原檔改名為 <code>H014196A</code>／<code>_Extra</code>（老手卡片照 SVN 原樣，NB／EB 全押注 92.0000%，比規範 91% 高 1pp）；94A／92A 以 SVN 卡片為底降中高倍數到老手 89.0000%／87.0000%——平均倍數 &gt; 10x（EB 以投注成本計）的區間權重 × (倍數÷10)^−t，差額移到沒得分，≤ 10x 區間不動、不新增／不移除區間、最高區間不變；Bet10 例 NB Hit 12.36% → 12.29%／12.24%、&gt;50x 0.267% → 0.248%／0.235%。新手卡片只放 config（xlsx 無新手頁）：96A＝SVN 卡片（92%）、94A 由 92A 新手卡有得分區間等比放大到 90.0000%、92A 沿用 11/26 版（88%）。（11/30）</li>
           </ol>
         </article>
         <article class="change-log-entry">
@@ -1435,10 +1437,10 @@
 })();
   </script>
   <script>window.DEMOGAME_REPORT_URL = "./report.html";</script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-11-27 09:56"; window.DEMOGAME_TUNING_CODE = "AJ4VWP";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-11-30 16:01"; window.DEMOGAME_TUNING_CODE = "ZXLVS8";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG 最大倍數；本作無 FG）</script>
-  <script>window.DEMOGAME_OVERVIEW={"competitor": "TaDa Gaming Money Coming", "expect": " R4 停在倍數或轉盤，把前三輪的數字分一口氣放大。", "changes": ["押注加開 Bet50／Bet100（競品只有底注 1／5／10），高押注加入 10、00 數字和紅轉盤", "Bet100 數字分上限放寬到 5000 倍押注，最高可開到約 1 萬倍", "Bet5／Bet10 最高倍數提高到約 1,055x", "Extra Bet 為 1.5 倍押注，R4 每把都有特色", "加入 OP Jackpot 四階彩金", "產線 01（菲律賓）為 97A_Bet2；產線 02（美國 Reskin）出 92A／94A／96A 三版，卡片等比降到 Game 87／89／91%（老手）、88／90／92%（新手），盤面與可出現的獎項不變"]};</script>
-  <script src="../demogame_common.js?v=20261130-155912"></script>
+  <script>window.DEMOGAME_OVERVIEW={"competitor": "TaDa Gaming Money Coming", "expect": " R4 停在倍數或轉盤，把前三輪的數字分一口氣放大。", "changes": ["押注加開 Bet50／Bet100（競品只有底注 1／5／10），高押注加入 10、00 數字和紅轉盤", "Bet100 數字分上限放寬到 5000 倍押注，最高可開到約 1 萬倍", "Bet5／Bet10 最高倍數提高到約 1,055x", "Extra Bet 為 1.5 倍押注，R4 每把都有特色", "加入 OP Jackpot 四階彩金", "產線 01（菲律賓）為 97A_Bet2；產線 02（美國 Reskin）出 92A／94A／96A 三版：96A 沿用 SVN 卡片（老手 92%），94A／92A 只降 10x 以上中高倍數到老手 89／87%，新手 92／90／88%，盤面、低倍數與可出現的獎項不變"]};</script>
+  <script src="../demogame_common.js?v=20261130-161248"></script>
   <script>
     // 共用模組載入後，依 Card System 開關狀態同步 Natural Table 欄位
     document.dispatchEvent(new CustomEvent("demogame:card-system-change", { detail: { enabled: document.getElementById("cardSystemInput")?.checked } }));
