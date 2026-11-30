@@ -2140,8 +2140,6 @@
           <select id="configSelect">
             <option value="A">A</option>
             <option value="B">B</option>
-            <option value="02-92A" data-line="02">92A</option>
-            <option value="02-94A" data-line="02">94A</option>
             <option value="02-96A" data-line="02">96A</option>
           </select>
         </label>
@@ -2348,17 +2346,17 @@
     // Config 選單只列系列（A、B；2026-11-27 起 B 版恢復），小／中／大 Bet 依押注自動切換（同 H032）。
     // 一個市場一個系列一份 config（config_01A.js／config_01B.js）：base 疊上 tiers[層級] 展開成 H026_BOX_SET；執行時整份切換 Box（小 Bet 連輪帶／drop weight 都不同）。
     // 2026-11-26 層級代號改 97x_Bet1／97x_Bet2／97x_Bet300（原 94A／92A／92A_Bet100）。
-    // 2026-11-30 使用者：加入產線 02（Reskin，config_02A.js，層級 92A／94A／96A 由平台指定、不分押注）：Config 選單 02-A-Base／02-A-92／02-A-94／02-A-96（同 H014）；
+    // 2026-11-30 使用者：加入產線 02（Reskin，config_02A.js，層級 92A／94A／96A 由平台指定、不分押注）：Config 選單 02-A-Base／02-A（只放 RTP 最高的 96A）；
     // 產線 02 只有一份層級，小／中／大 Bet 都用它（applyBoxTier 找不到 small／big 會用 mid）
     const H026_CONFIG_PARAM = String(new URLSearchParams(window.location.search).get("config") || "").toUpperCase();
-    const H026_LINE_02_TIER = (H026_CONFIG_PARAM.match(/^02-(9[246]A)$/) || [])[1] || "";
+    const H026_LINE_02_TIER = /^02(-|$)/.test(H026_CONFIG_PARAM) ? "96A" : "";   // 2026-11-30 使用者：92／94／96 同一份 config，Demo 只放 RTP 最高的 96A（選單名稱 02-A），舊網址 02-92A／02-94A 也導到 96A
     const H026_LINE = H026_LINE_02_TIER ? "02" : "01";
     const H026_ACTIVE_CONFIG = !H026_LINE_02_TIER && /^B/.test(H026_CONFIG_PARAM) ? "B" : "A";
     const H026_CONFIG_VALUE = H026_LINE_02_TIER ? `02-${H026_LINE_02_TIER}` : H026_ACTIVE_CONFIG;   // #configSelect 的 value
     const H026_TIER_CODE = H026_LINE_02_TIER
       ? { mid: H026_LINE_02_TIER }
       : { mid: `97${H026_ACTIVE_CONFIG}_Bet2`, small: `97${H026_ACTIVE_CONFIG}_Bet1`, big: `97${H026_ACTIVE_CONFIG}_Bet300` };
-    window.DEMOGAME_PRODUCT_LINE = "01";   // 產線編號（說明書 ID 對照表：01＝菲律賓主流遊戲、02＝美國 Reskin，02 的選項帶 data-line）；Config 選單顯示 01-A-Base／01-A／01-B／02-A-Base／02-A-92…
+    window.DEMOGAME_PRODUCT_LINE = "01";   // 產線編號（說明書 ID 對照表：01＝菲律賓主流遊戲、02＝美國 Reskin，02 的選項帶 data-line）；Config 選單顯示 01-A-Base／01-A／01-B／02-A-Base／02-A
     window.DEMOGAME_SHARED_BASE = true;   // A、B 自然機率相同，只列 01-A-Base
     document.write(`<script src="./config_${H026_LINE}${H026_ACTIVE_CONFIG}.js?v=20261130c"><\/script>`);   // ?v=：2026-11-30 02A 停輪權重、5.0.0.0（2026-11-27 B 版權重、4.1.0.0）
     document.write(`<script>
@@ -5059,8 +5057,8 @@
   <script>window.DEMOGAME_LAST_TUNING = "2026-11-30 15:45"; window.DEMOGAME_TUNING_CODE = "S3K9L5";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_REPORT_URL = "./report.html";   // 設定彈窗的「報告」按鈕（共用 demogame_common.js；2026-11-30 補上）</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
-  <script>window.DEMOGAME_OVERVIEW={"expect": "消除到帶倍數的金框，倍數一路累積，Spin 結束時一次乘上總得分。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 符號可帶金框，中獎後原位轉 Wild", "金框可帶 x2～x1000 倍數，消除時收集累積，Spin 結束乘上總得分", "提供 Extra Bet 與 Buy Feature（75 倍押注）", "產線 01（菲律賓）依押注用 97A_Bet1／Bet2／Bet300；產線 02（美國 Reskin）出 92A／94A／96A 三版；5.0.0.0 起停輪權重與 01 不同：主遊戲出現 R3 整輪金框時約 70% 會中獎，免費遊戲每轉約 44% 中獎、累積到高倍數後仍會消除"]};</script>
-  <script src="../demogame_common.js?v=20261130-171205"></script>
+  <script>window.DEMOGAME_OVERVIEW={"expect": "消除到帶倍數的金框，倍數一路累積，Spin 結束時一次乘上總得分。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 符號可帶金框，中獎後原位轉 Wild", "金框可帶 x2～x1000 倍數，消除時收集累積，Spin 結束乘上總得分", "提供 Extra Bet 與 Buy Feature（75 倍押注）", "產線 01（菲律賓）依押注用 97A_Bet1／Bet2／Bet300；產線 02（美國 Reskin）出 92A／94A／96A 三版，Demo 只放 RTP 最高的 96A（02-A）；5.0.0.0 起停輪權重與 01 不同：主遊戲出現 R3 整輪金框時約 70% 會中獎，免費遊戲每轉約 44% 中獎、累積到高倍數後仍會消除"]};</script>
+  <script src="../demogame_common.js?v=20261130-171803"></script>
 </body>
 
 </html>
