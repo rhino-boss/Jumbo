@@ -184,6 +184,8 @@ def inject(path):
     notes = p.parent / "個人筆記"
     added = []
     hp = p.parent / "game_help.md"
+    if not hp.exists():   # 2026-11-26 起 game_help.md 放專案的 其他/（產出與紀錄規範）
+        hp = p.parent / "其他" / "game_help.md"
     if hp.exists():
         h = help_cards(hp.read_text(encoding="utf-8"))
         if h:
