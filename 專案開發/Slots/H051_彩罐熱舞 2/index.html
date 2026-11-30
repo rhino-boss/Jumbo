@@ -4157,7 +4157,9 @@
       const reelSpin = Boolean(options.reelSpin);
       // 掉落距離一律用「整格高＋列間距」換算（頂端 peek 列只露半格，若用自身高度的 % 會掉太短、跟下面的格子疊在一起）
       const fullCell = boardEl.querySelector(".cell:not(.peek-row)");
-      const dropPitch = fullCell ? fullCell.getBoundingClientRect().height + (parseFloat(getComputedStyle(boardEl).rowGap) || 0) : 0;
+      // 格高取版面高度（computed height），不用 getBoundingClientRect：第一格若正好是剛消除、還在播縮小動畫（scale .08）的格子，外框高度只剩幾 px，
+      // 掉落距離會被算成約 10px，新符號幾乎不動就到位、看起來頓一下（2026-11-30，同 H026 修法）
+      const dropPitch = fullCell ? (parseFloat(getComputedStyle(fullCell).height) || fullCell.offsetHeight) + (parseFloat(getComputedStyle(boardEl).rowGap) || 0) : 0;
       boardEl.innerHTML = "";
       board.forEach((row, rowIndex) => {
         row.forEach((cell, colIndex) => {
