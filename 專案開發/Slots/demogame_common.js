@@ -217,7 +217,9 @@
           const variant = variantOf(configOption);
           const isDemo = /demo/i.test(`${configOption.value} ${configOption.textContent}`);   // 例 120A_Demo → 01-A-Demo（2026-11-20 使用者）
           const unique = inLine.filter((option) => variantOf(option) === variant && !/demo/i.test(`${option.value} ${option.textContent}`)).length === 1;
-          const lineText = isDemo ? `${line}-${variant || "A"}-Demo` : `${line}-${unique && variant ? variant : name}`;
+          // 同系列列了多份 RTP 時寫「{產線}-{A/B}-{RTP}」（例 92A → 02-A-92；2026-11-30 使用者，原本寫 02-92A）；代號不是「數字＋字母」開頭的維持原名
+          const rtpName = name.replace(/^(\d+)([A-Z])(.*)$/, (_, rtp, series, rest) => `${series}-${rtp}${rest}`);
+          const lineText = isDemo ? `${line}-${variant || "A"}-Demo` : `${line}-${unique && variant ? variant : rtpName}`;
           addOption(configOption, oldhand, useLine ? lineText : name,
             configOption === currentConfig && selectedProfile !== "Off");
         }

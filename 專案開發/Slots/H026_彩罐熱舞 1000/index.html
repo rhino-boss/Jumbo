@@ -561,7 +561,7 @@
     html body #board .cell.symbol-drop,
     html body #board .cell.symbol-settle { animation: h026-drop-bounce var(--drop-duration, 380ms) linear var(--drop-delay, 0ms) both !important; }
     /* R3 特色（BG 抽到 B2 表：R3 整輪帶倍數金框）強調演出（2026-11-30 使用者）：按 Spin 五輪開始滾的同時，
-       一道金光掃過 R3、輪帶上的符號變成金框（.r3-reveal），演完 R3 才停輪（停輪時間不夠時 R3～R5 延後）。只做畫面，不動結果；FG 每轉 R3 都是金框，不播 */
+       一道金光掃過 R3，金光播完輪帶才整條一起變成金框（.r3-reveal），演完 R3 才停輪（停輪時間不夠時 R3～R5 延後）。只做畫面，不動結果；FG 每轉 R3 都是金框，不播 */
     @keyframes h026-r3-cell {
       0% { transform: scale(1); filter: brightness(1); box-shadow: 0 0 0 0 rgba(255, 214, 90, 0); }
       30% { transform: scale(1.14); filter: brightness(2.3) saturate(1.25); box-shadow: 0 0 24px 8px rgba(255, 214, 90, .95); }
@@ -580,6 +580,10 @@
       65% { opacity: .85; transform: scaleX(1); }
       100% { opacity: 0; transform: scaleX(1.2); }
     }
+    /* 金光播完前 R3 輪帶先照一般符號畫（藏金框、藍底與倍數），播完才整條一起變金（2026-11-30 使用者） */
+    html body #board .cell.r3-plain { border-color: transparent; background: #060d1a; }
+    #board .cell.r3-plain .frame-top, #board .cell.r3-plain .frame-bg, #board .cell.r3-plain .multi-badge { opacity: 0 !important; }
+    #board .cell.r3-plain .symbol-wrap::before { opacity: 0; }
     html body #board .cell.r3-reveal { z-index: 5; animation: h026-r3-cell var(--r3-dur, 520ms) ease-out var(--r3-delay, 0ms) both !important; }
     #board .cell.r3-reveal .frame-top { animation: h026-r3-frame calc(var(--r3-dur, 520ms) * .55) cubic-bezier(.2,.8,.3,1) var(--r3-delay, 0ms) both; }
     #board .cell.r3-reveal .symbol-wrap::before { animation: h026-r3-fade calc(var(--r3-dur, 520ms) * .5) ease-out var(--r3-delay, 0ms) both; }
@@ -2344,7 +2348,7 @@
     // Config 選單只列系列（A、B；2026-11-27 起 B 版恢復），小／中／大 Bet 依押注自動切換（同 H032）。
     // 一個市場一個系列一份 config（config_01A.js／config_01B.js）：base 疊上 tiers[層級] 展開成 H026_BOX_SET；執行時整份切換 Box（小 Bet 連輪帶／drop weight 都不同）。
     // 2026-11-26 層級代號改 97x_Bet1／97x_Bet2／97x_Bet300（原 94A／92A／92A_Bet100）。
-    // 2026-11-30 使用者：加入產線 02（Reskin，config_02A.js，層級 92A／94A／96A 由平台指定、不分押注）：Config 選單 02-A-Base／02-92A／02-94A／02-96A（同 H014）；
+    // 2026-11-30 使用者：加入產線 02（Reskin，config_02A.js，層級 92A／94A／96A 由平台指定、不分押注）：Config 選單 02-A-Base／02-A-92／02-A-94／02-A-96（同 H014）；
     // 產線 02 只有一份層級，小／中／大 Bet 都用它（applyBoxTier 找不到 small／big 會用 mid）
     const H026_CONFIG_PARAM = String(new URLSearchParams(window.location.search).get("config") || "").toUpperCase();
     const H026_LINE_02_TIER = (H026_CONFIG_PARAM.match(/^02-(9[246]A)$/) || [])[1] || "";
@@ -2354,7 +2358,7 @@
     const H026_TIER_CODE = H026_LINE_02_TIER
       ? { mid: H026_LINE_02_TIER }
       : { mid: `97${H026_ACTIVE_CONFIG}_Bet2`, small: `97${H026_ACTIVE_CONFIG}_Bet1`, big: `97${H026_ACTIVE_CONFIG}_Bet300` };
-    window.DEMOGAME_PRODUCT_LINE = "01";   // 產線編號（說明書 ID 對照表：01＝菲律賓主流遊戲、02＝美國 Reskin，02 的選項帶 data-line）；Config 選單顯示 01-A-Base／01-A／01-B／02-A-Base／02-92A…
+    window.DEMOGAME_PRODUCT_LINE = "01";   // 產線編號（說明書 ID 對照表：01＝菲律賓主流遊戲、02＝美國 Reskin，02 的選項帶 data-line）；Config 選單顯示 01-A-Base／01-A／01-B／02-A-Base／02-A-92…
     window.DEMOGAME_SHARED_BASE = true;   // A、B 自然機率相同，只列 01-A-Base
     document.write(`<script src="./config_${H026_LINE}${H026_ACTIVE_CONFIG}.js?v=20261130c"><\/script>`);   // ?v=：2026-11-30 02A 停輪權重、5.0.0.0（2026-11-27 B 版權重、4.1.0.0）
     document.write(`<script>
@@ -4544,10 +4548,11 @@
     function r3FeatureTiming() {
       const k = Math.min(1, Math.max(0.45, getPlaybackDelay(1000) / 1000));
       const dur = Math.round(520 * k), gap = Math.round(90 * k), beamDur = Math.round(1400 * k), lead = Math.round(120 * k);
-      return { dur, gap, beamDur, lead, total: Math.max(beamDur, lead + 3 * gap + Math.round(dur * 1.1)) + 60 };
+      const goldAt = Math.round(beamDur * 0.85);   // 金光快收完時整條一起變金
+      return { dur, gap, beamDur, lead, goldAt, total: goldAt + Math.round(dur * 1.1) + 60 };
     }
     // 滾動途中在 R3 播整輪變金框（2026-11-30 使用者：盤面照轉，R3 滾動中出現金光、輪帶符號變金框，演完才停輪）：
-    // 金光蓋在 R3 上方；R3 輪帶上每格沒金框的補上金框圖，套 .r3-reveal 閃一下
+    // 金光蓋在 R3 上方；播完時 R3 輪帶整條一起變金（沒金框的補上金框圖），套 .r3-reveal 閃一下
     async function playR3InStrip(columnCells, timing = r3FeatureTiming()) {
       const cells = columnCells.filter(Boolean);
       const win = boardEl.querySelector('.dg-reel-window[data-reel="2"]');
@@ -4559,8 +4564,11 @@
       beam.style.cssText = `left:${first.offsetLeft - 4}px;top:${first.offsetTop}px;width:${first.offsetWidth + 8}px;height:${last.offsetTop + last.offsetHeight - first.offsetTop}px;--r3-beam-dur:${beamDur}ms`;
       boardEl.appendChild(beam);
       const copies = Array.from(win.querySelectorAll(".cell"));
-      copies.forEach((cell, index) => {
-        cell.classList.remove("hit", "convert");
+      // 先讓整條輪帶照一般符號轉（結果格、補位格原本就有金框的也先藏起來），金光播完才整條一起變金（2026-11-30 使用者：動畫播完才整條變金）
+      copies.forEach((cell) => { cell.classList.remove("hit", "convert"); if (cell.classList.contains("gold")) cell.classList.add("r3-plain"); });
+      await sleep(timing.goldAt);
+      copies.forEach((cell) => {
+        cell.classList.remove("r3-plain");
         if (!cell.classList.contains("gold")) {
           cell.classList.add("gold");
           const wrap = cell.querySelector(".symbol-wrap");
@@ -4576,10 +4584,10 @@
           }
         }
         cell.style.setProperty("--r3-dur", `${dur}ms`);
-        cell.style.setProperty("--r3-delay", `${lead + (index % 4) * gap}ms`);
+        cell.style.setProperty("--r3-delay", "0ms");
         cell.classList.add("r3-reveal");
       });
-      await sleep(total);
+      await sleep(total - timing.goldAt);
       beam.remove();
       copies.forEach((cell) => cell.classList.remove("r3-reveal"));
     }
@@ -5052,7 +5060,7 @@
   <script>window.DEMOGAME_REPORT_URL = "./report.html";   // 設定彈窗的「報告」按鈕（共用 demogame_common.js；2026-11-30 補上）</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"expect": "消除到帶倍數的金框，倍數一路累積，Spin 結束時一次乘上總得分。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 符號可帶金框，中獎後原位轉 Wild", "金框可帶 x2～x1000 倍數，消除時收集累積，Spin 結束乘上總得分", "提供 Extra Bet 與 Buy Feature（75 倍押注）", "產線 01（菲律賓）依押注用 97A_Bet1／Bet2／Bet300；產線 02（美國 Reskin）出 92A／94A／96A 三版；5.0.0.0 起停輪權重與 01 不同：主遊戲出現 R3 整輪金框時約 70% 會中獎，免費遊戲每轉約 44% 中獎、累積到高倍數後仍會消除"]};</script>
-  <script src="../demogame_common.js?v=20261130-163342"></script>
+  <script src="../demogame_common.js?v=20261130-171205"></script>
 </body>
 
 </html>
