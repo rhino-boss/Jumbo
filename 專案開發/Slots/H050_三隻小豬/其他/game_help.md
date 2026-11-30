@@ -7,8 +7,8 @@
 
 | Field | Value |
 | --- | --- |
-| game_id | — |
-| parsheet_id | — |
+| game_id | 101032 |
+| parsheet_id | H0501 |
 | name_zh | 三隻小豬 |
 | name_en | Three Little Pigs |
 | game_type | Video Slot - 20 Lines / Cascade |
@@ -43,13 +43,13 @@
 
 | 中文欄 | 中文欄 | 中文欄 |
 | --- | --- | --- |
-| [M1] 5 - 5000 | [M2] 5 - 1500 | [M3] 5 - 800 |
-| [M1] 4 - 1250 | [M2] 4 - 400 | [M3] 4 - 200 |
-| [M1] 3 - 250 | [M2] 3 - 100 | [M3] 3 - 75 |
-| [M4] 5 - 600 | [M5] 5 - 500 | [A] 5 - 150 |
-| [M4] 4 - 150 | [M5] 4 - 100 | [A] 4 - 50 |
+| [M1] 5 - 4000 | [M2] 5 - 1000 | [M3] 5 - 750 |
+| [M1] 4 - 1000 | [M2] 4 - 300 | [M3] 4 - 225 |
+| [M1] 3 - 200 | [M2] 3 - 100 | [M3] 3 - 75 |
+| [M4] 5 - 500 | [M5] 5 - 250 | [A] 5 - 100 |
+| [M4] 4 - 150 | [M5] 4 - 75 | [A] 4 - 50 |
 | [M4] 3 - 50 | [M5] 3 - 25 | [A] 3 - 10 |
-| [K] 5 - 150 | [Q] 5 - 150 | [J] 5 - 150 |
+| [K] 5 - 100 | [Q] 5 - 100 | [J] 5 - 100 |
 | [K] 4 - 50 | [Q] 4 - 50 | [J] 4 - 50 |
 | [K] 3 - 10 | [Q] 3 - 10 | [J] 3 - 10 |
 
@@ -71,10 +71,10 @@
 | --- | --- | --- |
 | 主要標題 | 框倍數特色 | FRAME MULTIPLIER FEATURE |
 | 規則說明 | ▪ 金色符號參與得分時，該位置會加上茅草框，框依序可升級為木頭框、磚頭框，最多 {3} 階。 | ▪ WHEN A GOLDEN SYMBOL TAKES PART IN A WIN, ITS POSITION GAINS A STRAW FRAME. FRAMES CAN BE UPGRADED TO WOOD, THEN BRICK, UP TO {3} LEVELS. |
-| 規則說明 | ▪ 主遊戲中，有框的位置只要有符號被消除，框就升一階；免費遊戲中，同一位置再有金色符號參與得分才升一階。 | ▪ IN THE BASE GAME, A FRAME UPGRADES WHENEVER A SYMBOL ON ITS POSITION IS CLEARED. IN FREE GAMES, A FRAME UPGRADES ONLY WHEN ANOTHER GOLDEN SYMBOL WINS ON THE SAME POSITION. |
+| 規則說明 | ▪ 有框的位置只要有符號被消除，框就升一階。 | ▪ A FRAME UPGRADES WHENEVER A SYMBOL ON ITS POSITION IS CLEARED. |
 | 規則說明 | ▪ 框留在原位置，不隨符號消除或掉落移動。 | ▪ FRAMES STAY ON THEIR POSITIONS AND DO NOT MOVE WHEN SYMBOLS ARE CLEARED OR FALL. |
-| 規則說明 | ▪ 當本次旋轉無法再消除時，若本次旋轉有得分，每個框會出現隨機倍數：茅草框 {1}X～{2500}X、木頭框 {3}X～{2500}X、磚頭框 {15}X～{2500}X。 | ▪ WHEN NO MORE CASCADES CAN OCCUR AND THE SPIN HAS A WIN, EACH FRAME REVEALS A RANDOM MULTIPLIER: STRAW {1}X–{2500}X, WOOD {3}X–{2500}X, BRICK {15}X–{2500}X. |
-| 規則說明 | ▪ 本次旋轉的倍數乘上本次旋轉的總贏分：主遊戲為 {1} 加上最高的框倍數；免費遊戲為 {1} 加上所有框的倍數；沒有框時為 {1}X。 | ▪ THE SPIN MULTIPLIER IS APPLIED TO THE TOTAL WIN OF THIS SPIN: IN THE BASE GAME IT IS {1} PLUS THE HIGHEST FRAME MULTIPLIER; IN FREE GAMES IT IS {1} PLUS THE SUM OF ALL FRAME MULTIPLIERS; WITH NO FRAME IT IS {1}X. |
+| 規則說明 | ▪ 當本次旋轉無法再消除時，若本次旋轉有得分，每個框會出現隨機倍數：茅草框 {1}X～{2}X、木頭框 {3}X～{14}X、磚頭框 {15}X～{2500}X。 | ▪ WHEN NO MORE CASCADES CAN OCCUR AND THE SPIN HAS A WIN, EACH FRAME REVEALS A RANDOM MULTIPLIER: STRAW {1}X–{2}X, WOOD {3}X–{14}X, BRICK {15}X–{2500}X. |
+| 規則說明 | ▪ 本次旋轉的倍數為 {1} 加上所有框的倍數總和，乘上本次旋轉的總贏分；沒有框時為 {1}X。 | ▪ THE SPIN MULTIPLIER IS {1} PLUS THE SUM OF ALL FRAME MULTIPLIERS, APPLIED TO THE TOTAL WIN OF THIS SPIN; WITH NO FRAME IT IS {1}X. |
 | 規則說明 | ▪ 主遊戲中，框只作用於本次旋轉，下一次旋轉重新開始。 | ▪ IN THE BASE GAME, FRAMES APPLY ONLY TO THE CURRENT SPIN AND RESET ON THE NEXT SPIN. |
 
 ---
@@ -118,7 +118,7 @@
 | --- | --- | --- |
 | 主要標題 | 購買特色 | BUY FEATURE |
 | 規則說明 | ▪ 玩家可支付 {75}x 投注，直接購買進入一次免費遊戲。 | ▪ BUY FEATURE CAN BE PURCHASED BY USING A VALUE EQUAL TO {75}X TOTAL BET. |
-| 規則說明 | ▪ 購買後直接觸發免費遊戲規格。 | ▪ PURCHASING THE BUY FEATURE GUARANTEES ENTRY INTO FREE GAME. |
+| 規則說明 | ▪ 購買後直接觸發免費遊戲，固定獲得 {10} 場免費遊戲。 | ▪ PURCHASING THE BUY FEATURE GUARANTEES ENTRY INTO FREE GAME WITH {10} FREE SPINS. |
 
 ---
 

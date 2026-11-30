@@ -1,4 +1,4 @@
-"""H099 三隻小豬 (Three Little Pigs) simulator.
+"""H050 三隻小豬 (Three Little Pigs) simulator.
 
 盤面 5×3（頂端另有 1 列 peek，不判獎）、固定 20 線由左至右、Cascade（重力掉落補牌）。
 R2～R4 的金色符號中獎時在原位轉 Wild，該格框升一階（茅草 → 木頭 → 磚頭，最多 3 階；框跟格子、不隨符號移動）；
@@ -41,9 +41,9 @@ import pandas as pd
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
 
-# Numba：沒有安裝或設環境變數 H099_NO_NUMBA=1 時退回純 Python（只供除錯、交叉驗證）
+# Numba：沒有安裝或設環境變數 H050_NO_NUMBA=1 時退回純 Python（只供除錯、交叉驗證）
 # 不開 Numba 編譯快取（核心參數是 namedtuple，快取每次都對不上，只會在 __pycache__ 堆檔）；每個程序各自編譯約 20～40 秒
-_NO_NUMBA =os.environ.get("H099_NO_NUMBA", "").strip().lower() in {"1", "true", "yes", "on"}
+_NO_NUMBA =os.environ.get("H050_NO_NUMBA", "").strip().lower() in {"1", "true", "yes", "on"}
 try:
     if _NO_NUMBA:
         raise ImportError
@@ -60,7 +60,7 @@ except ImportError:
 
 # ===== User Settings =====
 
-MATH_ID = "H099"                       # 本作 Math ID（config 的 game_id 沿用彩罐熱舞 H026192A，報表檔名改用本作代號）
+MATH_ID = "H050"                       # 本作 Math ID（config 的 game_id 沿用彩罐熱舞 H026192A，報表檔名改用本作代號）
 GAME_NAME_FALLBACK = "三隻小豬"
 CONFIG_FILE = "config_99A.js"          # 一個產線一個系列一份 config（產線 99＝發想、系列 A）
 CONFIG_TIER = "AUTO"                   # AUTO＝依押注檔位選層級；明寫層級代號即 override
@@ -1621,7 +1621,7 @@ def format_rtp_tag(rtp_ratio: float) -> str:
 
 
 def report_filename(result: dict[str, Any], timestamp: datetime | None = None) -> str:
-    """Card Off：H0991_<基礎版本 2 碼>_…；Card On：H0991<RTP><Variant>_<四段版本>_…_card。
+    """Card Off：H0501_<基礎版本 2 碼>_…；Card On：H0501<RTP><Variant>_<四段版本>_…_card。
     config 的 game_id 沿用彩罐熱舞（H026192A），檔名改用本作 MATH_ID；base 沒有 excel_version 時取層級版本第 1 碼。"""
     stamp = (timestamp or datetime.now()).strftime("%y%m%d%H%M")
     rounds_tag = format_rounds_tag(result["stats_rounds"])

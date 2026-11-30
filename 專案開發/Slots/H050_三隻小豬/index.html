@@ -2096,6 +2096,12 @@
             <li>賠率比例統一與金色符號加倍：① 賠率 3 連不變，4、5 連改固定比例 M2～M5 1：3：10（M2 1／3／10x、M3 0.75／2.25／7.5x、M4 0.5／1.5／5x、M5 0.25／0.75／2.5x）、A～J 1：5：10（0.1／0.5／1x），M1 維持 1：5：20；② 金色符號：停輪權重 × exp(β×窗內金色數＋γ×窗內 C1 數)（各軸 10～100，C1 期望不變），FG 補牌金色 ×2，BG 補牌維持 65%；每轉金色 BG 2.6 → 3.4 顆（權重上限只能到約 ×1.3）、FG 2.2 → 4.3 顆；③ 卡片照幸運鑽石 92A 形狀＋木頭傾斜（α 2）＋BG Hit 25% 重解（自然報表 BG 4×10⁶ 轉、FG 2×10⁵ 場）。結果（自然）：BG 木頭以上 1/31、磚頭 1/155，FG 平均 374x。精算：一般押注 92.0000%（BG 72%、FG 20%）、FG 1/225.7、BF 92.5000%。Card-On（一般押注 24 萬局）：90.39%（±3.56%；BG 72.22%、FG 18.18%）、BG Hit 24.7%、FG 每轉 Hit 34.5%；BG 框（30 萬局）：茅草以上 1/5.7、木頭以上 1/160、磚頭 1/6,383；FG 結束有 1 塊磚 10.5%。（11/27）</li>
             <li>退回第 25 條的版本（BG Hit 25%，FG 每轉 Hit 約 44%）：第 26 條的賠率比例統一與金色符號加倍都取消，賠率、輪帶權重、補牌、卡片權重全部回到第 25 條；Demo 唯一碼沿用 EA74P3。（11/27）</li>
             <li>BG 框規則改版：BG 有框的格子只要有符號被消除（含 Wild）就升一階，BG 的 Mult 改成 1＋最高的框倍數（FG 維持金色中獎才升級、Mult＝1＋所有框）；卡片照幸運鑽石 92A 形狀 × exp(α×木頭以上占比＋β×磚頭占比) 再倍數傾斜，精算 BG 木頭以上 1/30、磚頭 1/100，BG Hit 25%、一般押注 92.0000%（BG 72%、FG 20%）、BF 92.5000%（自然報表 BG 4×10⁶ 轉、FG 2×10⁵ 場）。自然：BG 木頭以上 1/8.2、磚頭 1/34、FG 平均 177x。Card-On（本機，一般押注 20 萬局）：89.04%（±2.73%；BG 71.50%、FG 17.54%，FG 重尾抽樣偏低）、BG Hit 24.8%、FG 每轉 Hit 44.8%、BG 2 連消以上 4.8%；BG 框（30 萬局）：茅草以上 1/10.4、木頭以上 1/29.4、磚頭 1/97.8、2 塊磚以上 1/370。（11/27）</li>
+            <li>FG 框規則與 BG 相同、金色 −30%、卡片連消對標 PG：① FG 也改成有框的格子有符號被消除就升一階、Mult＝1＋最高框倍數；② BG（表 0～2）、FG（表 3～5）停輪窗內金色期望 ×0.7（FG 表 3、4 部分軸已在權重下限），補牌金色 ×0.7（BG 65% → 45.5%）；③ BG 卡片照幸運鑽石 92A 形狀 × exp(α×木頭以上＋β×磚頭＋γ×2 連消以上占比) 再倍數傾斜，精算 BG 2 連消以上 15.00%（PG 15.2%）、木頭以上 1/10、磚頭 1/250，BG Hit 25%、一般押注 92.0000%（BG 72%、FG 20%）、BF 92.5000%（自然報表 BG 4×10⁶ 轉、FG 2×10⁵ 場）。Card-On（本機一般押注 20 萬局）：88.92%（±2.27%；BG 71.31%、FG 17.61%）、BG Hit 24.7%、BG 連消 0/1/2/3/4/5+＝75.4/9.7/12.9/1.7/0.3/0.1%、FG 每轉 Hit 41.4%、FG 結束有磚頭 74.3%；BG 框（30 萬局）：茅草以上 1/5.6、木頭以上 1/9.9、磚頭 1/230。（11/27）</li>
+            <li>茅草框倍數改 1～2x：拿掉 3x 以上，1x 權重不動、其餘併入 2x（897069／102931，平均 1.19x → 1.10x）；木頭 3～2500x、磚頭 15～2500x 不變；卡片權重不動。Card-On（本機一般押注 20 萬局）：92.34%（±3.97%；BG 72.46%、FG 19.87%）、BG Hit 24.9%、FG 1/219、FG 每轉 Hit 41.4%、retry 超限 0。（11/30）</li>
+            <li>木頭框倍數改 3～14x（3／4／5／6／8／10／12／14，14x 用原 15x 權重，其餘 15x 以上權重併入 3x，平均 5.22x → 3.61x）；Buy Feature 進場盤固定剛好 3 顆 Scatter、固定 10 局（config bf_entry_scatter_exact＝3）；卡片權重不動。尚未驗證（使用者指示暫停模擬）。（11/30）</li>
+            <li>Mult 改回 1＋所有框倍數相加（BG、FG 相同；框上有消除就升級不變）；卡片權重未重解。尚未驗證（使用者指示暫停模擬）。（11/30）</li>
+            <li>賠率改版：M1 2／10／40x（原 2.5／12.5／50x）、M2 1／3／10x、M3 0.75／2.25／7.5x、M4 0.5／1.5／5x、M5 0.25／0.75／2.5x、A～J 0.1／0.5／1x（M2～M5 的 3：4：5 連＝1：3：10；金色符號同原符號）；卡片權重未重解。尚未驗證（使用者指示暫停模擬）。（11/30）</li>
+            <li>試調卡片（配合第 31～33 條：木頭 3～14x、BF 固定 10 局、Mult 改回所有框相加、新賠率）：小樣本自然報表（BG 6×10⁵ 轉、FG 1.6×10⁴ 場）；照幸運鑽石 92A 形狀只做倍數傾斜（不加框、連消權重）。自然：BG 528%、Hit 27.7%、木頭以上 1/10.7、磚頭 1/49、FG 1/228、FG 平均 423x、BF 平均 427x。精算：一般押注 92%（BG 72%、FG 20%、FG 平均 45.6x）、BF 92.5%、BG Hit 25%、BG 2 連消以上 11.8%、木頭以上 1/11.4、磚頭 1/482。未驗證（試調不跑 Card-On）。（11/30）</li>
           </ol>
         </article>
       </div>
@@ -2159,8 +2165,8 @@
 
 | Field | Value |
 | --- | --- |
-| game_id | — |
-| parsheet_id | — |
+| game_id | 101032 |
+| parsheet_id | H0501 |
 | name_zh | 三隻小豬 |
 | name_en | Three Little Pigs |
 | game_type | Video Slot - 20 Lines / Cascade |
@@ -2195,13 +2201,13 @@
 
 | 中文欄 | 中文欄 | 中文欄 |
 | --- | --- | --- |
-| [M1] 5 - 5000 | [M2] 5 - 1500 | [M3] 5 - 800 |
-| [M1] 4 - 1250 | [M2] 4 - 400 | [M3] 4 - 200 |
-| [M1] 3 - 250 | [M2] 3 - 100 | [M3] 3 - 75 |
-| [M4] 5 - 600 | [M5] 5 - 500 | [A] 5 - 150 |
-| [M4] 4 - 150 | [M5] 4 - 100 | [A] 4 - 50 |
+| [M1] 5 - 4000 | [M2] 5 - 1000 | [M3] 5 - 750 |
+| [M1] 4 - 1000 | [M2] 4 - 300 | [M3] 4 - 225 |
+| [M1] 3 - 200 | [M2] 3 - 100 | [M3] 3 - 75 |
+| [M4] 5 - 500 | [M5] 5 - 250 | [A] 5 - 100 |
+| [M4] 4 - 150 | [M5] 4 - 75 | [A] 4 - 50 |
 | [M4] 3 - 50 | [M5] 3 - 25 | [A] 3 - 10 |
-| [K] 5 - 150 | [Q] 5 - 150 | [J] 5 - 150 |
+| [K] 5 - 100 | [Q] 5 - 100 | [J] 5 - 100 |
 | [K] 4 - 50 | [Q] 4 - 50 | [J] 4 - 50 |
 | [K] 3 - 10 | [Q] 3 - 10 | [J] 3 - 10 |
 
@@ -2223,10 +2229,10 @@
 | --- | --- | --- |
 | 主要標題 | 框倍數特色 | FRAME MULTIPLIER FEATURE |
 | 規則說明 | ▪ 金色符號參與得分時，該位置會加上茅草框，框依序可升級為木頭框、磚頭框，最多 {3} 階。 | ▪ WHEN A GOLDEN SYMBOL TAKES PART IN A WIN, ITS POSITION GAINS A STRAW FRAME. FRAMES CAN BE UPGRADED TO WOOD, THEN BRICK, UP TO {3} LEVELS. |
-| 規則說明 | ▪ 主遊戲中，有框的位置只要有符號被消除，框就升一階；免費遊戲中，同一位置再有金色符號參與得分才升一階。 | ▪ IN THE BASE GAME, A FRAME UPGRADES WHENEVER A SYMBOL ON ITS POSITION IS CLEARED. IN FREE GAMES, A FRAME UPGRADES ONLY WHEN ANOTHER GOLDEN SYMBOL WINS ON THE SAME POSITION. |
+| 規則說明 | ▪ 有框的位置只要有符號被消除，框就升一階。 | ▪ A FRAME UPGRADES WHENEVER A SYMBOL ON ITS POSITION IS CLEARED. |
 | 規則說明 | ▪ 框留在原位置，不隨符號消除或掉落移動。 | ▪ FRAMES STAY ON THEIR POSITIONS AND DO NOT MOVE WHEN SYMBOLS ARE CLEARED OR FALL. |
-| 規則說明 | ▪ 當本次旋轉無法再消除時，若本次旋轉有得分，每個框會出現隨機倍數：茅草框 {1}X～{2500}X、木頭框 {3}X～{2500}X、磚頭框 {15}X～{2500}X。 | ▪ WHEN NO MORE CASCADES CAN OCCUR AND THE SPIN HAS A WIN, EACH FRAME REVEALS A RANDOM MULTIPLIER: STRAW {1}X–{2500}X, WOOD {3}X–{2500}X, BRICK {15}X–{2500}X. |
-| 規則說明 | ▪ 本次旋轉的倍數乘上本次旋轉的總贏分：主遊戲為 {1} 加上最高的框倍數；免費遊戲為 {1} 加上所有框的倍數；沒有框時為 {1}X。 | ▪ THE SPIN MULTIPLIER IS APPLIED TO THE TOTAL WIN OF THIS SPIN: IN THE BASE GAME IT IS {1} PLUS THE HIGHEST FRAME MULTIPLIER; IN FREE GAMES IT IS {1} PLUS THE SUM OF ALL FRAME MULTIPLIERS; WITH NO FRAME IT IS {1}X. |
+| 規則說明 | ▪ 當本次旋轉無法再消除時，若本次旋轉有得分，每個框會出現隨機倍數：茅草框 {1}X～{2}X、木頭框 {3}X～{14}X、磚頭框 {15}X～{2500}X。 | ▪ WHEN NO MORE CASCADES CAN OCCUR AND THE SPIN HAS A WIN, EACH FRAME REVEALS A RANDOM MULTIPLIER: STRAW {1}X–{2}X, WOOD {3}X–{14}X, BRICK {15}X–{2500}X. |
+| 規則說明 | ▪ 本次旋轉的倍數為 {1} 加上所有框的倍數總和，乘上本次旋轉的總贏分；沒有框時為 {1}X。 | ▪ THE SPIN MULTIPLIER IS {1} PLUS THE SUM OF ALL FRAME MULTIPLIERS, APPLIED TO THE TOTAL WIN OF THIS SPIN; WITH NO FRAME IT IS {1}X. |
 | 規則說明 | ▪ 主遊戲中，框只作用於本次旋轉，下一次旋轉重新開始。 | ▪ IN THE BASE GAME, FRAMES APPLY ONLY TO THE CURRENT SPIN AND RESET ON THE NEXT SPIN. |
 
 ---
@@ -2270,7 +2276,7 @@
 | --- | --- | --- |
 | 主要標題 | 購買特色 | BUY FEATURE |
 | 規則說明 | ▪ 玩家可支付 {75}x 投注，直接購買進入一次免費遊戲。 | ▪ BUY FEATURE CAN BE PURCHASED BY USING A VALUE EQUAL TO {75}X TOTAL BET. |
-| 規則說明 | ▪ 購買後直接觸發免費遊戲規格。 | ▪ PURCHASING THE BUY FEATURE GUARANTEES ENTRY INTO FREE GAME. |
+| 規則說明 | ▪ 購買後直接觸發免費遊戲，固定獲得 {10} 場免費遊戲。 | ▪ PURCHASING THE BUY FEATURE GUARANTEES ENTRY INTO FREE GAME WITH {10} FREE SPINS. |
 
 ---
 
@@ -4161,7 +4167,9 @@
         while (true) {
           let triggerSpin = runSpin(Box.scene_bf, 0, getBetMulti(), bfCardSystemInfo, null, null, null, null, false, FEATURE_TRIGGER_SCATTER_MIN);
           let triggerRetryCount = 0;
-          while (!triggerSpin || triggerSpin.scatter_count < FEATURE_TRIGGER_SCATTER_MIN) {
+          // 三隻小豬：config bf_entry_scatter_exact＝BF 進場盤 Scatter 固定顆數（3 → 固定 10 局，2026-11-30）
+          const bfScatterExact = Number(Box.bf_entry_scatter_exact) || 0;
+          while (!triggerSpin || triggerSpin.scatter_count < FEATURE_TRIGGER_SCATTER_MIN || (bfScatterExact > 0 && triggerSpin.scatter_count !== bfScatterExact)) {
             triggerRetryCount += 1;
             if (triggerRetryCount > 5000) {
               throw new Error("Buy Feature 重抽超過上限，請檢查 BF 觸發條件");
@@ -5219,9 +5227,9 @@
       appendLiveLog(`Config ${H026_ACTIVE_CONFIG.replace(/^config_|\.js$/g, "")} loaded（層級 ${H026_ACTIVE_TIER}） | Version ${Box.excel_version || "--"} | Card System ${CARD_SYSTEM_ENABLED ? "On" : "Off"}`, "result");
     });
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-11-27 17:34"; window.DEMOGAME_TUNING_CODE = "2GU2V8";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-11-30 11:18"; window.DEMOGAME_TUNING_CODE = "OENSZN";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
-  <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "彩罐熱舞", "expect": "金色符號在同一格反覆中獎，框從茅草一路蓋成木頭、磚頭屋，框越堅固倍數越大。", "changes": ["金框改成金色符號：不帶倍數，中獎一樣在原位轉 Wild", "金色符號中獎的格子加茅草框，同一格再有金色符號中獎就升級：茅草 → 木頭 → 磚頭", "連消結束框開出倍數（茅草 1～2500x、木頭 3～2500x、磚頭 15～2500x，高倍數只是有機率）；BG 的 Mult＝1＋最高框倍數，FG 的 Mult＝1＋所有框倍數", "BG 有框的格子只要有符號被消除就升級；FG 要同一格金色符號再中獎才升級", "BG 每局重置框；FG 框整場保留、可繼續升級", "FG 局數改 3／4／5 Scatter → 10／15／20 局；FG 中再出 3 顆以上 Scatter 固定 +5 局", "輪帶改用 PG Piñata Wins（含 BF 進場盤），沒有第 3 輪整輪金色；BG 金框比例調高（停輪平均約 2.5 顆）", "BG 補牌金色比例 R2～R4 提高到 65%，磚頭約每 300 轉出現一次", "賠率下修：M2～M4 的 4、5 連（M2 4x／15x、M3 2x／8x、M4 1.5x／6x），A～J 的 5 連 2.5x → 1.5x"]};</script>
+  <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "彩罐熱舞", "expect": "金色符號在同一格反覆中獎，框從茅草一路蓋成木頭、磚頭屋，框越堅固倍數越大。", "changes": ["金框改成金色符號：不帶倍數，中獎一樣在原位轉 Wild，並在該格加茅草框", "有框的格子只要有符號被消除就升級（茅草 → 木頭 → 磚頭）；BG 每局重置框，FG 框整場保留", "連消結束框開出倍數（茅草 1～2x、木頭 3～14x、磚頭 15～2500x），Mult＝1＋所有框倍數相加，乘該局得分", "FG 局數改 3／4／5 Scatter → 10／15／20 局；FG 中再出 3 顆以上 Scatter 固定 +5 局", "輪帶改用 PG Piñata Wins（含 BF 進場盤），沒有第 3 輪整輪金色；Buy Feature 進場固定 3 顆 Scatter、10 局", "BG 補牌金色比例 R2～R4 為 45.5%", "賠率：M1 2／10／40x、M2 1／3／10x、M3 0.75／2.25／7.5x、M4 0.5／1.5／5x、M5 0.25／0.75／2.5x、A～J 0.1／0.5／1x"]};</script>
   <script src="../demogame_common.js?v=20261127-175938"></script>
 </body>
 
