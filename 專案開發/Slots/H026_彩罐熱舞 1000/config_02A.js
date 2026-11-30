@@ -35269,7 +35269,7 @@ window.H026_CONFIG_02A = {
       "source": "Source/02/H026192A.xlsx",
       "game_id": "H026192A",
       "excel_version": "5.0.0.0",
-      "generated_at": "2026-11-30T14:46:30",
+      "generated_at": "2026-11-30T15:41:14",
       "card_system": {
         "enabled": true,
         "retry_limit": 5000,
@@ -35280,91 +35280,91 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": -1.0,
                 "max": 0.0,
-                "weight": 712029383
+                "weight": 711855563
               },
               {
                 "type": "range",
                 "min": 0.0,
                 "max": 1.0,
-                "weight": 159497132
+                "weight": 159458196
               },
               {
                 "type": "range",
                 "min": 1.0,
                 "max": 2.0,
-                "weight": 45104420
+                "weight": 45093410
               },
               {
                 "type": "range",
                 "min": 2.0,
                 "max": 3.0,
-                "weight": 21385436
+                "weight": 21380216
               },
               {
                 "type": "range",
                 "min": 3.0,
                 "max": 4.0,
-                "weight": 11515364
+                "weight": 11512553
               },
               {
                 "type": "range",
                 "min": 4.0,
                 "max": 5.0,
-                "weight": 9070768
+                "weight": 9068554
               },
               {
                 "type": "range",
                 "min": 5.0,
                 "max": 6.0,
-                "weight": 7911946
+                "weight": 7961876
               },
               {
                 "type": "range",
                 "min": 6.0,
                 "max": 7.0,
-                "weight": 4828116
+                "weight": 4858584
               },
               {
                 "type": "range",
                 "min": 7.0,
                 "max": 8.0,
-                "weight": 4076918
+                "weight": 4102647
               },
               {
                 "type": "range",
                 "min": 8.0,
                 "max": 9.0,
-                "weight": 3697551
+                "weight": 3720885
               },
               {
                 "type": "range",
                 "min": 9.0,
                 "max": 10.0,
-                "weight": 3289085
+                "weight": 3309841
               },
               {
                 "type": "range",
                 "min": 10.0,
                 "max": 15.0,
-                "weight": 4336746
+                "weight": 4364114
               },
               {
                 "type": "range",
                 "min": 15.0,
                 "max": 20.0,
-                "weight": 5766486
+                "weight": 5802876
               },
               {
                 "type": "range",
                 "min": 20.0,
                 "max": 25.0,
-                "weight": 2381856
+                "weight": 2396888
               },
               {
                 "type": "range",
                 "min": 25.0,
                 "max": 30.0,
-                "weight": 953942
+                "weight": 959962
               },
               {
                 "type": "range",
@@ -35760,55 +35760,55 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 30.0,
                 "max": 35.0,
-                "weight": 194199204
+                "weight": 194128705
               },
               {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 191260754
+                "weight": 191191323
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 193562075
+                "weight": 193491808
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 195627762
+                "weight": 195556745
               },
               {
                 "type": "range",
                 "min": 50.0,
                 "max": 60.0,
-                "weight": 24305814
+                "weight": 24336145
               },
               {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 72838201
+                "weight": 72929095
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 65411954
+                "weight": 65493581
               },
               {
                 "type": "range",
                 "min": 80.0,
                 "max": 90.0,
-                "weight": 33450005
+                "weight": 33491747
               },
               {
                 "type": "range",
                 "min": 90.0,
                 "max": 100.0,
-                "weight": 29344228
+                "weight": 29380846
               },
               {
                 "type": "range",
@@ -36062,109 +36062,109 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": -1.0,
                 "max": 0.0,
-                "weight": 712513756
+                "weight": 712358339
               },
               {
                 "type": "range",
                 "min": 0.0,
                 "max": 1.0,
-                "weight": 157960215
+                "weight": 157925760
               },
               {
                 "type": "range",
                 "min": 1.0,
                 "max": 2.0,
-                "weight": 44328802
+                "weight": 44319133
               },
               {
                 "type": "range",
                 "min": 2.0,
                 "max": 3.0,
-                "weight": 21020122
+                "weight": 21015537
               },
               {
                 "type": "range",
                 "min": 3.0,
                 "max": 4.0,
-                "weight": 8553301
+                "weight": 8551436
               },
               {
                 "type": "range",
                 "min": 4.0,
                 "max": 5.0,
-                "weight": 6709795
+                "weight": 6708331
               },
               {
                 "type": "range",
                 "min": 5.0,
                 "max": 6.0,
-                "weight": 5619479
+                "weight": 5661505
               },
               {
                 "type": "range",
                 "min": 6.0,
                 "max": 7.0,
-                "weight": 3431600
+                "weight": 3457264
               },
               {
                 "type": "range",
                 "min": 7.0,
                 "max": 8.0,
-                "weight": 2903161
+                "weight": 2924872
               },
               {
                 "type": "range",
                 "min": 8.0,
                 "max": 9.0,
-                "weight": 2627865
+                "weight": 2647518
               },
               {
                 "type": "range",
                 "min": 9.0,
                 "max": 10.0,
-                "weight": 2338406
+                "weight": 2355894
               },
               {
                 "type": "range",
                 "min": 10.0,
                 "max": 15.0,
-                "weight": 3126141
+                "weight": 3149521
               },
               {
                 "type": "range",
                 "min": 15.0,
                 "max": 20.0,
-                "weight": 4064396
+                "weight": 4094792
               },
               {
                 "type": "range",
                 "min": 20.0,
                 "max": 25.0,
-                "weight": 1711090
+                "weight": 1723887
               },
               {
                 "type": "range",
                 "min": 25.0,
                 "max": 30.0,
-                "weight": 698228
+                "weight": 703450
               },
               {
                 "type": "range",
                 "min": 30.0,
                 "max": 35.0,
-                "weight": 581396
+                "weight": 585744
               },
               {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 1003777
+                "weight": 1011284
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 234437
+                "weight": 236191
               },
               {
                 "type": "range",
@@ -36554,43 +36554,43 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 328349104
+                "weight": 328135878
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 331853233
+                "weight": 331637732
               },
               {
                 "type": "range",
                 "min": 50.0,
                 "max": 60.0,
-                "weight": 36649884
+                "weight": 36696125
               },
               {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 109830166
+                "weight": 109968740
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 98632389
+                "weight": 98756835
               },
               {
                 "type": "range",
                 "min": 80.0,
                 "max": 90.0,
-                "weight": 50438089
+                "weight": 50501727
               },
               {
                 "type": "range",
                 "min": 90.0,
                 "max": 100.0,
-                "weight": 44247131
+                "weight": 44302958
               },
               {
                 "type": "range",
@@ -36910,229 +36910,229 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 10.0,
                 "max": 15.0,
-                "weight": 11284969
+                "weight": 11273953
               },
               {
                 "type": "range",
                 "min": 15.0,
                 "max": 20.0,
-                "weight": 39804536
+                "weight": 39765681
               },
               {
                 "type": "range",
                 "min": 20.0,
                 "max": 25.0,
-                "weight": 105953326
+                "weight": 105849898
               },
               {
                 "type": "range",
                 "min": 25.0,
                 "max": 30.0,
-                "weight": 107072300
+                "weight": 106967780
               },
               {
                 "type": "range",
                 "min": 30.0,
                 "max": 35.0,
-                "weight": 77691767
+                "weight": 77615927
               },
               {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 76882203
+                "weight": 76807153
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 77768932
+                "weight": 77693017
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 78759653
+                "weight": 78682771
               },
               {
                 "type": "range",
                 "min": 50.0,
                 "max": 60.0,
-                "weight": 54658111
+                "weight": 54730361
               },
               {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 78512333
+                "weight": 78616116
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 70819741
+                "weight": 70913355
               },
               {
                 "type": "range",
                 "min": 80.0,
                 "max": 90.0,
-                "weight": 32356069
+                "weight": 32398840
               },
               {
                 "type": "range",
                 "min": 90.0,
                 "max": 100.0,
-                "weight": 33340966
+                "weight": 33385038
               },
               {
                 "type": "range",
                 "min": 100.0,
                 "max": 120.0,
-                "weight": 68643286
+                "weight": 68734024
               },
               {
                 "type": "range",
                 "min": 120.0,
                 "max": 140.0,
-                "weight": 41747222
+                "weight": 41802406
               },
               {
                 "type": "range",
                 "min": 140.0,
                 "max": 160.0,
-                "weight": 16641926
+                "weight": 16663924
               },
               {
                 "type": "range",
                 "min": 160.0,
                 "max": 180.0,
-                "weight": 3272090
+                "weight": 3276415
               },
               {
                 "type": "range",
                 "min": 180.0,
                 "max": 200.0,
-                "weight": 2784402
+                "weight": 2788082
               },
               {
                 "type": "range",
                 "min": 200.0,
                 "max": 250.0,
-                "weight": 9309117
+                "weight": 9321423
               },
               {
                 "type": "range",
                 "min": 250.0,
                 "max": 300.0,
-                "weight": 1654829
+                "weight": 1657017
               },
               {
                 "type": "range",
                 "min": 300.0,
                 "max": 350.0,
-                "weight": 1446578
+                "weight": 1448490
               },
               {
                 "type": "range",
                 "min": 350.0,
                 "max": 400.0,
-                "weight": 1252886
+                "weight": 1254542
               },
               {
                 "type": "range",
                 "min": 400.0,
                 "max": 450.0,
-                "weight": 1079112
+                "weight": 1080538
               },
               {
                 "type": "range",
                 "min": 450.0,
                 "max": 500.0,
-                "weight": 927421
+                "weight": 928647
               },
               {
                 "type": "range",
                 "min": 500.0,
                 "max": 550.0,
-                "weight": 796230
+                "weight": 797283
               },
               {
                 "type": "range",
                 "min": 550.0,
                 "max": 600.0,
-                "weight": 684030
+                "weight": 684934
               },
               {
                 "type": "range",
                 "min": 600.0,
                 "max": 650.0,
-                "weight": 588143
+                "weight": 588921
               },
               {
                 "type": "range",
                 "min": 650.0,
                 "max": 700.0,
-                "weight": 506042
+                "weight": 506711
               },
               {
                 "type": "range",
                 "min": 700.0,
                 "max": 750.0,
-                "weight": 436435
+                "weight": 437012
               },
               {
                 "type": "range",
                 "min": 750.0,
                 "max": 800.0,
-                "weight": 377121
+                "weight": 377619
               },
               {
                 "type": "range",
                 "min": 800.0,
                 "max": 850.0,
-                "weight": 326584
+                "weight": 327016
               },
               {
                 "type": "range",
                 "min": 850.0,
                 "max": 900.0,
-                "weight": 283314
+                "weight": 283688
               },
               {
                 "type": "range",
                 "min": 900.0,
                 "max": 950.0,
-                "weight": 246384
+                "weight": 246709
               },
               {
                 "type": "range",
                 "min": 950.0,
                 "max": 1000.0,
-                "weight": 214789
+                "weight": 215073
               },
               {
                 "type": "range",
                 "min": 1000.0,
                 "max": 2000.0,
-                "weight": 1494932
+                "weight": 1496908
               },
               {
                 "type": "range",
                 "min": 2000.0,
                 "max": 3000.0,
-                "weight": 211295
+                "weight": 211575
               },
               {
                 "type": "range",
                 "min": 3000.0,
                 "max": 4000.0,
-                "weight": 61236
+                "weight": 61316
               },
               {
                 "type": "range",
                 "min": 4000.0,
                 "max": 5000.0,
-                "weight": 29899
+                "weight": 29938
               },
               {
                 "type": "range",
@@ -37168,7 +37168,7 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 10000.0,
                 "max": 20000.0,
-                "weight": 79771
+                "weight": 79877
               },
               {
                 "type": "range",
@@ -37238,133 +37238,133 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": -1.0,
                 "max": 0.0,
-                "weight": 717064058
+                "weight": 716912695
               },
               {
                 "type": "range",
                 "min": 0.0,
                 "max": 1.0,
-                "weight": 160624918
+                "weight": 160591012
               },
               {
                 "type": "range",
                 "min": 1.0,
                 "max": 2.0,
-                "weight": 45423348
+                "weight": 45413760
               },
               {
                 "type": "range",
                 "min": 2.0,
                 "max": 3.0,
-                "weight": 21536650
+                "weight": 21532104
               },
               {
                 "type": "range",
                 "min": 3.0,
                 "max": 4.0,
-                "weight": 11596788
+                "weight": 11594340
               },
               {
                 "type": "range",
                 "min": 4.0,
                 "max": 5.0,
-                "weight": 9134906
+                "weight": 9132978
               },
               {
                 "type": "range",
                 "min": 5.0,
                 "max": 6.0,
-                "weight": 7190264
+                "weight": 7238615
               },
               {
                 "type": "range",
                 "min": 6.0,
                 "max": 7.0,
-                "weight": 3320505
+                "weight": 3342834
               },
               {
                 "type": "range",
                 "min": 7.0,
                 "max": 8.0,
-                "weight": 2829517
+                "weight": 2848544
               },
               {
                 "type": "range",
                 "min": 8.0,
                 "max": 9.0,
-                "weight": 2562449
+                "weight": 2579681
               },
               {
                 "type": "range",
                 "min": 9.0,
                 "max": 10.0,
-                "weight": 2284096
+                "weight": 2299456
               },
               {
                 "type": "range",
                 "min": 10.0,
                 "max": 15.0,
-                "weight": 3122514
+                "weight": 3143512
               },
               {
                 "type": "range",
                 "min": 15.0,
                 "max": 20.0,
-                "weight": 4943360
+                "weight": 4976602
               },
               {
                 "type": "range",
                 "min": 20.0,
                 "max": 25.0,
-                "weight": 1632517
+                "weight": 1643495
               },
               {
                 "type": "range",
                 "min": 25.0,
                 "max": 30.0,
-                "weight": 484318
+                "weight": 487574
               },
               {
                 "type": "range",
                 "min": 30.0,
                 "max": 35.0,
-                "weight": 399246
+                "weight": 401930
               },
               {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 516972
+                "weight": 520448
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 206616
+                "weight": 208006
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 218294
+                "weight": 219762
               },
               {
                 "type": "range",
                 "min": 50.0,
                 "max": 60.0,
-                "weight": 362451
+                "weight": 364888
               },
               {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 145449
+                "weight": 146427
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 128332
+                "weight": 129195
               },
               {
                 "type": "range",
@@ -37382,7 +37382,7 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 100.0,
                 "max": 120.0,
-                "weight": 88201
+                "weight": 88794
               },
               {
                 "type": "range",
@@ -37694,229 +37694,229 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 10.0,
                 "max": 15.0,
-                "weight": 15759247
+                "weight": 15753432
               },
               {
                 "type": "range",
                 "min": 15.0,
                 "max": 20.0,
-                "weight": 55391752
+                "weight": 55371313
               },
               {
                 "type": "range",
                 "min": 20.0,
                 "max": 25.0,
-                "weight": 146886335
+                "weight": 146832137
               },
               {
                 "type": "range",
                 "min": 25.0,
                 "max": 30.0,
-                "weight": 147359051
+                "weight": 147304678
               },
               {
                 "type": "range",
                 "min": 30.0,
                 "max": 35.0,
-                "weight": 106628962
+                "weight": 106589618
               },
               {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 105015548
+                "weight": 104976799
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 106279134
+                "weight": 106239919
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 107413341
+                "weight": 107373708
               },
               {
                 "type": "range",
                 "min": 50.0,
                 "max": 60.0,
-                "weight": 27944635
+                "weight": 27983596
               },
               {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 39945315
+                "weight": 40001008
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 35872675
+                "weight": 35922690
               },
               {
                 "type": "range",
                 "min": 80.0,
                 "max": 90.0,
-                "weight": 16371594
+                "weight": 16394420
               },
               {
                 "type": "range",
                 "min": 90.0,
                 "max": 100.0,
-                "weight": 16789479
+                "weight": 16812887
               },
               {
                 "type": "range",
                 "min": 100.0,
                 "max": 120.0,
-                "weight": 34310207
+                "weight": 34358043
               },
               {
                 "type": "range",
                 "min": 120.0,
                 "max": 140.0,
-                "weight": 20900814
+                "weight": 20929955
               },
               {
                 "type": "range",
                 "min": 140.0,
                 "max": 160.0,
-                "weight": 8256196
+                "weight": 8267707
               },
               {
                 "type": "range",
                 "min": 160.0,
                 "max": 180.0,
-                "weight": 1519907
+                "weight": 1522026
               },
               {
                 "type": "range",
                 "min": 180.0,
                 "max": 200.0,
-                "weight": 1268915
+                "weight": 1270684
               },
               {
                 "type": "range",
                 "min": 200.0,
                 "max": 250.0,
-                "weight": 4546224
+                "weight": 4552562
               },
               {
                 "type": "range",
                 "min": 250.0,
                 "max": 300.0,
-                "weight": 720786
+                "weight": 721790
               },
               {
                 "type": "range",
                 "min": 300.0,
                 "max": 350.0,
-                "weight": 555756
+                "weight": 556531
               },
               {
                 "type": "range",
                 "min": 350.0,
                 "max": 400.0,
-                "weight": 49734
+                "weight": 49803
               },
               {
                 "type": "range",
                 "min": 400.0,
                 "max": 450.0,
-                "weight": 28406
+                "weight": 28445
               },
               {
                 "type": "range",
                 "min": 450.0,
                 "max": 500.0,
-                "weight": 24278
+                "weight": 24312
               },
               {
                 "type": "range",
                 "min": 500.0,
                 "max": 550.0,
-                "weight": 20731
+                "weight": 20760
               },
               {
                 "type": "range",
                 "min": 550.0,
                 "max": 600.0,
-                "weight": 17729
+                "weight": 17753
               },
               {
                 "type": "range",
                 "min": 600.0,
                 "max": 650.0,
-                "weight": 15119
+                "weight": 15140
               },
               {
                 "type": "range",
                 "min": 650.0,
                 "max": 700.0,
-                "weight": 12959
+                "weight": 12977
               },
               {
                 "type": "range",
                 "min": 700.0,
                 "max": 750.0,
-                "weight": 11142
+                "weight": 11158
               },
               {
                 "type": "range",
                 "min": 750.0,
                 "max": 800.0,
-                "weight": 9603
+                "weight": 9616
               },
               {
                 "type": "range",
                 "min": 800.0,
                 "max": 850.0,
-                "weight": 8247
+                "weight": 8259
               },
               {
                 "type": "range",
                 "min": 850.0,
                 "max": 900.0,
-                "weight": 7160
+                "weight": 7170
               },
               {
                 "type": "range",
                 "min": 900.0,
                 "max": 950.0,
-                "weight": 6185
+                "weight": 6194
               },
               {
                 "type": "range",
                 "min": 950.0,
                 "max": 1000.0,
-                "weight": 5374
+                "weight": 5381
               },
               {
                 "type": "range",
                 "min": 1000.0,
                 "max": 2000.0,
-                "weight": 36860
+                "weight": 36912
               },
               {
                 "type": "range",
                 "min": 2000.0,
                 "max": 3000.0,
-                "weight": 5171
+                "weight": 5178
               },
               {
                 "type": "range",
                 "min": 3000.0,
                 "max": 4000.0,
-                "weight": 1521
+                "weight": 1523
               },
               {
                 "type": "range",
                 "min": 4000.0,
                 "max": 5000.0,
-                "weight": 760
+                "weight": 761
               },
               {
                 "type": "range",
@@ -37952,7 +37952,7 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 10000.0,
                 "max": 20000.0,
-                "weight": 3132
+                "weight": 3136
               },
               {
                 "type": "range",
@@ -38020,133 +38020,133 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": -1.0,
                 "max": 0.0,
-                "weight": 713993007
+                "weight": 713856242
               },
               {
                 "type": "range",
                 "min": 0.0,
                 "max": 1.0,
-                "weight": 158288156
+                "weight": 158257836
               },
               {
                 "type": "range",
                 "min": 1.0,
                 "max": 2.0,
-                "weight": 44420834
+                "weight": 44412325
               },
               {
                 "type": "range",
                 "min": 2.0,
                 "max": 3.0,
-                "weight": 21063762
+                "weight": 21059728
               },
               {
                 "type": "range",
                 "min": 3.0,
                 "max": 4.0,
-                "weight": 8571059
+                "weight": 8569417
               },
               {
                 "type": "range",
                 "min": 4.0,
                 "max": 5.0,
-                "weight": 6723725
+                "weight": 6722437
               },
               {
                 "type": "range",
                 "min": 5.0,
                 "max": 6.0,
-                "weight": 4998284
+                "weight": 5033699
               },
               {
                 "type": "range",
                 "min": 6.0,
                 "max": 7.0,
-                "weight": 3058524
+                "weight": 3080195
               },
               {
                 "type": "range",
                 "min": 7.0,
                 "max": 8.0,
-                "weight": 2601703
+                "weight": 2620137
               },
               {
                 "type": "range",
                 "min": 8.0,
                 "max": 9.0,
-                "weight": 2341697
+                "weight": 2358289
               },
               {
                 "type": "range",
                 "min": 9.0,
                 "max": 10.0,
-                "weight": 2103462
+                "weight": 2118366
               },
               {
                 "type": "range",
                 "min": 10.0,
                 "max": 15.0,
-                "weight": 2778723
+                "weight": 2798412
               },
               {
                 "type": "range",
                 "min": 15.0,
                 "max": 20.0,
-                "weight": 3615414
+                "weight": 3641031
               },
               {
                 "type": "range",
                 "min": 20.0,
                 "max": 25.0,
-                "weight": 1515940
+                "weight": 1526681
               },
               {
                 "type": "range",
                 "min": 25.0,
                 "max": 30.0,
-                "weight": 607139
+                "weight": 611441
               },
               {
                 "type": "range",
                 "min": 30.0,
                 "max": 35.0,
-                "weight": 505549
+                "weight": 509131
               },
               {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 872828
+                "weight": 879013
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 191862
+                "weight": 193221
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 192570
+                "weight": 193935
               },
               {
                 "type": "range",
                 "min": 50.0,
                 "max": 60.0,
-                "weight": 572167
+                "weight": 576221
               },
               {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 135063
+                "weight": 136020
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 119167
+                "weight": 120012
               },
               {
                 "type": "range",
@@ -38164,7 +38164,7 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 100.0,
                 "max": 120.0,
-                "weight": 112616
+                "weight": 113414
               },
               {
                 "type": "range",
@@ -38488,217 +38488,217 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 20.0,
                 "max": 25.0,
-                "weight": 72362197
+                "weight": 72318227
               },
               {
                 "type": "range",
                 "min": 25.0,
                 "max": 30.0,
-                "weight": 72595076
+                "weight": 72550964
               },
               {
                 "type": "range",
                 "min": 30.0,
                 "max": 35.0,
-                "weight": 52529774
+                "weight": 52497854
               },
               {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 155204821
+                "weight": 155110512
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 157072303
+                "weight": 156976859
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 158748573
+                "weight": 158652111
               },
               {
                 "type": "range",
                 "min": 50.0,
                 "max": 60.0,
-                "weight": 61682960
+                "weight": 61758548
               },
               {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 88172391
+                "weight": 88280441
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 79182741
+                "weight": 79279774
               },
               {
                 "type": "range",
                 "min": 80.0,
                 "max": 90.0,
-                "weight": 18068735
+                "weight": 18090877
               },
               {
                 "type": "range",
                 "min": 90.0,
                 "max": 100.0,
-                "weight": 18529938
+                "weight": 18552646
               },
               {
                 "type": "range",
                 "min": 100.0,
                 "max": 120.0,
-                "weight": 37866930
+                "weight": 37913334
               },
               {
                 "type": "range",
                 "min": 120.0,
                 "max": 140.0,
-                "weight": 15378314
+                "weight": 15397159
               },
               {
                 "type": "range",
                 "min": 140.0,
                 "max": 160.0,
-                "weight": 6074709
+                "weight": 6082153
               },
               {
                 "type": "range",
                 "min": 160.0,
                 "max": 180.0,
-                "weight": 1118310
+                "weight": 1119681
               },
               {
                 "type": "range",
                 "min": 180.0,
                 "max": 200.0,
-                "weight": 933637
+                "weight": 934781
               },
               {
                 "type": "range",
                 "min": 200.0,
                 "max": 250.0,
-                "weight": 3345001
+                "weight": 3349100
               },
               {
                 "type": "range",
                 "min": 250.0,
                 "max": 300.0,
-                "weight": 530336
+                "weight": 530986
               },
               {
                 "type": "range",
                 "min": 300.0,
                 "max": 350.0,
-                "weight": 408912
+                "weight": 409413
               },
               {
                 "type": "range",
                 "min": 350.0,
                 "max": 400.0,
-                "weight": 36593
+                "weight": 36637
               },
               {
                 "type": "range",
                 "min": 400.0,
                 "max": 450.0,
-                "weight": 20900
+                "weight": 20926
               },
               {
                 "type": "range",
                 "min": 450.0,
                 "max": 500.0,
-                "weight": 17863
+                "weight": 17885
               },
               {
                 "type": "range",
                 "min": 500.0,
                 "max": 550.0,
-                "weight": 15253
+                "weight": 15272
               },
               {
                 "type": "range",
                 "min": 550.0,
                 "max": 600.0,
-                "weight": 13044
+                "weight": 13060
               },
               {
                 "type": "range",
                 "min": 600.0,
                 "max": 650.0,
-                "weight": 11124
+                "weight": 11137
               },
               {
                 "type": "range",
                 "min": 650.0,
                 "max": 700.0,
-                "weight": 9535
+                "weight": 9546
               },
               {
                 "type": "range",
                 "min": 700.0,
                 "max": 750.0,
-                "weight": 8198
+                "weight": 8208
               },
               {
                 "type": "range",
                 "min": 750.0,
                 "max": 800.0,
-                "weight": 7065
+                "weight": 7074
               },
               {
                 "type": "range",
                 "min": 800.0,
                 "max": 850.0,
-                "weight": 6068
+                "weight": 6075
               },
               {
                 "type": "range",
                 "min": 850.0,
                 "max": 900.0,
-                "weight": 5268
+                "weight": 5274
               },
               {
                 "type": "range",
                 "min": 900.0,
                 "max": 950.0,
-                "weight": 4551
+                "weight": 4556
               },
               {
                 "type": "range",
                 "min": 950.0,
                 "max": 1000.0,
-                "weight": 3954
+                "weight": 3959
               },
               {
                 "type": "range",
                 "min": 1000.0,
                 "max": 2000.0,
-                "weight": 27121
+                "weight": 27154
               },
               {
                 "type": "range",
                 "min": 2000.0,
                 "max": 3000.0,
-                "weight": 3805
+                "weight": 3809
               },
               {
                 "type": "range",
                 "min": 3000.0,
                 "max": 4000.0,
-                "weight": 1119
+                "weight": 1120
               },
               {
                 "type": "range",
                 "min": 4000.0,
                 "max": 5000.0,
-                "weight": 559
+                "weight": 560
               },
               {
                 "type": "range",
@@ -38734,7 +38734,7 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 10000.0,
                 "max": 20000.0,
-                "weight": 2304
+                "weight": 2307
               },
               {
                 "type": "range",
@@ -38868,229 +38868,229 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 10.0,
                 "max": 15.0,
-                "weight": 11284969
+                "weight": 11273953
               },
               {
                 "type": "range",
                 "min": 15.0,
                 "max": 20.0,
-                "weight": 39804536
+                "weight": 39765681
               },
               {
                 "type": "range",
                 "min": 20.0,
                 "max": 25.0,
-                "weight": 105953326
+                "weight": 105849898
               },
               {
                 "type": "range",
                 "min": 25.0,
                 "max": 30.0,
-                "weight": 107072300
+                "weight": 106967780
               },
               {
                 "type": "range",
                 "min": 30.0,
                 "max": 35.0,
-                "weight": 77691767
+                "weight": 77615927
               },
               {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 76882203
+                "weight": 76807153
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 77768932
+                "weight": 77693017
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 78759653
+                "weight": 78682771
               },
               {
                 "type": "range",
                 "min": 50.0,
                 "max": 60.0,
-                "weight": 54658111
+                "weight": 54730361
               },
               {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 78512333
+                "weight": 78616116
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 70819741
+                "weight": 70913355
               },
               {
                 "type": "range",
                 "min": 80.0,
                 "max": 90.0,
-                "weight": 32356069
+                "weight": 32398840
               },
               {
                 "type": "range",
                 "min": 90.0,
                 "max": 100.0,
-                "weight": 33340966
+                "weight": 33385038
               },
               {
                 "type": "range",
                 "min": 100.0,
                 "max": 120.0,
-                "weight": 68643286
+                "weight": 68734024
               },
               {
                 "type": "range",
                 "min": 120.0,
                 "max": 140.0,
-                "weight": 41747222
+                "weight": 41802406
               },
               {
                 "type": "range",
                 "min": 140.0,
                 "max": 160.0,
-                "weight": 16641926
+                "weight": 16663924
               },
               {
                 "type": "range",
                 "min": 160.0,
                 "max": 180.0,
-                "weight": 3272090
+                "weight": 3276415
               },
               {
                 "type": "range",
                 "min": 180.0,
                 "max": 200.0,
-                "weight": 2784402
+                "weight": 2788082
               },
               {
                 "type": "range",
                 "min": 200.0,
                 "max": 250.0,
-                "weight": 9309117
+                "weight": 9321423
               },
               {
                 "type": "range",
                 "min": 250.0,
                 "max": 300.0,
-                "weight": 1654829
+                "weight": 1657017
               },
               {
                 "type": "range",
                 "min": 300.0,
                 "max": 350.0,
-                "weight": 1446578
+                "weight": 1448490
               },
               {
                 "type": "range",
                 "min": 350.0,
                 "max": 400.0,
-                "weight": 1252886
+                "weight": 1254542
               },
               {
                 "type": "range",
                 "min": 400.0,
                 "max": 450.0,
-                "weight": 1079112
+                "weight": 1080538
               },
               {
                 "type": "range",
                 "min": 450.0,
                 "max": 500.0,
-                "weight": 927421
+                "weight": 928647
               },
               {
                 "type": "range",
                 "min": 500.0,
                 "max": 550.0,
-                "weight": 796230
+                "weight": 797283
               },
               {
                 "type": "range",
                 "min": 550.0,
                 "max": 600.0,
-                "weight": 684030
+                "weight": 684934
               },
               {
                 "type": "range",
                 "min": 600.0,
                 "max": 650.0,
-                "weight": 588143
+                "weight": 588921
               },
               {
                 "type": "range",
                 "min": 650.0,
                 "max": 700.0,
-                "weight": 506042
+                "weight": 506711
               },
               {
                 "type": "range",
                 "min": 700.0,
                 "max": 750.0,
-                "weight": 436435
+                "weight": 437012
               },
               {
                 "type": "range",
                 "min": 750.0,
                 "max": 800.0,
-                "weight": 377121
+                "weight": 377619
               },
               {
                 "type": "range",
                 "min": 800.0,
                 "max": 850.0,
-                "weight": 326584
+                "weight": 327016
               },
               {
                 "type": "range",
                 "min": 850.0,
                 "max": 900.0,
-                "weight": 283314
+                "weight": 283688
               },
               {
                 "type": "range",
                 "min": 900.0,
                 "max": 950.0,
-                "weight": 246384
+                "weight": 246709
               },
               {
                 "type": "range",
                 "min": 950.0,
                 "max": 1000.0,
-                "weight": 214789
+                "weight": 215073
               },
               {
                 "type": "range",
                 "min": 1000.0,
                 "max": 2000.0,
-                "weight": 1494932
+                "weight": 1496908
               },
               {
                 "type": "range",
                 "min": 2000.0,
                 "max": 3000.0,
-                "weight": 211295
+                "weight": 211575
               },
               {
                 "type": "range",
                 "min": 3000.0,
                 "max": 4000.0,
-                "weight": 61236
+                "weight": 61316
               },
               {
                 "type": "range",
                 "min": 4000.0,
                 "max": 5000.0,
-                "weight": 29899
+                "weight": 29938
               },
               {
                 "type": "range",
@@ -39126,7 +39126,7 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 10000.0,
                 "max": 20000.0,
-                "weight": 79771
+                "weight": 79877
               },
               {
                 "type": "range",
@@ -39195,7 +39195,7 @@ window.H026_CONFIG_02A = {
       "source": "Source/02/H026194A.xlsx",
       "game_id": "H026194A",
       "excel_version": "5.0.0.0",
-      "generated_at": "2026-11-30T14:46:30",
+      "generated_at": "2026-11-30T15:41:14",
       "card_system": {
         "enabled": true,
         "retry_limit": 5000,
@@ -39206,91 +39206,91 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": -1.0,
                 "max": 0.0,
-                "weight": 712029383
+                "weight": 711855563
               },
               {
                 "type": "range",
                 "min": 0.0,
                 "max": 1.0,
-                "weight": 159497132
+                "weight": 159458196
               },
               {
                 "type": "range",
                 "min": 1.0,
                 "max": 2.0,
-                "weight": 45104420
+                "weight": 45093410
               },
               {
                 "type": "range",
                 "min": 2.0,
                 "max": 3.0,
-                "weight": 21385436
+                "weight": 21380216
               },
               {
                 "type": "range",
                 "min": 3.0,
                 "max": 4.0,
-                "weight": 11515364
+                "weight": 11512553
               },
               {
                 "type": "range",
                 "min": 4.0,
                 "max": 5.0,
-                "weight": 9070768
+                "weight": 9068554
               },
               {
                 "type": "range",
                 "min": 5.0,
                 "max": 6.0,
-                "weight": 7911946
+                "weight": 7961876
               },
               {
                 "type": "range",
                 "min": 6.0,
                 "max": 7.0,
-                "weight": 4828116
+                "weight": 4858584
               },
               {
                 "type": "range",
                 "min": 7.0,
                 "max": 8.0,
-                "weight": 4076918
+                "weight": 4102647
               },
               {
                 "type": "range",
                 "min": 8.0,
                 "max": 9.0,
-                "weight": 3697551
+                "weight": 3720885
               },
               {
                 "type": "range",
                 "min": 9.0,
                 "max": 10.0,
-                "weight": 3289085
+                "weight": 3309841
               },
               {
                 "type": "range",
                 "min": 10.0,
                 "max": 15.0,
-                "weight": 4336746
+                "weight": 4364114
               },
               {
                 "type": "range",
                 "min": 15.0,
                 "max": 20.0,
-                "weight": 5766486
+                "weight": 5802876
               },
               {
                 "type": "range",
                 "min": 20.0,
                 "max": 25.0,
-                "weight": 2381856
+                "weight": 2396888
               },
               {
                 "type": "range",
                 "min": 25.0,
                 "max": 30.0,
-                "weight": 953942
+                "weight": 959962
               },
               {
                 "type": "range",
@@ -39686,55 +39686,55 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 30.0,
                 "max": 35.0,
-                "weight": 158731037
+                "weight": 158637804
               },
               {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 156329260
+                "weight": 156237438
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 158210272
+                "weight": 158117345
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 159898686
+                "weight": 159804768
               },
               {
                 "type": "range",
                 "min": 50.0,
                 "max": 60.0,
-                "weight": 39565617
+                "weight": 39605729
               },
               {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 118567860
+                "weight": 118688066
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 106479228
+                "weight": 106587178
               },
               {
                 "type": "range",
                 "min": 80.0,
                 "max": 90.0,
-                "weight": 54450762
+                "weight": 54505965
               },
               {
                 "type": "range",
                 "min": 90.0,
                 "max": 100.0,
-                "weight": 47767274
+                "weight": 47815701
               },
               {
                 "type": "range",
@@ -39988,109 +39988,109 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": -1.0,
                 "max": 0.0,
-                "weight": 712513756
+                "weight": 712358339
               },
               {
                 "type": "range",
                 "min": 0.0,
                 "max": 1.0,
-                "weight": 157960215
+                "weight": 157925760
               },
               {
                 "type": "range",
                 "min": 1.0,
                 "max": 2.0,
-                "weight": 44328802
+                "weight": 44319133
               },
               {
                 "type": "range",
                 "min": 2.0,
                 "max": 3.0,
-                "weight": 21020122
+                "weight": 21015537
               },
               {
                 "type": "range",
                 "min": 3.0,
                 "max": 4.0,
-                "weight": 8553301
+                "weight": 8551436
               },
               {
                 "type": "range",
                 "min": 4.0,
                 "max": 5.0,
-                "weight": 6709795
+                "weight": 6708331
               },
               {
                 "type": "range",
                 "min": 5.0,
                 "max": 6.0,
-                "weight": 5619479
+                "weight": 5661505
               },
               {
                 "type": "range",
                 "min": 6.0,
                 "max": 7.0,
-                "weight": 3431600
+                "weight": 3457264
               },
               {
                 "type": "range",
                 "min": 7.0,
                 "max": 8.0,
-                "weight": 2903161
+                "weight": 2924872
               },
               {
                 "type": "range",
                 "min": 8.0,
                 "max": 9.0,
-                "weight": 2627865
+                "weight": 2647518
               },
               {
                 "type": "range",
                 "min": 9.0,
                 "max": 10.0,
-                "weight": 2338406
+                "weight": 2355894
               },
               {
                 "type": "range",
                 "min": 10.0,
                 "max": 15.0,
-                "weight": 3126141
+                "weight": 3149521
               },
               {
                 "type": "range",
                 "min": 15.0,
                 "max": 20.0,
-                "weight": 4064396
+                "weight": 4094792
               },
               {
                 "type": "range",
                 "min": 20.0,
                 "max": 25.0,
-                "weight": 1711090
+                "weight": 1723887
               },
               {
                 "type": "range",
                 "min": 25.0,
                 "max": 30.0,
-                "weight": 698228
+                "weight": 703450
               },
               {
                 "type": "range",
                 "min": 30.0,
                 "max": 35.0,
-                "weight": 581396
+                "weight": 585744
               },
               {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 1003777
+                "weight": 1011284
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 234437
+                "weight": 236191
               },
               {
                 "type": "range",
@@ -40480,43 +40480,43 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 295300886
+                "weight": 295062973
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 298452327
+                "weight": 298211874
               },
               {
                 "type": "range",
                 "min": 50.0,
                 "max": 60.0,
-                "weight": 43816951
+                "weight": 43868547
               },
               {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 131308002
+                "weight": 131462621
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 117920444
+                "weight": 118059298
               },
               {
                 "type": "range",
                 "min": 80.0,
                 "max": 90.0,
-                "weight": 60301508
+                "weight": 60372515
               },
               {
                 "type": "range",
                 "min": 90.0,
                 "max": 100.0,
-                "weight": 52899878
+                "weight": 52962169
               },
               {
                 "type": "range",
@@ -40836,229 +40836,229 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 10.0,
                 "max": 15.0,
-                "weight": 10912452
+                "weight": 10901108
               },
               {
                 "type": "range",
                 "min": 15.0,
                 "max": 20.0,
-                "weight": 38490587
+                "weight": 38450576
               },
               {
                 "type": "range",
                 "min": 20.0,
                 "max": 25.0,
-                "weight": 102455801
+                "weight": 102349300
               },
               {
                 "type": "range",
                 "min": 25.0,
                 "max": 30.0,
-                "weight": 103537838
+                "weight": 103430212
               },
               {
                 "type": "range",
                 "min": 30.0,
                 "max": 35.0,
-                "weight": 75127158
+                "weight": 75049064
               },
               {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 74344317
+                "weight": 74267037
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 75201776
+                "weight": 75123605
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 76159793
+                "weight": 76080625
               },
               {
                 "type": "range",
                 "min": 50.0,
                 "max": 60.0,
-                "weight": 57101354
+                "weight": 57175752
               },
               {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 82021871
+                "weight": 82128738
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 73985416
+                "weight": 74081813
               },
               {
                 "type": "range",
                 "min": 80.0,
                 "max": 90.0,
-                "weight": 33802400
+                "weight": 33846442
               },
               {
                 "type": "range",
                 "min": 90.0,
                 "max": 100.0,
-                "weight": 34831323
+                "weight": 34876705
               },
               {
                 "type": "range",
                 "min": 100.0,
                 "max": 120.0,
-                "weight": 71711673
+                "weight": 71805107
               },
               {
                 "type": "range",
                 "min": 120.0,
                 "max": 140.0,
-                "weight": 43613342
+                "weight": 43670166
               },
               {
                 "type": "range",
                 "min": 140.0,
                 "max": 160.0,
-                "weight": 17385827
+                "weight": 17408480
               },
               {
                 "type": "range",
                 "min": 160.0,
                 "max": 180.0,
-                "weight": 3418354
+                "weight": 3422808
               },
               {
                 "type": "range",
                 "min": 180.0,
                 "max": 200.0,
-                "weight": 2908866
+                "weight": 2912656
               },
               {
                 "type": "range",
                 "min": 200.0,
                 "max": 250.0,
-                "weight": 9725239
+                "weight": 9737910
               },
               {
                 "type": "range",
                 "min": 250.0,
                 "max": 300.0,
-                "weight": 1728801
+                "weight": 1731053
               },
               {
                 "type": "range",
                 "min": 300.0,
                 "max": 350.0,
-                "weight": 1511241
+                "weight": 1513210
               },
               {
                 "type": "range",
                 "min": 350.0,
                 "max": 400.0,
-                "weight": 1308891
+                "weight": 1310596
               },
               {
                 "type": "range",
                 "min": 400.0,
                 "max": 450.0,
-                "weight": 1127349
+                "weight": 1128818
               },
               {
                 "type": "range",
                 "min": 450.0,
                 "max": 500.0,
-                "weight": 968877
+                "weight": 970139
               },
               {
                 "type": "range",
                 "min": 500.0,
                 "max": 550.0,
-                "weight": 831822
+                "weight": 832906
               },
               {
                 "type": "range",
                 "min": 550.0,
                 "max": 600.0,
-                "weight": 714606
+                "weight": 715537
               },
               {
                 "type": "range",
                 "min": 600.0,
                 "max": 650.0,
-                "weight": 614433
+                "weight": 615234
               },
               {
                 "type": "range",
                 "min": 650.0,
                 "max": 700.0,
-                "weight": 528662
+                "weight": 529351
               },
               {
                 "type": "range",
                 "min": 700.0,
                 "max": 750.0,
-                "weight": 455944
+                "weight": 456538
               },
               {
                 "type": "range",
                 "min": 750.0,
                 "max": 800.0,
-                "weight": 393978
+                "weight": 394492
               },
               {
                 "type": "range",
                 "min": 800.0,
                 "max": 850.0,
-                "weight": 341183
+                "weight": 341627
               },
               {
                 "type": "range",
                 "min": 850.0,
                 "max": 900.0,
-                "weight": 295978
+                "weight": 296364
               },
               {
                 "type": "range",
                 "min": 900.0,
                 "max": 950.0,
-                "weight": 257397
+                "weight": 257732
               },
               {
                 "type": "range",
                 "min": 950.0,
                 "max": 1000.0,
-                "weight": 224390
+                "weight": 224682
               },
               {
                 "type": "range",
                 "min": 1000.0,
                 "max": 2000.0,
-                "weight": 1561756
+                "weight": 1563791
               },
               {
                 "type": "range",
                 "min": 2000.0,
                 "max": 3000.0,
-                "weight": 220740
+                "weight": 221028
               },
               {
                 "type": "range",
                 "min": 3000.0,
                 "max": 4000.0,
-                "weight": 63973
+                "weight": 64056
               },
               {
                 "type": "range",
                 "min": 4000.0,
                 "max": 5000.0,
-                "weight": 31235
+                "weight": 31276
               },
               {
                 "type": "range",
@@ -41094,7 +41094,7 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 10000.0,
                 "max": 20000.0,
-                "weight": 83337
+                "weight": 83446
               },
               {
                 "type": "range",
@@ -41164,133 +41164,133 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": -1.0,
                 "max": 0.0,
-                "weight": 717064058
+                "weight": 716912695
               },
               {
                 "type": "range",
                 "min": 0.0,
                 "max": 1.0,
-                "weight": 160624918
+                "weight": 160591012
               },
               {
                 "type": "range",
                 "min": 1.0,
                 "max": 2.0,
-                "weight": 45423348
+                "weight": 45413760
               },
               {
                 "type": "range",
                 "min": 2.0,
                 "max": 3.0,
-                "weight": 21536650
+                "weight": 21532104
               },
               {
                 "type": "range",
                 "min": 3.0,
                 "max": 4.0,
-                "weight": 11596788
+                "weight": 11594340
               },
               {
                 "type": "range",
                 "min": 4.0,
                 "max": 5.0,
-                "weight": 9134906
+                "weight": 9132978
               },
               {
                 "type": "range",
                 "min": 5.0,
                 "max": 6.0,
-                "weight": 7190264
+                "weight": 7238615
               },
               {
                 "type": "range",
                 "min": 6.0,
                 "max": 7.0,
-                "weight": 3320505
+                "weight": 3342834
               },
               {
                 "type": "range",
                 "min": 7.0,
                 "max": 8.0,
-                "weight": 2829517
+                "weight": 2848544
               },
               {
                 "type": "range",
                 "min": 8.0,
                 "max": 9.0,
-                "weight": 2562449
+                "weight": 2579681
               },
               {
                 "type": "range",
                 "min": 9.0,
                 "max": 10.0,
-                "weight": 2284096
+                "weight": 2299456
               },
               {
                 "type": "range",
                 "min": 10.0,
                 "max": 15.0,
-                "weight": 3122514
+                "weight": 3143512
               },
               {
                 "type": "range",
                 "min": 15.0,
                 "max": 20.0,
-                "weight": 4943360
+                "weight": 4976602
               },
               {
                 "type": "range",
                 "min": 20.0,
                 "max": 25.0,
-                "weight": 1632517
+                "weight": 1643495
               },
               {
                 "type": "range",
                 "min": 25.0,
                 "max": 30.0,
-                "weight": 484318
+                "weight": 487574
               },
               {
                 "type": "range",
                 "min": 30.0,
                 "max": 35.0,
-                "weight": 399246
+                "weight": 401930
               },
               {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 516972
+                "weight": 520448
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 206616
+                "weight": 208006
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 218294
+                "weight": 219762
               },
               {
                 "type": "range",
                 "min": 50.0,
                 "max": 60.0,
-                "weight": 362451
+                "weight": 364888
               },
               {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 145449
+                "weight": 146427
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 128332
+                "weight": 129195
               },
               {
                 "type": "range",
@@ -41308,7 +41308,7 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 100.0,
                 "max": 120.0,
-                "weight": 88201
+                "weight": 88794
               },
               {
                 "type": "range",
@@ -41620,229 +41620,229 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 10.0,
                 "max": 15.0,
-                "weight": 14219350
+                "weight": 14212464
               },
               {
                 "type": "range",
                 "min": 15.0,
                 "max": 20.0,
-                "weight": 49979210
+                "weight": 49955006
               },
               {
                 "type": "range",
                 "min": 20.0,
                 "max": 25.0,
-                "weight": 132533504
+                "weight": 132469321
               },
               {
                 "type": "range",
                 "min": 25.0,
                 "max": 30.0,
-                "weight": 132960029
+                "weight": 132895640
               },
               {
                 "type": "range",
                 "min": 30.0,
                 "max": 35.0,
-                "weight": 96209834
+                "weight": 96163243
               },
               {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 94754073
+                "weight": 94708186
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 95894189
+                "weight": 95847750
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 96917569
+                "weight": 96870634
               },
               {
                 "type": "range",
                 "min": 50.0,
                 "max": 60.0,
-                "weight": 38262378
+                "weight": 38308516
               },
               {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 54693961
+                "weight": 54759913
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 49117617
+                "weight": 49176845
               },
               {
                 "type": "range",
                 "min": 80.0,
                 "max": 90.0,
-                "weight": 22416329
+                "weight": 22443360
               },
               {
                 "type": "range",
                 "min": 90.0,
                 "max": 100.0,
-                "weight": 22988505
+                "weight": 23016226
               },
               {
                 "type": "range",
                 "min": 100.0,
                 "max": 120.0,
-                "weight": 46978252
+                "weight": 47034901
               },
               {
                 "type": "range",
                 "min": 120.0,
                 "max": 140.0,
-                "weight": 28617832
+                "weight": 28652341
               },
               {
                 "type": "range",
                 "min": 140.0,
                 "max": 160.0,
-                "weight": 11304556
+                "weight": 11318187
               },
               {
                 "type": "range",
                 "min": 160.0,
                 "max": 180.0,
-                "weight": 2081088
+                "weight": 2083598
               },
               {
                 "type": "range",
                 "min": 180.0,
                 "max": 200.0,
-                "weight": 1737425
+                "weight": 1739520
               },
               {
                 "type": "range",
                 "min": 200.0,
                 "max": 250.0,
-                "weight": 6224785
+                "weight": 6232291
               },
               {
                 "type": "range",
                 "min": 250.0,
                 "max": 300.0,
-                "weight": 986915
+                "weight": 988105
               },
               {
                 "type": "range",
                 "min": 300.0,
                 "max": 350.0,
-                "weight": 760953
+                "weight": 761871
               },
               {
                 "type": "range",
                 "min": 350.0,
                 "max": 400.0,
-                "weight": 68096
+                "weight": 68179
               },
               {
                 "type": "range",
                 "min": 400.0,
                 "max": 450.0,
-                "weight": 38894
+                "weight": 38941
               },
               {
                 "type": "range",
                 "min": 450.0,
                 "max": 500.0,
-                "weight": 33243
+                "weight": 33283
               },
               {
                 "type": "range",
                 "min": 500.0,
                 "max": 550.0,
-                "weight": 28386
+                "weight": 28420
               },
               {
                 "type": "range",
                 "min": 550.0,
                 "max": 600.0,
-                "weight": 24275
+                "weight": 24304
               },
               {
                 "type": "range",
                 "min": 600.0,
                 "max": 650.0,
-                "weight": 20701
+                "weight": 20726
               },
               {
                 "type": "range",
                 "min": 650.0,
                 "max": 700.0,
-                "weight": 17744
+                "weight": 17765
               },
               {
                 "type": "range",
                 "min": 700.0,
                 "max": 750.0,
-                "weight": 15257
+                "weight": 15275
               },
               {
                 "type": "range",
                 "min": 750.0,
                 "max": 800.0,
-                "weight": 13149
+                "weight": 13165
               },
               {
                 "type": "range",
                 "min": 800.0,
                 "max": 850.0,
-                "weight": 11292
+                "weight": 11306
               },
               {
                 "type": "range",
                 "min": 850.0,
                 "max": 900.0,
-                "weight": 9803
+                "weight": 9815
               },
               {
                 "type": "range",
                 "min": 900.0,
                 "max": 950.0,
-                "weight": 8469
+                "weight": 8479
               },
               {
                 "type": "range",
                 "min": 950.0,
                 "max": 1000.0,
-                "weight": 7358
+                "weight": 7367
               },
               {
                 "type": "range",
                 "min": 1000.0,
                 "max": 2000.0,
-                "weight": 50470
+                "weight": 50531
               },
               {
                 "type": "range",
                 "min": 2000.0,
                 "max": 3000.0,
-                "weight": 7080
+                "weight": 7089
               },
               {
                 "type": "range",
                 "min": 3000.0,
                 "max": 4000.0,
-                "weight": 2082
+                "weight": 2085
               },
               {
                 "type": "range",
                 "min": 4000.0,
                 "max": 5000.0,
-                "weight": 1041
+                "weight": 1042
               },
               {
                 "type": "range",
@@ -41878,7 +41878,7 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 10000.0,
                 "max": 20000.0,
-                "weight": 4288
+                "weight": 4293
               },
               {
                 "type": "range",
@@ -41946,133 +41946,133 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": -1.0,
                 "max": 0.0,
-                "weight": 713993007
+                "weight": 713856242
               },
               {
                 "type": "range",
                 "min": 0.0,
                 "max": 1.0,
-                "weight": 158288156
+                "weight": 158257836
               },
               {
                 "type": "range",
                 "min": 1.0,
                 "max": 2.0,
-                "weight": 44420834
+                "weight": 44412325
               },
               {
                 "type": "range",
                 "min": 2.0,
                 "max": 3.0,
-                "weight": 21063762
+                "weight": 21059728
               },
               {
                 "type": "range",
                 "min": 3.0,
                 "max": 4.0,
-                "weight": 8571059
+                "weight": 8569417
               },
               {
                 "type": "range",
                 "min": 4.0,
                 "max": 5.0,
-                "weight": 6723725
+                "weight": 6722437
               },
               {
                 "type": "range",
                 "min": 5.0,
                 "max": 6.0,
-                "weight": 4998284
+                "weight": 5033699
               },
               {
                 "type": "range",
                 "min": 6.0,
                 "max": 7.0,
-                "weight": 3058524
+                "weight": 3080195
               },
               {
                 "type": "range",
                 "min": 7.0,
                 "max": 8.0,
-                "weight": 2601703
+                "weight": 2620137
               },
               {
                 "type": "range",
                 "min": 8.0,
                 "max": 9.0,
-                "weight": 2341697
+                "weight": 2358289
               },
               {
                 "type": "range",
                 "min": 9.0,
                 "max": 10.0,
-                "weight": 2103462
+                "weight": 2118366
               },
               {
                 "type": "range",
                 "min": 10.0,
                 "max": 15.0,
-                "weight": 2778723
+                "weight": 2798412
               },
               {
                 "type": "range",
                 "min": 15.0,
                 "max": 20.0,
-                "weight": 3615414
+                "weight": 3641031
               },
               {
                 "type": "range",
                 "min": 20.0,
                 "max": 25.0,
-                "weight": 1515940
+                "weight": 1526681
               },
               {
                 "type": "range",
                 "min": 25.0,
                 "max": 30.0,
-                "weight": 607139
+                "weight": 611441
               },
               {
                 "type": "range",
                 "min": 30.0,
                 "max": 35.0,
-                "weight": 505549
+                "weight": 509131
               },
               {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 872828
+                "weight": 879013
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 191862
+                "weight": 193221
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 192570
+                "weight": 193935
               },
               {
                 "type": "range",
                 "min": 50.0,
                 "max": 60.0,
-                "weight": 572167
+                "weight": 576221
               },
               {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 135063
+                "weight": 136020
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 119167
+                "weight": 120012
               },
               {
                 "type": "range",
@@ -42090,7 +42090,7 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 100.0,
                 "max": 120.0,
-                "weight": 112616
+                "weight": 113414
               },
               {
                 "type": "range",
@@ -42414,217 +42414,217 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 20.0,
                 "max": 25.0,
-                "weight": 67618789
+                "weight": 67571020
               },
               {
                 "type": "range",
                 "min": 25.0,
                 "max": 30.0,
-                "weight": 67836402
+                "weight": 67788480
               },
               {
                 "type": "range",
                 "min": 30.0,
                 "max": 35.0,
-                "weight": 49086399
+                "weight": 49051722
               },
               {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 145031003
+                "weight": 144928547
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 146776070
+                "weight": 146672381
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 148342459
+                "weight": 148237664
               },
               {
                 "type": "range",
                 "min": 50.0,
                 "max": 60.0,
-                "weight": 69837262
+                "weight": 69919380
               },
               {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 99828517
+                "weight": 99945900
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 89650462
+                "weight": 89755878
               },
               {
                 "type": "range",
                 "min": 80.0,
                 "max": 90.0,
-                "weight": 20457367
+                "weight": 20481422
               },
               {
                 "type": "range",
                 "min": 90.0,
                 "max": 100.0,
-                "weight": 20979541
+                "weight": 21004210
               },
               {
                 "type": "range",
                 "min": 100.0,
                 "max": 120.0,
-                "weight": 42872825
+                "weight": 42923237
               },
               {
                 "type": "range",
                 "min": 120.0,
                 "max": 140.0,
-                "weight": 17411281
+                "weight": 17431754
               },
               {
                 "type": "range",
                 "min": 140.0,
                 "max": 160.0,
-                "weight": 6877767
+                "weight": 6885855
               },
               {
                 "type": "range",
                 "min": 160.0,
                 "max": 180.0,
-                "weight": 1266148
+                "weight": 1267637
               },
               {
                 "type": "range",
                 "min": 180.0,
                 "max": 200.0,
-                "weight": 1057061
+                "weight": 1058304
               },
               {
                 "type": "range",
                 "min": 200.0,
                 "max": 250.0,
-                "weight": 3787201
+                "weight": 3791654
               },
               {
                 "type": "range",
                 "min": 250.0,
                 "max": 300.0,
-                "weight": 600445
+                "weight": 601151
               },
               {
                 "type": "range",
                 "min": 300.0,
                 "max": 350.0,
-                "weight": 462969
+                "weight": 463513
               },
               {
                 "type": "range",
                 "min": 350.0,
                 "max": 400.0,
-                "weight": 41430
+                "weight": 41479
               },
               {
                 "type": "range",
                 "min": 400.0,
                 "max": 450.0,
-                "weight": 23663
+                "weight": 23691
               },
               {
                 "type": "range",
                 "min": 450.0,
                 "max": 500.0,
-                "weight": 20225
+                "weight": 20249
               },
               {
                 "type": "range",
                 "min": 500.0,
                 "max": 550.0,
-                "weight": 17270
+                "weight": 17290
               },
               {
                 "type": "range",
                 "min": 550.0,
                 "max": 600.0,
-                "weight": 14769
+                "weight": 14786
               },
               {
                 "type": "range",
                 "min": 600.0,
                 "max": 650.0,
-                "weight": 12594
+                "weight": 12609
               },
               {
                 "type": "range",
                 "min": 650.0,
                 "max": 700.0,
-                "weight": 10795
+                "weight": 10808
               },
               {
                 "type": "range",
                 "min": 700.0,
                 "max": 750.0,
-                "weight": 9282
+                "weight": 9293
               },
               {
                 "type": "range",
                 "min": 750.0,
                 "max": 800.0,
-                "weight": 8000
+                "weight": 8009
               },
               {
                 "type": "range",
                 "min": 800.0,
                 "max": 850.0,
-                "weight": 6870
+                "weight": 6878
               },
               {
                 "type": "range",
                 "min": 850.0,
                 "max": 900.0,
-                "weight": 5964
+                "weight": 5971
               },
               {
                 "type": "range",
                 "min": 900.0,
                 "max": 950.0,
-                "weight": 5152
+                "weight": 5158
               },
               {
                 "type": "range",
                 "min": 950.0,
                 "max": 1000.0,
-                "weight": 4476
+                "weight": 4482
               },
               {
                 "type": "range",
                 "min": 1000.0,
                 "max": 2000.0,
-                "weight": 30706
+                "weight": 30742
               },
               {
                 "type": "range",
                 "min": 2000.0,
                 "max": 3000.0,
-                "weight": 4308
+                "weight": 4313
               },
               {
                 "type": "range",
                 "min": 3000.0,
                 "max": 4000.0,
-                "weight": 1267
+                "weight": 1268
               },
               {
                 "type": "range",
                 "min": 4000.0,
                 "max": 5000.0,
-                "weight": 633
+                "weight": 634
               },
               {
                 "type": "range",
@@ -42660,7 +42660,7 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 10000.0,
                 "max": 20000.0,
-                "weight": 2609
+                "weight": 2612
               },
               {
                 "type": "range",
@@ -42794,229 +42794,229 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 10.0,
                 "max": 15.0,
-                "weight": 10912452
+                "weight": 10901108
               },
               {
                 "type": "range",
                 "min": 15.0,
                 "max": 20.0,
-                "weight": 38490587
+                "weight": 38450576
               },
               {
                 "type": "range",
                 "min": 20.0,
                 "max": 25.0,
-                "weight": 102455801
+                "weight": 102349300
               },
               {
                 "type": "range",
                 "min": 25.0,
                 "max": 30.0,
-                "weight": 103537838
+                "weight": 103430212
               },
               {
                 "type": "range",
                 "min": 30.0,
                 "max": 35.0,
-                "weight": 75127158
+                "weight": 75049064
               },
               {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 74344317
+                "weight": 74267037
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 75201776
+                "weight": 75123605
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 76159793
+                "weight": 76080625
               },
               {
                 "type": "range",
                 "min": 50.0,
                 "max": 60.0,
-                "weight": 57101354
+                "weight": 57175752
               },
               {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 82021871
+                "weight": 82128738
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 73985416
+                "weight": 74081813
               },
               {
                 "type": "range",
                 "min": 80.0,
                 "max": 90.0,
-                "weight": 33802400
+                "weight": 33846442
               },
               {
                 "type": "range",
                 "min": 90.0,
                 "max": 100.0,
-                "weight": 34831323
+                "weight": 34876705
               },
               {
                 "type": "range",
                 "min": 100.0,
                 "max": 120.0,
-                "weight": 71711673
+                "weight": 71805107
               },
               {
                 "type": "range",
                 "min": 120.0,
                 "max": 140.0,
-                "weight": 43613342
+                "weight": 43670166
               },
               {
                 "type": "range",
                 "min": 140.0,
                 "max": 160.0,
-                "weight": 17385827
+                "weight": 17408480
               },
               {
                 "type": "range",
                 "min": 160.0,
                 "max": 180.0,
-                "weight": 3418354
+                "weight": 3422808
               },
               {
                 "type": "range",
                 "min": 180.0,
                 "max": 200.0,
-                "weight": 2908866
+                "weight": 2912656
               },
               {
                 "type": "range",
                 "min": 200.0,
                 "max": 250.0,
-                "weight": 9725239
+                "weight": 9737910
               },
               {
                 "type": "range",
                 "min": 250.0,
                 "max": 300.0,
-                "weight": 1728801
+                "weight": 1731053
               },
               {
                 "type": "range",
                 "min": 300.0,
                 "max": 350.0,
-                "weight": 1511241
+                "weight": 1513210
               },
               {
                 "type": "range",
                 "min": 350.0,
                 "max": 400.0,
-                "weight": 1308891
+                "weight": 1310596
               },
               {
                 "type": "range",
                 "min": 400.0,
                 "max": 450.0,
-                "weight": 1127349
+                "weight": 1128818
               },
               {
                 "type": "range",
                 "min": 450.0,
                 "max": 500.0,
-                "weight": 968877
+                "weight": 970139
               },
               {
                 "type": "range",
                 "min": 500.0,
                 "max": 550.0,
-                "weight": 831822
+                "weight": 832906
               },
               {
                 "type": "range",
                 "min": 550.0,
                 "max": 600.0,
-                "weight": 714606
+                "weight": 715537
               },
               {
                 "type": "range",
                 "min": 600.0,
                 "max": 650.0,
-                "weight": 614433
+                "weight": 615234
               },
               {
                 "type": "range",
                 "min": 650.0,
                 "max": 700.0,
-                "weight": 528662
+                "weight": 529351
               },
               {
                 "type": "range",
                 "min": 700.0,
                 "max": 750.0,
-                "weight": 455944
+                "weight": 456538
               },
               {
                 "type": "range",
                 "min": 750.0,
                 "max": 800.0,
-                "weight": 393978
+                "weight": 394492
               },
               {
                 "type": "range",
                 "min": 800.0,
                 "max": 850.0,
-                "weight": 341183
+                "weight": 341627
               },
               {
                 "type": "range",
                 "min": 850.0,
                 "max": 900.0,
-                "weight": 295978
+                "weight": 296364
               },
               {
                 "type": "range",
                 "min": 900.0,
                 "max": 950.0,
-                "weight": 257397
+                "weight": 257732
               },
               {
                 "type": "range",
                 "min": 950.0,
                 "max": 1000.0,
-                "weight": 224390
+                "weight": 224682
               },
               {
                 "type": "range",
                 "min": 1000.0,
                 "max": 2000.0,
-                "weight": 1561756
+                "weight": 1563791
               },
               {
                 "type": "range",
                 "min": 2000.0,
                 "max": 3000.0,
-                "weight": 220740
+                "weight": 221028
               },
               {
                 "type": "range",
                 "min": 3000.0,
                 "max": 4000.0,
-                "weight": 63973
+                "weight": 64056
               },
               {
                 "type": "range",
                 "min": 4000.0,
                 "max": 5000.0,
-                "weight": 31235
+                "weight": 31276
               },
               {
                 "type": "range",
@@ -43052,7 +43052,7 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 10000.0,
                 "max": 20000.0,
-                "weight": 83337
+                "weight": 83446
               },
               {
                 "type": "range",
@@ -43121,7 +43121,7 @@ window.H026_CONFIG_02A = {
       "source": "Source/02/H026196A.xlsx",
       "game_id": "H026196A",
       "excel_version": "5.0.0.0",
-      "generated_at": "2026-11-30T14:46:30",
+      "generated_at": "2026-11-30T15:41:14",
       "card_system": {
         "enabled": true,
         "retry_limit": 5000,
@@ -43132,91 +43132,91 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": -1.0,
                 "max": 0.0,
-                "weight": 712029383
+                "weight": 711855563
               },
               {
                 "type": "range",
                 "min": 0.0,
                 "max": 1.0,
-                "weight": 159497132
+                "weight": 159458196
               },
               {
                 "type": "range",
                 "min": 1.0,
                 "max": 2.0,
-                "weight": 45104420
+                "weight": 45093410
               },
               {
                 "type": "range",
                 "min": 2.0,
                 "max": 3.0,
-                "weight": 21385436
+                "weight": 21380216
               },
               {
                 "type": "range",
                 "min": 3.0,
                 "max": 4.0,
-                "weight": 11515364
+                "weight": 11512553
               },
               {
                 "type": "range",
                 "min": 4.0,
                 "max": 5.0,
-                "weight": 9070768
+                "weight": 9068554
               },
               {
                 "type": "range",
                 "min": 5.0,
                 "max": 6.0,
-                "weight": 7911946
+                "weight": 7961876
               },
               {
                 "type": "range",
                 "min": 6.0,
                 "max": 7.0,
-                "weight": 4828116
+                "weight": 4858584
               },
               {
                 "type": "range",
                 "min": 7.0,
                 "max": 8.0,
-                "weight": 4076918
+                "weight": 4102647
               },
               {
                 "type": "range",
                 "min": 8.0,
                 "max": 9.0,
-                "weight": 3697551
+                "weight": 3720885
               },
               {
                 "type": "range",
                 "min": 9.0,
                 "max": 10.0,
-                "weight": 3289085
+                "weight": 3309841
               },
               {
                 "type": "range",
                 "min": 10.0,
                 "max": 15.0,
-                "weight": 4336746
+                "weight": 4364114
               },
               {
                 "type": "range",
                 "min": 15.0,
                 "max": 20.0,
-                "weight": 5766486
+                "weight": 5802876
               },
               {
                 "type": "range",
                 "min": 20.0,
                 "max": 25.0,
-                "weight": 2381856
+                "weight": 2396888
               },
               {
                 "type": "range",
                 "min": 25.0,
                 "max": 30.0,
-                "weight": 953942
+                "weight": 959962
               },
               {
                 "type": "range",
@@ -43612,55 +43612,55 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 30.0,
                 "max": 35.0,
-                "weight": 123261399
+                "weight": 123145430
               },
               {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 121396317
+                "weight": 121282103
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 122857003
+                "weight": 122741415
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 124168128
+                "weight": 124051307
               },
               {
                 "type": "range",
                 "min": 50.0,
                 "max": 60.0,
-                "weight": 54826053
+                "weight": 54875947
               },
               {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 164299415
+                "weight": 164448935
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 147548205
+                "weight": 147682481
               },
               {
                 "type": "range",
                 "min": 80.0,
                 "max": 90.0,
-                "weight": 75452390
+                "weight": 75521055
               },
               {
                 "type": "range",
                 "min": 90.0,
                 "max": 100.0,
-                "weight": 66191085
+                "weight": 66251322
               },
               {
                 "type": "range",
@@ -43914,109 +43914,109 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": -1.0,
                 "max": 0.0,
-                "weight": 712513756
+                "weight": 712358339
               },
               {
                 "type": "range",
                 "min": 0.0,
                 "max": 1.0,
-                "weight": 157960215
+                "weight": 157925760
               },
               {
                 "type": "range",
                 "min": 1.0,
                 "max": 2.0,
-                "weight": 44328802
+                "weight": 44319133
               },
               {
                 "type": "range",
                 "min": 2.0,
                 "max": 3.0,
-                "weight": 21020122
+                "weight": 21015537
               },
               {
                 "type": "range",
                 "min": 3.0,
                 "max": 4.0,
-                "weight": 8553301
+                "weight": 8551436
               },
               {
                 "type": "range",
                 "min": 4.0,
                 "max": 5.0,
-                "weight": 6709795
+                "weight": 6708331
               },
               {
                 "type": "range",
                 "min": 5.0,
                 "max": 6.0,
-                "weight": 5619479
+                "weight": 5661505
               },
               {
                 "type": "range",
                 "min": 6.0,
                 "max": 7.0,
-                "weight": 3431600
+                "weight": 3457264
               },
               {
                 "type": "range",
                 "min": 7.0,
                 "max": 8.0,
-                "weight": 2903161
+                "weight": 2924872
               },
               {
                 "type": "range",
                 "min": 8.0,
                 "max": 9.0,
-                "weight": 2627865
+                "weight": 2647518
               },
               {
                 "type": "range",
                 "min": 9.0,
                 "max": 10.0,
-                "weight": 2338406
+                "weight": 2355894
               },
               {
                 "type": "range",
                 "min": 10.0,
                 "max": 15.0,
-                "weight": 3126141
+                "weight": 3149521
               },
               {
                 "type": "range",
                 "min": 15.0,
                 "max": 20.0,
-                "weight": 4064396
+                "weight": 4094792
               },
               {
                 "type": "range",
                 "min": 20.0,
                 "max": 25.0,
-                "weight": 1711090
+                "weight": 1723887
               },
               {
                 "type": "range",
                 "min": 25.0,
                 "max": 30.0,
-                "weight": 698228
+                "weight": 703450
               },
               {
                 "type": "range",
                 "min": 30.0,
                 "max": 35.0,
-                "weight": 581396
+                "weight": 585744
               },
               {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 1003777
+                "weight": 1011284
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 234437
+                "weight": 236191
               },
               {
                 "type": "range",
@@ -44406,43 +44406,43 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 262251421
+                "weight": 261988818
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 265050159
+                "weight": 264784754
               },
               {
                 "type": "range",
                 "min": 50.0,
                 "max": 60.0,
-                "weight": 50984289
+                "weight": 51041239
               },
               {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 152786649
+                "weight": 152957312
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 137209227
+                "weight": 137362491
               },
               {
                 "type": "range",
                 "min": 80.0,
                 "max": 90.0,
-                "weight": 70165300
+                "weight": 70243675
               },
               {
                 "type": "range",
                 "min": 90.0,
                 "max": 100.0,
-                "weight": 61552952
+                "weight": 61621707
               },
               {
                 "type": "range",
@@ -44762,229 +44762,229 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 10.0,
                 "max": 15.0,
-                "weight": 10539936
+                "weight": 10528263
               },
               {
                 "type": "range",
                 "min": 15.0,
                 "max": 20.0,
-                "weight": 37176644
+                "weight": 37135468
               },
               {
                 "type": "range",
                 "min": 20.0,
                 "max": 25.0,
-                "weight": 98958294
+                "weight": 98848692
               },
               {
                 "type": "range",
                 "min": 25.0,
                 "max": 30.0,
-                "weight": 100003394
+                "weight": 99892634
               },
               {
                 "type": "range",
                 "min": 30.0,
                 "max": 35.0,
-                "weight": 72562562
+                "weight": 72482194
               },
               {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 71806445
+                "weight": 71726915
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 72634632
+                "weight": 72554185
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 73559946
+                "weight": 73478474
               },
               {
                 "type": "range",
                 "min": 50.0,
                 "max": 60.0,
-                "weight": 59544584
+                "weight": 59621148
               },
               {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 85531390
+                "weight": 85641369
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 77151075
+                "weight": 77250278
               },
               {
                 "type": "range",
                 "min": 80.0,
                 "max": 90.0,
-                "weight": 35248724
+                "weight": 35294048
               },
               {
                 "type": "range",
                 "min": 90.0,
                 "max": 100.0,
-                "weight": 36321672
+                "weight": 36368375
               },
               {
                 "type": "range",
                 "min": 100.0,
                 "max": 120.0,
-                "weight": 74780044
+                "weight": 74876198
               },
               {
                 "type": "range",
                 "min": 120.0,
                 "max": 140.0,
-                "weight": 45479453
+                "weight": 45537931
               },
               {
                 "type": "range",
                 "min": 140.0,
                 "max": 160.0,
-                "weight": 18129725
+                "weight": 18153037
               },
               {
                 "type": "range",
                 "min": 160.0,
                 "max": 180.0,
-                "weight": 3564617
+                "weight": 3569201
               },
               {
                 "type": "range",
                 "min": 180.0,
                 "max": 200.0,
-                "weight": 3033329
+                "weight": 3037230
               },
               {
                 "type": "range",
                 "min": 200.0,
                 "max": 250.0,
-                "weight": 10141359
+                "weight": 10154399
               },
               {
                 "type": "range",
                 "min": 250.0,
                 "max": 300.0,
-                "weight": 1802772
+                "weight": 1805090
               },
               {
                 "type": "range",
                 "min": 300.0,
                 "max": 350.0,
-                "weight": 1575903
+                "weight": 1577930
               },
               {
                 "type": "range",
                 "min": 350.0,
                 "max": 400.0,
-                "weight": 1364895
+                "weight": 1366650
               },
               {
                 "type": "range",
                 "min": 400.0,
                 "max": 450.0,
-                "weight": 1175585
+                "weight": 1177097
               },
               {
                 "type": "range",
                 "min": 450.0,
                 "max": 500.0,
-                "weight": 1010333
+                "weight": 1011632
               },
               {
                 "type": "range",
                 "min": 500.0,
                 "max": 550.0,
-                "weight": 867414
+                "weight": 868529
               },
               {
                 "type": "range",
                 "min": 550.0,
                 "max": 600.0,
-                "weight": 745183
+                "weight": 746141
               },
               {
                 "type": "range",
                 "min": 600.0,
                 "max": 650.0,
-                "weight": 640724
+                "weight": 641547
               },
               {
                 "type": "range",
                 "min": 650.0,
                 "max": 700.0,
-                "weight": 551282
+                "weight": 551991
               },
               {
                 "type": "range",
                 "min": 700.0,
                 "max": 750.0,
-                "weight": 475453
+                "weight": 476064
               },
               {
                 "type": "range",
                 "min": 750.0,
                 "max": 800.0,
-                "weight": 410836
+                "weight": 411364
               },
               {
                 "type": "range",
                 "min": 800.0,
                 "max": 850.0,
-                "weight": 355781
+                "weight": 356238
               },
               {
                 "type": "range",
                 "min": 850.0,
                 "max": 900.0,
-                "weight": 308642
+                "weight": 309039
               },
               {
                 "type": "range",
                 "min": 900.0,
                 "max": 950.0,
-                "weight": 268411
+                "weight": 268756
               },
               {
                 "type": "range",
                 "min": 950.0,
                 "max": 1000.0,
-                "weight": 233991
+                "weight": 234292
               },
               {
                 "type": "range",
                 "min": 1000.0,
                 "max": 2000.0,
-                "weight": 1628580
+                "weight": 1630674
               },
               {
                 "type": "range",
                 "min": 2000.0,
                 "max": 3000.0,
-                "weight": 230185
+                "weight": 230481
               },
               {
                 "type": "range",
                 "min": 3000.0,
                 "max": 4000.0,
-                "weight": 66710
+                "weight": 66796
               },
               {
                 "type": "range",
                 "min": 4000.0,
                 "max": 5000.0,
-                "weight": 32572
+                "weight": 32613
               },
               {
                 "type": "range",
@@ -45020,7 +45020,7 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 10000.0,
                 "max": 20000.0,
-                "weight": 86903
+                "weight": 87015
               },
               {
                 "type": "range",
@@ -45090,133 +45090,133 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": -1.0,
                 "max": 0.0,
-                "weight": 717064058
+                "weight": 716912695
               },
               {
                 "type": "range",
                 "min": 0.0,
                 "max": 1.0,
-                "weight": 160624918
+                "weight": 160591012
               },
               {
                 "type": "range",
                 "min": 1.0,
                 "max": 2.0,
-                "weight": 45423348
+                "weight": 45413760
               },
               {
                 "type": "range",
                 "min": 2.0,
                 "max": 3.0,
-                "weight": 21536650
+                "weight": 21532104
               },
               {
                 "type": "range",
                 "min": 3.0,
                 "max": 4.0,
-                "weight": 11596788
+                "weight": 11594340
               },
               {
                 "type": "range",
                 "min": 4.0,
                 "max": 5.0,
-                "weight": 9134906
+                "weight": 9132978
               },
               {
                 "type": "range",
                 "min": 5.0,
                 "max": 6.0,
-                "weight": 7190264
+                "weight": 7238615
               },
               {
                 "type": "range",
                 "min": 6.0,
                 "max": 7.0,
-                "weight": 3320505
+                "weight": 3342834
               },
               {
                 "type": "range",
                 "min": 7.0,
                 "max": 8.0,
-                "weight": 2829517
+                "weight": 2848544
               },
               {
                 "type": "range",
                 "min": 8.0,
                 "max": 9.0,
-                "weight": 2562449
+                "weight": 2579681
               },
               {
                 "type": "range",
                 "min": 9.0,
                 "max": 10.0,
-                "weight": 2284096
+                "weight": 2299456
               },
               {
                 "type": "range",
                 "min": 10.0,
                 "max": 15.0,
-                "weight": 3122514
+                "weight": 3143512
               },
               {
                 "type": "range",
                 "min": 15.0,
                 "max": 20.0,
-                "weight": 4943360
+                "weight": 4976602
               },
               {
                 "type": "range",
                 "min": 20.0,
                 "max": 25.0,
-                "weight": 1632517
+                "weight": 1643495
               },
               {
                 "type": "range",
                 "min": 25.0,
                 "max": 30.0,
-                "weight": 484318
+                "weight": 487574
               },
               {
                 "type": "range",
                 "min": 30.0,
                 "max": 35.0,
-                "weight": 399246
+                "weight": 401930
               },
               {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 516972
+                "weight": 520448
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 206616
+                "weight": 208006
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 218294
+                "weight": 219762
               },
               {
                 "type": "range",
                 "min": 50.0,
                 "max": 60.0,
-                "weight": 362451
+                "weight": 364888
               },
               {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 145449
+                "weight": 146427
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 128332
+                "weight": 129195
               },
               {
                 "type": "range",
@@ -45234,7 +45234,7 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 100.0,
                 "max": 120.0,
-                "weight": 88201
+                "weight": 88794
               },
               {
                 "type": "range",
@@ -45546,229 +45546,229 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 10.0,
                 "max": 15.0,
-                "weight": 12679443
+                "weight": 12671484
               },
               {
                 "type": "range",
                 "min": 15.0,
                 "max": 20.0,
-                "weight": 44566634
+                "weight": 44538656
               },
               {
                 "type": "range",
                 "min": 20.0,
                 "max": 25.0,
-                "weight": 118180583
+                "weight": 118106393
               },
               {
                 "type": "range",
                 "min": 25.0,
                 "max": 30.0,
-                "weight": 118560917
+                "weight": 118486488
               },
               {
                 "type": "range",
                 "min": 30.0,
                 "max": 35.0,
-                "weight": 85790642
+                "weight": 85736785
               },
               {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 84492534
+                "weight": 84439493
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 85509180
+                "weight": 85455500
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 86421731
+                "weight": 86367478
               },
               {
                 "type": "range",
                 "min": 50.0,
                 "max": 60.0,
-                "weight": 48580185
+                "weight": 48633518
               },
               {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 69442698
+                "weight": 69518934
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 62362641
+                "weight": 62431104
               },
               {
                 "type": "range",
                 "min": 80.0,
                 "max": 90.0,
-                "weight": 28461101
+                "weight": 28492347
               },
               {
                 "type": "range",
                 "min": 90.0,
                 "max": 100.0,
-                "weight": 29187570
+                "weight": 29219613
               },
               {
                 "type": "range",
                 "min": 100.0,
                 "max": 120.0,
-                "weight": 59646377
+                "weight": 59711858
               },
               {
                 "type": "range",
                 "min": 120.0,
                 "max": 140.0,
-                "weight": 36334898
+                "weight": 36374787
               },
               {
                 "type": "range",
                 "min": 140.0,
                 "max": 160.0,
-                "weight": 14352935
+                "weight": 14368692
               },
               {
                 "type": "range",
                 "min": 160.0,
                 "max": 180.0,
-                "weight": 2642273
+                "weight": 2645174
               },
               {
                 "type": "range",
                 "min": 180.0,
                 "max": 200.0,
-                "weight": 2205938
+                "weight": 2208360
               },
               {
                 "type": "range",
                 "min": 200.0,
                 "max": 250.0,
-                "weight": 7903356
+                "weight": 7912033
               },
               {
                 "type": "range",
                 "min": 250.0,
                 "max": 300.0,
-                "weight": 1253046
+                "weight": 1254421
               },
               {
                 "type": "range",
                 "min": 300.0,
                 "max": 350.0,
-                "weight": 966152
+                "weight": 967212
               },
               {
                 "type": "range",
                 "min": 350.0,
                 "max": 400.0,
-                "weight": 86459
+                "weight": 86554
               },
               {
                 "type": "range",
                 "min": 400.0,
                 "max": 450.0,
-                "weight": 49382
+                "weight": 49437
               },
               {
                 "type": "range",
                 "min": 450.0,
                 "max": 500.0,
-                "weight": 42207
+                "weight": 42253
               },
               {
                 "type": "range",
                 "min": 500.0,
                 "max": 550.0,
-                "weight": 36040
+                "weight": 36080
               },
               {
                 "type": "range",
                 "min": 550.0,
                 "max": 600.0,
-                "weight": 30821
+                "weight": 30855
               },
               {
                 "type": "range",
                 "min": 600.0,
                 "max": 650.0,
-                "weight": 26283
+                "weight": 26312
               },
               {
                 "type": "range",
                 "min": 650.0,
                 "max": 700.0,
-                "weight": 22529
+                "weight": 22554
               },
               {
                 "type": "range",
                 "min": 700.0,
                 "max": 750.0,
-                "weight": 19371
+                "weight": 19392
               },
               {
                 "type": "range",
                 "min": 750.0,
                 "max": 800.0,
-                "weight": 16695
+                "weight": 16713
               },
               {
                 "type": "range",
                 "min": 800.0,
                 "max": 850.0,
-                "weight": 14338
+                "weight": 14353
               },
               {
                 "type": "range",
                 "min": 850.0,
                 "max": 900.0,
-                "weight": 12447
+                "weight": 12461
               },
               {
                 "type": "range",
                 "min": 900.0,
                 "max": 950.0,
-                "weight": 10753
+                "weight": 10764
               },
               {
                 "type": "range",
                 "min": 950.0,
                 "max": 1000.0,
-                "weight": 9342
+                "weight": 9352
               },
               {
                 "type": "range",
                 "min": 1000.0,
                 "max": 2000.0,
-                "weight": 64080
+                "weight": 64150
               },
               {
                 "type": "range",
                 "min": 2000.0,
                 "max": 3000.0,
-                "weight": 8990
+                "weight": 9000
               },
               {
                 "type": "range",
                 "min": 3000.0,
                 "max": 4000.0,
-                "weight": 2644
+                "weight": 2647
               },
               {
                 "type": "range",
                 "min": 4000.0,
                 "max": 5000.0,
-                "weight": 1322
+                "weight": 1323
               },
               {
                 "type": "range",
@@ -45804,7 +45804,7 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 10000.0,
                 "max": 20000.0,
-                "weight": 5444
+                "weight": 5450
               },
               {
                 "type": "range",
@@ -45872,133 +45872,133 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": -1.0,
                 "max": 0.0,
-                "weight": 713993007
+                "weight": 713856242
               },
               {
                 "type": "range",
                 "min": 0.0,
                 "max": 1.0,
-                "weight": 158288156
+                "weight": 158257836
               },
               {
                 "type": "range",
                 "min": 1.0,
                 "max": 2.0,
-                "weight": 44420834
+                "weight": 44412325
               },
               {
                 "type": "range",
                 "min": 2.0,
                 "max": 3.0,
-                "weight": 21063762
+                "weight": 21059728
               },
               {
                 "type": "range",
                 "min": 3.0,
                 "max": 4.0,
-                "weight": 8571059
+                "weight": 8569417
               },
               {
                 "type": "range",
                 "min": 4.0,
                 "max": 5.0,
-                "weight": 6723725
+                "weight": 6722437
               },
               {
                 "type": "range",
                 "min": 5.0,
                 "max": 6.0,
-                "weight": 4998284
+                "weight": 5033699
               },
               {
                 "type": "range",
                 "min": 6.0,
                 "max": 7.0,
-                "weight": 3058524
+                "weight": 3080195
               },
               {
                 "type": "range",
                 "min": 7.0,
                 "max": 8.0,
-                "weight": 2601703
+                "weight": 2620137
               },
               {
                 "type": "range",
                 "min": 8.0,
                 "max": 9.0,
-                "weight": 2341697
+                "weight": 2358289
               },
               {
                 "type": "range",
                 "min": 9.0,
                 "max": 10.0,
-                "weight": 2103462
+                "weight": 2118366
               },
               {
                 "type": "range",
                 "min": 10.0,
                 "max": 15.0,
-                "weight": 2778723
+                "weight": 2798412
               },
               {
                 "type": "range",
                 "min": 15.0,
                 "max": 20.0,
-                "weight": 3615414
+                "weight": 3641031
               },
               {
                 "type": "range",
                 "min": 20.0,
                 "max": 25.0,
-                "weight": 1515940
+                "weight": 1526681
               },
               {
                 "type": "range",
                 "min": 25.0,
                 "max": 30.0,
-                "weight": 607139
+                "weight": 611441
               },
               {
                 "type": "range",
                 "min": 30.0,
                 "max": 35.0,
-                "weight": 505549
+                "weight": 509131
               },
               {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 872828
+                "weight": 879013
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 191862
+                "weight": 193221
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 192570
+                "weight": 193935
               },
               {
                 "type": "range",
                 "min": 50.0,
                 "max": 60.0,
-                "weight": 572167
+                "weight": 576221
               },
               {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 135063
+                "weight": 136020
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 119167
+                "weight": 120012
               },
               {
                 "type": "range",
@@ -46016,7 +46016,7 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 100.0,
                 "max": 120.0,
-                "weight": 112616
+                "weight": 113414
               },
               {
                 "type": "range",
@@ -46340,217 +46340,217 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 20.0,
                 "max": 25.0,
-                "weight": 62875399
+                "weight": 62823855
               },
               {
                 "type": "range",
                 "min": 25.0,
                 "max": 30.0,
-                "weight": 63077747
+                "weight": 63026037
               },
               {
                 "type": "range",
                 "min": 30.0,
                 "max": 35.0,
-                "weight": 45643038
+                "weight": 45605621
               },
               {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 134857225
+                "weight": 134746672
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 136479877
+                "weight": 136367994
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 137936385
+                "weight": 137823308
               },
               {
                 "type": "range",
                 "min": 50.0,
                 "max": 60.0,
-                "weight": 77991533
+                "weight": 78080141
               },
               {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 111484598
+                "weight": 111611258
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 100118143
+                "weight": 100231889
               },
               {
                 "type": "range",
                 "min": 80.0,
                 "max": 90.0,
-                "weight": 22845991
+                "weight": 22871946
               },
               {
                 "type": "range",
                 "min": 90.0,
                 "max": 100.0,
-                "weight": 23429134
+                "weight": 23455752
               },
               {
                 "type": "range",
                 "min": 100.0,
                 "max": 120.0,
-                "weight": 47878701
+                "weight": 47933097
               },
               {
                 "type": "range",
                 "min": 120.0,
                 "max": 140.0,
-                "weight": 19444240
+                "weight": 19466331
               },
               {
                 "type": "range",
                 "min": 140.0,
                 "max": 160.0,
-                "weight": 7680823
+                "weight": 7689549
               },
               {
                 "type": "range",
                 "min": 160.0,
                 "max": 180.0,
-                "weight": 1413984
+                "weight": 1415591
               },
               {
                 "type": "range",
                 "min": 180.0,
                 "max": 200.0,
-                "weight": 1180484
+                "weight": 1181826
               },
               {
                 "type": "range",
                 "min": 200.0,
                 "max": 250.0,
-                "weight": 4229398
+                "weight": 4234203
               },
               {
                 "type": "range",
                 "min": 250.0,
                 "max": 300.0,
-                "weight": 670554
+                "weight": 671316
               },
               {
                 "type": "range",
                 "min": 300.0,
                 "max": 350.0,
-                "weight": 517026
+                "weight": 517613
               },
               {
                 "type": "range",
                 "min": 350.0,
                 "max": 400.0,
-                "weight": 46268
+                "weight": 46320
               },
               {
                 "type": "range",
                 "min": 400.0,
                 "max": 450.0,
-                "weight": 26426
+                "weight": 26456
               },
               {
                 "type": "range",
                 "min": 450.0,
                 "max": 500.0,
-                "weight": 22586
+                "weight": 22612
               },
               {
                 "type": "range",
                 "min": 500.0,
                 "max": 550.0,
-                "weight": 19286
+                "weight": 19308
               },
               {
                 "type": "range",
                 "min": 550.0,
                 "max": 600.0,
-                "weight": 16493
+                "weight": 16512
               },
               {
                 "type": "range",
                 "min": 600.0,
                 "max": 650.0,
-                "weight": 14065
+                "weight": 14081
               },
               {
                 "type": "range",
                 "min": 650.0,
                 "max": 700.0,
-                "weight": 12056
+                "weight": 12070
               },
               {
                 "type": "range",
                 "min": 700.0,
                 "max": 750.0,
-                "weight": 10366
+                "weight": 10378
               },
               {
                 "type": "range",
                 "min": 750.0,
                 "max": 800.0,
-                "weight": 8934
+                "weight": 8944
               },
               {
                 "type": "range",
                 "min": 800.0,
                 "max": 850.0,
-                "weight": 7672
+                "weight": 7681
               },
               {
                 "type": "range",
                 "min": 850.0,
                 "max": 900.0,
-                "weight": 6661
+                "weight": 6668
               },
               {
                 "type": "range",
                 "min": 900.0,
                 "max": 950.0,
-                "weight": 5754
+                "weight": 5760
               },
               {
                 "type": "range",
                 "min": 950.0,
                 "max": 1000.0,
-                "weight": 4999
+                "weight": 5005
               },
               {
                 "type": "range",
                 "min": 1000.0,
                 "max": 2000.0,
-                "weight": 34291
+                "weight": 34330
               },
               {
                 "type": "range",
                 "min": 2000.0,
                 "max": 3000.0,
-                "weight": 4811
+                "weight": 4816
               },
               {
                 "type": "range",
                 "min": 3000.0,
                 "max": 4000.0,
-                "weight": 1415
+                "weight": 1416
               },
               {
                 "type": "range",
                 "min": 4000.0,
                 "max": 5000.0,
-                "weight": 707
+                "weight": 708
               },
               {
                 "type": "range",
@@ -46586,7 +46586,7 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 10000.0,
                 "max": 20000.0,
-                "weight": 2913
+                "weight": 2917
               },
               {
                 "type": "range",
@@ -46720,229 +46720,229 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 10.0,
                 "max": 15.0,
-                "weight": 10539936
+                "weight": 10528263
               },
               {
                 "type": "range",
                 "min": 15.0,
                 "max": 20.0,
-                "weight": 37176644
+                "weight": 37135468
               },
               {
                 "type": "range",
                 "min": 20.0,
                 "max": 25.0,
-                "weight": 98958294
+                "weight": 98848692
               },
               {
                 "type": "range",
                 "min": 25.0,
                 "max": 30.0,
-                "weight": 100003394
+                "weight": 99892634
               },
               {
                 "type": "range",
                 "min": 30.0,
                 "max": 35.0,
-                "weight": 72562562
+                "weight": 72482194
               },
               {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 71806445
+                "weight": 71726915
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 72634632
+                "weight": 72554185
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 73559946
+                "weight": 73478474
               },
               {
                 "type": "range",
                 "min": 50.0,
                 "max": 60.0,
-                "weight": 59544584
+                "weight": 59621148
               },
               {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 85531390
+                "weight": 85641369
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 77151075
+                "weight": 77250278
               },
               {
                 "type": "range",
                 "min": 80.0,
                 "max": 90.0,
-                "weight": 35248724
+                "weight": 35294048
               },
               {
                 "type": "range",
                 "min": 90.0,
                 "max": 100.0,
-                "weight": 36321672
+                "weight": 36368375
               },
               {
                 "type": "range",
                 "min": 100.0,
                 "max": 120.0,
-                "weight": 74780044
+                "weight": 74876198
               },
               {
                 "type": "range",
                 "min": 120.0,
                 "max": 140.0,
-                "weight": 45479453
+                "weight": 45537931
               },
               {
                 "type": "range",
                 "min": 140.0,
                 "max": 160.0,
-                "weight": 18129725
+                "weight": 18153037
               },
               {
                 "type": "range",
                 "min": 160.0,
                 "max": 180.0,
-                "weight": 3564617
+                "weight": 3569201
               },
               {
                 "type": "range",
                 "min": 180.0,
                 "max": 200.0,
-                "weight": 3033329
+                "weight": 3037230
               },
               {
                 "type": "range",
                 "min": 200.0,
                 "max": 250.0,
-                "weight": 10141359
+                "weight": 10154399
               },
               {
                 "type": "range",
                 "min": 250.0,
                 "max": 300.0,
-                "weight": 1802772
+                "weight": 1805090
               },
               {
                 "type": "range",
                 "min": 300.0,
                 "max": 350.0,
-                "weight": 1575903
+                "weight": 1577930
               },
               {
                 "type": "range",
                 "min": 350.0,
                 "max": 400.0,
-                "weight": 1364895
+                "weight": 1366650
               },
               {
                 "type": "range",
                 "min": 400.0,
                 "max": 450.0,
-                "weight": 1175585
+                "weight": 1177097
               },
               {
                 "type": "range",
                 "min": 450.0,
                 "max": 500.0,
-                "weight": 1010333
+                "weight": 1011632
               },
               {
                 "type": "range",
                 "min": 500.0,
                 "max": 550.0,
-                "weight": 867414
+                "weight": 868529
               },
               {
                 "type": "range",
                 "min": 550.0,
                 "max": 600.0,
-                "weight": 745183
+                "weight": 746141
               },
               {
                 "type": "range",
                 "min": 600.0,
                 "max": 650.0,
-                "weight": 640724
+                "weight": 641547
               },
               {
                 "type": "range",
                 "min": 650.0,
                 "max": 700.0,
-                "weight": 551282
+                "weight": 551991
               },
               {
                 "type": "range",
                 "min": 700.0,
                 "max": 750.0,
-                "weight": 475453
+                "weight": 476064
               },
               {
                 "type": "range",
                 "min": 750.0,
                 "max": 800.0,
-                "weight": 410836
+                "weight": 411364
               },
               {
                 "type": "range",
                 "min": 800.0,
                 "max": 850.0,
-                "weight": 355781
+                "weight": 356238
               },
               {
                 "type": "range",
                 "min": 850.0,
                 "max": 900.0,
-                "weight": 308642
+                "weight": 309039
               },
               {
                 "type": "range",
                 "min": 900.0,
                 "max": 950.0,
-                "weight": 268411
+                "weight": 268756
               },
               {
                 "type": "range",
                 "min": 950.0,
                 "max": 1000.0,
-                "weight": 233991
+                "weight": 234292
               },
               {
                 "type": "range",
                 "min": 1000.0,
                 "max": 2000.0,
-                "weight": 1628580
+                "weight": 1630674
               },
               {
                 "type": "range",
                 "min": 2000.0,
                 "max": 3000.0,
-                "weight": 230185
+                "weight": 230481
               },
               {
                 "type": "range",
                 "min": 3000.0,
                 "max": 4000.0,
-                "weight": 66710
+                "weight": 66796
               },
               {
                 "type": "range",
                 "min": 4000.0,
                 "max": 5000.0,
-                "weight": 32572
+                "weight": 32613
               },
               {
                 "type": "range",
@@ -46978,7 +46978,7 @@ window.H026_CONFIG_02A = {
                 "type": "range",
                 "min": 10000.0,
                 "max": 20000.0,
-                "weight": 86903
+                "weight": 87015
               },
               {
                 "type": "range",

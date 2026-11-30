@@ -2040,7 +2040,7 @@
           <li>BG_Symbol：R1～R3 權重 3 或 8，自然中獎率 25.1% → 17.7%，讓 R3 特色表在得分卡裡的占比提高（BG 整體 Hit Rate 由卡片決定，不變）。（11/30）</li>
           <li>FG_Symbol／(2)／(3)：R1～R3 權重 1 或 6／9／10，集中在 A、K 低賠三連的停點，自然首轉中獎率 51.3%／48.7%／48.1% → 54.0%／59.4%／61.8%（累積倍數越高的表越容易中）；R4、R5 權重 1 或 10，避開 4／5 連。（11/30）</li>
           <li>試調結果（92A 老手 NB Card-On 10⁶，卡片權重沿用 4.0.0.9）：R3 特色 Hit Rate 36.0% → 70.4%；FG Hit Rate 33.5% → 44.2%；FG 依累積倍數 0／1～9／10～19／20～29／30～39 的 Hit Rate 36.8／38.5／28.0／24.5／25.0% → 42.4／44.0／45.3／44.7／44.0%；BG Hit Rate 27.9% 不變；Game RTP 86.6% → 87.3%（目標 87%）；重抽超限 0。（11/30）</li>
-          <li>卡片權重尚未重解：config_02A.js 的 base 已換新停輪權重、卡片仍是 4.0.0.9 的權重；待自然機率跑完重解 Fix Num（維持現行權重線型），再重出 PARsheet/02 與 Card-On 正式驗證。（11/30）</li>
+          <li>自然機率重跑（NB 10⁹、BF 10⁸：自然 RTP NB 1,312.24%、BF 592.75%，FG 觸發率 1.3365%），三份模型的 Cnt／Pay 更新；Fix Num 依新舊自然率等比換算以維持卡片最終權重，再用原係數（G17／G89／G159／G230／G300）對回 RTP：各區間權重相對變動 ≤ 0.75%、有權重的區間不增減、FG 週期 238.34 不變、沒有自然率 < 0.05% 的區間；老手 NB／EB 87／89／91%、BF 88／90／92%，新手 NB／EB 88／90／92%，檔內差 ≤ 4×10⁻⁷；92／94／96 的 BG 欄逐格相同。config_02A.js 卡片與 PARsheet/02 三份重出；10⁶ 抽查 92A NB 87.56%、R3 特色 69.9%、FG 44.8%、重抽超限 0。（11/30）</li>
         </ol>
       </article>
       <article class="change-log-entry">
@@ -2356,7 +2356,7 @@
       : { mid: `97${H026_ACTIVE_CONFIG}_Bet2`, small: `97${H026_ACTIVE_CONFIG}_Bet1`, big: `97${H026_ACTIVE_CONFIG}_Bet300` };
     window.DEMOGAME_PRODUCT_LINE = "01";   // 產線編號（說明書 ID 對照表：01＝菲律賓主流遊戲、02＝美國 Reskin，02 的選項帶 data-line）；Config 選單顯示 01-A-Base／01-A／01-B／02-A-Base／02-92A…
     window.DEMOGAME_SHARED_BASE = true;   // A、B 自然機率相同，只列 01-A-Base
-    document.write(`<script src="./config_${H026_LINE}${H026_ACTIVE_CONFIG}.js?v=20261130b"><\/script>`);   // ?v=：2026-11-30 02A 停輪權重、5.0.0.0（2026-11-27 B 版權重、4.1.0.0）
+    document.write(`<script src="./config_${H026_LINE}${H026_ACTIVE_CONFIG}.js?v=20261130c"><\/script>`);   // ?v=：2026-11-30 02A 停輪權重、5.0.0.0（2026-11-27 B 版權重、4.1.0.0）
     document.write(`<script>
       (() => {
         const file = "config_" + H026_LINE + H026_ACTIVE_CONFIG + ".js";
@@ -5046,7 +5046,7 @@
       appendLiveLog(`Config ${H026_LINE}-${H026_LINE === "02" ? H026_TIER_CODE.mid : H026_ACTIVE_CONFIG} loaded（${H026_LINE === "02" ? "Reskin 平台指定版本，不分押注" : `依押注自動：${H026_TIER_CODE[H026_ACTIVE_TIER]}`}） | Version ${Box.excel_version || "--"} | Card System ${CARD_SYSTEM_ENABLED ? "On" : "Off"}`, "result");
     });
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-11-30 14:49"; window.DEMOGAME_TUNING_CODE = "7A7HC0";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-11-30 15:45"; window.DEMOGAME_TUNING_CODE = "S3K9L5";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"expect": "消除到帶倍數的金框，倍數一路累積，Spin 結束時一次乘上總得分。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 符號可帶金框，中獎後原位轉 Wild", "金框可帶 x2～x1000 倍數，消除時收集累積，Spin 結束乘上總得分", "提供 Extra Bet 與 Buy Feature（75 倍押注）", "產線 01（菲律賓）依押注用 97A_Bet1／Bet2／Bet300；產線 02（美國 Reskin）出 92A／94A／96A 三版；5.0.0.0 起停輪權重與 01 不同：主遊戲出現 R3 整輪金框時約 70% 會中獎，免費遊戲每轉約 44% 中獎、累積到高倍數後仍會消除"]};</script>
   <script src="../demogame_common.js?v=20261130-142201"></script>
