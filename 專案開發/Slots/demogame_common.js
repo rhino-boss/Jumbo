@@ -285,16 +285,37 @@
     const title = document.querySelector("#simulation-stats h3");
     if (!title) return;
     title.removeAttribute("data-i18n");
-    title.textContent = "Basic Metrics";
-    // 有些遊戲切換語言時會把標題寫回「Simulation Stats／模擬統計」，一律改回基本指標（再由共用字典翻譯）
+    title.textContent = "Basic Info";
+    // 有些遊戲切換語言時會把標題寫回「Simulation Stats／模擬統計」，一律改回基本資訊（再由共用字典翻譯；2026-11-30 使用者：基本指標改名基本資訊）
     new MutationObserver(() => {
       const textNode = [...title.childNodes].find((n) => n.nodeType === 3 && n.nodeValue.trim());
       const text = textNode ? textNode.nodeValue.trim() : "";
-      if (text === "Basic Metrics" || text === "基本指標") return;
+      if (text === "Basic Info" || text === "基本資訊") return;
       const btn = title.querySelector(".demogame-zoom-btn");
-      title.textContent = "Basic Metrics";
+      title.textContent = "Basic Info";
       if (btn) title.appendChild(btn);   // 保留放大按鈕
     }).observe(title, { childList: true, characterData: true, subtree: true });
+  }
+
+  // 遊戲名稱放在基本資訊的第一列（2026-11-30 使用者；原本顯示在標題列，標題列已拿掉）：內容跟著 #game-title（含看得到的 Game ID）同步
+  function setupGameNameRow() {
+    const stats = document.getElementById("simulation-stats");
+    const title = document.getElementById("game-title") || document.getElementById("gameName");
+    if (!stats || !title || document.getElementById("demogameGameNameValue")) return;
+    const row = document.createElement("div");
+    row.className = "simulation-row";
+    row.id = "demogameGameNameRow";
+    row.innerHTML = '<span class="s-label">Game Name</span><span class="s-value" id="demogameGameNameValue"></span>';
+    const heading = stats.querySelector("h3");
+    if (heading) heading.insertAdjacentElement("afterend", row); else stats.insertBefore(row, stats.firstChild);
+    const value = row.querySelector(".s-value");
+    const read = () => {
+      const parts = title.children.length ? [...title.children].filter((n) => !n.hidden).map((n) => n.textContent.trim()).filter(Boolean) : [];
+      return (parts.length ? parts.join(" ") : title.textContent.trim());
+    };
+    const sync = () => { const text = read(); if (value.textContent !== text) value.textContent = text; };
+    sync();
+    new MutationObserver(sync).observe(title, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
   }
 
   function ensureCardSystemToggle() {
@@ -585,13 +606,14 @@
   filterVersionOptions();
   syncNativeCardControl(document.getElementById("cardSystemInput")?.checked);
   normalizeStatsTitle();
+  setupGameNameRow();
 
   // 統計 (By Game)（共用）：統計區只留共用五項（總局數、RTP、中獎率、FG 觸發、最高倍數）；
   // 其他遊戲自訂的特殊指標列（或標了 data-by-game 的列）搬到下方獨立的「統計 (By Game)」區，沒有就不建立。
   function setupByGameStats() {
     const stats = document.getElementById("simulation-stats");
     if (!stats || document.getElementById("by-game-stats")) return;
-    const SHARED = new Set(["roundCountValue", "rtpValue", "hitRateValue", "fgTriggerValue", "maxMultiplierValue"]);
+    const SHARED = new Set(["demogameGameNameValue", "roundCountValue", "rtpValue", "hitRateValue", "fgTriggerValue", "maxMultiplierValue"]);
     const rows = [...stats.querySelectorAll(".simulation-row")].filter((row) =>
       row.hasAttribute("data-by-game") || !SHARED.has(row.querySelector(".s-value")?.id || ""));
     if (!rows.length) return;
@@ -1769,7 +1791,7 @@
     "game help": "遊戲說明", "close": "關閉",
     "credit": "餘額", "bet": "押注", "win": "得分", "play": "遊戲", "auto": "自動", "speed": "速度",
     "bet mode": "押注模式", "normal bet": "一般押注", "extra bet": "額外押注", "buy feature": "購買特色", "super feature": "超級特色", "buy super feature": "購買超級特色",
-    "stats": "統計", "basic metrics": "基本指標", "special metrics": "特殊指標", "simulation stats": "模擬統計", "total rounds": "總局數", "hit rate": "中獎率",
+    "stats": "統計", "basic metrics": "基本指標", "basic info": "基本資訊", "game name": "遊戲名稱", "special metrics": "特殊指標", "simulation stats": "模擬統計", "total rounds": "總局數", "hit rate": "中獎率",
     "fg trigger": "FG 觸發", "fg trigger (observed)": "FG 觸發（實測）", "max multiplier": "最高倍數",
     "set rng": "指定 RNG", "card bg range": "卡片 BG 區間", "card bf range": "卡片 BF 區間", "reel rng": "輪帶 RNG",
     "reset": "重置", "force fg": "強制 FG", "log": "紀錄", "clear": "清除", "simulation": "模擬", "start": "開始", "continue": "繼續",
@@ -2099,7 +2121,7 @@
   })();
 
   // ===== 新手導覽（共用，2026-11-11 使用者）=====
-  // 每次進 Demo（含重新整理）都自動顯示，標題列「導覽」可再看。
+  // 每次進 Demo（含重新整理）都自動顯示，設定彈窗裡的「導覽」可再看（2026-11-30 起按鈕併進設定；沒有設定彈窗的版面仍在標題列）。
   // 逐步導覽：一次一個區域（盤面、控制、餘額、押注模式、指標、玩法簡介、倍率線型、除錯模式、設定），找不到的略過。
   function setupGuideTour() {
     // 2026-11-11 使用者：手機版不要導覽（不自動播、標題列也不放「導覽」鈕）
@@ -5320,6 +5342,14 @@
   html body.slot-simulator.m2 #settings-wrap > .setting-header { display: flex !important; align-items: center; justify-content: space-between; }
   #m2-settings-close { position: absolute; top: 7px; right: 8px; z-index: 1; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--sim-sub); font: 700 16px/1 "Segoe UI", sans-serif; cursor: pointer; }
   #m2-settings-close:hover { background: var(--sim-surface); color: var(--sim-text); }
+  /* 標題列按鈕併進設定彈窗（2026-11-30 使用者）：標題列隱藏；按鈕排成一列，樣式同設定裡的開關 */
+  html body.slot-simulator.m2.m2-title-merged #feature-bar { display: none !important; }
+  html body.slot-simulator.m2 #m2 > #settings-wrap #demogameTitleActions { position: static !important; transform: none !important; display: flex !important; flex-wrap: nowrap !important; align-items: stretch !important;
+    gap: 8px !important; padding-top: 14px !important; border-top: 1px solid rgba(51, 187, 255, .14) !important; }
+  html body.slot-simulator.m2 #m2 > #settings-wrap #demogameTitleActions > :is(a, button) { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; height: 36px !important; margin: 0 !important; padding: 0 8px !important; border: 1px solid rgba(51, 187, 255, .28) !important; border-radius: 8px !important;
+    background: rgba(51, 187, 255, .06) !important; color: var(--sim-text, #dceeff) !important; font: 700 12px/1 "Segoe UI", system-ui, sans-serif !important; }
+  html body.slot-simulator.m2 #m2 > #settings-wrap #demogameTitleActions > :is(a, button):hover { border-color: var(--sim-blue, #33bbff) !important; background: rgba(51, 187, 255, .14) !important; }
+  html body.slot-simulator.m2 #m2 > #settings-wrap #demogameTitleActions > :is(a, button)::before { content: none !important; }
   html body.slot-simulator.m2 #settings-wrap > .setting-body { display: flex !important; flex-direction: column !important; align-items: stretch !important; flex-wrap: nowrap !important; gap: 12px !important; }
   html body.slot-simulator.m2 #settings-wrap > .setting-body > * { margin: 0 !important; }
   html body.slot-simulator.m2 #settings-wrap .setting-toggle-group { display: flex !important; flex-wrap: wrap !important; gap: 8px 16px !important; margin: 0 !important; padding-bottom: 12px; border-bottom: 1px solid var(--sim-surface); }
@@ -5628,6 +5658,14 @@
       root.appendChild(settings);
       const x = document.createElement("button"); x.id = "m2-settings-close"; x.type = "button"; x.setAttribute("aria-label", "Close"); x.textContent = "✕";
       settings.appendChild(x); x.addEventListener("click", () => toggleSettings(false));   // 掛在視窗上（標題文字會被語言切換重寫）
+    }
+    // 2026-11-30 使用者：標題列的 Report／導覽／說明／重置併進設定彈窗（整組搬進來，之後才加進這組的按鈕也會跟著進來），
+    // 標題列整條拿掉（遊戲名稱改放基本資訊第一列）。按下任何一顆就先關設定，免得蓋住說明／導覽。
+    const titleActions = $("demogameTitleActions");
+    if (settings && titleActions) {
+      (settings.querySelector(".setting-body") || settings).appendChild(titleActions);
+      titleActions.addEventListener("click", (e) => { if (e.target.closest("a, button")) toggleSettings(false); });
+      document.body.classList.add("m2-title-merged");
     }
     $("m2-menuBtn").addEventListener("click", (e) => { e.stopPropagation(); toggleSettings(!document.body.classList.contains("m2-settings-open")); });
     document.addEventListener("click", (e) => {
