@@ -4609,6 +4609,30 @@
       ], { duration: getPlaybackDelay(420), easing: "ease-out" });
     }
 
+    // 轉末倍數作用到得分區（2026-11-30 使用者）：有倍數且有得分時，上方 Mult 的倍數飛到盤面下方的贏分列，到了才把得分乘上去
+    async function animateMultApply(spin) {
+      const multPill = window.demogameFxTarget?.("multPill") || document.getElementById("multPill");
+      const winBar = messageBarEl?.getClientRects().length ? messageBarEl : winValueEl;
+      if (!multPill || !winBar || state.debugSkipPlayback) return;
+      setText(messageBarEl, localizeMessage(`WIN ${formatMoney(spin.raw_pay)}`));   // 先停在還沒乘倍數的得分
+      const start = rectCenter(multPill);
+      const target = rectCenter(winBar);
+      const chip = makeFlyChip(`x${spin.final_multiplier}`, multPill.getBoundingClientRect(), "pbc-fly-total");
+      popMultPill();
+      await chip.animate([
+        { transform: "translate(-50%, -50%) scale(0.6)", opacity: 0 },
+        { transform: "translate(-50%, -50%) scale(1.6)", opacity: 1, offset: 0.3 },
+        { transform: `translate(calc(-50% + ${target.x - start.x}px), calc(-50% + ${target.y - start.y}px)) scale(1)`, opacity: 1 }
+      ], { duration: getPlaybackDelay(680), easing: "cubic-bezier(.4,0,.5,1)", fill: "forwards" }).finished.catch(() => {});
+      chip.remove();
+      if (state.debugSkipPlayback) return;
+      [winBar, winValueEl].filter((el, i, list) => el && list.indexOf(el) === i).forEach((el) => el.animate([
+        { transform: "scale(1)", filter: "brightness(1)" },
+        { transform: "scale(1.18)", filter: "brightness(1.8)" },
+        { transform: "scale(1)", filter: "brightness(1)" }
+      ], { duration: getPlaybackDelay(360), easing: "ease-out" }));
+    }
+
     async function playbackSpin(round, spin) {
       state.stepSnapshots = [];
       state.stepViewIndex = -1;
@@ -4708,10 +4732,17 @@
         updateFeatureBar(spin, round);
         setText(messageBarEl, localizeMessage(finalMessage));
       };
+      const applyMultFx = spin.final_multiplier > 1 && spin.final_pay > 0;
+      if (applyMultFx && !state.debugSkipPlayback) {
+        // 有倍數：先畫好最終盤面（贏分列還停在未乘倍數的得分），倍數飛到贏分列後才換成乘完的結果
+        renderBoard(clone(spin.board_final));
+        updateFeatureBar(spin, round);
+        await animateMultApply(spin);
+      }
       renderFinal();
       applyDisplaySpinWin(round, spin.final_pay);
       updateSessionCards();
-      if (spin.final_multiplier > 1 && spin.final_pay > 0) flashBar(finalMessage); else writeMessage(finalMessage);
+      if (applyMultFx) flashBar(finalMessage); else writeMessage(finalMessage);
       await waitPlaybackStep("Final", 16, renderFinal);
     }
 
