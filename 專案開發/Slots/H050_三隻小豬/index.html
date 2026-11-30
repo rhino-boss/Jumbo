@@ -2123,6 +2123,10 @@
           <input id="debugModeInput" type="checkbox">
           Debug Mode
         </label>
+        <label class="config-control" for="versionSelect">
+          Version
+          <select id="versionSelect"></select>
+        </label>
         <label class="config-control" for="configSelect">
           Config
           <select id="configSelect">
@@ -2329,6 +2333,7 @@
 | 規則說明 | ▪ 若玩家在免費遊戲特色期間中斷遊戲，系統將會自動計算遊戲結果，並將獲獎金額加入至餘額中。 | ▪ IF THE PLAYER LOSES CONNECTION DURING THE FREE GAME FEATURE, THE SYSTEM WILL CALCULATE THE GAME RESULTS AUTOMATICALLY AND THE WINNING PRIZES WILL BE ADDED INTO THE BALANCE. |
   </script>
 
+  <script src="./Versions/version_manifest.js?v=20261130b"></script>
   <script>
     const H026_CONFIG_FILES = ["config_01A.js"];   // 三隻小豬 發想：只有一套（Card System 關）
     const configFromQuery = new URLSearchParams(window.location.search).get("config");
@@ -2336,7 +2341,12 @@
     const H026_ACTIVE_TIER = "92A";   // config_01A.js 的層級（只有一層）；RNG 碼的 Config 欄位與載入行沿用此代號
     window.DEMOGAME_PRODUCT_LINE = "01";   // 產線編號（01）；Config 選單顯示 01-A-Base／01-A
     // 一個產線一個系列一份 config（config_01A.js）：base 疊上 tiers[層級]（source 不疊入）展開成 H026_BOX_DATA
-    document.write(`<script src="./${H026_ACTIVE_CONFIG}"><\/script>`);
+    // 版本選單（2026-11-30）：目前版本讀根目錄的 config；舊版本讀 Versions/<版本>/ 的封存 config（?version=0.1.0.0）
+    const H050_MANIFEST = window.H050_VERSION_MANIFEST || { current: "", versions: [] };
+    const H050_VERSION_ENTRY = (H050_MANIFEST.versions || []).find((item) => item.version === new URLSearchParams(window.location.search).get("version"))
+      || (H050_MANIFEST.versions || []).find((item) => item.version === H050_MANIFEST.current) || null;
+    const H050_CONFIG_DIR = H050_VERSION_ENTRY && H050_VERSION_ENTRY.version !== H050_MANIFEST.current ? `./Versions/${H050_VERSION_ENTRY.version}/` : "./";
+    document.write(`<script src="${H050_CONFIG_DIR}${H026_ACTIVE_CONFIG}?v=${encodeURIComponent(H050_VERSION_ENTRY ? H050_VERSION_ENTRY.version : "")}-20261130b"><\/script>`);
     document.write(`<script>
       (() => {
         const set = window.H026_CONFIG_01A;
@@ -5024,6 +5034,16 @@
     }
 
     configSelectEl.value = H026_ACTIVE_CONFIG;
+    const versionSelectEl = document.getElementById("versionSelect");
+    if (versionSelectEl) {   // 版本選單：新版在上；選舊版本就帶 ?version= 重新載入
+      for (const item of [...(H050_MANIFEST.versions || [])].reverse()) versionSelectEl.appendChild(new Option(String(item.version), String(item.version)));
+      versionSelectEl.value = H050_VERSION_ENTRY ? H050_VERSION_ENTRY.version : "";
+      versionSelectEl.addEventListener("change", () => {
+        const nextUrl = new URL(window.location.href);
+        if (versionSelectEl.value === H050_MANIFEST.current) nextUrl.searchParams.delete("version"); else nextUrl.searchParams.set("version", versionSelectEl.value);
+        window.location.href = nextUrl.href;
+      });
+    }
     cardProfileSelectEl.value = state.cardProfile;
     cardProfileSelectEl.disabled = !CARD_SYSTEM_ENABLED;
     configSelectEl.addEventListener("change", () => {
