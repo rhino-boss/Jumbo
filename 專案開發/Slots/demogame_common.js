@@ -5199,6 +5199,7 @@
   #m2-mult { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; }
   html body.slot-simulator.m2 #m2-stage > #grid-panel { display: flex !important; flex-direction: column !important; justify-content: center !important; box-sizing: border-box !important; transform-origin: center center; }
   html body.slot-simulator.m2 #m2-stage > #grid-panel > * { flex: 0 0 auto !important; min-height: auto !important; }
+  html body.slot-simulator.m2 #m2 #board[style*="--m2-cell-h"] .cell { height: var(--m2-cell-h) !important; min-height: 0 !important; max-height: none !important; }
   html body.slot-simulator.m2 #m2 #bet-mode-panel { min-height: 64px; }
   @media (max-width: 760px) { html body.slot-simulator.m2 #m2 #bet-mode-panel { min-height: clamp(60px, 8.4dvh, 74px); } }
   /* 桌機手機框：不固定比例，高度跟內容（盤面填滿寬度），避免框太長留白（2026-11-27 使用者） */
@@ -5759,7 +5760,28 @@
       // 桌機的手機框也用同一套（2026-11-27 使用者「手機的大小沒有一樣」）：外框固定手機比例，盤面一樣縮放填滿
       // 2026-11-27 使用者：下方 SPIN 區每款位置固定，上方空的地方用盤面填滿。
       // 盤面等比縮放撐滿可用寬或高（上限 1.8 倍）；寬度先頂到時把盤面底框拉高填滿剩下的高度，內容置中
-      const avail = stage.clientHeight, w = stage.clientWidth, h = gp.offsetHeight, gw = gp.offsetWidth;
+      // 2026-11-30 使用者：寬度先頂到、上下還很空時（例 H040 3×3）把格子拉高到接近正方形，符號圖等比放大、不變形
+      const board = $("board");
+      if (board) { board.style.removeProperty("--m2-cell-h"); board.style.removeProperty("--rowh"); }
+      let avail = stage.clientHeight, w = stage.clientWidth, h = gp.offsetHeight, gw = gp.offsetWidth;
+      const cell = board && board.querySelector(".cell");
+      if (cell && w / Math.max(1, gw) < avail / Math.max(1, h)) {
+        const cw = cell.offsetWidth, ch = cell.offsetHeight;
+        const sib = cell.parentElement.querySelectorAll(":scope > .cell").length;   // 輪帶式（每輪一個容器）用同輪格數；平鋪式用不同 top 的列數
+        const rows = sib > 1 && cell.parentElement !== board ? sib : new Set([...board.querySelectorAll(".cell")].map((c) => c.offsetTop)).size;
+        const spare = avail * gw / Math.max(1, w) - h;   // 以未縮放的尺寸計
+        if (cw > 20 && ch > 20 && ch < cw * 0.97 && rows > 0 && spare > 8) {
+          const nh = Math.min(cw, ch + (spare - 4) / rows);
+          if (nh > ch + 1) {
+            // 列高由 --rowh 控制的遊戲（超級寶石系列）改 --rowh；其他改格子高度。改完盤面沒跟著長高（會被裁掉）就還原
+            const useRow = !!getComputedStyle(board).getPropertyValue("--rowh").trim();
+            board.style.setProperty(useRow ? "--rowh" : "--m2-cell-h", nh.toFixed(1) + "px");
+            const grown = gp.offsetHeight - h, want = rows * (nh - ch);
+            if (grown < want * 0.9) { board.style.removeProperty("--rowh"); board.style.removeProperty("--m2-cell-h"); }
+            h = gp.offsetHeight; gw = gp.offsetWidth;
+          }
+        }
+      }
       const s = Math.min(1.8, avail / Math.max(1, h), w / Math.max(1, gw));
       if (h * s < avail - 1) gp.style.minHeight = (avail / s) + "px";
       if (Math.abs(s - 1) > 0.001) gp.style.transform = `scale(${s})`;
