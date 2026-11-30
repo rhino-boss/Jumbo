@@ -5247,6 +5247,13 @@
   html body.slot-simulator.m2 #m2 #bet-mode-panel .zone-body > .m2-mode-empty { order: 9; height: 60px; border: 1px solid var(--sim-border); border-radius: 12px; background: var(--sim-panel); }
   /* 一般押注不放按鈕（2026-11-27 使用者）：預設就是一般押注，額外押注開關關掉即回到一般押注 */
   html body.slot-simulator.m2 #m2 #bet-mode-panel #normalBetBtn { display: none !important; }
+  /* FG 中：EB／BF／SF 鈕隱藏，換成 Free Spins 1/10 框（2026-11-30 使用者；得獎明細格照留） */
+  html body.slot-simulator.m2 #m2 #bet-mode-panel .zone-body.m2-in-fg > button { display: none !important; }
+  #m2-fgbox { display: none; order: 1; flex: 0 0 calc((100% - 12px) / 3) !important; max-width: calc((100% - 12px) / 3) !important; min-width: 0; height: 60px;   /* 跟押注模式按鈕同大小（2026-11-30 使用者） */
+    box-sizing: border-box; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    border: 1px solid var(--sim-border); border-radius: 12px; background: var(--sim-panel); font: 700 12px/1 "Segoe UI", "Microsoft JhengHei", sans-serif; color: var(--sim-sub); font-variant-numeric: tabular-nums; }
+  .zone-body.m2-in-fg > #m2-fgbox { display: flex; }
+  #m2-fgbox b { font: 800 20px/1 "Segoe UI", sans-serif; color: #ffe27a; }
   /* 押注模式列的空格：顯示這一局的得獎明細（同 dev 環境：顆數｜符號｜金額），最多三列、多的自動輪播 */
   #m2-wins { order: 8; height: 60px; min-width: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: stretch; gap: 0; padding: 3px 10px;
     border: 1px solid var(--sim-border); border-radius: 12px; background: var(--sim-panel); font: 700 12px/1 "Segoe UI", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
@@ -5401,13 +5408,13 @@
   @media (max-width: 760px) {
     #m2-jp { height: clamp(54px, 7.4dvh, 64px); }
     html body.slot-simulator.m2 #m2 #messageBar { height: clamp(34px, 5dvh, 42px) !important; }
-    html body.slot-simulator.m2 #m2 #bet-mode-panel .zone-body > button, html body.slot-simulator.m2 #m2 #bet-mode-panel .zone-body > .m2-mode-empty, #m2-wins { height: clamp(60px, 8.4dvh, 74px) !important; }
+    html body.slot-simulator.m2 #m2 #bet-mode-panel .zone-body > button, html body.slot-simulator.m2 #m2 #bet-mode-panel .zone-body > .m2-mode-empty, #m2-wins, #m2-fgbox { height: clamp(60px, 8.4dvh, 74px) !important; }
   }
   /* 矮螢幕（手機瀏覽器扣掉網址列後約 760px）：下半部壓扁一點，空間留給盤面（2026-11-27 使用者「宙斯畫面會變小」） */
   @media (max-width: 760px) and (max-height: 860px) {
     #m2-jp { height: 52px; }
     html body.slot-simulator.m2 #m2 #messageBar { height: 32px !important; }
-    html body.slot-simulator.m2 #m2 #bet-mode-panel .zone-body > button, #m2-wins { height: 56px !important; }
+    html body.slot-simulator.m2 #m2 #bet-mode-panel .zone-body > button, #m2-wins, #m2-fgbox { height: 56px !important; }
     html body.slot-simulator.m2 #m2 #bet-mode-panel { min-height: 56px; }
     html body.slot-simulator.m2 #m2 #credit-bar > * { padding-top: 6px !important; padding-bottom: 6px !important; }
     #m2-dock { padding: 0; }
@@ -5563,6 +5570,33 @@
         wrap.appendChild(sw);
       });
     };
+    // FG 中的 Free Spins 框：讀各遊戲的 #fgLeftValue（剩餘/總場數），顯示「目前第幾場/總場數」（2026-11-30 使用者）
+    const fgBox = document.createElement("div");
+    fgBox.id = "m2-fgbox"; fgBox.innerHTML = "<span>Free Spins</span><b></b>";
+    let fgKey = null, fgLastTotal = 0;
+    const fgState = () => {
+      const v = $("fgLeftValue"), pill = $("fgLeftPill");
+      const m = v && v.textContent.replace(/\s/g, "").match(/^(\d+)\/(\d+)$/);
+      if (!m || (pill && pill.classList.contains("hidden"))) return null;
+      const left = +m[1], total = +m[2];
+      if (!(total > 0 && left > 0)) return null;
+      return { cur: Math.min(total, Math.max(1, total - left)), total };
+    };
+    const syncFg = () => {
+      if (!zone) return;
+      let st = fgState();
+      // 最後一場開轉時遊戲已把剩餘歸 0：這一局還沒結束（Spin 鈕忙碌）就維持顯示 總場數/總場數
+      const sp = $("spinBtn"), busy = sp && (sp.disabled || /^(next spin|queued|已排入)$/i.test(sp.textContent.trim()));
+      if (st) fgLastTotal = st.total; else if (fgLastTotal && busy && !document.querySelector("[data-hold-stop]")) st = { cur: fgLastTotal, total: fgLastTotal }; else fgLastTotal = 0;
+      const key = st ? st.cur + "/" + st.total : "";
+      if (key === fgKey) return;
+      fgKey = key;
+      zone.classList.toggle("m2-in-fg", !!st);
+      if (st) { if (fgBox.parentNode !== zone) zone.insertBefore(fgBox, zone.firstChild); fgBox.querySelector("b").textContent = key; }
+      else if (fgBox.parentNode) fgBox.remove();
+      fillModes();
+    };
+    setInterval(syncFg, 200);
     const fillModes = () => {
       ensureEbLabel();
       syncEbVisible();
