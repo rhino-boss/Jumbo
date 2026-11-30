@@ -3300,7 +3300,9 @@
         const pick = forcedStop === null || forcedStop === undefined
           ? pickByCum(reelCumWeight)
           : pickByStop(reelCumWeight, forcedStop);
-        const visibleStartIndex = (pick.index - SCORE_ROW_OFFSET + reelLength) % reelLength;
+        // 停點對齊（2026-11-30 使用者：照 H026 改）：停點＝最上排半格，得分列是停點 +1～+3（同 H026 simulator.py generate_board 的 visible_start_idx = stop_idx）。
+        // 本頁原本是停點＝第一個得分列（少一列）；config 的 BF 進場表是照新對齊做的（R1～R3 得分列必有 Scatter），舊對齊下三顆齊全只有約 31%。舊的 RNG 碼重播時盤面會差一列
+        const visibleStartIndex = pick.index % reelLength;
         reelRng.push({ reel_index: col + 1, rng_value: pick.rng_value, rng_total: pick.rng_total, stop_index: pick.index, reel_length: reelLength, forced: Boolean(pick.forced) });
         for (let row = 0; row < DISPLAY_WINDOW_SIZE; row += 1) {
           const symbol = r3 ? r3.strip[(visibleStartIndex + row) % reelLength] : Box.arr_reels[tableId][(visibleStartIndex + row) % reelLength][col];
@@ -5050,7 +5052,7 @@
       appendLiveLog(`Config ${H026_ACTIVE_TIER} loaded | Version ${Box.excel_version || "--"} | Card System ${CARD_SYSTEM_ENABLED ? "On" : "Off"}`, "result");
     });
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-11-20 13:31"; window.DEMOGAME_TUNING_CODE = "H5FZ2N";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-11-30 17:39"; window.DEMOGAME_TUNING_CODE = "L386MF";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "彩罐熱舞 1000（H026）", "expect": "盤面倍數越堆越多，等消到「收集」金框時一次全部收走。", "changes": ["金框帶倍數；盤面有 2 個以上倍數金框時，其中一個可能變成「收集」（不會單獨出現）", "倍數金框被消除時倍數累積（同 H026）；消到「收集」再把整個盤面的倍數收起來", "盤面最多同時 1 個「收集」，用掉後才會再出現", "被收集的倍數留在盤面，之後再消到「收集」可再收一次", "R3 整條金框同 H026：BG 隨機、FG 必定", "輪帶、賠率、倍數權重沿用 H026；金框與 Scatter 數量下修", "FG 連續沒中或累積倍數高時較容易中獎（隱性換表）", "收集到的倍數累積，Spin 結束乘總分（FG 不重置，同 H026）"]};</script>
   <script src="../demogame_common.js?v=20261130-171803"></script>
