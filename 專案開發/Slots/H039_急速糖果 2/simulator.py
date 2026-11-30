@@ -239,7 +239,7 @@ CARD_RANGE, CARD_FREE = 0, 1
 # Numba 核心收一般 tuple；欄位位置常數如下
 (_D_STRIPS, _D_SLEN, _D_PAY, _D_PARAM, _D_FGAWARD, _D_PCV, _D_PCC, _D_PV, _D_PVC,
  _D_CARD_CUM, _D_CARD_N, _D_CARD_TOT, _D_CARD_TYPE, _D_CARD_MIN, _D_CARD_MAX,
- _D_THRESHOLDS, _D_SCPOS) = range(17)
+ _D_THRESHOLDS, _D_SCPOS, _D_STOPCUM) = range(18)
 P_SIZE, P_MINC, P_SC, P_STEP, P_FGCAP, P_ENTRYSC, P_SAMECLEAR = range(7)
 (_W_BOARD, _W_MULT, _W_REM, _W_VIS, _W_STACK, _W_CELLS, _W_PTR, _W_STOPS,
  _W_CLSYM, _W_CLSIZE, _W_CLPAY, _W_BG_I, _W_BG_F, _W_SESS_I, _W_SESS_F, _W_PLATES, _W_COLS) = range(17)
@@ -289,6 +289,17 @@ def build_game_data(config: dict[str, Any], rtp_config: dict[str, Any] | None, b
                       int(config["fg_cap"]), BUY_ENTRY_SCATTER,
                       1 if config.get("same_symbol_clear") is True else 0], np.int64)
     scpos = np.array([list(s).index(sc) for s in config["reels"]["bg"]], np.int64)
+    # 停輪權重（reel_stop_weights；沒寫＝每個停點 1）：每軸一條累積權重，抽停點用
+    stop_w = config.get("reel_stop_weights") or {}
+    stop_cum = np.zeros((2, size, lmax), np.float64)
+    for si, scene in enumerate(("bg", "fg")):
+        for c, strip in enumerate(config["reels"][scene]):
+            w = np.array((stop_w.get(scene) or [None] * size)[c] or [1] * len(strip), np.float64)
+            if len(w) != len(strip) or w.min() <= 0:
+                raise ValueError(f"reel_stop_weights.{scene}[{c}] 長度須等於輪帶長度且每格 > 0")
+            if w.max() / w.min() > 10:
+                raise ValueError(f"reel_stop_weights.{scene}[{c}] 最大÷最小不得超過 10")
+            stop_cum[si, c, :len(strip)] = np.cumsum(w)
 
     sections = card_sections(rtp_config, bet_mode)
     ncard = max(1, max(len(s) for s in sections))
@@ -322,7 +333,7 @@ def build_game_data(config: dict[str, Any], rtp_config: dict[str, Any] | None, b
         strips, slen, pay, param, fg_award,
         np.array(plates["count_values"], np.int64), pcc, np.array(plates["values"], np.int64), pvc,
         card_cum, card_n, card_tot, card_type, card_min, card_max,
-        np.array(MULTIPLIER_THRESHOLDS, np.float64), scpos,
+        np.array(MULTIPLIER_THRESHOLDS, np.float64), scpos, stop_cum,
     )
 
 
@@ -565,8 +576,10 @@ def _spin(D, W, scene, plates_on, bet, acc_i, acc_f, log, lp):
     n = P[P_SIZE]
     slen = D[_D_SLEN]
     stops = W[_W_STOPS]
+    stop_cum = D[_D_STOPCUM]
     for c in range(n):
-        stops[c] = int(np.random.random() * slen[scene, c])
+        L = slen[scene, c]
+        stops[c] = _pick(stop_cum[scene, c], L, stop_cum[scene, c, L - 1])   # 依停輪權重抽停點
     if plates_on:
         mult = W[_W_MULT]
         plates = W[_W_PLATES]
