@@ -79,6 +79,6 @@
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
 | 主要標題 | 彩金 | JACKPOT |
-| 規則說明 | ▪ [GRAND] 起始 {1,000}、[MAJOR] 起始 {200}；[MINOR] 為押注 × {50}、[MINI] 為押注 × {10}。 | ▪ [GRAND] STARTS AT {1,000} AND [MAJOR] AT {200}; [MINOR] PAYS {50}x BET AND [MINI] PAYS {10}x BET. |
+| 規則說明 | ▪ [GRAND] 起始 {500,000}、[MAJOR] 起始 {100,000}；[MINOR] 為押注 × {50}、[MINI] 為押注 × {10}。 | ▪ [GRAND] STARTS AT {500,000} AND [MAJOR] AT {100,000}; [MINOR] PAYS {50}x BET AND [MINI] PAYS {10}x BET. |
 | 規則說明 | ▪ 押注未滿 {2} 時不會獲得 [GRAND] 與 [MAJOR]。 | ▪ [GRAND] AND [MAJOR] ARE NOT AVAILABLE WHEN THE BET IS BELOW {2}. |
 | 規則說明 | ▪ 彩金另外加計，不乘累積倍數。 | ▪ JACKPOT PRIZES ARE PAID SEPARATELY AND ARE NOT MULTIPLIED. |

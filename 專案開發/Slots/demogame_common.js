@@ -2047,6 +2047,7 @@
     const tick = () => {
       const spin = document.getElementById("spinBtn");
       if (!holding || !spin) return stopHold();
+      if (document.querySelector(".jp-game")) return;   // 選幣小遊戲中不續按 Spin
       // 2026-11-19 使用者：FG 結算看板（[data-hold-stop]）出現時終止連續 Spin，看板不被長按關掉；要放開後重新長按才繼續
       if (document.querySelector("[data-hold-stop]")) return stopHold();
       const banner = document.querySelector(".fg-banner");   // 觸發看板：長按照常關掉並開始 FG（Debug 模式 Spin 鈕顯示 Next Spin 時也要能關）
@@ -2056,6 +2057,7 @@
     };
     addEventListener("keydown", (e) => {
       if (!isSpace(e) || e.ctrlKey || e.altKey || e.metaKey || typing(e.target)) return;
+      if (document.querySelector(".jp-game")) return;   // 彩金選幣小遊戲中：空白鍵交給 op-jackpot 隨機翻一枚（2026-12-01 使用者）
       e.preventDefault();
       e.stopImmediatePropagation();
       if (e.repeat) return;   // 按住的重複事件不另外處理，連續 Spin 由 tick 負責
@@ -6395,13 +6397,10 @@
       e.preventDefault(); e.stopImmediatePropagation();
       fireNext();
     }, true);
+    // 2026-12-01 使用者：連買時前一把 FG 結束後不自動開下一把，要玩家自己按 Spin（空白鍵／長按）才出下一把的 3 SC 進場盤
     setInterval(() => {
       if (!watch) return;
-      if (gameBusy()) { watch.busy = true; watch.since = 0; return; }
-      if (!watch.busy || !screenFree()) { watch.since = 0; return; }
-      if (!watch.since) { watch.since = performance.now(); return; }
-      if (performance.now() - watch.since < 600) return;
-      fireNext();
+      if (gameBusy()) { watch.busy = true; watch.since = 0; }
     }, 150);
 
     const D = "html body #m2.dv #m2-buy", N = "html body #m2-buy";

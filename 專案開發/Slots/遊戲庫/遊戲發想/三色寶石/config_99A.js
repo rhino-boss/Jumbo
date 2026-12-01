@@ -12,8 +12,9 @@
 //   blue：藍寶石在得分線上時，指定框往上（上＋中）、往下（中＋下）、上下（三格）放大的權重
 //   respin：long_prob＝長流程機率（來源用洗牌袋每 10 次固定 3 次，Demo 改每次獨立抽以便 RNG 重現）；long／short＝重轉次數範圍；
 //     featured_prob＝每次重轉每格帶特色框的機率；green_extra＝綠寶石救援後再加的重轉次數範圍（1～3）
-//   jackpot：彩金數值同 01 地區 OP Jackpot 第 28 組（照 H050 config_01A.js tiers["92A"].jackpot 原樣：unlock_bet／bet_key／seed／fixed_x／series／pick_lots…）：
-//     GRAND／MAJOR＝seed 起始彩池 1000／200（金額，Demo 不累積）、押注未滿 unlock_bet（2）鎖住不可中；MINOR／MINI＝fixed_x[bet_key] × 押注（一般押注 bet_key 1：50x／10x）；
+//   jackpot：OP Jackpot 第 28 組＋SCR，照 H032 亡靈派對 config_01A.js 的 jackpot 原樣（unlock_bet／bet_key／seed／fixed_x／series／scr／pick_lots…）：
+//     GRAND／MAJOR＝共用 demogame_common.js 的起始彩池（01 菲律賓 500,000／100,000，設定面板可換組別；config 的 seed 不讀，Demo 不累積），押注未滿 unlock_bet（2）鎖住不可中；
+//     MINOR／MINI＝fixed_x[bet_key] × 押注（一般押注 bet_key 1：50x／10x）。Demo 彩金只是示意，批次模擬不含彩金。
 //     本作玩法參數：紅寶石重轉中第 4 輪放 cells 格彩金寶石（彩金依 weight 抽，鎖住的不抽）；非最後一轉有 land_prob 停在彩金寶石；同一彩金集滿 need 顆拉下；
 //     red_plan：自然觸發的紅寶石保底拉下一個彩金（計畫長度 max(重轉次數−1, min_slots)，其餘位置 mult_prob 收倍數、否則隨機彩金寶石）
 window.TRI_GEM_CONFIG_99A = {
@@ -74,7 +75,7 @@ window.TRI_GEM_CONFIG_99A = {
     },
     "jackpot": {
       "enabled": true,
-      "source": "OP Jackpot JP0100 第 28 組，照 H050_三隻小豬 config_01A.js tiers[\"92A\"].jackpot（2026-12-01 使用者：遊戲發想押注與彩金同 01 地區）",
+      "source": "OP Jackpot 第 28 組＋SCR，照 H032_亡靈派對 config_01A.js 的 jackpot（2026-12-01 使用者：遊戲發想彩金沿用 H032）；GRAND／MAJOR 起始彩池由共用 demogame_common.js 固定（01 菲律賓 500,000／100,000），不讀 seed",
       "names": [
         "GRAND",
         "MAJOR",
@@ -89,25 +90,25 @@ window.TRI_GEM_CONFIG_99A = {
         300
       ],
       "seed": [
-        1000,
-        200
+        1000.0,
+        200.0
       ],
       "fixed_x": {
         "1": [
-          50,
-          10
+          50.0,
+          10.0
         ],
         "2": [
-          50,
-          10
+          50.0,
+          10.0
         ],
         "75": [
-          75,
-          15
+          75.0,
+          15.0
         ],
         "300": [
-          300,
-          60
+          300.0,
+          60.0
         ]
       },
       "series": {
@@ -177,43 +178,44 @@ window.TRI_GEM_CONFIG_99A = {
         },
         "C": {
           "inc": [
-            0,
-            0
+            0.0,
+            0.0
           ],
           "rtp": {
             "1": [
-              0,
-              0,
+              0.0,
+              0.0,
               0.008,
               0.012
             ],
             "2": [
-              0,
-              0,
+              0.0,
+              0.0,
               0.008,
               0.012
             ],
             "75": [
-              0,
-              0,
+              0.0,
+              0.0,
               0.016,
               0.024
             ],
             "300": [
-              0,
-              0,
+              0.0,
+              0.0,
               0.02,
               0.02
             ]
           }
         }
       },
-      "threshold": 10000000000,
+      "threshold": 10000000000.0,
       "scr": {
-        "NB_Newbie": 2997330000,
-        "NB": 2995000000,
-        "EB": 3191830000,
-        "BF": 16870000000
+        "NB_Newbie": 3392220000.0,
+        "NB": 3376520000.0,
+        "EB": 3850930000.0,
+        "BF": 36989800000.0,
+        "SF": 36985000000.0
       },
       "pick_lots": {
         "A": {
@@ -402,7 +404,7 @@ window.TRI_GEM_CONFIG_99A = {
   },
   "tiers": {
     "base": {
-      "source": "0.1.0.0 初版：規則與數值取自來源 Demo「Slot Test」（jiahao-slot-v01，2026-12-01）；賠率＝基礎分 ÷ 250；彩金與押注同 01 地區（OP Jackpot 第 28 組，照 H050）。未調 RTP。",
+      "source": "0.1.0.0 初版：規則與數值取自來源 Demo「Slot Test」（jiahao-slot-v01，2026-12-01）；賠率＝基礎分 ÷ 250；押注同 01 地區；彩金照 H032（OP Jackpot 第 28 組，起始彩池由共用模組固定）。未調 RTP。",
       "game_id": "",
       "excel_version": "0.1.0.0"
     }

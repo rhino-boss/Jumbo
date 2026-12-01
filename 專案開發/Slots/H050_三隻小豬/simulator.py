@@ -2,11 +2,14 @@
 
 盤面 5×3（頂端另有 1 列 peek，不判獎）、固定 20 線由左至右、Cascade（重力掉落補牌）。
 R2～R4 的金色符號中獎時在原位轉 Wild，該格框升一階（茅草 → 木頭 → 磚頭，最多 3 階；框跟格子、不隨符號移動）；
-連消結束且本局有得分時，每個框依階數抽倍數，Mult＝1＋所有框倍數，乘本局總得分（BG 每局框重置）。
+config frame_rule.{bg,fg}.upgrade＝"any_clear" 時，有框的格子只要有符號（含 Wild）被消除也升一階（2026-11-27 起 BG、FG 皆是）；
+連消結束且本局有得分時，每個框依階數抽倍數，Mult＝1＋所有框倍數（frame_rule.mult＝"max" 時改 1＋最高框），乘本局總得分（BG 每局框重置）。
 FG：3／4／5 Scatter → 10／15／20 局，框整場保留；FG 中 3+ Scatter 加 fg_retrigger_spins 局、剩餘上限 50；
 隱性控制：金色好局（fg_good_slots）、框上金色加權（frame_gold_boost.fg.by_frame_count，磚頭出現後停止）、
 豪宅局（frame_gold_boost.fg.mansion，整場轉 mansion.table_id、依階數加權停輪、不停止）。
-押注模式 NB（0）／EB（1，2x，數學同 NB）／BF（2，75x，進場盤表 6 重抽到 3+ Scatter）。
+押注模式 NB（0）／EB（1，2x，數學同 NB）／BF（2，75x，進場盤表 6 重抽到 3+ Scatter；config bf_entry_scatter_exact 有設時重抽到剛好該顆數）。
+OP Jackpot（模擬程式規範 §1.2.4）：參數讀 config 層級的 jackpot 區塊；每局押注累進 GRAND／MAJOR，每一轉出現 C1（BG／BF 進場盤、FG 每轉）各判一次；
+新手或 Card Off＝A、老手 bet_tier_amount < unlock_bet＝C（都不可中 GRAND／MAJOR）、其餘＝B；GRAND／MAJOR 計 rtp_link、MINOR／MINI 計 rtp_bonus。
 
 遊戲邏輯逐函式對照 Demo 的瀏覽器 JS 引擎（index.html：generateBoard、chooseTable、chooseEliminateMode、
 evaluateBoard、applyHitAndTransform、cascadeDrop、pickDropSymbol、revealFrames、pickFrameValue、runSpin、
@@ -18,6 +21,7 @@ Runner、BATCH_RUNS、Console 欄位與 Excel 報表版面依 ``專案需知/開
 核心以 Numba 編譯（沒有 Numba 時自動退回純 Python，結果分布相同但很慢）；多程序 ProcessPoolExecutor 平行。
 
 2026-11-27 初版（由 Demo JS 引擎移植；Config 變數前綴 H026 與 game_id H026192A 沿用彩罐熱舞，未改）。
+2026-12-01 補上 frame_rule（any_clear／max）、bf_entry_scatter_exact、OP Jackpot（對齊 Demo 1.0.0.0）。
 """
 
 from __future__ import annotations
@@ -75,28 +79,38 @@ CARD_SYSTEM_ENABLED = False
 CARD_SYSTEM_IS_NEWBIE = False
 
 RUN_ALL_COMBINATIONS = True
+# 每筆可加 "jackpot": True／False 覆寫 JACKPOT_ENABLED（模擬程式規範 §1.2.4：自然機率與 SCR 區塊關、正式模擬區塊開）
 BATCH_RUNS = [
     # --- 區塊 1：測試（流程與報表驗證）---
-    {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0,
+    {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0, "jackpot": False,
      "total_rounds": 10**5, "card_system_enabled": False, "card_system_is_newbie": False, "base_bet": 1.0},
-    {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0,
-     "total_rounds": 10**5, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 1.0},
-    # --- 區塊 2：自然機率（Card Off；要跑哪些 Bet Mode 先跟使用者確認）---
-    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0,
+    {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0, "jackpot": True,
+     "total_rounds": 10**5, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 2.0},
+    # --- 區塊 2：自然機率（Card Off、彩金關；要跑哪些 Bet Mode 先跟使用者確認）---
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0, "jackpot": False,
     #  "total_rounds": 10**9, "card_system_enabled": False, "card_system_is_newbie": False, "base_bet": 1.0},
-    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 2,
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 2, "jackpot": False,
     #  "total_rounds": 10**8, "card_system_enabled": False, "card_system_is_newbie": False, "base_bet": 1.0},
-    # --- 區塊 3：SCR（Card On、彩金關；權重相同的組合只跑一筆）---
-    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0,
+    # --- 區塊 3：SCR（Card On、彩金關；SCR＝每局出現 C1 的轉數 × 10^10，NB_Newbie／NB／EB／BF 各一筆）---
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0, "jackpot": False,
+    #  "total_rounds": 10**8, "card_system_enabled": True, "card_system_is_newbie": True, "base_bet": 1.0},
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0, "jackpot": False,
     #  "total_rounds": 10**8, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 1.0},
-    # --- 區塊 4：正式模擬（Card On；Oldhand NB／EB／BF、Newbie）---
-    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0,
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 1, "jackpot": False,
     #  "total_rounds": 10**8, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 1.0},
-    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 1,
-    #  "total_rounds": 10**8, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 1.0},
-    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 2,
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 2, "jackpot": False,
     #  "total_rounds": 10**7, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 1.0},
-    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0,
+    # --- 區塊 4：正式模擬（Card On、彩金開；只有一層 92A，遊戲數學不分押注：NB 用 $2（B 可中 Link）、EB $1（實際押注 $2＝B）、
+    #     BF 用 $1（C，Bonus 4%）與 $2（B）、Newbie＝A；NB 小 Bet 只差彩金檔位（C 不可中 Link，程式保證），不另跑）---
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0, "jackpot": True,
+    #  "total_rounds": 10**8, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 2.0},
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 1, "jackpot": True,
+    #  "total_rounds": 10**8, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 1.0},
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 2, "jackpot": True,
+    #  "total_rounds": 10**7, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 1.0},
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 2, "jackpot": True,
+    #  "total_rounds": 10**7, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 2.0},
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0, "jackpot": True,
     #  "total_rounds": 10**8, "card_system_enabled": True, "card_system_is_newbie": True, "base_bet": 1.0},
 ]
 THREADS = max(1, min(24, os.cpu_count() or 1))   # 多程序（模擬機 24 核）
@@ -105,7 +119,7 @@ SHOW_CONSOLE_SUMMARY = True
 RUN_SINGLE_SPIN_DEBUG = False
 DEBUG_ROUNDS = 5
 CARD_RETRY_LIMIT = 10_000
-JACKPOT_ENABLED = True                 # 本作 config 沒有 jackpot 區塊，無作用
+JACKPOT_ENABLED = True                 # OP 彩金預設（config 層級有 jackpot 區塊才生效）；BATCH_RUNS 每筆可用 "jackpot" 覆寫
 RNG_SEED = 99_099
 
 COIN_BASE = 100.0                      # Credit 基準：NB 押注＝default_coin_in × normalbet ＝ 100 coin（Paytable 單位）
@@ -155,7 +169,8 @@ S_ROUNDS, S_COIN, S_PAY_BG, S_PAY_FG, S_WX, S_WX2, S_MAXWX, S_BG_HIT = 0, 1, 2, 
 S_FG_HIT, S_FG_SPINS, S_TRIG, S_RETRIG, S_CASC_BG, S_CASC_FG, S_SPECIAL = 8, 9, 10, 11, 12, 13, 14
 S_FGY, S_FGY2, S_FGN, S_RETRY, S_EXC, S_EXC_BGR, S_EXC_BGF, S_EXC_FG = 15, 16, 17, 18, 19, 20, 21, 22
 S_MAXMULT, S_MAX_FG_X, S_MAX_BG_X, S_FG_PLAYED = 23, 24, 25, 26
-NS = 32
+S_JP_EVENTS, S_JP_PAY, S_JP_HIT = 27, 28, 32   # OP 彩金：判定次數；各彩金得分 28～31、中獎次數 32～35（0 GRAND、1 MAJOR、2 MINOR、3 MINI）
+NS = 40
 S_MAX_KEYS = (S_MAXWX, S_MAXMULT, S_MAX_FG_X, S_MAX_BG_X)
 
 B_BG_CNT, B_BG_PAY, B_FG_CNT, B_FG_PAY, B_BF_CNT, B_BF_PAY, B_TRIG_CNT, B_TRIG_PAY = 0, 1, 2, 3, 4, 5, 6, 7
@@ -168,6 +183,7 @@ CARD_FREE = 1
 CFG: dict[str, Any] = {}               # 本批展開後的 Box（base 疊上 tiers[層級]）
 CFG_SET: dict[str, Any] = {}           # 整份 config（config_name、series、base、tiers）
 CORE = None                            # 本程序的 Numba 核心資料
+JP_POOL = None                         # 本程序的 GRAND／MAJOR 彩池（coin；跨 chunk 保留）
 
 
 # ===== Config =====
@@ -297,6 +313,47 @@ def bg_trigger_cap(box: dict[str, Any], profile: str, bet_mode: int) -> float | 
     return max(caps) if caps else None
 
 
+def jackpot_series(box: dict[str, Any], profile: str, bet_mode: int, card_on: bool, base_bet: float) -> tuple[str, bool]:
+    """模擬程式規範 §1.2.4／數學模型規範 §1.6.1：新手或 Card Off＝A；老手 bet_tier_amount（NB／EB 實際押注、BF 底注）< unlock_bet＝C；
+    其餘＝B。只有 B 可中 GRAND／MAJOR。"""
+    jp = box.get("jackpot") or {}
+    if not card_on or profile == "newbie":
+        return "A", False
+    tier_amount = base_bet if bet_mode in BUY_MODES else base_bet * cost_multiplier(bet_mode, box)
+    unlocked = tier_amount >= float(jp.get("unlock_bet", 2))
+    return ("B" if unlocked else "C"), unlocked
+
+
+def jackpot_params(box: dict[str, Any], profile: str, bet_mode: int, card_on: bool, base_bet: float,
+                   enabled: bool) -> dict[str, Any]:
+    """把 config 的 jackpot 區塊換成核心單位（coin：本批 NB 押注＝COIN_BASE）。
+    中彩金 k 的機率 ＝ RTP_k × 押注 ÷ 獎金_k ÷（SCR ÷ Threshold）；GRAND／MAJOR 獎金＝彩池（起始 seed 美元、每局累進 Increment × 押注），
+    MINOR／MINI＝固定倍數 × 底注。程式不寫死任何彩金數值。"""
+    jp = box.get("jackpot") or {}
+    out = {"on": 0, "unlocked": 0, "inc": np.zeros(2), "rtp": np.zeros(4), "fixed": np.zeros(2),
+           "seed": np.zeros(2), "per_round": 1.0, "series": "-"}
+    if not (enabled and jp.get("enabled")):
+        return out
+    series, unlocked = jackpot_series(box, profile, bet_mode, card_on, base_bet)
+    cfg = jp["series"][series]
+    key = str(jp["bet_key"][bet_mode])
+    name = ["NB", "EB", "BF", "SF"][bet_mode]
+    scr = jp.get("scr") or {}
+    scr_value = (scr.get(f"{name}_Newbie") if profile == "newbie" else None) or scr.get(name)
+    if not scr_value:
+        raise ValueError(f"config jackpot.scr 缺少 {name}")
+    coin_per_dollar = COIN_BASE / base_bet
+    out.update({
+        "on": 1, "unlocked": 1 if unlocked else 0, "series": series,
+        "inc": np.array([float(v) for v in cfg["inc"]], dtype=np.float64),
+        "rtp": np.array([float(v) for v in cfg["rtp"][key]], dtype=np.float64),
+        "fixed": np.array([float(v) * COIN_BASE for v in jp["fixed_x"][key]], dtype=np.float64),
+        "seed": np.array([float(v) * coin_per_dollar for v in jp["seed"]], dtype=np.float64),
+        "per_round": float(scr_value) / float(jp["threshold"]),
+    })
+    return out
+
+
 def _levels(values: Any) -> list[float] | None:
     """JS boostLevels：有任一 > 0 才算有設定。"""
     if isinstance(values, list) and any(float(v) > 0 for v in values):
@@ -313,10 +370,13 @@ Core = namedtuple("Core", [
     "fg_default_table", "fg_pre_brick_table", "bf_table", "good_table", "good_slots", "n_good_slots",
     "mansion_prob", "mansion_table", "retrigger_spins", "fg_cap", "trig_min", "trig_base", "trig_extra",
     "card_type", "card_min", "card_max", "card_cum", "card_n", "bg_cap", "retry_limit", "thresholds",
+    "up_any", "mult_max", "bf_exact",
+    "jp_on", "jp_unlocked", "jp_inc", "jp_rtp", "jp_fixed", "jp_seed", "jp_per_round",
 ])
 
 
-def build_core(box: dict[str, Any], profile: str, bet_mode: int) -> Core:
+def build_core(box: dict[str, Any], profile: str, bet_mode: int, card_on: bool = False,
+               base_bet: float = 1.0, jackpot: bool = False) -> Core:
     """把 Box 正規化成 Numba 核心用的固定型別陣列（符號 ID 由 symbol_str 綁定，不寫死）。"""
     sym_str = {int(k): v for k, v in box["symbol_str"].items()}
     wild = next(k for k, v in sym_str.items() if v == "WW")
@@ -520,6 +580,15 @@ def build_core(box: dict[str, Any], profile: str, bet_mode: int) -> Core:
         card_n[d] = len(cards)
     cap = bg_trigger_cap(box, profile, bet_mode)
 
+    # 框規則（JS frameRuleFor）：場景 0 BG、1 FG、2 BF；沒設定＝金色中獎才升級、Mult 相加
+    up_any = np.zeros(3, dtype=np.int64)
+    mult_max = np.zeros(3, dtype=np.int64)
+    for i, key in enumerate(("bg", "fg", "bf")):
+        rule = (box.get("frame_rule") or {}).get(key) or {}
+        up_any[i] = 1 if rule.get("upgrade") == "any_clear" else 0
+        mult_max[i] = 1 if rule.get("mult") == "max" else 0
+    jp = jackpot_params(box, profile, bet_mode, card_on, base_bet, jackpot)
+
     return Core(
         rows=rows, nreel=nreel, off=off, wild=wild, scatter=scatter, nsym=nsym,
         reels=reels, reel_len=reels_len, reel_cum=reel_cum, sc_win=sc_win,
@@ -543,6 +612,9 @@ def build_core(box: dict[str, Any], profile: str, bet_mode: int) -> Core:
         card_type=card_type, card_min=card_min, card_max=card_max, card_cum=card_cum, card_n=card_n,
         bg_cap=float(cap) if cap is not None else -1.0, retry_limit=int(CARD_RETRY_LIMIT),
         thresholds=np.array(MULTIPLIER_THRESHOLDS, dtype=np.float64),
+        up_any=up_any, mult_max=mult_max, bf_exact=int(box.get("bf_entry_scatter_exact") or 0),
+        jp_on=jp["on"], jp_unlocked=jp["unlocked"], jp_inc=jp["inc"], jp_rtp=jp["rtp"], jp_fixed=jp["fixed"],
+        jp_seed=jp["seed"], jp_per_round=jp["per_round"],
     )
 
 
@@ -779,6 +851,9 @@ def _run_spin(C, scene, table_override, frames, has_frames_in, boost_set, min_sc
                     hit[row, col] = 2
                     scr[SCR_GOLDCONV] += 1.0
                 else:
+                    if C.up_any[scene] == 1 and frames[row, col] > 0:   # any_clear：框上任何符號（含 Wild）被消除，該框升一階
+                        lv = frames[row, col] + 1
+                        frames[row, col] = lv if lv < C.frame_max else C.frame_max
                     board[row, col] = -1
                     gold[row, col] = 0
         # cascadeDrop：留下的符號（含轉出的 Wild）往下掉，空格由下往上補（同軸已有 C1 不再補 C1）
@@ -849,7 +924,10 @@ def _run_spin(C, scene, table_override, frames, has_frames_in, boost_set, min_sc
                 maxlv = lv
             if raw > 0.0:
                 v = _pick_frame_value(C, fs, lv)
-                ftotal += v
+                if C.mult_max[scene] == 1:
+                    ftotal = v if v > ftotal else ftotal
+                else:
+                    ftotal += v
                 scr[SCR_FRM + lv * 2] += 1.0
                 scr[SCR_FRM + lv * 2 + 1] += v
     final = raw * (1.0 + ftotal)
@@ -993,7 +1071,7 @@ def _bucket(C, x):
 
 
 @njit(cache=False)
-def _simulate_chunk(C, n_rounds, mode_kind, card_on, cost, seed, S, B, G):
+def _simulate_chunk(C, n_rounds, mode_kind, card_on, cost, seed, S, B, G, jp_pool):
     """跑 n_rounds 個付費局並累加統計（JS runRound，含 Card System）。mode_kind：0＝NB／EB、1＝BF。
 
     得分在核心內是 coin（NB 押注 100 coin）；寫入統計時換成「NB 底注倍數」x。"""
@@ -1092,7 +1170,8 @@ def _simulate_chunk(C, n_rounds, mode_kind, card_on, cost, seed, S, B, G):
                     scr_bg[:] = 0.0
                     frames0[:, :] = 0
                     ok, fp, raw, nc, sc, ft, mlv, nfr, t = _run_spin(C, 2, -1, frames0, False, 2, tmin, scr_bg, True)
-                    if ok and sc >= tmin:
+                    # bf_entry_scatter_exact：重抽到計分格剛好該顆數（條件抽樣含頂端半格，是超集合；拒絕抽樣後分布同 JS 整盤重抽）
+                    if ok and sc >= tmin and (C.bf_exact <= 0 or sc == C.bf_exact):
                         break
                 awarded = C.trig_base + (sc - tmin) * C.trig_extra
                 scr_fg[:] = 0.0
@@ -1160,6 +1239,28 @@ def _simulate_chunk(C, n_rounds, mode_kind, card_on, cost, seed, S, B, G):
             for i in range(SCR_SIZE):
                 G[1, i] += scr_fg[i]
         S[S_SPECIAL] += special
+        # OP 彩金（規範 §1.2.4）：每局押注累進 GRAND／MAJOR；本局每一轉出現 C1（＝special，同 SCR 口徑）各判一次；
+        # 不受卡片重骰影響（只用被接受的結果）、不計入 Game RTP 與倍率線型
+        if C.jp_on == 1:
+            wager = cost * coin
+            jp_pool[0] += wager * C.jp_inc[0]
+            jp_pool[1] += wager * C.jp_inc[1]
+            S[S_JP_EVENTS] += special
+            for _e in range(special):
+                u = np.random.random()
+                for k in range(4):
+                    if k < 2 and C.jp_unlocked == 0:
+                        continue
+                    prize = jp_pool[k] if k < 2 else C.jp_fixed[k - 2]
+                    if prize <= 0.0:
+                        continue
+                    u -= C.jp_rtp[k] * wager / prize / C.jp_per_round
+                    if u < 0.0:
+                        S[S_JP_PAY + k] += prize / coin
+                        S[S_JP_HIT + k] += 1.0
+                        if k < 2:
+                            jp_pool[k] = C.jp_seed[k]
+                        break
         # Multiplier Line 分桶（X 以 NB 底注為分母）
         if mode_kind == 1:
             bi = _bucket(C, fg_x)
@@ -1208,16 +1309,20 @@ def _merge_stats(target: dict[str, np.ndarray], source: dict[str, np.ndarray]) -
 
 def _run_chunk_local(n: int, mode_kind: int, card_on: bool, cost: float, seed: int) -> dict[str, np.ndarray]:
     stats = _new_stats()
-    _simulate_chunk(CORE, n, mode_kind, card_on, cost, seed, stats["S"], stats["B"], stats["G"])
+    _simulate_chunk(CORE, n, mode_kind, card_on, cost, seed, stats["S"], stats["B"], stats["G"], JP_POOL)
     return stats
 
 
-def _init_worker(box: dict[str, Any], profile: str, bet_mode: int, mode_kind: int, card_on: bool, cost: float) -> None:
-    """Worker 初始化：spawn 啟動不會繼承全域變數，要把主程序的 Box 傳進來；建核心並先跑 Warm-up（Numba 編譯不計時）。"""
-    global CFG, CORE
+def _init_worker(box: dict[str, Any], profile: str, bet_mode: int, mode_kind: int, card_on: bool, cost: float,
+                 base_bet: float = 1.0, jackpot: bool = False) -> None:
+    """Worker 初始化：spawn 啟動不會繼承全域變數，要把主程序的 Box 傳進來；建核心並先跑 Warm-up（Numba 編譯不計時）。
+    每個 Worker 各自一組 GRAND／MAJOR 彩池（從起始值開始），Warm-up 後重設。"""
+    global CFG, CORE, JP_POOL
     CFG = box
-    CORE = build_core(box, profile, bet_mode)
+    CORE = build_core(box, profile, bet_mode, card_on, base_bet, jackpot)
+    JP_POOL = CORE.jp_seed.copy()
     _run_chunk_local(20, mode_kind, card_on, cost, RNG_SEED - 1)   # Warm-up：統計丟棄
+    JP_POOL[:] = CORE.jp_seed
 
 
 def _worker_ready() -> int:
@@ -1230,7 +1335,7 @@ def _worker_chunk(n: int, mode_kind: int, card_on: bool, cost: float, seed: int)
 
 
 def run_simulation(total_rounds: int, bet_mode: int, base_bet: float, threads: int,
-                   card_enabled: bool, newbie: bool) -> dict[str, Any]:
+                   card_enabled: bool, newbie: bool, jackpot: bool = False) -> dict[str, Any]:
     """場次平均分給各 Worker（餘數給前幾個），Worker 種子 RNG_SEED + i × 7919；Warm-up 完成後才計時。"""
     profile = "newbie" if newbie else "oldhand"
     mode_kind = 1 if bet_mode in BUY_MODES else 0
@@ -1242,12 +1347,12 @@ def run_simulation(total_rounds: int, bet_mode: int, base_bet: float, threads: i
     assert sum(per) == total_rounds
     merged = _new_stats()
     if threads == 1:
-        _init_worker(CFG, profile, bet_mode, mode_kind, card_enabled, cost)   # 編譯＋Warm-up（不計時）
+        _init_worker(CFG, profile, bet_mode, mode_kind, card_enabled, cost, base_bet, jackpot)   # 編譯＋Warm-up（不計時）
         started = time.perf_counter()
         _merge_stats(merged, _run_chunk_local(total_rounds, mode_kind, card_enabled, cost, RNG_SEED))
         return {"stats": merged, "duration": time.perf_counter() - started}
     with ProcessPoolExecutor(max_workers=threads, mp_context=mp.get_context("spawn"), initializer=_init_worker,
-                             initargs=(CFG, profile, bet_mode, mode_kind, card_enabled, cost)) as pool:
+                             initargs=(CFG, profile, bet_mode, mode_kind, card_enabled, cost, base_bet, jackpot)) as pool:
         # 等所有 Worker 編譯＋Warm-up 完（initializer 跑完才會接工作；收齊 threads 個不同 pid 才算全部就緒）
         ready: set[int] = set()
         while len(ready) < threads:
@@ -1285,9 +1390,9 @@ def calculated_metrics(result: dict[str, Any]) -> dict[str, Any]:
     return {
         "rounds": int(S[S_ROUNDS]),
         "coin_in_per_round": S[S_COIN] / rounds * result["base_bet"],
-        "rtp_total": (S[S_PAY_BG] + S[S_PAY_FG]) / coin,
-        "rtp_link": 0.0,                         # 本作沒有彩金
-        "rtp_bonus": 0.0,
+        "rtp_total": (S[S_PAY_BG] + S[S_PAY_FG] + S[S_JP_PAY: S_JP_PAY + 4].sum()) / coin,
+        "rtp_link": (S[S_JP_PAY] + S[S_JP_PAY + 1]) / coin,        # GRAND＋MAJOR（連機累進）
+        "rtp_bonus": (S[S_JP_PAY + 2] + S[S_JP_PAY + 3]) / coin,   # MINOR＋MINI（固定倍數）
         "rtp_game": (S[S_PAY_BG] + S[S_PAY_FG]) / coin,
         "rtp_bg": S[S_PAY_BG] / coin,
         "rtp_fg": S[S_PAY_FG] / coin,
@@ -1415,6 +1520,12 @@ def game_info_rows(result: dict[str, Any]) -> list[tuple[str, Any]]:
             rows.append((f"fg_table_{t}_{name}_share", spins / fg_spins))
             rows.append((f"fg_table_{t}_{name}_hit_rate", fg[SCR_TAB + t * 2 + 1] / spins))
     rows.append(("max_final_multiplier", S[S_MAXMULT]))
+    # OP 彩金（規範 §1.2.4）：判定次數／局、各彩金中獎次數與 RTP（GRAND／MAJOR／MINOR／MINI）
+    coin = max(1e-12, S[S_COIN])
+    rows.append(("jp_series", result.get("jackpot_series", "-")))
+    rows.append(("jp_events_per_round", S[S_JP_EVENTS] / rounds))
+    rows.append(("jp_hits_G/M/m/mini", " / ".join(f"{int(S[S_JP_HIT + k]):,}" for k in range(4))))
+    rows.append(("jp_rtp_G/M/m/mini", " / ".join(f"{S[S_JP_PAY + k] / coin:.4%}" for k in range(4))))
     return rows
 
 
@@ -1686,7 +1797,8 @@ def build_result(bundle: dict[str, Any], combo: dict[str, Any]) -> dict[str, Any
         "bet_amount": bet_amount,
         "bet_tier_amount": bet_tier_amount,
         "bet_tier": bet_tier_name(bet_tier_amount, base_bet),
-        "jackpot": "on" if (JACKPOT_ENABLED and (CFG.get("jackpot") or {}).get("enabled")) else "off",
+        "jackpot": "on" if bundle.get("jackpot_on") else "off",
+        "jackpot_series": bundle.get("jackpot_series", "-"),
     }
 
 
@@ -1697,7 +1809,8 @@ def run_single_spin_debug(combo: dict[str, Any]) -> None:
     profile = "newbie" if combo["card_system_is_newbie"] else "oldhand"
     mode_kind = 1 if mode in BUY_MODES else 0
     cost = cost_multiplier(mode)
-    _init_worker(CFG, profile, mode, mode_kind, card, cost)
+    jackpot = bool(combo.get("jackpot", JACKPOT_ENABLED)) and bool((CFG.get("jackpot") or {}).get("enabled"))
+    _init_worker(CFG, profile, mode, mode_kind, card, cost, float(combo["base_bet"]), jackpot)
     for i in range(DEBUG_ROUNDS):
         S = _run_chunk_local(1, mode_kind, card, cost, RNG_SEED + i)["S"]
         print(f"--- debug round {i + 1}（seed {RNG_SEED + i}）--- bg_x={S[S_PAY_BG]:.2f} fg_x={S[S_PAY_FG]:.2f} "
@@ -1712,8 +1825,14 @@ def run_batch(combo: dict[str, Any], index: int, total: int) -> None:
     print()
     if not HAS_NUMBA:
         print("[warn] 未使用 Numba（純 Python），速度很慢，只適合除錯。")
+    jackpot = bool(combo.get("jackpot", JACKPOT_ENABLED)) and bool((CFG.get("jackpot") or {}).get("enabled"))
     bundle = run_simulation(int(combo["total_rounds"]), int(combo["bet_mode"]), float(combo["base_bet"]),
-                            THREADS, bool(combo["card_system_enabled"]), bool(combo["card_system_is_newbie"]))
+                            THREADS, bool(combo["card_system_enabled"]), bool(combo["card_system_is_newbie"]), jackpot)
+    bundle["jackpot_on"] = jackpot
+    if jackpot:
+        bundle["jackpot_series"] = jackpot_series(CFG, "newbie" if combo["card_system_is_newbie"] else "oldhand",
+                                                  int(combo["bet_mode"]), bool(combo["card_system_enabled"]),
+                                                  float(combo["base_bet"]))[0]
     result = build_result(bundle, combo)
     if SHOW_CONSOLE_SUMMARY:
         print_console(result)
@@ -1732,6 +1851,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--card-on", action="store_true", help="Card System On")
     parser.add_argument("--card-off", action="store_true", help="Card System Off")
     parser.add_argument("--newbie", action="store_true", help="Profile 改為 Newbie")
+    parser.add_argument("--jackpot-on", action="store_true", help="OP 彩金開（覆寫本筆 jackpot）")
+    parser.add_argument("--jackpot-off", action="store_true", help="OP 彩金關（覆寫本筆 jackpot）")
     parser.add_argument("--tier", default=None, help="覆寫層級（本作只有 92A）")
     parser.add_argument("--config", default=None, help="覆寫 config_file（調參試驗用）")
     parser.add_argument("--seed", type=int, default=None, help="覆寫 RNG_SEED（複驗用不同種子）")
@@ -1769,6 +1890,10 @@ def main() -> None:
             run["card_system_enabled"] = False
         if args.newbie:
             run["card_system_is_newbie"] = True
+        if args.jackpot_on:
+            run["jackpot"] = True
+        if args.jackpot_off:
+            run["jackpot"] = False
         if args.series:
             run["config_file"] = f"config_99{args.series}.js"
         if args.tier:

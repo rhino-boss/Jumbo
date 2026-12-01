@@ -110,7 +110,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../../../demogame_common.css?v=20261201-143956zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../../../demogame_common.css?v=20261201-151000zt" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator tg">
@@ -213,7 +213,7 @@
         <article class="change-log-entry">
           <h4>v0（0.1.0.0）</h4>
           <ol>
-            <li>初版：規則與數值取自來源 Demo「Slot Test」（寶石主題）。第 1～3 輪 3×3、9 線、只算 3 連（無百搭）；第 4 輪倍數輪 1x～1000x＋RESPIN，中線倍數乘本轉連線得分；連線上的紅／藍／綠超級寶石（每格 20%／10%／15%，同色盤面最多 1 顆）：藍寶石放大指定框收倍數、紅寶石重轉中放彩金寶石（集滿 3 顆拉下，保底 1 個）、綠寶石救援 1 次；重轉 30% 長流程 6～8 次、70% 短流程 2～5 次，特色框 40%。賠率＝來源基礎分 ÷ 250；押注與彩金同 01 地區（押注 1～5000；OP Jackpot 第 28 組：GRAND／MAJOR 起始 1,000／200、MINOR／MINI 押注 ×50／×10，押注未滿 2 鎖 GRAND／MAJOR）。只有一般押注；Card System 關；RTP 未調（本機粗估押注 1 約 354%、押注 2 以上約 514%）。（12/01）</li>
+            <li>初版：規則與數值取自來源 Demo「Slot Test」（寶石主題）。第 1～3 輪 3×3、9 線、只算 3 連（無百搭）；第 4 輪倍數輪 1x～1000x＋RESPIN，中線倍數乘本轉連線得分；連線上的紅／藍／綠超級寶石（每格 20%／10%／15%，同色盤面最多 1 顆）：藍寶石放大指定框收倍數、紅寶石重轉中放彩金寶石（集滿 3 顆拉下，保底 1 個）、綠寶石救援 1 次；重轉 30% 長流程 6～8 次、70% 短流程 2～5 次，特色框 40%。賠率＝來源基礎分 ÷ 250；押注同 01 地區（1～5000）；彩金照 H032 亡靈派對（OP Jackpot 第 28 組：GRAND／MAJOR 起始 500,000／100,000、MINOR／MINI 押注 ×50／×10，押注未滿 2 鎖 GRAND／MAJOR；Demo 彩金只是示意）。只有一般押注；Card System 關；RTP 未調（本機粗估不含彩金約 287%）。（12/01）</li>
           </ol>
         </article>
       </div>
@@ -280,10 +280,12 @@
       const BLUE_DIRS = Object.keys(BLUE.expand_weights), BLUE_W = Object.values(BLUE.expand_weights).map(Number);
       const DIR_ROWS = { up: [0, 1], down: [1, 2], both: [0, 1, 2] };
       const JP_KEYS = JP.order, JP_COLOR = { GRAND: "#ffd75e", MAJOR: "#b48cff", MINOR: "#6ee7ff", MINI: "#7dff9e" };
-      // 彩金金額（同 01 地區 OP Jackpot 第 28 組）：GRAND／MAJOR＝seed 起始彩池（金額，Demo 不累積）；MINOR／MINI＝fixed_x[一般押注 bet_key] × 押注
+      // 彩金金額（照 H032：OP Jackpot 第 28 組）：GRAND／MAJOR＝共用模組的起始彩池（01 菲律賓 500,000／100,000，設定面板可換組別；config 的 seed 不讀，Demo 不累積）；
+      // MINOR／MINI＝fixed_x[一般押注 bet_key] × 押注。Demo 彩金只是示意，批次模擬不含彩金。
       const JP_FIXED = JP.fixed_x[String(JP.bet_key[0])];
       const jpUnlocked = (b) => b >= Number(JP.unlock_bet);   // 押注未滿 unlock_bet：GRAND／MAJOR 鎖住
-      const jpMoney = (t, b) => (t === "GRAND" ? JP.seed[0] : t === "MAJOR" ? JP.seed[1] : (t === "MINOR" ? JP_FIXED[0] : JP_FIXED[1]) * b);
+      const jpPool = () => { const p = window.demogameJackpot?.state?.pool; return Array.isArray(p) && p.length >= 2 ? p : [500000, 100000]; };
+      const jpMoney = (t, b) => (t === "GRAND" ? jpPool()[0] : t === "MAJOR" ? jpPool()[1] : (t === "MINOR" ? JP_FIXED[0] : JP_FIXED[1]) * b);
       let mathBet = 1;   // 這一局的押注（彩金換成押注倍數、判斷 GRAND／MAJOR 是否鎖住）
       const BET_LEVELS = CFG.bet_options.map(Number);
       const mval = (item) => parseInt(item, 10) || 0;   // RESPIN＝0
@@ -769,6 +771,7 @@
         if (st.busy) return;
         st.betIndex = Math.max(0, Math.min(i, BET_LEVELS.length - 1));
         buildBetMenu(); updateStats(); updateControls();
+        window.demogameJackpot?.setView?.({ jackpot: JP, mode: 0, betUnit: bet(), unlocked: jpUnlocked(bet()) });
       }
       function buildScriptSelect() {
         const sel = $("scriptSelect"), cur = sel.value;
@@ -879,7 +882,8 @@
       window.demogameSimulateRound = () => {
         mathBet = bet();
         const r = computeOnce();
-        return { multiplier: r.total, lineMultiplier: r.total, fgTriggered: !!r.respin, maxMultiplier: r.total, retryLimitExceeded: 0, retryCount: 0 };
+        const x = r2(r.total - (r.respin ? r.respin.jpWin : 0));   // 批次模擬不含彩金（Demo 彩金只是示意）
+        return { multiplier: x, lineMultiplier: x, fgTriggered: !!r.respin, maxMultiplier: x, retryLimitExceeded: 0, retryCount: 0 };
       };
 
       // ── Help（共用 API：其他/game_help.md，離線讀內嵌副本）──────────────────
@@ -953,6 +957,10 @@
       // 盤面尺寸改變（視窗縮放、共用 fitBoard 拉高格子）時重新對齊指定框
       const refit = () => { if (st.view) placeFrame(st.view.frame || [1, 1], !!st.view.frameBlue); };
       window.addEventListener("resize", refit);
+      // 共用彩金模組：告知目前押注與鎖灰；設定面板換彩金組別時重畫彩金列
+      const jpView = () => window.demogameJackpot?.setView?.({ jackpot: JP, mode: 0, betUnit: bet(), unlocked: jpUnlocked(bet()) });
+      window.addEventListener("dg-jp-refresh", () => { if (!document.body.classList.contains("fg-mode")) renderPools(null, false); });
+      document.addEventListener("DOMContentLoaded", jpView);
       if (window.ResizeObserver) new ResizeObserver(refit).observe(cells[0][0]);
       document.addEventListener("DOMContentLoaded", () => { appendLog(`Config ${configLabel()} loaded | Version ${CFG.excel_version} | Card System Off`, "result"); });
     })();
@@ -1039,21 +1047,21 @@
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
 | 主要標題 | 彩金 | JACKPOT |
-| 規則說明 | ▪ [GRAND] 起始 {1,000}、[MAJOR] 起始 {200}；[MINOR] 為押注 × {50}、[MINI] 為押注 × {10}。 | ▪ [GRAND] STARTS AT {1,000} AND [MAJOR] AT {200}; [MINOR] PAYS {50}x BET AND [MINI] PAYS {10}x BET. |
+| 規則說明 | ▪ [GRAND] 起始 {500,000}、[MAJOR] 起始 {100,000}；[MINOR] 為押注 × {50}、[MINI] 為押注 × {10}。 | ▪ [GRAND] STARTS AT {500,000} AND [MAJOR] AT {100,000}; [MINOR] PAYS {50}x BET AND [MINI] PAYS {10}x BET. |
 | 規則說明 | ▪ 押注未滿 {2} 時不會獲得 [GRAND] 與 [MAJOR]。 | ▪ [GRAND] AND [MAJOR] ARE NOT AVAILABLE WHEN THE BET IS BELOW {2}. |
 | 規則說明 | ▪ 彩金另外加計，不乘累積倍數。 | ▪ JACKPOT PRIZES ARE PAID SEPARATELY AND ARE NOT MULTIPLIED. |
   </script>
   <script>window.DEMOGAME_HISTORY = true; window.DEMOGAME_WIN_DETAIL = false; window.DEMOGAME_INFO_BAR = false;   // 累積倍數由盤面上方的 #accBar 顯示</script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 14:00"; window.DEMOGAME_TUNING_CODE = "HARRN4";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 14:43"; window.DEMOGAME_TUNING_CODE = "UZ6QMU";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_OVERVIEW = { competitor: "Slot Test（roadmap 試玩 Demo，jiahao-slot-v01）", expect: "連線後看第 4 輪倍數輪停在哪，三色寶石把一般得分變成放大指定框、重轉累積倍數或拉下彩金。", changes: [
     "第 1～3 輪 3×3、9 線，只算 3 連、沒有百搭；連線得分乘第 4 輪倍數輪中線的倍數（1x～1000x）。",
     "倍數輪中線停到 RESPIN 且本轉有連線 → 進重轉：第 4 輪單獨重轉，停在特色框就把倍數加進累積、繼續轉，停到一般格收最後一個倍數後結算（連線得分 × 累積倍數）。",
     "連線上的藍寶石：指定框往上／下／上下放大，框內倍數相加；框到 RESPIN 就帶著倍數進重轉。",
-    "連線上的紅寶石：重轉中第 4 輪出現彩金寶石，同一彩金集滿 3 顆拉下（同 01 地區 OP Jackpot 第 28 組：GRAND／MAJOR 起始 1,000／200、MINOR／MINI 押注 ×50／×10，押注未滿 2 鎖 GRAND／MAJOR），保底拉下 1 個。",
+    "連線上的紅寶石：重轉中第 4 輪出現彩金寶石，同一彩金集滿 3 顆拉下（照 H032 亡靈派對，OP Jackpot 第 28 組：GRAND／MAJOR 起始 500,000／100,000、MINOR／MINI 押注 ×50／×10，押注未滿 2 鎖 GRAND／MAJOR；Demo 彩金只是示意），保底拉下 1 個。",
     "連線上的綠寶石：重轉停到一般格時救援一次，不結算、再加 1～3 次重轉。",
     "賠率＝來源 Demo 基礎分 ÷ 250（橙晶 0.04x～石像 0.8x）；重轉長短流程改每次獨立抽（來源為每 10 次固定 3 次長流程），才能用 RNG 碼重現。"
   ] };</script>
-  <script src="../../../demogame_common.js?v=20261201-143956"></script>
+  <script src="../../../demogame_common.js?v=20261201-151000"></script>
   <script>window.tgBindCommonControls();</script>
 </body>
 </html>

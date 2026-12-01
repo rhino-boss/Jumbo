@@ -110,7 +110,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../../../demogame_common.css?v=20261201-143956zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../../../demogame_common.css?v=20261201-151000zt" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator hp">
@@ -760,7 +760,7 @@
         // 鍋子上方的窗格（上→下）：peek 列＋鍋子上方各列；掉落順序＝由下往上，接著是新掉入的符號
         const slots = [peekEls[ri], ...cellEls[ri].slice(0, row)];
         let col = [dispPeek[ri], ...disp[ri].slice(0, row)].map((c) => (c ? { ...c } : null));
-        const queue = p.stream.concat(p.after.map((s) => ({ s, m: 0 })));   // 鍋蓋之後接著補進的食材
+        const queue = p.stream.concat(p.after.map((c) => ({ ...c })));   // 鍋蓋之後由輪帶接著補進的符號（已是 { s, g, m }）
         let acc = accBefore;
         reel.classList.add("hp-clip");
         for (let guard = 0; guard < 200; guard++) {
@@ -1330,7 +1330,7 @@
     "Multipliers that drop into the pot are collected; the pot reel then turns fully wild.",
     "OP Jackpot: triggered by Lanterns (C1) with the shared jackpot bar and coin pick game (H032 parameters, for illustration); bet options as region 01."
   ] } };</script>
-  <script src="../../../demogame_common.js?v=20261201-143956"></script>
+  <script src="../../../demogame_common.js?v=20261201-151000"></script>
   <script>window.hpBindCommonControls();</script>
 </body>
 </html>
