@@ -6512,3 +6512,36 @@
   });
 })();
 // ==== /popup-close ====
+
+// ==== no-base-option：Config 選單不列自然機率（…-Base）選項（2026-12-01 使用者「把 base 的選項通通關掉，所有遊戲」）====
+// 各遊戲自組或共用程式組的 #demogameConfigSelect 都適用；只有 Base 一個選項的遊戲（例 H019 只有自然機率）保留不動。
+// 目前選到 Base（含舊的 localStorage）時，改選第一個非 Base 選項並觸發 change。
+(function () {
+  const isBase = (o) => /(^|-)Base[A-Z]?$/i.test(String(o.textContent || "").trim());
+  const strip = (sel) => {
+    const opts = [...sel.options];
+    const keep = opts.filter((o) => !isBase(o));
+    if (!keep.length || keep.length === opts.length) return;
+    const wasBase = isBase(sel.options[sel.selectedIndex] || {});
+    opts.filter(isBase).forEach((o) => o.remove());
+    if (wasBase) {
+      sel.value = keep[0].value;
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  };
+  let watched = null;
+  const mo = new MutationObserver(() => watched && strip(watched));
+  const attach = () => {
+    const sel = document.getElementById("demogameConfigSelect");
+    if (!sel || sel === watched) return;
+    watched = sel;
+    mo.disconnect();
+    mo.observe(sel, { childList: true });
+    strip(sel);
+  };
+  new MutationObserver(attach).observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener("DOMContentLoaded", attach);
+  window.addEventListener("load", attach);
+  attach();
+})();
+// ==== /no-base-option ====
