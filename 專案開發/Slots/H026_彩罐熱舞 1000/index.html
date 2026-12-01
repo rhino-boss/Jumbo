@@ -2059,6 +2059,7 @@
           <li>老手 EB 的 FG 最低區間 (10,15] → (20,25]（數學模型規範 1.7.2 節：EB 的 FG 最低區間＝NB 最低區間 × EB 押注倍數；使用者 12/01「跟 01A 做法一樣」）：(10,15]、(15,20] 的權重（合計 Bet1 17.4%、Bet2 18.1%、Bet300 18.2%）移到 (20,25]～(90,100]，依倍數傾斜配回原平均倍數（Bet1 57.45x、Bet2／Bet300 55.55x，以 NB 基準成本計）；100x 以上各區間權重不動。Bet2：(20,25] 8.8% → 18.6%、(25,30] 9.6% → 17.0%、(30,50] 合計 18.4% → 24.2%、(50,60] 20.4% → 19.7%、(60,100] 合計 17.4% → 13.2%。（12/01）</li>
           <li>天花板重骰（天花板說明第 1.1 節新配置；使用者 12/01 要求補做）：config_01A.js、config_01B.js 加 ceiling（單把 BG $5,000,000、單場 FG $15,000,000）與各層級的驗算押注 ceiling_bet（Bet1 $1、Bet2 $300、Bet300 $5,000）；simulator.py 與 Demo 在結果要被接受時判定，超過就重骰，報表多 ceiling_reroll_bg、ceiling_reroll_fg 兩欄。01A、01B 的卡片上限都在天花板內（Bet300 的 FG 3000x × $5,000 剛好等於上限），預期重骰 0 次、RTP 不受影響；config_02A.js 沒有設定，不啟用。（12/01）</li>
           <li>版本 4.1.0.0 → 4.1.0.1（A、B 共用；A 的權重未改）。config_01B.js、PARsheet/01 的 B 三份重出。（12/01）</li>
+          <li>新手 FG（NB、EB）改為只開平均倍數所在區間加上下各兩格、共五格（數學模型規範 1.7.2 節 11/26 的新規則；使用者 12/01：只改 B 版，A 版維持線上版本）：平均 59.59x → (40,45] 13.3%、(45,50] 13.1%、(50,60] 25.5%、(60,70] 24.5%、(70,80] 23.6%，權重依自然機率的形狀配回原平均倍數，其他區間為 0（原本 NB 開 (30,35]～(90,100] 九格、EB 開 (40,45]～(90,100] 七格）。新手 RTP 93%（BG 68%＋FG 25%）、FG 週期與 BG 權重不變；三個層級的新手欄相同。01B 的新手權重自此與 01A 不同。config_01B.js、PARsheet/01 的 B 三份重出。（12/01）</li>
         </ol>
       </article>
       <article class="change-log-entry">
@@ -2373,7 +2374,7 @@
       : { mid: `97${H026_ACTIVE_CONFIG}_Bet2`, small: `97${H026_ACTIVE_CONFIG}_Bet1`, big: `97${H026_ACTIVE_CONFIG}_Bet300` };
     window.DEMOGAME_PRODUCT_LINE = "01";   // 產線編號（說明書 ID 對照表：01＝菲律賓主流遊戲、02＝美國 Reskin，02 的選項帶 data-line）；Config 選單顯示 01-A-Base／01-A／01-B／02-A-Base／02-A
     window.DEMOGAME_SHARED_BASE = true;   // A、B 自然機率相同，只列 01-A-Base
-    document.write(`<script src="./config_${H026_LINE}${H026_ACTIVE_CONFIG}.js?v=20261201b"><\/script>`);   // ?v=：2026-12-01 4.1.0.1（01B NB／EB BG 重抽失敗補償、EB FG 最低區間、天花板參數；2026-11-30 02A 停輪權重、5.0.0.0；2026-11-27 B 版權重、4.1.0.0）
+    document.write(`<script src="./config_${H026_LINE}${H026_ACTIVE_CONFIG}.js?v=20261201c"><\/script>`);   // ?v=：2026-12-01 4.1.0.1（01B NB／EB BG 重抽失敗補償、EB FG 最低區間、新手 FG 五格、天花板參數；2026-11-30 02A 停輪權重、5.0.0.0；2026-11-27 B 版權重、4.1.0.0）
     document.write(`<script>
       (() => {
         const file = "config_" + H026_LINE + H026_ACTIVE_CONFIG + ".js";
@@ -5138,7 +5139,7 @@
       appendLiveLog(`Config ${H026_LINE}-${H026_LINE === "02" ? H026_TIER_CODE.mid : H026_ACTIVE_CONFIG} loaded（${H026_LINE === "02" ? "Reskin 平台指定版本，不分押注" : `依押注自動：${H026_TIER_CODE[H026_ACTIVE_TIER]}`}） | Version ${Box.excel_version || "--"} | Card System ${CARD_SYSTEM_ENABLED ? "On" : "Off"}`, "result");
     });
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 10:08"; window.DEMOGAME_TUNING_CODE = "CS6RFE";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 11:19"; window.DEMOGAME_TUNING_CODE = "GTGG88";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_REPORT_URL = "./report.html";   // 設定彈窗的「報告」按鈕（共用 demogame_common.js；2026-11-30 補上）</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"expect": "消除到帶倍數的金框，倍數一路累積，Spin 結束時一次乘上總得分。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 符號可帶金框，中獎後原位轉 Wild", "金框可帶 x2～x1000 倍數，消除時收集累積，Spin 結束乘上總得分", "提供 Extra Bet 與 Buy Feature（75 倍押注）", "產線 01（菲律賓）依押注用 97A_Bet1／Bet2／Bet300；產線 02（美國 Reskin）出 92A／94A／96A 三版，Demo 只放 RTP 最高的 96A（02-A）；5.0.0.0 起停輪權重與 01 不同：主遊戲出現 R3 整輪金框時約 70% 會中獎，免費遊戲每轉約 44% 中獎、累積到高倍數後仍會消除，4／5 連線比例拉近競品"]};</script>
