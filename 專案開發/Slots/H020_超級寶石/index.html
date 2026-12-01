@@ -15,7 +15,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../demogame_common.css?v=20261201-113519zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../demogame_common.css?v=20261201-143956zt" onload="document.documentElement.classList.add('dg-css-ok')">
   <style id="h020-by-game">
     *, *::before, *::after { box-sizing: border-box; }
     /* ===== By Game：#feature-bar / #strip-bar / #grid-panel / #board ===== */
@@ -211,6 +211,7 @@
         <article class="change-log-entry">
           <h4>v2（2.2.1.0）</h4>
           <ol>
+            <li>OP Jackpot 改用共用模板（彩金列、金幣飛向寶箱、12 選 3 選幣，外觀同 H032）：R4 畫面可見 3 格的重轉球每顆各判一次（照 SPS 的 SCR 口徑，不論有無得分）；參數讀 <code>config_02A.js</code> 各層級 <code>jackpot</code>（Reskin RTP 表：GRAND／MAJOR＝Progressive 老手 2%、MINOR／MINI＝Bonus 2%，比例與固定倍數照第 28 組；起始彩池 SC 100,000／20,000；SCR 取自工作簿 OP Jackpot 頁）；批次模擬不含彩金（彩金只是示意）；SF 的 MINOR／MINI 固定倍數依本作價格 250 改為 250x／50x。Config 選單只剩 02-A＝96A。Demo 唯一碼 Q7HJ4N。（12/01）</li>
             <li>數學 2.1.0.0 → 2.2.1.0：轉 Reskin 產線（OP 轉製），Config 改為 92A／94A／96A 三版（卡片 Game 88／90／92%，老手 NB／EB 87／89／91%），新手 SF 有獨立卡片；2.2.1.0 補 SCR。Config 選單新增 96A，預設 96A；Version 可切換 2.2.1.0／2.2.0.0／2.1.0.0／2.0.0.0／1.0.1.3。頁尾最後調性更新 2026-10-20 16:59。（10/20）</li>
             <li>新增數值報告按鈕：<code>個人筆記/數值報告_超級寶石.html</code>（本作 92／94／96 對前作 1.0.1.3）。（10/20）</li>
           </ol>
@@ -226,7 +227,7 @@
         <article class="change-log-entry">
           <h4>v1（1.0.1.3）</h4>
           <ol>
-            <li>新建 <code>index.html</code>：共用區使用 <code>../demogame_common.css?v=20261201-113519zt</code>／<code>../demogame_common.js?v=20261201-113519</code>；By Game 只含標題、Feature Status、盤面（R1～R3 3×3、5 線＋R4 特色轉輪）、動畫與 Message。版型沿用 H045，盤面與 R4 捲輪寫法參考 H014。（10/15）</li>
+            <li>新建 <code>index.html</code>：共用區使用 <code>../demogame_common.css?v=20261201-143956zt</code>／<code>../demogame_common.js?v=20261201-143956</code>；By Game 只含標題、Feature Status、盤面（R1～R3 3×3、5 線＋R4 特色轉輪）、動畫與 Message。版型沿用 H045，盤面與 R4 捲輪寫法參考 H014。（10/15）</li>
             <li>數值全由 <code>config.js</code>（<code>H020_CONFIG</code>）、<code>config_92A.js</code>／<code>config_94A.js</code> 讀取；單局邏輯逐行對應 <code>simulator.py</code> 的 <code>_spin</code>、<code>_in_interval</code>、<code>run_worker</code>（Retry 上限 <code>card_retry_limit</code> 10,000）。（10/15）</li>
             <li>Config 選單：Base（卡片關）、92A、94A（卡片開，Oldhand；Demo 不提供 Newbie）。押注模式：Normal Bet、Extra Bet 1（1.5x）、Extra Bet 2（8x）、Super Feature（250x，5 次 Spin、倍數累積）。（10/15）</li>
             <li>演出：R1～R3 捲輪停輪、中獎線與得分格高亮、R4 倍數揭曉；重轉時 R4 依序停 G 倍數（帶重轉球角標）、最後一次停一般倍數，逐次加總；SF 每轉顯示累積倍數。（10/15）</li>
@@ -657,6 +658,40 @@
     return value === "A" ? TOP_TIER : value;
   };
   const activeCard = (mode = state.mode, bet = curBet(), code = tierCode(mode, bet)) => CARD[code === "base" ? "92A" : code][mode];
+
+  // ===== OP Jackpot（2026-12-01 使用者：所有 Demo 統一用 demogame_common.js 共用模板，外觀＝H032）=====
+  // 參數讀 config_02A.js 各層級的 jackpot（Reskin 規範 §1.4.1：Progressive＝GRAND／MAJOR 老手各 1%、Bonus＝MINOR／MINI 比例與固定倍數照第 28 組；不分押注層級；SCR 取自工作簿 OP Jackpot 頁）。
+  // 觸發（2026-12-01 使用者：照 SPS 的 SCR 口徑）：R4 畫面可見 3 格（上、中、下）出現的重轉球，每顆各判一次、不論有無得分；
+  // 重轉中的重轉球底圖不算（以 SPS 的 SCR 驗證：NB 0.377／EB1 0.410／EB2 0.312／SF 2.131 顆／局，對 SCR 0.374／0.409／0.310／2.146）。共用模組的 mode：0 NB／1 EB／2 BF／3 SF；本作 EB1／EB2 SCR 不同，傳入前把 scr.EB 換成該模式的值。
+  // Base（卡片關、沒有 RTP config）不開彩金、彩金列隱藏（Demogame規範 §9）。Demo 只有老手 → series B、可中 Grand／Major。
+  const JP_MODE = { 0: 0, 1: 1, 2: 1, 3: 3 };
+  // 回傳 R4 可見 3 格中重轉球的位置（0 上、1 中、2 下；同 setReel 的 R4 畫法：pos−1、pos、pos+1，中間格可被結果覆蓋）
+  const jpBalls = (pk, s) => {
+    const L = pk.r4Strip.length, out = [];
+    [-1, 0, 1].forEach((d, i) => { const id = i === 1 && s.r4Show.override != null ? s.r4Show.override : pk.r4Strip[((s.r4Show.pos + d) % L + L) % L]; if (id === RESPIN_ID) out.push(i); });
+    return out;
+  };
+  const jpCfg = (code, mode) => {
+    const J = code && code !== "base" ? RTP[code]?.jackpot : null;
+    if (!J || !J.enabled) return null;
+    if (mode !== 1 && mode !== 2) return J;
+    const eb = mode === 2 ? "EB2" : "EB1";
+    return { ...J, scr: { ...J.scr, EB: J.scr[eb], EB_Newbie: J.scr[`${eb}_Newbie`] } };
+  };
+  function jpArgs(mode, bet, code) {
+    const jackpot = jpCfg(code, mode);
+    if (!jackpot) return null;
+    return { jackpot, mode: JP_MODE[mode], wager: bet * PACK[mode].cost, betUnit: bet, unlocked: true, series: "B", newbie: false };
+  }
+  // 彩金列：載入、切 EB、換底注、換 Config 時把本作參數交給共用模組（setView；Reskin 不分押注，unlocked 一律 true，押 < $2 也不顯示鎖住）
+  function jpSync() {
+    const args = jpArgs(state.mode, curBet(), tierCode());
+    const bar = document.getElementById("m2-jp");
+    if (bar) bar.style.visibility = args ? "" : "hidden";
+    if (args && window.demogameJackpot) window.demogameJackpot.setView(args);
+    else window.dispatchEvent(new Event("dg-jp-refresh"));
+  }
+  // 批次模擬不含彩金（2026-12-01 使用者：Demo 彩金只是示意，實際遊玩才有）
   const fmt = (n) => Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const fmtX = (n) => Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
   const speed = () => Math.max(1, Number($("speedRange").value) || 1);
@@ -856,13 +891,22 @@
     newView();
     setStatus(round.mode === 3 ? ["Super Feature", "超級特色"] : "");
     let acc = 0;
+    round.jpWin = 0;
     for (let k = 0; k < round.spins.length; k++) {
       const s = round.spins[k];
       await animateSpin(round, s, k, acc, bet);
       acc += s.pay10 / 10 * bet;
+      // OP Jackpot：這一轉 R4 可見的重轉球每顆各判一次（SF 每轉都判），中了進共用選幣小遊戲
+      if (round.jp) {
+        for (const i of jpBalls(round.pk, s)) {
+          const cell = reelEls[3].querySelector(".reel-strip")?.children[i];
+          const prize = await window.demogameJackpot.settle({ ...round.jp, cells: cell ? [cell] : [], auto: state.auto, speed: speed(), log: (t) => liveLog(t, "result") });
+          if (prize > 0) { round.jpWin += prize; acc += prize; showLiveWin(acc); hitMessage([`OP JACKPOT ${fmt(prize)}`, `OP 彩金 ${fmt(prize)}`]); snapshot(`Spin ${k + 1} jackpot`); }
+        }
+      }
       if (round.spins.length > 1 && k < round.spins.length - 1) await window.demogameRoundPause?.();
     }
-    const win = round.total10 / 10 * bet, cost = bet * round.pk.cost;
+    const win = round.total10 / 10 * bet + round.jpWin, cost = bet * round.pk.cost;
     // 局末「WIN 總分／未中獎」；單轉有得分時保留上一步「WIN 線獎 × 倍數 = 得分」（同 H032 轉末套倍數）
     if (!(round.spins.length === 1 && win > 0)) setMessage(win > 0 ? `WIN ${fmt(win)}` : ["No Win", "未中獎"], win > 0 ? "win" : "");
     state.view.liveWin = win;
@@ -985,6 +1029,8 @@
     setBusy(true);
     const cost = bet * costMult(mode);
     state.balance -= cost; state.totalBet += cost; state.rounds++; state.lastWin = 0;
+    round.jp = jpArgs(mode, bet, cardActive ? usedCode : "base");
+    if (round.jp) window.demogameJackpot.accrue(round.jp);   // 每局押注累進 GRAND／MAJOR（新手同樣累進）
     updateStats();
     const name = mode === 3 ? "Super Feature" : mode === 0 ? "Normal Bet" : "Extra Bet";
     const retry = round.card ? ` | Card Retry ${round.card.tries}${round.card.exceeded ? " (limit)" : ""}` : "";
@@ -993,7 +1039,7 @@
     liveLog(`RNG ${window.demogameRng.format({ config: cardActive ? round.code : configLabel(mode, bet), mode: MODE_CODE[mode], card: cardActive, opts, seed })}`, "rng");
     window.demogameLineChart?.setMode?.(mode === 3 ? "BF" : null);
     try { await animateRound(round, bet); } catch (error) { console.error(error); }
-    const win = round.total10 / 10 * bet;
+    const win = round.total10 / 10 * bet + (round.jpWin || 0);   // 含 OP 彩金
     state.balance += win; state.totalWin += win; state.lastWin = win;
     if (win > 0) state.hits++;
     for (const s of round.spins) { state.spinCount++; if (s.respin) { state.respinCount++; state.respinMultSum += s.mult; } }
@@ -1142,7 +1188,7 @@
   function setMode(mode) {
     if (state.busy) return;
     state.mode = mode;
-    initialBoard(); rebuildCardSelect();
+    initialBoard(); rebuildCardSelect(); jpSync();
     setMessage([`${PACK[mode].name} · cost ${fmt(curBet() * costMult())}`, `${PACK[mode].name} · 押注 ${fmt(curBet() * costMult())}`]);
     updateStats();
     liveLog(`Bet Mode | ${PACK[mode].name}${mode ? ` (${costMult(mode)}x)` : ""}`, "mode");
@@ -1150,7 +1196,7 @@
   function setBetIndex(index) {
     if (state.busy) return;
     state.betIndex = Math.max(0, Math.min(BET_LEVELS.length - 1, index));
-    rebuildCardSelect();
+    rebuildCardSelect(); jpSync();
     updateStats();
   }
 
@@ -1184,7 +1230,7 @@
       try { localStorage.setItem("slotDemoCardSystem", on ? "on" : "off"); } catch (_) {}
       document.dispatchEvent(new CustomEvent("demogame:card-system-change", { detail: { enabled: on } }));
     }
-    rebuildCardSelect();
+    rebuildCardSelect(); jpSync();
     liveLog(`Config ${configLabel()} loaded | Version ${RTP["92A"].excel_version} | Card System ${cardOn() ? "On" : "Off"}`, "result");
   });
 
@@ -1232,14 +1278,15 @@
   setDebug(false);
   reset();
   rebuildCardSelect();
+  window.addEventListener("DOMContentLoaded", () => setTimeout(jpSync, 0), { once: true });
   window.addEventListener("DOMContentLoaded", () => liveLog(`Config ${configLabel()} loaded | Version ${RTP["92A"].excel_version} | Card System ${cardOn() ? "On" : "Off"}`, "result"), { once: true });
 })();
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-10-20 16:59"; window.DEMOGAME_TUNING_CODE = "V6A65F";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 13:45"; window.DEMOGAME_TUNING_CODE = "Q7HJ4N";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG 最大倍數；SF 記在 FG）</script>
   <script>window.DEMOGAME_REPORT_URL = "./report.html";</script>
-  <script>window.DEMOGAME_OVERVIEW={"competitor": "JILI Fortune Gems 500", "expect": "中獎觸發重轉球，倍數一路累加後回頭乘上線獎。", "changes": ["押注分 Extra Bet 1（1.5 倍）和 Extra Bet 2（8 倍），押越高 R4 的倍數越大", "重轉球：有得分時觸發重轉，連續停出 3～50 個倍數，相加後再乘線獎", "Super Feature 用 250 倍押注購買，一次 5 轉，倍數逐轉累加", "加入 OP Jackpot，由重轉球隨機觸發"]};</script>
-  <script src="../demogame_common.js?v=20261201-113519"></script>
+  <script>window.DEMOGAME_OVERVIEW={"competitor": "JILI Fortune Gems 500", "expect": "中獎觸發重轉球，倍數一路累加後回頭乘上線獎。", "changes": ["押注分 Extra Bet 1（1.5 倍）和 Extra Bet 2（8 倍），押越高 R4 的倍數越大", "重轉球：有得分時觸發重轉，連續停出 3～50 個倍數，相加後再乘線獎", "Super Feature 用 250 倍押注購買，一次 5 轉，倍數逐轉累加", "加入 OP Jackpot（GRAND／MAJOR 累積彩池＋MINOR／MINI 固定倍數），R4 畫面上每出現一顆重轉球判一次，中了進選幣小遊戲（共用模板，同亡靈派對）"]};</script>
+  <script src="../demogame_common.js?v=20261201-143956"></script>
   <script>
     document.dispatchEvent(new CustomEvent("demogame:card-system-change", { detail: { enabled: document.getElementById("cardSystemInput")?.checked } }));
   </script>

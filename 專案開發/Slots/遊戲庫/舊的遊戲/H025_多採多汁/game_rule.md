@@ -112,6 +112,11 @@ row 6  ·   ·   ·   □   □   □   □
 - 若選定圖塊位置含 C1，C1 保留，不被改寫。
 - 實際放置成功幾個圖塊，就扣除幾點 Mega Count；未放下的數量保留到下一個無中獎檢查點。
 
+### 6.3 OP Jackpot（Demo 示意，2026-12-01）
+
+- 觸發符號：`C1`。每一轉（BG、FG 每轉）所有 Cascade／Mega 結束後，最終盤面有 C1 就判定一次彩金；中獎進共用選幣小遊戲（12 選 3）。
+- Demo 用共用彩金模板（Demogame規範 §9），參數直接沿用 H032（JP0100 第 28 組，含 SCR；示意用），寫在各 config_*.js 的 `jackpot`。本 Demo 未開卡片系統，一律系列 A（不可中 GRAND／MAJOR）。
+
 ## §7. 免費遊戲（Free Spins / Free Game, FG）
 
 ### 7.1 觸發

@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>三色寶石 — Demo Game</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Ctext%20x%3D%2732%27%20y%3D%2754%27%20font-size%3D%2756%27%20text-anchor%3D%27middle%27%3E%F0%9F%92%8E%3C/text%3E%3C/svg%3E">
+  <style id="tg-by-game">
+    /* By Game 樣式（規範 2.1）：盤面、符號、寶石、倍數輪、彩金列、盤面訊息。共用區樣式由 demogame_common.css 提供。 */
+    body.tg, body.tg * { box-sizing: border-box; }
+    body.tg { --tg-gap: 6px; --tg-board-w: min(360px, 100cqw - 18px); --tg-cell: calc((var(--tg-board-w) - 3 * var(--tg-gap) - 6px) / 4); }
+
+    body.tg #feature-bar { display: flex; align-items: center; min-height: 38px; padding: 8px 12px; }
+    body.tg #game-title { color: #5a88aa; font-size: 13px; font-weight: 700; }
+    body.tg #gameName { color: #b0d4f0; }
+    body.tg .feature-pill.hidden { display: none; }
+    body.slot-simulator.tg #grid-panel { container-type: inline-size; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; overflow: hidden; }
+
+    /* 彩金列：四個彩金池，每池 3 個洞（紅寶石重轉中集滿 3 顆同色彩金寶石拉下） */
+    body.tg #jpBar { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 5px 6px; border-radius: 12px;
+      background: linear-gradient(180deg, #0d1b2c, #0a1522); border: 1px solid rgba(120, 170, 220, .18); transition: box-shadow .3s, border-color .3s; }
+    body.tg #jpBar.live { border-color: rgba(255, 90, 100, .6); box-shadow: 0 0 14px rgba(255, 70, 90, .35); }
+    body.tg .pool { min-width: 0; text-align: center; padding: 2px 0; border-radius: 8px; }
+    body.tg .pool b { display: block; font: 800 11px/1.2 "Segoe UI", system-ui, sans-serif; color: var(--pc); letter-spacing: .3px; }
+    body.tg .pool span { display: block; font: 800 12px/1.3 "Segoe UI", system-ui, sans-serif; color: #f2f6fb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    body.tg .pool .holes { display: flex; justify-content: center; gap: 4px; margin-top: 2px; }
+    body.tg .pool .holes i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--pc); opacity: .45; transition: background .2s, opacity .2s, box-shadow .2s; }
+    body.tg .pool .holes i.on { background: var(--pc); opacity: 1; box-shadow: 0 0 6px var(--pc); }
+    body.tg .pool.locked b, body.tg .pool.locked span { color: #5d6672; }
+    body.tg .pool.locked .holes i { border-color: #5d6672; }
+    body.tg .pool.win { animation: tgPoolWin 900ms ease-in-out 2; }
+    @keyframes tgPoolWin { 50% { background: color-mix(in srgb, var(--pc) 35%, transparent); transform: scale(1.06); } }
+
+    /* 累積倍數條（藍寶石／重轉時顯示；平時保留高度、不顯示） */
+    body.tg #accBar { visibility: hidden; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 16px; border-radius: 999px;
+      background: rgba(10, 30, 50, .85); border: 1px solid rgba(110, 220, 255, .45); color: #8fdcff; font: 700 12px/1 "Segoe UI", system-ui, sans-serif; }
+    body.tg #accBar.on { visibility: visible; }
+    body.tg #accBar b { color: #8ff0ff; font-size: 17px; text-shadow: 0 0 8px rgba(80, 220, 255, .8); }
+    body.tg #accBar.punch b { animation: tgLand 420ms ease-out; }
+    /* 盤面：第 1～3 輪符號輪＋第 4 輪倍數輪，3 列 */
+    body.tg .board-shell { position: relative; padding: 8px; border-radius: 14px; background: linear-gradient(180deg, #2a2316, #17130c);
+      border: 1px solid rgba(220, 180, 90, .45); box-shadow: 0 0 0 1px rgba(0, 0, 0, .6) inset, 0 8px 24px rgba(0, 0, 0, .4); }
+    body.tg #board { position: relative; display: grid; grid-template-columns: repeat(3, var(--tg-cell)) calc(var(--tg-cell) + 6px); gap: var(--tg-gap); }
+    body.tg #board .cell { position: relative; width: 100%; height: var(--m2-cell-h, var(--tg-cell)); }
+    body.tg .tgc { display: flex; align-items: center; justify-content: center; border-radius: 10px; overflow: visible;
+      background: linear-gradient(180deg, #3a3222, #2a2418); border: 1px solid rgba(255, 220, 150, .12); }
+    body.tg .tgc .sym-icon { font-size: calc(var(--tg-cell) * .56); line-height: 1; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); pointer-events: none; }
+    body.tg #board .cell.m4 { width: calc(100% - 6px); }
+    body.tg .tgc.m4 { margin-left: 6px; background: linear-gradient(180deg, #3b1d1d, #241010); border-color: rgba(255, 150, 120, .18); }
+    body.tg .tgc.m4 .m4-text { font: 900 calc(var(--tg-cell) * .26)/1 "Segoe UI", system-ui, sans-serif; color: #ffd76a; text-shadow: 0 0 6px rgba(255, 190, 60, .6); white-space: nowrap; }
+    body.tg .tgc.m4.respin .m4-text { font-size: calc(var(--tg-cell) * .17); color: #7ff0ff; text-shadow: 0 0 8px rgba(80, 220, 255, .8); letter-spacing: .5px; }
+    body.tg .tgc.m4.featured { border: 2px solid #ffcf4a; box-shadow: 0 0 10px rgba(255, 200, 60, .55) inset; }
+    body.tg .tgc.m4.jp { border: 2px solid var(--pc); background: radial-gradient(circle, color-mix(in srgb, var(--pc) 30%, #1a1010), #1a1010); }
+    body.tg .tgc.m4.jp .m4-text { color: var(--pc); font-size: calc(var(--tg-cell) * .18); text-shadow: 0 0 8px var(--pc); }
+    body.tg .tgc.m4.land { animation: tgLand 520ms ease-out; }
+    body.tg .tgc.m4.saved { border: 2px solid #4dff8a; box-shadow: 0 0 12px rgba(77, 255, 138, .6); }
+    @keyframes tgLand { 40% { transform: scale(1.14); filter: brightness(1.7); } }
+
+    /* 超級寶石：符號外框＋右上角寶石點（紅／藍／綠互斥） */
+    body.tg .tgc.gem-red { --gc: #ff4d5e; } body.tg .tgc.gem-blue { --gc: #3aa2ff; } body.tg .tgc.gem-green { --gc: #3ee07a; }
+    body.tg #board .tgc.gem-red, body.tg #board .tgc.gem-blue, body.tg #board .tgc.gem-green,
+    body.tg .tg-reelwin .tgc.gem-red, body.tg .tg-reelwin .tgc.gem-blue, body.tg .tg-reelwin .tgc.gem-green {
+      border: 2px solid var(--gc) !important; box-shadow: 0 0 10px var(--gc), 0 0 6px var(--gc) inset !important; }
+    body.tg .tgc[class*="gem-"]::after { content: ""; position: absolute; top: 4px; right: 4px; width: 11px; height: 11px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff, var(--gc) 45%, #000 120%); box-shadow: 0 0 6px var(--gc); }
+    body.tg .tgc.gem-fire { animation: tgGemFire 700ms ease-out; }
+    @keyframes tgGemFire { 30% { transform: scale(1.18); filter: brightness(2); } }
+
+    /* 指定框（第 4 輪，常駐中線；藍寶石放大） */
+    body.tg #selFrame { position: absolute; pointer-events: none; z-index: 4; transition: top .35s ease, height .35s ease; }
+    body.tg #selFrame i { position: absolute; width: 16px; height: 16px; border: 3px solid #ffe08a; filter: drop-shadow(0 0 4px rgba(255, 210, 90, .9)); }
+    body.tg #selFrame i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-radius: 6px 0 0 0; }
+    body.tg #selFrame i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-radius: 0 6px 0 0; }
+    body.tg #selFrame i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 6px; }
+    body.tg #selFrame i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; border-radius: 0 0 6px 0; }
+    body.tg #selFrame.blue i { border-color: #7cc4ff; filter: drop-shadow(0 0 6px rgba(80, 170, 255, 1)); }
+    body.tg #selFrame.burst { animation: tgBurst 500ms ease-out; }
+    @keyframes tgBurst { 40% { transform: scale(1.12); filter: brightness(2); } }
+
+    /* 綠寶石救援次數 */
+    body.tg #greenBadge { position: absolute; z-index: 5; right: -4px; top: -14px; padding: 2px 7px; border-radius: 999px; font: 800 11px/1.3 "Segoe UI", system-ui, sans-serif;
+      color: #062b14; background: #4dff8a; box-shadow: 0 0 10px rgba(77, 255, 138, .8); }
+    body.tg #greenBadge.hidden { display: none; }
+    body.tg #greenBadge.punch { animation: tgLand 500ms ease-out; }
+
+    /* 輪帶滾動（結果先畫好，滾動只是蓋在上面的表演） */
+    body.tg .tg-reelwin { position: absolute; overflow: hidden; z-index: 3; pointer-events: none; }
+    body.tg .tg-reelwin .tg-strip { position: absolute; left: 3px; top: 0; will-change: transform; }
+    body.tg .tg-reelwin .tgc { position: relative; }
+    body.tg #board .cell.tg-hide { visibility: hidden; }
+    body.tg #board.shake { animation: tgShake 520ms ease-in-out; }
+    @keyframes tgShake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+
+    /* 飛行數字 */
+    .tg-flyer { position: fixed; z-index: 60; pointer-events: none; transform: translate(-50%, -50%); font: 900 18px/1 "Segoe UI", system-ui, sans-serif;
+      color: #ffe27a; text-shadow: 0 0 8px rgba(255, 190, 60, .9), 0 2px 3px #000; transition: left .4s ease-in, top .4s ease-in, transform .4s ease-in, opacity .4s; white-space: nowrap; }
+    .tg-flyer.cyan { color: #8ff0ff; text-shadow: 0 0 8px rgba(80, 220, 255, .9), 0 2px 3px #000; }
+
+    body.tg .message-bar.error { color: #ff8aa5; }
+    #messageBar.fx-bar-hit { animation: tgBarHit 420ms ease-out; }
+    @keyframes tgBarHit { from { transform: scale(1.08); filter: brightness(2); } to { transform: scale(1); filter: brightness(1); } }
+  </style>
+  <style id="dg-boot">
+    html:not(.dg-css-ok) { background:#0b1424; }
+    #dgBootMsg { animation:dgBootIn .2s 1.5s both; }
+    @keyframes dgBootIn { from { opacity:0; } to { opacity:1; } }
+    html:not(.dg-css-ok) body > *:not(#dgBootMsg) { visibility:hidden !important; }
+    #dgBootMsg { position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:24px; text-align:center;
+      background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
+    html.dg-css-ok #dgBootMsg { display:none; }
+  </style>
+  <link rel="stylesheet" href="../../../demogame_common.css?v=20261201-143956zt" onload="document.documentElement.classList.add('dg-css-ok')">
+</head>
+
+<body class="slot-simulator tg">
+  <div id="dgBootMsg">Demo 載入中…<br>若一直停在這個畫面，請確認 Slots/demogame_common.css 存在</div>
+  <main class="phone">
+    <div id="feature-bar">
+      <span id="game-title"><span id="gameName">三色寶石</span></span>
+    </div>
+
+    <div id="strip-bar" aria-label="Feature status">
+      <div class="feature-strip">
+        <span id="modeText">Base Game</span>
+        <span class="feature-pill hidden" id="multPill"><span class="k">Mult</span><span class="v" id="multValue">x0</span></span>
+        <span class="feature-pill hidden" id="fgLeftPill"><span class="k">FG Left</span><span class="v" id="fgLeftValue">0/0</span></span>
+      </div>
+    </div>
+
+    <div id="app-shell">
+      <section id="grid-panel">
+        <div id="jpBar" aria-label="Jackpots"></div>
+        <div id="accBar"><span data-tg-text="accLabel">累積倍數</span><b id="accValue">x0</b></div>
+        <div class="board-shell" id="boardShell">
+          <div id="board"></div>
+        </div>
+        <div class="message-bar" id="messageBar">Ready — press Spin</div>
+      </section>
+
+      <aside id="right-panel">
+        <section id="credit-bar" aria-label="Player values">
+          <div class="credit-cell"><span class="i-label">Credit</span><span class="i-value hi" id="balanceValue">0</span></div>
+          <div class="credit-cell"><span class="i-label">Bet</span><span class="i-value" id="betValue">0</span></div>
+          <div class="credit-cell"><span class="i-label">Win</span><span class="i-value hi" id="winValue">0</span></div>
+        </section>
+
+        <section id="play-panel" class="control-zone action-zone">
+          <span class="zone-label">Play</span>
+          <div class="zone-body play-main-controls">
+            <button id="spinBtn" type="button">Spin</button>
+            <button id="autoBtn" type="button">Auto</button>
+            <div class="bet-stepper">
+              <button id="betMinusBtn" type="button" aria-label="Decrease bet">&minus;</button>
+              <button id="betBtn" type="button" aria-haspopup="listbox" aria-expanded="false">Bet 1.00</button>
+              <button id="betPlusBtn" type="button" aria-label="Increase bet">+</button>
+              <div class="bet-menu hidden" id="betMenu" role="listbox" aria-label="Bet levels"></div>
+            </div>
+            <label class="speed-control" for="speedRange">
+              Speed
+              <input id="speedRange" type="range" min="1" max="5" step="1" value="1">
+              <span id="speedValue">x1</span>
+            </label>
+          </div>
+          <div id="play-debug-controls" class="zone-body play-debug-controls debug-hidden">
+            <button id="previousStepBtn" type="button" disabled>&#9664;&#9664; Previous</button>
+            <button id="nextStepBtn" type="button" disabled>Next &#9654;&#9654;</button>
+          </div>
+        </section>
+
+        <section id="bet-mode-panel" class="control-zone mode-zone">
+          <span class="zone-label">Bet Mode</span>
+          <div class="zone-body">
+            <button class="mode-btn is-active" id="normalBetBtn" type="button">Normal Bet</button>
+          </div>
+        </section>
+
+        <section id="simulation-stats">
+          <h3>Simulation Stats</h3>
+          <div class="simulation-row"><span class="s-label">Total Rounds</span><span class="s-value" id="roundCountValue">0</span></div>
+          <div class="simulation-row"><span class="s-label">RTP</span><span class="s-value" id="rtpValue">0.00%</span></div>
+          <div class="simulation-row"><span class="s-label">Hit Rate</span><span class="s-value" id="hitRateValue">0.00%</span></div>
+          <div class="simulation-row"><span class="s-label">FG Trigger</span><span class="s-value hi" id="fgTriggerValue">0</span></div>
+          <div class="simulation-row"><span class="s-label">Max Multiplier</span><span class="s-value hi" id="maxMultiplierValue">x0</span></div>
+          <div class="simulation-row" data-by-game><span class="s-label" data-tg-text="blueRate">藍寶石發動</span><span class="s-value" id="blueRateValue">0.00%</span></div>
+          <div class="simulation-row" data-by-game><span class="s-label" data-tg-text="jpCount">彩金拉下</span><span class="s-value" id="jpCountValue">0</span></div>
+        </section>
+      </aside>
+    </div>
+
+    <section id="controls" class="debug-off">
+      <div id="set-rng-panel" class="control-zone set-rng-zone debug-hidden">
+        <span class="zone-label">Set RNG</span>
+        <div class="zone-body set-rng-controls" aria-label="RNG overrides">
+          <label class="debug-rng-field" for="scriptSelect"><span data-tg-text="script">腳本</span><select id="scriptSelect"></select></label>
+          <label class="debug-rng-field" for="rngInput">RNG<input id="rngInput" type="text" autocomplete="off" spellcheck="false" placeholder="99A/NB/off/-/8f3a21b0"></label>
+          <button id="setRngResetBtn" type="button">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="live-log-wrap" class="diagnostic-region debug-only debug-hidden">
+      <div class="live-log-header diagnostic-header">
+        <span>Log</span>
+        <button id="clearLogBtn" type="button">Clear</button>
+      </div>
+      <div id="liveLogBody" role="log" aria-live="polite" aria-label="Game log"></div>
+    </section>
+
+    <section id="change-log-wrap" class="diagnostic-region debug-only debug-hidden">
+      <div class="diagnostic-header">版本紀錄</div>
+      <div id="changeLogBody">
+        <article class="change-log-entry">
+          <h4>v0（0.1.0.0）</h4>
+          <ol>
+            <li>初版：規則與數值取自來源 Demo「Slot Test」（寶石主題）。第 1～3 輪 3×3、9 線、只算 3 連（無百搭）；第 4 輪倍數輪 1x～1000x＋RESPIN，中線倍數乘本轉連線得分；連線上的紅／藍／綠超級寶石（每格 20%／10%／15%，同色盤面最多 1 顆）：藍寶石放大指定框收倍數、紅寶石重轉中放彩金寶石（集滿 3 顆拉下，保底 1 個）、綠寶石救援 1 次；重轉 30% 長流程 6～8 次、70% 短流程 2～5 次，特色框 40%。賠率＝來源基礎分 ÷ 250；押注與彩金同 01 地區（押注 1～5000；OP Jackpot 第 28 組：GRAND／MAJOR 起始 1,000／200、MINOR／MINI 押注 ×50／×10，押注未滿 2 鎖 GRAND／MAJOR）。只有一般押注；Card System 關；RTP 未調（本機粗估押注 1 約 354%、押注 2 以上約 514%）。（12/01）</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <section id="settings-wrap" class="diagnostic-region">
+      <div class="setting-header diagnostic-header">Setting</div>
+      <div class="setting-body">
+        <label class="setting-toggle" for="debugModeInput"><input id="debugModeInput" type="checkbox"> Debug Mode</label>
+        <label class="config-control" for="versionSelect">Version <select id="versionSelect"></select></label>
+        <label class="config-control" for="configSelect">Config <select id="configSelect"></select></label>
+        <label class="config-control" for="languageSelect"><span>Language</span>
+          <select id="languageSelect"><option value="zh">繁中</option><option value="en">English</option></select></label>
+        <button id="helpBtn" type="button">Help</button>
+        <button id="resetBtn" type="button">Reset</button>
+      </div>
+    </section>
+
+    <div class="footer-note"></div>
+  </main>
+
+  <dialog id="helpDialog" aria-labelledby="helpDialogTitle">
+    <div class="help-dialog-shell">
+      <div class="help-dialog-header">
+        <h2 id="helpDialogTitle">Game Help</h2>
+        <button id="closeHelpBtn" type="button" aria-label="Close game help">Close</button>
+      </div>
+      <div id="helpContent" class="help-content"><div class="help-loading">Loading game rules...</div></div>
+    </div>
+  </dialog>
+
+  <script src="./config_99A.js?v=0.1.0.0&c=20261201a"></script>
+  <script>
+    (() => {
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+
+      // ── Config 載入檢查（缺欄位明確報錯，不得靜默用舊值）──────────────────────
+      const REQUIRED = ["display_name", "game_name_zh", "excel_version", "config_code", "reel_num", "window_size", "symbol_codes", "icons",
+        "pay_table", "paylines", "reel_strips", "mult_reel", "gems", "blue", "respin", "jackpot", "bet_options", "initial_balance"];
+      const CFG = (() => {
+        const set = window.TRI_GEM_CONFIG_99A;
+        const tier = set?.tiers?.[set.default_tier];
+        if (!set?.base || !tier) return null;
+        const { source, ...override } = tier;
+        return (window.TRI_GEM_CONFIG = { ...set.base, ...override });
+      })();
+      const missing = CFG ? REQUIRED.filter((k) => !(k in CFG)) : REQUIRED;
+      if (!CFG || missing.length) {
+        const bar = $("messageBar");
+        bar.textContent = !CFG ? "Config load failed: ./config_99A.js" : `Config missing fields: ${missing.join(", ")}`;
+        bar.classList.add("error");
+        throw new Error(bar.textContent);
+      }
+      window.DEMOGAME_CARD_SYSTEM_SUPPORTED = false;   // 發想初版：只有自然機率
+      window.DEMOGAME_PRODUCT_LINE = "99";             // 產線編號（99＝發想）
+
+      // ── Config 參數 ─────────────────────────────────────────────────────
+      const NREEL = CFG.reel_num, NROW = CFG.window_size, CODES = CFG.symbol_codes, ICONS = CFG.icons;
+      const PAY = CFG.pay_table.map((p) => Number(p[0])), LINES = CFG.paylines, STRIPS = CFG.reel_strips;
+      const MR = CFG.mult_reel, M_ITEMS = MR.items.slice(), M_LW = MR.land_weights;
+      const M_ITEMS_R = (() => { let k = 0; return M_ITEMS.map((v) => (v === "RESPIN" ? MR.respin_subs[k++] : v)); })();   // 重轉流程中 RESPIN 換成倍數
+      const GEM = CFG.gems, BLUE = CFG.blue, RS = CFG.respin, JP = CFG.jackpot;
+      const BLUE_DIRS = Object.keys(BLUE.expand_weights), BLUE_W = Object.values(BLUE.expand_weights).map(Number);
+      const DIR_ROWS = { up: [0, 1], down: [1, 2], both: [0, 1, 2] };
+      const JP_KEYS = JP.order, JP_COLOR = { GRAND: "#ffd75e", MAJOR: "#b48cff", MINOR: "#6ee7ff", MINI: "#7dff9e" };
+      // 彩金金額（同 01 地區 OP Jackpot 第 28 組）：GRAND／MAJOR＝seed 起始彩池（金額，Demo 不累積）；MINOR／MINI＝fixed_x[一般押注 bet_key] × 押注
+      const JP_FIXED = JP.fixed_x[String(JP.bet_key[0])];
+      const jpUnlocked = (b) => b >= Number(JP.unlock_bet);   // 押注未滿 unlock_bet：GRAND／MAJOR 鎖住
+      const jpMoney = (t, b) => (t === "GRAND" ? JP.seed[0] : t === "MAJOR" ? JP.seed[1] : (t === "MINOR" ? JP_FIXED[0] : JP_FIXED[1]) * b);
+      let mathBet = 1;   // 這一局的押注（彩金換成押注倍數、判斷 GRAND／MAJOR 是否鎖住）
+      const BET_LEVELS = CFG.bet_options.map(Number);
+      const mval = (item) => parseInt(item, 10) || 0;   // RESPIN＝0
+
+      // ── By Game 文字（中英）─────────────────────────────────────────────
+      const TEXT = {
+        en: {
+          baseGame: "Base Game", respinMode: "Respin", ready: "Ready — press Spin", noWin: "No Win", spin: "Spin", freeSpin: "Respin", auto: "Auto", stop: "Stop",
+          rngReset: "Set RNG cleared", insufficient: "Insufficient balance", accLabel: "TOTAL MULT", blueRate: "Blue Gem", jpCount: "Jackpots Won", script: "Script", none: "None",
+          blueGo: (d) => `BLUE GEM! Frame expands ${d}`, dirs: { up: "UP", down: "DOWN", both: "UP & DOWN" },
+          respinIn: "RESPIN", respinSub: "Collect multipliers until a non-frame stop", respinEnd: "RESPIN COMPLETE", total: "TOTAL WIN",
+          green: "GREEN GEM SAVE! Respin continues", jpGet: (t, a) => `${t} JACKPOT +${a}`,
+          scripts: { blue: "Blue Gem (no Respin)", big: "Reel 4 250x+", red: "Red Gem Jackpot", green: "Green Gem Save", tri: "All Three Gems", fg: "Respin (FG)", fg100: "Respin 100x+" }
+        },
+        zh: {
+          baseGame: "基礎遊戲", respinMode: "重轉", ready: "準備完成 — 請按 Spin", noWin: "未中獎", spin: "Spin", freeSpin: "Respin", auto: "自動", stop: "停止",
+          rngReset: "Set RNG 已重置", insufficient: "餘額不足", accLabel: "累積倍數", blueRate: "藍寶石發動", jpCount: "彩金拉下", script: "腳本", none: "無",
+          blueGo: (d) => `藍寶石發動！指定框往${d}放大`, dirs: { up: "上", down: "下", both: "上下" },
+          respinIn: "重轉特色", respinSub: "停在特色框就收倍數，停到一般格結算", respinEnd: "重轉結束", total: "總贏分",
+          green: "綠寶石救援！繼續重轉", jpGet: (t, a) => `${t} 彩金 +${a}`,
+          scripts: { blue: "藍寶石放大指定框（不進重轉）", big: "倍數輪中線 250x 以上", red: "紅寶石拉下彩金", green: "綠寶石救援", tri: "三色寶石同時發動", fg: "觸發重轉（FG）", fg100: "重轉 100x 以上" }
+        }
+      };
+      const lang = () => (/^zh/i.test($("languageSelect")?.value || "") ? "zh" : "en");
+      const tr = (key) => TEXT[lang()][key] ?? TEXT.en[key] ?? key;
+      let messageBuild = null;
+      function say(build) { messageBuild = typeof build === "function" ? build : () => build; $("messageBar").textContent = messageBuild(); }
+      function sayHit(build) { say(build); const bar = $("messageBar"); bar.classList.remove("fx-bar-hit"); void bar.offsetWidth; bar.classList.add("fx-bar-hit"); }
+
+      // ── 狀態 ───────────────────────────────────────────────────────────
+      const st = {
+        balance: CFG.initial_balance, betIndex: Math.max(0, BET_LEVELS.indexOf(1)), busy: false, auto: false, autoTimer: null,
+        rounds: 0, totalBet: 0, totalWin: 0, hitRounds: 0, fgRounds: 0, blueRounds: 0, jpWins: 0, maxX: 0,
+        winShown: 0, view: null, frames: [], frameIndex: -1
+      };
+      const bet = () => BET_LEVELS[st.betIndex];
+      const fmt = (n) => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const motion = () => window.demogameMotion;
+      const spinMs = () => motion()?.reelSpinMs?.() ?? 700;
+      const staggerMs = () => motion()?.stopStaggerMs?.() ?? 120;
+      const speedK = () => 700 / Math.max(120, spinMs());
+      const sleep = (ms) => new Promise((r) => setTimeout(r, Math.max(30, ms)));
+      const pace = (ms, min = 120) => sleep(Math.max(min, ms / speedK()));
+      const r2 = (v) => Math.round(v * 1e6) / 1e6;
+
+      // ══ 數學（整局在 demogameRng.run(seed, …) 內一次算完；抽樣一律用 Math.random）══════════
+      const rand = () => Math.random();
+      const randInt = (a, b) => a + Math.floor(rand() * (b - a + 1));
+      function pickW(weights) { const t = weights.reduce((a, b) => a + b, 0); let r = rand() * t; for (let i = 0; i < weights.length; i++) { r -= weights[i]; if (r < 0) return i; } return weights.length - 1; }
+      const lw = (items, i) => Number(M_LW[items[i]] ?? 1);
+      const pickLand = (items, pool) => pool[pickW(pool.map((i) => lw(items, i)))];   // 第 4 輪落點：依中線那格的值加權
+
+      // 一轉的盤面：第 1～3 輪均勻停輪（顯示停點起 3 格）；寶石每格獨立抽、同色保留第一顆；第 4 輪依 land_weights 停中線
+      function rollBoard() {
+        const syms = [], gems = [];
+        for (let c = 0; c < NREEL; c++) {
+          const s = STRIPS[c], top = Math.floor(rand() * s.length);
+          syms.push([0, 1, 2].map((r) => s[(top + r) % s.length]));
+        }
+        const used = new Set();
+        for (let c = 0; c < NREEL; c++) {
+          gems.push([0, 1, 2].map(() => {
+            const r = rand();
+            const g = r < GEM.red ? "red" : r < GEM.red + GEM.blue ? "blue" : r < GEM.red + GEM.blue + GEM.green ? "green" : null;
+            if (!g || used.has(g)) return null;   // 盤面每色最多 1 顆
+            used.add(g);
+            return g;
+          }));
+        }
+        const mid = pickLand(M_ITEMS, M_ITEMS.map((_, i) => i));
+        return { syms, gems, m4: { items: M_ITEMS, mid, featured: [], jp: [] } };
+      }
+      function evalLines(syms) {
+        const wins = [];
+        LINES.forEach((ln, li) => {
+          const a = syms[0][ln[0]];
+          if (syms[1][ln[1]] === a && syms[2][ln[2]] === a) wins.push({ li, sym: a, pay: PAY[a], cells: ln.map((row, c) => [c, row]) });
+        });
+        return { wins, score: r2(wins.reduce((s, w) => s + w.pay, 0)) };
+      }
+      const m4At = (m4, row) => { const n = m4.items.length; return ((m4.mid + row - 1) % n + n) % n; };
+
+      // 紅寶石保底計畫：某一彩金 ×3（必拉下一池），其餘位置收倍數或隨機彩金寶石，洗牌打散
+      function randomTier() { return JP_KEYS[pickW(JP_KEYS.map((k) => (k === "GRAND" || k === "MAJOR") && !jpUnlocked(mathBet) ? 0 : JP.weight[k]))]; }
+      function buildRedPlan(target) {
+        const slots = Math.max(target - 1, JP.red_plan.min_slots);
+        const t = randomTier(), plan = [t, t, t];
+        while (plan.length < slots) plan.push(rand() < JP.red_plan.mult_prob ? "MULT" : randomTier());
+        for (let i = plan.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [plan[i], plan[j]] = [plan[j], plan[i]]; }
+        return plan;
+      }
+      // 重轉流程：第 4 輪單獨重轉；停特色框收倍數、停彩金寶石收彩金、停一般格收最後倍數後結算（綠寶石可救援）
+      function runRespin(accStart, red, greens) {
+        const N = M_ITEMS_R.length;
+        let target = rand() < RS.long_prob ? randInt(RS.long[0], RS.long[1]) : randInt(RS.short[0], RS.short[1]);
+        let queue = red ? buildRedPlan(target) : null, acc = accStart, green = greens, count = 0, jpWin = 0, saves = 0;
+        const pools = Object.fromEntries(JP_KEYS.map((k) => [k, 0])), jps = [], steps = [];
+        const target0 = target;
+        while (count < RS.guard) {
+          const featured = new Set();
+          for (let i = 0; i < N; i++) if (rand() < RS.featured_prob) featured.add(i);
+          const jp = new Map();
+          if (red) {
+            const pool = [...Array(N).keys()];
+            for (let k = 0; k < JP.cells; k++) { const i = pool.splice(Math.floor(rand() * pool.length), 1)[0]; jp.set(i, randomTier()); featured.delete(i); }
+          }
+          count++;
+          let mode, want = null;
+          if (queue) {
+            if (queue.length) { want = queue.shift(); mode = want === "MULT" ? "featured" : "jpPlan"; }
+            else { mode = "final"; queue = null; }
+          } else if (count < target) mode = red && jp.size && rand() < JP.land_prob ? "jpRandom" : "featured";
+          else mode = "final";
+          let idx;
+          if (mode === "jpPlan") {
+            idx = [...jp.entries()].find(([, t]) => t === want)?.[0];
+            if (idx == null) { idx = [...jp.keys()][0]; jp.set(idx, want); }   // 盤面沒有這個彩金 → 換一格成它
+          } else if (mode === "jpRandom") {
+            const ks = [...jp.keys()]; idx = ks[Math.floor(rand() * ks.length)];
+          } else if (mode === "featured") {
+            if (!featured.size) { let p; do { p = Math.floor(rand() * N); } while (jp.has(p)); featured.add(p); }
+            idx = pickLand(M_ITEMS_R, [...featured]);
+          } else {
+            let pool = [...Array(N).keys()].filter((i) => !featured.has(i) && !jp.has(i));
+            if (!pool.length) { const p = [...featured][0]; featured.delete(p); pool = [p]; }
+            idx = pickLand(M_ITEMS_R, pool);
+          }
+          const step = { count, idx, item: M_ITEMS_R[idx], featured: [...featured], jp: [...jp.entries()] };
+          if (jp.has(idx)) {
+            const t = jp.get(idx);
+            pools[t]++;
+            step.kind = "jp"; step.tier = t; step.hole = pools[t];
+            if (pools[t] >= JP.need) { pools[t] = 0; step.award = r2(jpMoney(t, mathBet) / mathBet); jpWin = r2(jpWin + step.award); jps.push(t); }
+            step.pools = { ...pools }; step.acc = acc; step.jpWin = jpWin;
+            steps.push(step);
+            continue;
+          }
+          const val = mval(M_ITEMS_R[idx]);
+          acc += val;
+          step.val = val; step.acc = acc; step.pools = { ...pools }; step.jpWin = jpWin;
+          if (featured.has(idx)) { step.kind = "featured"; steps.push(step); continue; }
+          step.kind = "final";
+          if (green > 0) {   // 綠寶石救援：不結算，再加 1～3 次重轉
+            green--; saves++;
+            step.save = true; step.greenLeft = green;
+            target = count + randInt(RS.green_extra[0], RS.green_extra[1]);
+            steps.push(step);
+            continue;
+          }
+          steps.push(step);
+          break;
+        }
+        return { target: target0, steps, acc, jpWin, jps, saves, red, greens };
+      }
+      function computeOnce() {
+        const board = rollBoard();
+        const { wins, score } = evalLines(board.syms);
+        const out = { board, wins, score, gemsHit: { red: false, blue: false, green: 0 }, gemCells: [], path: "none", total: 0, respin: null, blue: null };
+        if (score <= 0) return out;
+        const seen = new Set();
+        for (const w of wins) for (const [c, row] of w.cells) {
+          const g = board.gems[c][row], key = `${c},${row}`;
+          if (!g || seen.has(key)) continue;
+          seen.add(key); out.gemCells.push({ c, row, g });
+          if (g === "green") out.gemsHit.green++; else out.gemsHit[g] = true;
+        }
+        const red = out.gemsHit.red, mid = M_ITEMS[board.m4.mid];
+        if (out.gemsHit.blue) {
+          // 藍寶石：指定框往上／下／上下放大，框內倍數由下而上收集；框內有 RESPIN 就帶著倍數進重轉
+          const dir = BLUE_DIRS[pickW(BLUE_W)], rows = DIR_ROWS[dir];
+          const vals = [...rows].sort((a, b) => b - a).map((row) => { const item = M_ITEMS[m4At(board.m4, row)]; return { row, item, val: mval(item) }; });
+          const acc = vals.reduce((s, v) => s + v.val, 0), respinHit = vals.some((v) => v.item === "RESPIN");
+          out.blue = { dir, rows, vals, acc, respinHit };
+          out.path = "blue";
+          if (respinHit) { out.respin = runRespin(acc, red, out.gemsHit.green); out.path = "blue-respin"; }
+          else out.total = r2(score * Math.max(1, acc));
+        } else if (mid === "RESPIN") {
+          out.path = "respin";
+          out.respin = runRespin(0, red, out.gemsHit.green);
+        } else {
+          out.path = "mult"; out.mult = mval(mid);
+          out.total = r2(score * out.mult);
+        }
+        if (out.respin) out.total = r2(score * Math.max(1, out.respin.acc) + out.respin.jpWin);
+        return out;
+      }
+
+      // ── 腳本（Set RNG）：用自然機率重抽到符合（不改權重）；BG 情境要求不觸發重轉 ──
+      const SCRIPT_LIMIT = 50000;
+      const SCRIPTS = {
+        blue: (r) => r.path === "blue",
+        big: (r) => r.path === "mult" && r.mult >= 250,
+        red: (r) => !!r.respin && r.respin.jps.length > 0,
+        green: (r) => !!r.respin && r.respin.saves > 0,
+        tri: (r) => r.gemsHit.red && r.gemsHit.blue && r.gemsHit.green > 0,
+        fg: (r) => !!r.respin,
+        fg100: (r) => !!r.respin && r.total >= 100
+      };
+      function computeRound(scriptKey = "", b = 1) {
+        mathBet = b;
+        const test = SCRIPTS[scriptKey];
+        let r = computeOnce(), tries = 1;
+        if (!test) return r;
+        while (!test(r) && tries < SCRIPT_LIMIT) { r = computeOnce(); tries++; }
+        r.scriptTries = tries; r.scriptFailed = !test(r);
+        return r;
+      }
+
+      // ══ 畫面 ══════════════════════════════════════════════════════════
+      let useIcons = true;
+      const cells = [];   // cells[c][row]
+      function buildBoard() {
+        const board = $("board");
+        board.innerHTML = "";
+        for (let c = 0; c <= NREEL; c++) cells.push([]);
+        for (let row = 0; row < NROW; row++) for (let c = 0; c <= NREEL; c++) {
+          const el = document.createElement("div");
+          el.className = "cell tgc" + (c === NREEL ? " m4" : "");
+          board.appendChild(el);
+          cells[c][row] = el;
+        }
+        const sel = document.createElement("div");
+        sel.id = "selFrame"; sel.innerHTML = "<i></i><i></i><i></i><i></i>";
+        board.appendChild(sel);
+        const gb = document.createElement("div");
+        gb.id = "greenBadge"; gb.className = "hidden";
+        board.appendChild(gb);
+        const bar = $("jpBar");
+        bar.innerHTML = JP_KEYS.map((k) => `<div class="pool" data-tier="${k}" style="--pc:${JP_COLOR[k]}"><b>${k}</b><span id="jp${k}">0</span><div class="holes">${"<i></i>".repeat(JP.need)}</div></div>`).join("");
+      }
+      // 第 1～3 輪格子內容
+      function fillSym(el, sym, gem) {
+        el.className = el.className.replace(/\b(gem-\w+|has-symbol-art|keep-symbol-frame|hit|gem-fire)\b/g, "").replace(/\s+/g, " ").trim();
+        el.dataset.symbolId = CODES[sym];
+        if (useIcons) { el.innerHTML = `<span class="sym-icon">${ICONS[sym]}</span>`; el.classList.add("has-symbol-art"); }
+        else el.innerHTML = `<span class="slot-symbol-label">${CODES[sym]}</span>`;
+        if (gem) el.classList.add(`gem-${gem}`, "keep-symbol-frame");
+      }
+      // 第 4 輪格子內容（倍數／RESPIN／彩金寶石；特色框）
+      function fillM4(el, item, { featured = false, tier = null } = {}) {
+        el.className = el.className.replace(/\b(respin|featured|jp|land|saved|hit|has-symbol-art|keep-symbol-frame)\b/g, "").replace(/\s+/g, " ").trim();
+        el.classList.add("has-symbol-art");   // 倍數格是文字，不走共用代號配色
+        el.style.removeProperty("--pc");
+        if (tier) { el.classList.add("jp", "keep-symbol-frame"); el.style.setProperty("--pc", JP_COLOR[tier]); el.dataset.symbolId = tier; el.innerHTML = `<span class="m4-text">◆ ${tier}</span>`; return; }
+        el.dataset.symbolId = item === "RESPIN" ? "RS" : item;
+        el.innerHTML = `<span class="m4-text">${item}</span>`;
+        if (item === "RESPIN") el.classList.add("respin");
+        if (featured) el.classList.add("featured", "keep-symbol-frame");
+      }
+      // view：{ syms, gems, m4:{items, mid, featured, jp}, hits:[[c,row]], lines:[li], frame:[rows], frameBlue, save }
+      function render(view) {
+        st.view = view;
+        for (let c = 0; c < NREEL; c++) for (let row = 0; row < NROW; row++) fillSym(cells[c][row], view.syms[c][row], view.gems?.[c]?.[row]);
+        const fset = new Set(view.m4.featured || []), jmap = new Map(view.m4.jp || []);
+        for (let row = 0; row < NROW; row++) {
+          const i = m4At(view.m4, row);
+          fillM4(cells[NREEL][row], view.m4.items[i], { featured: fset.has(i), tier: jmap.get(i) || null });
+        }
+        if (view.save) cells[NREEL][1].classList.add("saved");
+        (view.hits || []).forEach(([c, row]) => cells[c][row].classList.add("hit"));
+        if (view.midHit) cells[NREEL][1].classList.add("hit");
+        drawLines(view.lines || []);
+        placeFrame(view.frame || [1, 1], !!view.frameBlue);
+        window.demogameTagSymbols?.();
+      }
+      function drawLines(lis) { window.demogameWinLines?.draw($("board"), lis.map((li) => LINES[li].map((row, c) => cells[c][row]))); }
+      function placeFrame(rows, blue = false) {
+        const f = $("selFrame"), a = cells[NREEL][rows[0]], b = cells[NREEL][rows[rows.length - 1]];
+        if (!f || !a) return;
+        f.style.left = (a.offsetLeft - 3) + "px";
+        f.style.width = (a.offsetWidth + 6) + "px";
+        f.style.top = (a.offsetTop - 3) + "px";
+        f.style.height = (b.offsetTop + b.offsetHeight - a.offsetTop + 6) + "px";
+        f.classList.toggle("blue", blue);
+      }
+      function setGreen(n) { const g = $("greenBadge"); g.textContent = `🟢 ×${n}`; g.classList.toggle("hidden", !(n > 0)); }
+      function renderPools(pools = null, live = false) {
+        JP_KEYS.forEach((k) => {
+          $(`jp${k}`).textContent = fmt(jpMoney(k, bet()));
+          document.querySelector(`.pool[data-tier="${k}"]`).classList.toggle("locked", (k === "GRAND" || k === "MAJOR") && !jpUnlocked(bet()));
+          const n = pools ? pools[k] : 0;
+          document.querySelectorAll(`.pool[data-tier="${k}"] .holes i`).forEach((h, i) => h.classList.toggle("on", i < n));
+        });
+        $("jpBar").classList.toggle("live", live);
+      }
+      function setMult(v) { const a = $("accBar"); a.classList.toggle("on", v != null); if (v != null) { $("accValue").textContent = `x${v}`; $("multValue").textContent = `x${v}`; pulse(a, "punch", 440); } }
+
+      // 輪帶滾動（同規範第 4 節做法）：結果先畫進盤面，再把前一盤由上往下捲走、新盤捲進來；第 n 輪時間＝reelSpinMs＋stopStaggerMs×n
+      function randomClone(c) {
+        const el = document.createElement("div");
+        el.className = "tgc" + (c === NREEL ? " m4" : "");
+        if (c === NREEL) fillM4(el, M_ITEMS[Math.floor(Math.random() * M_ITEMS.length)]);
+        else { const s = STRIPS[c]; fillSym(el, s[Math.floor(Math.random() * s.length)], null); }
+        return el;
+      }
+      const cloneCell = (el) => { const k = el.cloneNode(true); k.classList.remove("cell", "hit", "tg-hide", "land", "saved"); k.removeAttribute("id"); return k; };
+      async function spinCols(cols, renderResult, extraMs = 0) {
+        window.demogameWinLines?.clear($("board"));
+        const prev = cols.map((c) => cells[c].map(cloneCell));
+        renderResult();
+        const lvl = motion()?.level?.() ?? 1, pitch = cells[0][1].offsetTop - cells[0][0].offsetTop;
+        const jobs = cols.map((c, n) => {
+          const col = cells[c], first = col[0], h = first.offsetHeight, w = first.offsetWidth;
+          const dur = spinMs() + (lvl >= 5 ? 0 : staggerMs() * n) + extraMs;
+          const extra = Math.max(NROW + 3, Math.round(dur / 60), lvl < 5 ? 10 : 0);
+          const win = document.createElement("div");
+          win.className = "tg-reelwin";
+          Object.assign(win.style, { left: (first.offsetLeft - 3) + "px", top: first.offsetTop + "px", width: (w + 6) + "px", height: (col[NROW - 1].offsetTop + h - first.offsetTop) + "px" });
+          const strip = document.createElement("div");
+          strip.className = "tg-strip";
+          const items = [randomClone(c), ...col.map(cloneCell)];
+          for (let i = 0; i < extra - NROW; i++) items.push(randomClone(c));
+          items.push(...prev[cols.indexOf(c)]);
+          items.forEach((k) => { k.style.width = w + "px"; k.style.height = h + "px"; k.style.marginBottom = (pitch - h) + "px"; strip.appendChild(k); });
+          win.appendChild(strip);
+          $("board").appendChild(win);
+          col.forEach((el) => el.classList.add("tg-hide"));
+          const from = -(extra + 1) * pitch, to = -pitch, over = to + pitch * 0.18;
+          strip.style.transform = `translateY(${from}px)`;
+          const anim = strip.animate([
+            { transform: `translateY(${from}px)`, easing: "cubic-bezier(.25,.1,.45,1)" },
+            { transform: `translateY(${over}px)`, offset: 0.82, easing: "ease-out" },
+            { transform: `translateY(${to}px)` }
+          ], { duration: dur, fill: "forwards" });
+          // 背景分頁動畫時間軸會暫停：最多等 dur＋400ms 就收掉，不讓流程卡住
+          const done = Promise.race([anim.finished.catch(() => {}), new Promise((r) => setTimeout(r, dur + 400))]);
+          return done.then(() => { anim.cancel(); win.remove(); col.forEach((el) => el.classList.remove("tg-hide")); });
+        });
+        await Promise.all(jobs);
+      }
+
+      // 飛行數字：from 元素中心 → to 元素中心
+      function fly(text, fromEl, toEl, cls = "") {
+        if (!fromEl || !toEl) return sleep(10);
+        const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+        const f = document.createElement("div");
+        f.className = `tg-flyer ${cls}`; f.textContent = text;
+        f.style.left = (a.left + a.width / 2) + "px"; f.style.top = (a.top + a.height / 2) + "px";
+        document.body.appendChild(f);
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          f.style.left = (b.left + b.width / 2) + "px"; f.style.top = (b.top + b.height / 2) + "px"; f.style.transform = "translate(-50%,-50%) scale(1.25)";
+        }));
+        return pace(420, 160).then(() => f.remove());
+      }
+      const multTarget = () => $("accValue");
+      const pulse = (el, cls, ms = 600) => { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); };
+
+      // ── 一局演出 ─────────────────────────────────────────────────────
+      function setWinShown(v) { st.winShown = v; $("winValue").textContent = fmt(v); }
+      const bgView = (r, extra = {}) => ({ syms: r.board.syms, gems: r.board.gems, m4: r.board.m4, ...extra });
+      const winView = (r, extra = {}) => bgView(r, { hits: r.wins.flatMap((w) => w.cells), lines: r.wins.map((w) => w.li), ...extra });
+      const respinView = (r, s, extra = {}) => winView(r, { hits: [], lines: [], m4: { items: M_ITEMS_R, mid: s.idx, featured: s.featured, jp: s.jp }, ...extra });
+
+      // Debug：逐步檢視（整局各步）
+      function buildFrames(r) {
+        const b = bet(), F = [{ view: bgView(r), label: "Stop", win: 0 }];
+        if (r.score > 0) F.push({ view: winView(r), label: `Lines ${r.wins.length} | ${r.wins.map((w) => `L${w.li + 1} ${CODES[w.sym]}`).join(" · ")} | Score ${r.score}x`, win: 0 });
+        if (r.path === "mult") F.push({ view: winView(r, { midHit: true }), label: `Reel 4 x${r.mult}`, win: r.total * b });
+        if (r.blue) F.push({ view: winView(r, { frame: r.blue.rows, frameBlue: true }), label: `Blue ${r.blue.dir} | ${r.blue.vals.map((v) => v.item).join(" + ")} | x${r.blue.acc}${r.blue.respinHit ? " | RESPIN" : ""}`, win: r.path === "blue" ? r.total * b : 0 });
+        if (r.respin) r.respin.steps.forEach((s) => F.push({
+          view: respinView(r, s, { save: !!s.save }),
+          label: `Respin ${s.count} | ${s.kind === "jp" ? `${s.tier} ${s.hole}/${JP.need}${s.award ? ` +${s.award}x` : ""}` : `${s.item}${s.kind === "featured" ? " (frame)" : s.save ? " (green save)" : " (final)"}`} | Mult x${s.acc}`,
+          win: s.jpWin * b
+        }));
+        if (r.respin) F.push({ view: respinView(r, r.respin.steps[r.respin.steps.length - 1]), label: `Settle ${r.score} × ${Math.max(1, r.respin.acc)}${r.respin.jpWin ? ` + JP ${r.respin.jpWin}` : ""} = ${r.total}x`, win: r.total * b });
+        st.frames = F; st.frameIndex = F.length - 1; updateStepButtons();
+      }
+      function showFrame(i) {
+        if (!st.frames.length || st.busy) return;
+        st.frameIndex = Math.max(0, Math.min(i, st.frames.length - 1));
+        const f = st.frames[st.frameIndex];
+        render(f.view);
+        $("winValue").textContent = fmt(f.win);
+        say(() => `Step ${st.frameIndex + 1}/${st.frames.length} | ${f.label}`);
+        updateStepButtons();
+      }
+      function updateStepButtons() {
+        const on = $("debugModeInput").checked && !st.busy && st.frames.length > 0;
+        $("previousStepBtn").disabled = !on || st.frameIndex <= 0;
+        $("nextStepBtn").disabled = !on || st.frameIndex >= st.frames.length - 1;
+      }
+
+      async function playRespin(r) {
+        const b = bet(), R = r.respin;
+        document.body.classList.add("fg-mode");
+        $("modeText").textContent = tr("respinMode");
+        setMult(r.blue ? r.blue.acc : 0);
+        renderPools(null, R.red);
+        setGreen(R.greens);
+        appendLog(`Free Game triggered | Respin${R.red ? " | Red Gem" : ""}${R.greens ? ` | Green Gem ×${R.greens}` : ""}${r.blue ? ` | Start x${r.blue.acc}` : ""}`, "mode");
+        await window.demogameFgBanner?.show({ icon: `<span style="font-size:52px;line-height:1">🔄</span>`, title: tr("respinIn"), sub: tr("respinSub"), auto: () => st.auto });
+        for (const s of R.steps) {
+          await window.demogameRoundPause?.();
+          say(() => tr("freeSpin"));
+          await spinCols([NREEL], () => render(respinView(r, s)), spinMs() * 1.4);
+          const mid = cells[NREEL][1];
+          pulse(mid, "land", 560);
+          if (s.kind === "jp") {
+            const hole = document.querySelectorAll(`.pool[data-tier="${s.tier}"] .holes i`)[s.hole - 1];
+            await fly(`◆ ${s.tier}`, mid, hole || $("jpBar"), "cyan");
+            renderPools({ ...s.pools, [s.tier]: s.award ? JP.need : s.pools[s.tier] }, true);
+            if (s.award) {
+              st.jpWins++;
+              pulse(document.querySelector(`.pool[data-tier="${s.tier}"]`), "win", 1900);
+              setWinShown(s.jpWin * b);
+              sayHit(() => tr("jpGet")(s.tier, fmt(s.award * b)));
+              await pace(1500, 600);
+              renderPools(s.pools, true);
+            } else say(() => `${s.tier} ${s.hole}/${JP.need}`);
+          } else {
+            await fly(`+${s.val}`, mid, multTarget(), "cyan");
+            setMult(s.acc);
+            sayHit(() => `+${s.val} → x${s.acc}`);
+            if (s.save) {
+              await pace(400, 150);
+              mid.classList.add("saved");
+              pulse($("board"), "shake", 560);
+              setGreen(s.greenLeft); pulse($("greenBadge"), "punch", 520);
+              sayHit(() => tr("green"));
+              await pace(700, 250);
+            }
+          }
+          appendLog(`FG ${s.count} | Reel 4 ${s.kind === "jp" ? `${s.tier} ${s.hole}/${JP.need}${s.award ? ` | Jackpot +${fmt(s.award * b)}` : ""}` : `${s.item} ${s.kind === "featured" ? "(frame)" : s.save ? "(green save)" : "(final)"}`} | Mult x${s.acc}`, s.award ? "result" : "cascade");
+          await pace(260, 100);
+        }
+        const accU = Math.max(1, R.acc);
+        sayHit(() => `WIN ${fmt(r.score * b)} × ${accU}${R.jpWin ? ` + ${fmt(R.jpWin * b)}` : ""} = ${fmt(r.total * b)}`);
+        setWinShown(r.total * b);
+        appendLog(`FG complete | Mult x${R.acc} | Jackpot ${R.jps.length ? R.jps.join(",") : "-"} ${fmt(R.jpWin * b)} | Total ${fmt(r.total * b)} (${r.total.toFixed(2)}x)`, "result");
+        await pace(700, 300);
+        await window.demogameFgBanner?.show({ title: tr("respinEnd"), sub: tr("total"), count: fmt(r.total * b), note: `${(r.total).toFixed(2)}x`, holdStop: true, auto: () => st.auto });
+        document.body.classList.remove("fg-mode");
+        $("modeText").textContent = tr("baseGame");
+        setMult(null); setGreen(0); renderPools(null, false);
+        render(winView(r));
+        document.dispatchEvent(new Event("dg-feature-end"));
+      }
+
+      // Log：共用 window.demogameLog（英文）；共用模組載入前先排隊
+      const pendingLog = [];
+      function appendLog(text, type = "info") { if (window.demogameLog) window.demogameLog(text, type); else pendingLog.push([text, type]); }
+      document.addEventListener("DOMContentLoaded", () => { pendingLog.splice(0).forEach(([t, ty]) => window.demogameLog?.(t, ty)); });
+
+      // ── UI 更新 ──────────────────────────────────────────────────────
+      window.demogameAddCredit = (n) => { st.balance += n; updateStats(); };
+      function updateStats() {
+        $("balanceValue").textContent = fmt(st.balance);
+        $("betValue").textContent = fmt(bet());
+        $("betBtn").textContent = `Bet ${fmt(bet())}`;
+        $("roundCountValue").textContent = st.rounds;
+        $("rtpValue").textContent = st.totalBet ? `${(st.totalWin / st.totalBet * 100).toFixed(2)}%` : "0.00%";
+        $("hitRateValue").textContent = st.rounds ? `${(st.hitRounds / st.rounds * 100).toFixed(2)}%` : "0.00%";
+        $("fgTriggerValue").textContent = st.rounds ? `${(st.fgRounds / st.rounds * 100).toFixed(3)}% (${st.fgRounds})` : "0.000% (0)";
+        $("maxMultiplierValue").textContent = `x${st.maxX.toFixed(2)}`;
+        $("blueRateValue").textContent = st.rounds ? `${(st.blueRounds / st.rounds * 100).toFixed(2)}%` : "0.00%";
+        $("jpCountValue").textContent = String(st.jpWins);
+        if (!document.body.classList.contains("fg-mode")) renderPools(null, false);
+        else JP_KEYS.forEach((k) => { $(`jp${k}`).textContent = fmt(jpMoney(k, bet())); });
+      }
+      function updateControls() {
+        $("spinBtn").disabled = st.busy;
+        $("autoBtn").textContent = tr(st.auto ? "stop" : "auto");
+        $("normalBetBtn").classList.add("is-active");
+        $("betMinusBtn").disabled = st.busy || st.betIndex === 0;
+        $("betPlusBtn").disabled = st.busy || st.betIndex === BET_LEVELS.length - 1;
+        $("betBtn").disabled = st.busy;
+        $("scriptSelect").disabled = st.busy;
+        updateStepButtons();
+      }
+      function buildBetMenu() {
+        const menu = $("betMenu");
+        menu.innerHTML = "";
+        BET_LEVELS.forEach((v, i) => {
+          const o = document.createElement("button");
+          o.type = "button";
+          o.className = `bet-option${i === st.betIndex ? " is-active" : ""}`;
+          o.textContent = fmt(v);
+          o.addEventListener("click", () => { setBetIndex(i); menu.classList.add("hidden"); });
+          menu.appendChild(o);
+        });
+      }
+      function setBetIndex(i) {
+        if (st.busy) return;
+        st.betIndex = Math.max(0, Math.min(i, BET_LEVELS.length - 1));
+        buildBetMenu(); updateStats(); updateControls();
+      }
+      function buildScriptSelect() {
+        const sel = $("scriptSelect"), cur = sel.value;
+        sel.innerHTML = `<option value="">${tr("none")}</option>` + Object.keys(SCRIPTS).map((k) => `<option value="${k}">${tr("scripts")[k]}</option>`).join("");
+        sel.value = cur;
+      }
+
+      // ── 可重現 RNG：碼 <Config>/NB/off/<腳本|->/<種子> ────────────────────
+      const configLabel = () => String(CFG.config_code || "Base").trim();
+
+      // ── 回合流程 ─────────────────────────────────────────────────────
+      async function playRound() {
+        const code = window.demogameRng.takeInput();
+        if (code && code.mode !== "NB") throw new Error(`RNG mode ${code.mode} not supported`);
+        const scriptKey = code ? (SCRIPTS[code.opts] ? code.opts : "") : ($("debugModeInput").checked ? $("scriptSelect").value : "");
+        const b = bet();
+        if (st.balance < b) throw new Error(tr("insufficient"));
+        if (code && code.config !== configLabel()) appendLog(`RNG Config ${code.config} ≠ ${configLabel()}`, "error");
+        const seed = code ? code.seed : window.demogameRng.newSeed();
+        const r = window.demogameRng.run(seed, () => computeRound(scriptKey, b));
+        const rngCode = window.demogameRng.format({ config: configLabel(), mode: "NB", card: false, opts: scriptKey, seed });
+        st.balance -= b; st.totalBet += b; st.rounds++;
+        setWinShown(0);
+        appendLog(`#${st.rounds} Normal Bet | Bet ${fmt(b)}${code ? " | Replay" : ""}${scriptKey ? ` | Script ${scriptKey}${r.scriptFailed ? " (not found, last roll)" : ` (${r.scriptTries} tries)`}` : ""}`, "mode");
+        appendLog(`RNG ${rngCode}`, "rng");
+        if (r.total > 0) st.hitRounds++;
+        if (r.blue) st.blueRounds++;
+        if (r.respin) st.fgRounds++;
+        updateStats();
+        buildFrames(r);
+
+        // BG 停輪
+        say(() => tr("spin"));
+        await spinCols([0, 1, 2, NREEL], () => render(bgView(r)));
+        const gemTxt = ["red", "blue", "green"].map((g) => r.board.gems.flat().includes(g) ? g[0].toUpperCase() : "-").join("");
+        const bgLog = `BG | Lines ${r.wins.length} | Score ${r.score}x | Reel 4 ${M_ITEMS[r.board.m4.mid]} | Gems ${gemTxt}${r.gemCells.length ? ` (on line ${r.gemCells.map((g) => g.g).join(",")})` : ""}`;
+        if (r.score <= 0) {
+          appendLog(`${bgLog} | Win 0.00 (0.00x)`, "info");
+          say(() => tr("noWin"));
+        } else {
+          appendLog(`${bgLog}${r.path === "mult" ? ` | x${r.mult}` : ""} | Win ${fmt((r.respin ? 0 : r.total) * b)} (${(r.respin ? 0 : r.total).toFixed(2)}x)`, r.respin ? "info" : "result");
+          render(winView(r));
+          sayHit(() => `WIN ${fmt(r.score * b)}`);
+          for (const g of r.gemCells) pulse(cells[g.c][g.row], "gem-fire", 720);
+          await pace(r.gemCells.length ? 900 : 600, 250);
+          if (r.path === "mult") {
+            render(winView(r, { midHit: true }));
+            await fly(`×${r.mult}`, cells[NREEL][1], $("messageBar"));
+            sayHit(() => `WIN ${fmt(r.score * b)} × ${r.mult} = ${fmt(r.total * b)}`);
+            setWinShown(r.total * b);
+          }
+          if (r.blue) {
+            const B = r.blue;
+            sayHit(() => tr("blueGo")(tr("dirs")[B.dir]));
+            const bluePos = r.gemCells.find((g) => g.g === "blue");
+            if (bluePos) await fly("🔵", cells[bluePos.c][bluePos.row], cells[NREEL][1]);
+            pulse($("selFrame"), "burst", 520);
+            placeFrame(B.rows, true);
+            setMult(0);
+            await pace(500, 200);
+            let acc = 0;
+            for (const v of B.vals) {
+              if (v.val > 0) { await fly(`+${v.val}`, cells[NREEL][v.row], multTarget(), "cyan"); acc += v.val; setMult(acc); sayHit(() => `+${v.val} → x${acc}`); }
+              else { pulse(cells[NREEL][v.row], "land", 560); await pace(300, 120); }
+            }
+            appendLog(`Blue Gem | Frame ${B.dir} | ${B.vals.map((v) => v.item).join(" + ")} | x${B.acc}${B.respinHit ? " | RESPIN" : ""}`, "cascade");
+            if (!B.respinHit) {
+              await pace(300, 100);
+              sayHit(() => `WIN ${fmt(r.score * b)} × ${Math.max(1, B.acc)} = ${fmt(r.total * b)}`);
+              setWinShown(r.total * b);
+              setMult(null);
+            }
+          }
+          if (r.respin) await playRespin(r);
+        }
+        if (r.respin) window.demogameHistory?.record({ fg: r.total });
+        else window.demogameHistory?.record({ bg: r.total });
+        const winMoney = r.total * b;
+        st.totalWin += winMoney; st.balance += winMoney;
+        setWinShown(winMoney);
+        if (r.total > st.maxX) st.maxX = r.total;
+        if (r.total > 0 && !r.respin && r.path !== "mult" && r.path !== "blue") say(() => `WIN ${fmt(winMoney)}`);
+        window.demogameLineChart?.record(r.total, "NB");
+        if (scriptKey && r.scriptFailed) appendLog(`Script ${scriptKey} not found in ${SCRIPT_LIMIT} rolls — used last roll`, "error");
+      }
+
+      async function play() {
+        if (st.busy) return;
+        st.busy = true; updateControls();
+        try {
+          await playRound();
+          updateStats();
+          await window.demogameRoundPause?.();
+        } catch (err) {
+          say(err.message);
+          $("messageBar").classList.add("error");
+          setTimeout(() => $("messageBar").classList.remove("error"), 2500);
+          appendLog(`Error | ${err.logMessage || err.message}`, "error");
+          st.auto = false;
+        } finally {
+          st.busy = false; updateStats(); updateControls();
+          if (st.auto) st.autoTimer = setTimeout(() => play(), 90);
+        }
+      }
+
+      // ── 批次模擬（共用 Simulation 面板；不播動畫、不動主統計）────────────────
+      window.demogameSimulationModes = [{ value: "normal", label: "Normal Bet" }];
+      window.demogameSimulateRound = () => {
+        mathBet = bet();
+        const r = computeOnce();
+        return { multiplier: r.total, lineMultiplier: r.total, fgTriggered: !!r.respin, maxMultiplier: r.total, retryLimitExceeded: 0, retryCount: 0 };
+      };
+
+      // ── Help（共用 API：其他/game_help.md，離線讀內嵌副本）──────────────────
+      const emojiArt = (e) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><text x="32" y="50" font-size="46" text-anchor="middle">${e}</text></svg>`);
+      window.DEMOGAME_SYMBOL_ART = Object.fromEntries(CODES.map((c, i) => [c, emojiArt(ICONS[i])]));   // Help 賠率表符號圖（emoji）
+      function openHelp() {
+        if (window.demogameHelp?.open) window.demogameHelp.open({ config: CFG, baseBet: 1, bet: () => bet(), format: fmt });
+        else $("helpDialog").showModal();
+      }
+
+      function toggleDebug(on) {
+        ["play-debug-controls", "set-rng-panel", "live-log-wrap", "change-log-wrap", "batch-simulation"].forEach((id) => $(id)?.classList.toggle("debug-hidden", !on));
+        $("controls").classList.toggle("debug-off", !on);
+        updateStepButtons();
+      }
+      function applyLanguage() {
+        const zh = lang() === "zh";
+        document.documentElement.lang = zh ? "zh-Hant" : "en";
+        $("gameName").textContent = zh ? CFG.game_name_zh : CFG.display_name;
+        document.querySelectorAll("[data-tg-text]").forEach((n) => { n.textContent = tr(n.dataset.tgText); });
+        $("modeText").textContent = tr(document.body.classList.contains("fg-mode") ? "respinMode" : "baseGame");
+        buildScriptSelect();
+        if (messageBuild) $("messageBar").textContent = messageBuild();
+        updateStats(); updateControls();
+      }
+      function resetSession() { location.reload(); }
+
+      // 符號圖（emoji）開關：共用模組只在圖片失敗時關閉，關閉時顯示代號文字
+      window.DEMOGAME_IMAGE_TOGGLE = {
+        supported: true, defaultEnabled: true, images: [],
+        setEnabled(on) { useIcons = !!on; if (st.view) render(st.view); }
+      };
+      window.DEMOGAME_SYMBOL_ID = (cell) => cell?.dataset?.symbolId || null;
+
+      // ── 共用控制介面（demogame_common.js 載入後呼叫）──────────────────────
+      window.tgBindCommonControls = () => {
+        if (typeof window.slotBindCommonControls !== "function") throw new Error("demogame_common.js control API is unavailable");
+        window.slotBindCommonControls({
+          spin: () => play(),
+          toggleAuto: () => { st.auto = !st.auto; if (!st.auto) clearTimeout(st.autoTimer); updateControls(); if (st.auto && !st.busy) play(); },
+          normalMode: () => {},
+          betMinus: () => setBetIndex(st.betIndex - 1),
+          betPlus: () => setBetIndex(st.betIndex + 1),
+          toggleBetMenu: (e) => { e.stopPropagation(); $("betMenu").classList.toggle("hidden"); },
+          documentClick: (e) => { if (!$("betMenu").contains(e.target) && e.target !== $("betBtn")) $("betMenu").classList.add("hidden"); },
+          speedChange: () => { $("speedValue").textContent = `x${$("speedRange").value}`; },
+          previousStep: () => showFrame(st.frameIndex - 1),
+          nextStep: () => showFrame(st.frameIndex + 1),
+          debugChange: () => toggleDebug($("debugModeInput").checked),
+          rngChanged: updateControls,
+          resetRng: () => { $("rngInput").value = ""; $("scriptSelect").value = ""; say(() => tr("rngReset")); },
+          clearLog: () => { $("liveLogBody").innerHTML = ""; },
+          languageChange: applyLanguage,
+          reset: resetSession,
+          openHelp,
+          closeHelp: () => $("helpDialog").close(),
+        });
+      };
+
+      // ── 初始化 ───────────────────────────────────────────────────────
+      document.title = `${CFG.game_name_zh} — Demo Game`;
+      $("versionSelect").innerHTML = `<option selected>${CFG.excel_version}</option>`;
+      $("configSelect").innerHTML = `<option value="99A" selected>${CFG.rtp_label || CFG.config_code}</option>`;
+      buildBoard();
+      buildBetMenu();
+      buildScriptSelect();
+      toggleDebug(false);
+      render(rollBoard());
+      applyLanguage();
+      say(() => tr("ready"));
+      // 盤面尺寸改變（視窗縮放、共用 fitBoard 拉高格子）時重新對齊指定框
+      const refit = () => { if (st.view) placeFrame(st.view.frame || [1, 1], !!st.view.frameBlue); };
+      window.addEventListener("resize", refit);
+      if (window.ResizeObserver) new ResizeObserver(refit).observe(cells[0][0]);
+      document.addEventListener("DOMContentLoaded", () => { appendLog(`Config ${configLabel()} loaded | Version ${CFG.excel_version} | Card System Off`, "result"); });
+    })();
+  </script>
+  <script id="embeddedGameHelpMarkdown" type="text/plain">
+## PAYTABLE
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 符號賠付值 | SYMBOL PAYOUT VALUES |
+| 規則說明 | ▪ 第 {1}～{3} 輪為符號輪，每輪 {3} 格，共 {9} 條賠付線。 | ▪ REELS {1}-{3} ARE SYMBOL REELS WITH {3} ROWS AND {9} PAYLINES. |
+| 規則說明 | ▪ 同一條賠付線上第 {1}～{3} 輪出現相同符號即得獎（只有 {3} 連），所有得獎線相加。 | ▪ A PAYLINE WINS WHEN REELS {1}-{3} SHOW THE SAME SYMBOL. ALL LINE WINS ARE ADDED. |
+| 規則說明 | ▪ 本作沒有百搭符號。 | ▪ THERE IS NO WILD SYMBOL. |
+
+### 賠率表
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 副標題 | 賠率表 | PAYTABLE |
+
+繁中：
+
+| 符號 | {3} 連 |
+| --- | ---: |
+| [M1] | {0.8} |
+| [M2] | {0.4} |
+| [M3] | {0.2} |
+| [M4] | {0.16} |
+| [M5] | {0.12} |
+| [A] | {0.08} |
+| [K] | {0.06} |
+| [Q] | {0.04} |
+
+英文：
+
+| SYMBOL | {3} OF A KIND |
+| --- | ---: |
+| [M1] | {0.8} |
+| [M2] | {0.4} |
+| [M3] | {0.2} |
+| [M4] | {0.16} |
+| [M5] | {0.12} |
+| [A] | {0.08} |
+| [K] | {0.06} |
+| [Q] | {0.04} |
+
+### PAYLINES
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 副標題 | 賠付線 | PAYLINES |
+| 規則說明 | [走線圖 9 LINE] | [PAYLINE DIAGRAM 9 LINE] |
+
+## MULTIPLIER REEL
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 倍數輪 | MULTIPLIER REEL |
+| 規則說明 | ▪ 第 {4} 輪為倍數輪，中間一格為指定框。 | ▪ REEL {4} IS THE MULTIPLIER REEL. ITS MIDDLE POSITION IS THE TARGET FRAME. |
+| 規則說明 | ▪ 本轉有得獎時，連線獎金乘指定框內的倍數（{1}x～{1000}x）。 | ▪ WHEN THERE IS A LINE WIN, IT IS MULTIPLIED BY THE MULTIPLIER IN THE TARGET FRAME ({1}x-{1000}x). |
+| 規則說明 | ▪ 本轉有得獎且指定框停在重轉格，進入重轉特色。沒有得獎時倍數輪不作用。 | ▪ A LINE WIN WITH RESPIN IN THE TARGET FRAME TRIGGERS THE RESPIN FEATURE. WITHOUT A LINE WIN THE MULTIPLIER REEL HAS NO EFFECT. |
+
+## RESPIN FEATURE
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 重轉特色 | RESPIN FEATURE |
+| 規則說明 | ▪ 只有倍數輪重轉，重轉中重轉格換成倍數，每次重轉部分倍數會帶特色框。 | ▪ ONLY THE MULTIPLIER REEL RESPINS. RESPIN IS REPLACED BY MULTIPLIERS, AND SOME MULTIPLIERS CARRY A FEATURE FRAME. |
+| 規則說明 | ▪ 停在有特色框的倍數：倍數加進累積倍數，繼續重轉。 | ▪ LANDING ON A FRAMED MULTIPLIER ADDS IT TO THE TOTAL MULTIPLIER AND THE REEL RESPINS. |
+| 規則說明 | ▪ 停在沒有特色框的倍數：倍數加進累積倍數後結算，連線獎金乘累積倍數。 | ▪ LANDING ON AN UNFRAMED MULTIPLIER ADDS IT AND ENDS THE FEATURE. THE LINE WIN IS MULTIPLIED BY THE TOTAL MULTIPLIER. |
+
+## SUPER GEMS
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 三色寶石 | SUPER GEMS |
+| 規則說明 | ▪ 第 {1}～{3} 輪的符號可能帶紅、藍、綠寶石，每種顏色盤面最多 {1} 顆；寶石在得獎線上才發動。 | ▪ SYMBOLS ON REELS {1}-{3} MAY CARRY A RED, BLUE OR GREEN GEM, AT MOST {1} OF EACH COLOR. A GEM ACTIVATES ONLY ON A WINNING LINE. |
+| 規則說明 | ▪ 藍寶石：指定框往上、往下或上下放大，框內的倍數相加後乘連線獎金；框內有重轉格時帶著倍數進入重轉特色。 | ▪ BLUE GEM: THE TARGET FRAME EXPANDS UP, DOWN OR BOTH. ALL MULTIPLIERS IN THE FRAME ARE ADDED; IF THE FRAME HOLDS RESPIN, THE FEATURE STARTS WITH THAT MULTIPLIER. |
+| 規則說明 | ▪ 紅寶石：重轉特色中倍數輪出現彩金寶石，同一種彩金集滿 {3} 顆即獲得該彩金。 | ▪ RED GEM: JACKPOT GEMS APPEAR ON THE MULTIPLIER REEL DURING RESPINS. COLLECT {3} OF THE SAME JACKPOT TO WIN IT. |
+| 規則說明 | ▪ 綠寶石：重轉特色停在沒有特色框的倍數時救援 {1} 次，不結算並繼續重轉。 | ▪ GREEN GEM: SAVES THE FEATURE ONCE WHEN IT LANDS ON AN UNFRAMED MULTIPLIER, AND THE RESPINS CONTINUE. |
+
+## JACKPOT
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 彩金 | JACKPOT |
+| 規則說明 | ▪ [GRAND] 起始 {1,000}、[MAJOR] 起始 {200}；[MINOR] 為押注 × {50}、[MINI] 為押注 × {10}。 | ▪ [GRAND] STARTS AT {1,000} AND [MAJOR] AT {200}; [MINOR] PAYS {50}x BET AND [MINI] PAYS {10}x BET. |
+| 規則說明 | ▪ 押注未滿 {2} 時不會獲得 [GRAND] 與 [MAJOR]。 | ▪ [GRAND] AND [MAJOR] ARE NOT AVAILABLE WHEN THE BET IS BELOW {2}. |
+| 規則說明 | ▪ 彩金另外加計，不乘累積倍數。 | ▪ JACKPOT PRIZES ARE PAID SEPARATELY AND ARE NOT MULTIPLIED. |
+  </script>
+  <script>window.DEMOGAME_HISTORY = true; window.DEMOGAME_WIN_DETAIL = false; window.DEMOGAME_INFO_BAR = false;   // 累積倍數由盤面上方的 #accBar 顯示</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 14:00"; window.DEMOGAME_TUNING_CODE = "HARRN4";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_OVERVIEW = { competitor: "Slot Test（roadmap 試玩 Demo，jiahao-slot-v01）", expect: "連線後看第 4 輪倍數輪停在哪，三色寶石把一般得分變成放大指定框、重轉累積倍數或拉下彩金。", changes: [
+    "第 1～3 輪 3×3、9 線，只算 3 連、沒有百搭；連線得分乘第 4 輪倍數輪中線的倍數（1x～1000x）。",
+    "倍數輪中線停到 RESPIN 且本轉有連線 → 進重轉：第 4 輪單獨重轉，停在特色框就把倍數加進累積、繼續轉，停到一般格收最後一個倍數後結算（連線得分 × 累積倍數）。",
+    "連線上的藍寶石：指定框往上／下／上下放大，框內倍數相加；框到 RESPIN 就帶著倍數進重轉。",
+    "連線上的紅寶石：重轉中第 4 輪出現彩金寶石，同一彩金集滿 3 顆拉下（同 01 地區 OP Jackpot 第 28 組：GRAND／MAJOR 起始 1,000／200、MINOR／MINI 押注 ×50／×10，押注未滿 2 鎖 GRAND／MAJOR），保底拉下 1 個。",
+    "連線上的綠寶石：重轉停到一般格時救援一次，不結算、再加 1～3 次重轉。",
+    "賠率＝來源 Demo 基礎分 ÷ 250（橙晶 0.04x～石像 0.8x）；重轉長短流程改每次獨立抽（來源為每 10 次固定 3 次長流程），才能用 RNG 碼重現。"
+  ] };</script>
+  <script src="../../../demogame_common.js?v=20261201-143956"></script>
+  <script>window.tgBindCommonControls();</script>
+</body>
+</html>

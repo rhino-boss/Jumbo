@@ -15,7 +15,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../demogame_common.css?v=20261201-113519zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../demogame_common.css?v=20261201-143956zt" onload="document.documentElement.classList.add('dg-css-ok')">
   <style id="h014-by-game">
     /* 文件層級 box-sizing 基準（與既有 Demogame 相同；共用 CSS 未宣告） */
     *, *::before, *::after { box-sizing: border-box; }
@@ -242,9 +242,10 @@
         <article class="change-log-entry">
           <h4>02 Reskin v5（5.0.2.0）</h4>
           <ol>
-            <li>SCR：OP Jackpot 改填產線 02 各版老手 Card-On 10⁸ 實測（原為產線 01 數值），NB Bet1／5／10／50／100——92A 112,585,000／193,931,000／198,444,000／253,789,200／283,892,200、94A 114,616,600／196,502,000／201,702,500／256,282,300／286,360,900、96A 117,641,500／201,533,000／206,126,500／260,574,100／291,901,300；EB Bet1.5／7.5／15／75／150——92A 1,205,277,700／651,900,300／778,513,800／1,016,113,600／1,188,744,500、94A 1,207,832,900／656,226,400／781,759,400／1,018,279,000／1,193,634,100、96A 1,211,442,100／663,871,000／787,641,400／1,022,894,800／1,197,411,500；權重與 RTP 不變。（12/01）</li>
-            <li>理論 RTP 計算頁：Sim_Mul_Bet* 換成現行自然分布（同產線 01）、Card_Bet* 的 FILTER 範圍延伸到第 400 列，Overview 改為 Total RTP 版型；Overview 全押注 NB／EB 92A 87.0000%、94A 89.0000%、96A 92.0000%（原 SVN 檔顯示 NB 42.6%～80.4%、EB Bet100 88.9%）；權重不變。（12/01）</li>
-            <li>正式驗證（模擬機 Card-On 10⁸，50 組；96A 新手與老手權重相同只跑一筆）：49 組 ≤ 1.96σ，96A 老手 EB Bet1（−2.62σ）換種子重跑為 91.92%（−1.69σ）；Retry 超限每組 0～3 次。（11/30）</li>
+            <li>96A 老手卡片 92% → 91%（照 Reskin 數學模型規範 §1.4.1 版本−5%，原沿用 SVN 卡片高 1pp）：以 SVN 卡片為底，平均倍數 > 10x（EB 以投注成本計）的區間權重 × (倍數÷10)^−t（t 0.011～0.023），差額移到沒得分，湊到 4 位小數時少數區間 ±1～3；不新增／不移除區間、最高區間不變；Overview NB／EB 全押注 91.0000%；Bet10 例 NB Hit 12.36% → 12.33%、>50x 0.267% → 0.261%。96A 新手維持 SVN 卡片（92%）。（12/01）</li>
+            <li>SCR：OP Jackpot 改填產線 02 各版老手 Card-On 10⁸ 實測（原為產線 01 數值），NB Bet1／5／10／50／100——92A 112,585,000／193,931,000／198,444,000／253,789,200／283,892,200、94A 114,616,600／196,502,000／201,702,500／256,282,300／286,360,900、96A 116,742,400／199,608,200／204,606,300／258,947,300／290,289,600；EB Bet1.5／7.5／15／75／150——92A 1,205,277,700／651,900,300／778,513,800／1,016,113,600／1,188,744,500、94A 1,207,832,900／656,226,400／781,759,400／1,018,279,000／1,193,634,100、96A 1,210,646,500／661,187,700／786,005,900／1,021,128,800／1,194,925,700（96A 為 91% 卡片實測）。（12/01）</li>
+            <li>理論 RTP 計算頁：Sim_Mul_Bet* 換成現行自然分布（同產線 01）、Card_Bet* 的 FILTER 範圍延伸到第 400 列，Overview 改為 Total RTP 版型；Overview 全押注 NB／EB 92A 87.0000%、94A 89.0000%、96A 91.0000%（原 SVN 檔顯示 NB 42.6%～80.4%、EB Bet100 88.9%）。（12/01）</li>
+            <li>正式驗證（模擬機 Card-On 10⁸）：92A／94A 新老手與 96A 新手 50 組（11/30，96A 當時新老手權重相同只跑一筆）49 組 ≤ 1.96σ，96A EB Bet1（−2.62σ）換種子重跑為 91.92%（−1.69σ）；96A 老手 91% 10 組（12/01）全部 ≤ 1.96σ（−1.83σ～+1.70σ）；Retry 超限每組 0～3 次。（11/30、12/01）</li>
           </ol>
         </article>
         <article class="change-log-entry">
@@ -719,7 +720,7 @@
   const START_BALANCE = 100000;
   const state = {
     balance: START_BALANCE, betIndex: 0, mode: 0, busy: false, auto: false, language: "zh",
-    rounds: 0, totalBet: 0, totalWin: 0, hits: 0, specialHits: 0, specialBase: 0, respins: 0, wheels: 0, maxMultiplier: 0, lastWin: 0,
+    rounds: 0, totalBet: 0, totalWin: 0, hits: 0, specialHits: 0, specialBase: 0, respins: 0, wheels: 0, maxMultiplier: 0, lastWin: 0, jpWin: 0,
     snapshots: [], snapshotIndex: -1, view: null, wheelRot: 0
   };
   const curBet = () => BET_LEVELS[state.betIndex];
@@ -732,6 +733,28 @@
   const fmtX = (n) => Number(n).toLocaleString("en-US", { maximumFractionDigits: 4 });
   const speed = () => Math.max(1, Number($("speedRange").value) || 1);
   const profileLabel = (bet = curBet()) => `bet${bet}`;
+
+  // ===== OP Jackpot（2026-12-01：共用模板 window.demogameJackpot，外觀＝H032；Demogame規範 §9）=====
+  // Demo 彩金只是示意（12/01 使用者）：彩金列＋觸發邏輯，批次模擬不含彩金。參數讀目前層級 config 的 jackpot（JP0100A／B／C 第 28 組，Bet 1＝NB、1.5＝EB；SCR 逐押注 scr_by_bet）；Card off（Base）不開彩金、隱藏彩金列
+  // 檔位：老手 NB／EB 看實際押注，< unlock_bet（$2）用 C（無 GRAND／MAJOR）、≥ $2 用 B；Demo 只用老手卡片（A＝新手不會出現）
+  // 觸發：R4 停在 C1／C2（scatter_g／scatter_r）或 RESPIN（同 Simulator special_symbol_cnt／SCR 口徑），每局最多判一次
+  const JPC = RTPC.jackpot && RTPC.jackpot.enabled ? RTPC.jackpot : null;
+  const JP_TRIGGER = new Set([S_SC_G, S_SC_R, S_RESPIN]);
+  function jpContext(mode, bet, card) {
+    if (!JPC || !card) return null;
+    const name = mode === 1 ? "EB" : "NB", wager = bet * costMult(mode);
+    const series = wager < Number(JPC.unlock_bet) ? "C" : "B";
+    const jackpot = { ...JPC, scr: { [name]: Number(JPC.scr_by_bet?.[name]?.[String(bet)] || JPC.threshold) } };
+    return { jackpot, series, unlocked: series === "B" };
+  }
+  function syncJpBar() {
+    const bar = document.getElementById("m2-jp");
+    const jp = jpContext(state.mode, curBet(), cardOn());
+    if (bar) bar.style.display = jp ? "" : "none";
+    if (jp) window.demogameJackpot?.setView({ jackpot: jp.jackpot, mode: state.mode, betUnit: curBet(), unlocked: jp.unlocked });   // 切 NB／EB、換押注、卡片開關時更新彩金列
+  }
+  document.addEventListener("change", (e) => { if (e.target && e.target.id === "cardSystemInput") syncJpBar(); });
+  window.addEventListener("load", () => setTimeout(syncJpBar, 0));
 
   // ===== 盤面（By Game）=====
   const reelEls = [...document.querySelectorAll("#board .reel")];
@@ -1107,6 +1130,7 @@
     $("normalBetBtn").classList.toggle("is-active", state.mode === 0);
     $("extraBetBtn").classList.toggle("is-active", state.mode === 1);
     [...$("betMenu").children].forEach((b) => b.classList.toggle("is-active", Number(b.dataset.index) === state.betIndex));
+    syncJpBar();
   }
   function setBusy(value) {
     state.busy = value;
@@ -1197,6 +1221,8 @@
     // Set RNG 設定一直保留到按 Reset 才清（不在每局後清除）
     setBusy(true);
     state.balance -= cost; state.totalBet += cost; state.rounds++; state.lastWin = 0;
+    const jp = jpContext(mode, bet, ctx.cardOn);
+    if (jp) window.demogameJackpot?.accrue({ jackpot: jp.jackpot, series: jp.series, wager: cost, betUnit: bet, mode, unlocked: jp.unlocked });
     updateStats();
     const res = round.res;
     const retry = round.card ? ` | Card Retry ${round.card.tries}${round.card.exceeded ? " (limit)" : ""}` : "";
@@ -1206,14 +1232,25 @@
     try {
       await animateRound(round);
     } catch (error) { console.error(error); }
-    state.balance += res.win; state.totalWin += res.win; state.lastWin = res.win;
-    if (res.win > 0) state.hits++;
+    // OP Jackpot（共用模板，Demogame規範 §9）：盤面停定後 R4 為 C1／C2（scatter_g／scatter_r）或 RESPIN 判一次（同 Simulator SCR 口徑）
+    let jpWin = 0;
+    if (jp) {
+      const r4Cell = reelEls[3].querySelector(".reel-strip")?.children[1];
+      const cells = JP_TRIGGER.has(res.r4Sym) && r4Cell ? [r4Cell] : [];
+      try {
+        jpWin = Number(await window.demogameJackpot?.settle({ jackpot: jp.jackpot, mode, wager: cost, betUnit: bet, unlocked: jp.unlocked, series: jp.series,
+          newbie: false, cells, auto: state.auto, speed: speed(), log: (t) => liveLog(`${t} | JP0100${jp.series}（第 28 組）`, "result") })) || 0;
+      } catch (error) { console.error(error); }
+    }
+    const total = res.win + jpWin;
+    state.balance += total; state.totalWin += total; state.lastWin = total; state.jpWin += jpWin;
+    if (total > 0) state.hits++;
     // 特殊符號得分機率：只看 R4 不是 RESPIN／BONUS 的得分局（數字分 > 0），其中 R4 為 2X／5X／10X 的比例
     if (res.s1 > 0 && !res.respin && res.wheelIdx < 0) { state.specialBase++; if (MULT[res.r4Sym]) state.specialHits++; }
     if (res.respin) state.respins++;
     if (res.wheelIdx >= 0) state.wheels++;
     state.maxMultiplier = Math.max(state.maxMultiplier, res.win / bet);
-    window.demogameLineChart?.record(res.win / cost, mode === 1 ? "EB" : "NB");   // 累積倍率線型：總得分 ÷ 實際押注，NB／EB 分開記（本作無 FG／BF）
+    window.demogameLineChart?.record(total / cost, mode === 1 ? "EB" : "NB");   // 累積倍率線型：總得分（含彩金）÷ 實際押注，NB／EB 分開記（本作無 FG／BF）
     liveLog(`BG | ${res.sheet} | Win ${fmt(res.win)} (${(res.win / bet).toFixed(2)}x)`, res.win > 0 ? "result" : "info");
     window.demogameHistory?.record({ bg: res.win / bet });   // 共用歷史紀錄：BG 最大倍數（本作無 FG）
     renderDebug(round, ctx);
@@ -1235,7 +1272,7 @@
     try {
       const bet = BET_LEVELS.includes(Number(simBet)) ? Number(simBet) : curBet();
       const round = playRound({ mode: state.mode, bet, cardOn: cardOn(), naturalSheet: $("naturalSheetSelect").value || "A" });
-      const m = round.res.win / (bet * costMult(state.mode));   // 總得分 ÷ 實際押注（NB／EB 線型口徑相同）
+      const m = round.res.win / (bet * costMult(state.mode));   // 總得分 ÷ 實際押注（NB／EB 線型口徑相同）；Demo 彩金只是示意，批次模擬不含彩金
       return {
         multiplier: m,
         lineMultiplier: m,
@@ -1329,7 +1366,7 @@
     state.snapshots = []; state.snapshotIndex = -1; updateStepButtons();
   }
   function reset() {
-    Object.assign(state, { balance: START_BALANCE, rounds: 0, totalBet: 0, totalWin: 0, hits: 0, specialHits: 0, specialBase: 0, respins: 0, wheels: 0, maxMultiplier: 0, lastWin: 0, auto: false });
+    Object.assign(state, { balance: START_BALANCE, rounds: 0, totalBet: 0, totalWin: 0, hits: 0, specialHits: 0, specialBase: 0, respins: 0, wheels: 0, maxMultiplier: 0, lastWin: 0, jpWin: 0, auto: false });
     $("autoBtn").textContent = "Auto";
     $("lineList").innerHTML = ""; $("spinResultList").innerHTML = "";
     initialBoard();
@@ -1451,8 +1488,8 @@
   <script>window.DEMOGAME_REPORT_URL = "./report.html";</script>
   <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 11:22"; window.DEMOGAME_TUNING_CODE = "F5WK71";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG 最大倍數；本作無 FG）</script>
-  <script>window.DEMOGAME_OVERVIEW={"competitor": "TaDa Gaming Money Coming", "expect": " R4 停在倍數或轉盤，把前三輪的數字分一口氣放大。", "changes": ["押注加開 Bet50／Bet100（競品只有底注 1／5／10），高押注加入 10、00 數字和紅轉盤", "Bet100 數字分上限放寬到 5000 倍押注，最高可開到約 1 萬倍", "Bet5／Bet10 最高倍數提高到約 1,055x", "Extra Bet 為 1.5 倍押注，R4 每把都有特色", "加入 OP Jackpot 四階彩金", "產線 01（菲律賓）為 97A_Bet2；產線 02（美國 Reskin）出 92A／94A／96A 三版：三版以 SVN 卡片為底，只降 10x 以上中高倍數到老手 91／89／87%，新手 92／90／88%，盤面、低倍數與可出現的獎項不變"]};</script>
-  <script src="../demogame_common.js?v=20261201-113519"></script>
+  <script>window.DEMOGAME_OVERVIEW={"competitor": "TaDa Gaming Money Coming", "expect": " R4 停在倍數或轉盤，把前三輪的數字分一口氣放大。", "changes": ["押注加開 Bet50／Bet100（競品只有底注 1／5／10），高押注加入 10、00 數字和紅轉盤", "Bet100 數字分上限放寬到 5000 倍押注，最高可開到約 1 萬倍", "Bet5／Bet10 最高倍數提高到約 1,055x", "Extra Bet 為 1.5 倍押注，R4 每把都有特色", "加入 OP Jackpot 四階彩金：R4 停在 C1／C2 或 RESPIN 時判定，產線 01 實際押注 2 以上才可中 GRAND／MAJOR，產線 02（Reskin）不分押注、起始 100,000／20,000", "產線 01（菲律賓）為 97A_Bet2；產線 02（美國 Reskin）出 92A／94A／96A 三版：三版以 SVN 卡片為底，只降 10x 以上中高倍數到老手 91／89／87%，新手 92／90／88%，盤面、低倍數與可出現的獎項不變"]};</script>
+  <script src="../demogame_common.js?v=20261201-143956"></script>
   <script>
     // 共用模組載入後，依 Card System 開關狀態同步 Natural Table 欄位
     document.dispatchEvent(new CustomEvent("demogame:card-system-change", { detail: { enabled: document.getElementById("cardSystemInput")?.checked } }));

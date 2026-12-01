@@ -14,7 +14,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../demogame_common.css?v=20261201-113519zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../demogame_common.css?v=20261201-143956zt" onload="document.documentElement.classList.add('dg-css-ok')">
   <style id="h024-by-game">
     *, *::before, *::after { box-sizing: border-box; }
     #feature-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; }
@@ -66,28 +66,6 @@
     #board .wheel-overlay text { font:800 15px system-ui,sans-serif; fill:#fff; text-anchor:middle; dominant-baseline:middle; }
     #board .wheel-overlay .inner text { font-size:13px; fill:#2a1300; }
     #board .wheel-result { font:900 18px/1.2 system-ui,sans-serif; color:#ffd86a; text-shadow:0 1px 0 #7a4a00; min-height:22px; }
-    /* OP Jackpot（By Game，參考 H032）：盤面上方彩金列＋12 選 3 金幣 */
-    #jpBar{display:grid;grid-template-columns:repeat(4,1fr);align-items:center;height:48px;margin-bottom:8px;padding:0 8px;border-radius:12px;background:linear-gradient(90deg,#030b17 0,#06152b 50%,#030b17 100%)}
-    #jpBar.hidden{display:none}
-    #jpBar .jp-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1;transition:opacity .2s,filter .2s}
-    #jpBar .jp-k{font-size:11px;font-weight:800;letter-spacing:.14em}
-    #jpBar .jp-v{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;color:#f2f7ff}
-    #jpBar .jp-grand .jp-k{color:#ff7a84}#jpBar .jp-major .jp-k{color:#c597ff}#jpBar .jp-minor .jp-k{color:#62b9ff}#jpBar .jp-mini .jp-k{color:#6ce49c}
-    #jpBar .jp-box.is-locked{opacity:.45;filter:grayscale(.85)}
-    #jpBar .jp-box.is-hit{animation:jp-hit .5s ease-in-out 4}
-    @keyframes jp-hit{50%{filter:brightness(1.6)}}
-    #board .jp-game{position:absolute;left:0;top:0;width:100%;height:100%;grid-column:1 / -1;grid-row:1 / -1;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(3,11,23,.9);border-radius:10px}
-    #board .jp-game-title{font-weight:800;font-size:15px;letter-spacing:.16em;color:#dceeff}
-    #board .jp-game-grid{display:grid;grid-template-columns:repeat(4,46px);gap:8px 12px;perspective:600px}
-    #board .jp-coin{position:relative;width:46px;height:46px;cursor:pointer;user-select:none;transform-style:preserve-3d;transition:transform .4s ease}
-    #board .jp-coin.is-open{cursor:default;transform:rotateY(180deg)}
-    #board .jp-coin .face{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-    #board .jp-coin .front{background:radial-gradient(circle at 35% 30%,#fff3a0,#f2c230 45%,#a87800);box-shadow:0 0 10px rgba(255,200,60,.35),0 3px 6px rgba(0,0,0,.5);color:#7a4a00;font:900 14px system-ui,sans-serif}
-    #board .jp-coin .back{--c1:#8fc8ff;--c2:#1d5fa8;transform:rotateY(180deg);background:radial-gradient(circle at 35% 30%,var(--c1),var(--c2));color:#fff;font:900 9px system-ui,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.55)}
-    #board .jp-coin.j0 .back{--c1:#ff8a95;--c2:#b0152e}#board .jp-coin.j1 .back{--c1:#d2a8ff;--c2:#5e24ad}#board .jp-coin.j2 .back{--c1:#8fd0ff;--c2:#1666b8}#board .jp-coin.j3 .back{--c1:#8ff0b8;--c2:#138a4f}
-    #board .jp-coin.is-dim{opacity:.35}
-    #board .jp-coin.is-win .back{animation:jp-hit .5s ease-in-out 3}
-    #board .jp-game-msg{min-height:20px;font-size:13px;color:rgba(220,232,250,.85)}
     .message-bar { margin-top:10px; padding:8px 10px; border-radius:6px; background:#0c2240; color:#b0d4f0; font-size:13px; text-align:center; min-height:20px; }
     .message-bar.win { color:#ffd86a; font-weight:700; }
     .message-bar.error { color:#ff6f91; font-weight:700; }
@@ -116,12 +94,6 @@
 
     <div id="app-shell">
       <section id="grid-panel">
-        <div id="jpBar" class="hidden" aria-label="OP Jackpot">
-          <div class="jp-box jp-grand" data-jp="0"><span class="jp-k">GRAND</span><span class="jp-v" id="jpV0">0</span></div>
-          <div class="jp-box jp-major" data-jp="1"><span class="jp-k">MAJOR</span><span class="jp-v" id="jpV1">0</span></div>
-          <div class="jp-box jp-minor" data-jp="2"><span class="jp-k">MINOR</span><span class="jp-v" id="jpV2">0</span></div>
-          <div class="jp-box jp-mini" data-jp="3"><span class="jp-k">MINI</span><span class="jp-v" id="jpV3">0</span></div>
-        </div>
         <div id="board" aria-label="Reels">
           <div class="reel" data-col="0"><div class="reel-strip"></div></div>
           <div class="reel" data-col="1"><div class="reel-strip"></div></div>
@@ -438,7 +410,7 @@
 | 規則說明 | ▪ 若玩家在遊戲期間中斷連線，系統將自動完成該局結算，並將中獎金額加入餘額。 | ▪ IF THE PLAYER LOSES CONNECTION DURING THE GAME, THE SYSTEM WILL CALCULATE THE GAME RESULTS AUTOMATICALLY AND THE WINNING PRIZES WILL BE ADDED INTO THE BALANCE. |
   </script>
   <script src="./config_01A.js?v=20261126a"></script>
-  <script src="./config_02A.js?v=20261126a"></script>
+  <script src="./config_02A.js?v=20261201a"></script>
   <script>
 (() => {
   "use strict";
@@ -579,108 +551,46 @@
   window.H024_CARD_SYSTEM_CONFIG = { card_system: { enabled: true, entries: Object.entries(CARD).flatMap(([code, byMode]) => Object.entries(byMode).flatMap(([mode, c]) =>
     c.deck.map((k) => ({ type: "range", config: code, mode: Number(mode), min: k.min, max: k.max, weight: k.weight })))) } };
 
-  // ===== OP Jackpot（2026-11-27 使用者：比照 H020 由特色轉輪的特殊符號觸發；H024 為輪盤 C2／C3）=====
-  // 參數一律讀目前層級 config 的 jackpot（01：JP0100A／B／C，參數同 H032；02 Reskin enabled=false，彩金由系統負責、不顯示）。
-  // 判定：該局特色轉輪可視 3 格出現 C2／C3 時判一次，中彩金 k 的機率 ＝ RTP_k × 押注 ÷ 獎金_k ÷（SCR ÷ Threshold）。
-  // 檔：卡片關 A（不開彩金）；老手小 Bet（97A_Bet1）C（無 GRAND／MAJOR）；其餘 B。Demo 無新手。
-  const JP_NAMES = ["GRAND", "MAJOR", "MINOR", "MINI"];
+  // ===== OP Jackpot（2026-12-01 使用者：所有 Demo 統一用 demogame_common.js 共用模板，外觀＝H032；彩金列 #m2-jp、選幣小遊戲都由共用程式負責）=====
+  // 觸發（Demogame規範 §9、game_rule §5.5）：特色轉輪 R4 可見 3 格出現 C2／C3（輪盤）時判一次（同一局多格也只判一次，與 SCR＝出現局數 ÷ 局數 × 10¹⁰ 口徑相同）。
+  // 參數一律讀目前層級 config 的 jackpot：01＝JP0100 第 28 組＋H024197A_Bet2 OP Jackpot SCR；02 Reskin＝Bonus 2%＋Progressive 2%（新手 Progressive 鎖住）＋02 工作簿 SCR。
+  // 檔：卡片關（Base）不開彩金、彩金列隱藏；老手且 NB／EB 實際押注 <= unlock_bet（01＝$1，即 97A_Bet1）→ C（無 GRAND／MAJOR）；其餘 B。Demo 無新手。
   const JP_TRIGGER = new Set(BASE.jackpot_trigger_ids.map(Number));
-  const jpCfg = (key = cardKey()) => { const [line, code] = key.split("|"); const j = SETS[line].tiers[code]?.jackpot; return j && j.enabled && cardOn() ? j : null; };
-  const jpSeries = (key = cardKey()) => (!cardOn() ? "A" : key.endsWith("97A_Bet1") ? "C" : "B");
-  const jpUnlocked = (key = cardKey()) => jpSeries(key) === "B";
-  function jpPool() {
-    const j = jpCfg(); if (!j) return null;
-    if (!state.jp.pool) state.jp.pool = j.seed.slice();
-    return state.jp.pool;
+  const jpCfg = (key) => { const [line, code] = key.split("|"); const j = SETS[line].tiers[code]?.jackpot; return j && j.enabled ? j : null; };
+  function jpArgs(mode, bet, key, active = cardOn()) {
+    const jackpot = active ? jpCfg(key) : null;
+    if (!jackpot) return null;
+    const wager = bet * PACK[mode].cost;
+    const series = Math.round(wager * 100) <= Math.round(Number(jackpot.unlock_bet || 0) * 100) ? "C" : "B";
+    return { jackpot, mode, wager, betUnit: bet, unlocked: series === "B", series, newbie: false };
   }
-  function jpPrizes(mode = state.mode, bet = curBet()) {
-    const j = jpCfg(cardKey(mode, bet)); if (!j) return null;
-    const x = j.fixed_x[String(j.bet_key[mode])], pool = jpPool();
-    return [pool[0], pool[1], x[0] * bet, x[1] * bet];
+  // 彩金列同步（切 EB／換底注／換 Config 時）：Base 隱藏、其餘交給共用 setView 更新數值與 GRAND／MAJOR 鎖灰
+  function jpSync() {
+    const args = jpArgs(state.mode, curBet(), cardKey());
+    const bar = $("m2-jp");
+    if (bar) bar.style.visibility = args ? "" : "hidden";
+    if (args && window.demogameJackpot) window.demogameJackpot.setView(args);
   }
-  function renderJp() {
-    const prizes = jpPrizes();
-    $("jpBar").classList.toggle("hidden", !prizes);
-    if (!prizes) return;
-    prizes.forEach((v, k) => { $("jpV" + k).textContent = fmt(v); });
-    const locked = !jpUnlocked();
-    document.querySelectorAll("#jpBar .jp-box").forEach((b) => b.classList.toggle("is-locked", locked && Number(b.dataset.jp) < 2));
-  }
-  function jpAccrue(mode, bet, key) {
-    const j = jpCfg(key); if (!j) return;
-    const inc = j.series[jpSeries(key)].inc, wager = bet * PACK[mode].cost, pool = jpPool();
-    pool[0] += wager * inc[0]; pool[1] += wager * inc[1];
-  }
-  const windowIds = (s, pk) => { const L = pk.r4Strip.length, p = s.r4Show.pos; return [pk.r4Strip[(p - 1 + L) % L], s.r4Show.override ?? pk.r4Strip[p], pk.r4Strip[(p + 1) % L]]; };
-  function jpDraw(mode, bet, key, hasTrigger) {
-    const j = jpCfg(key); if (!j || !hasTrigger) return -1;
-    const per = Number(j.scr[MODE_CODE[mode]]) / Number(j.threshold);
-    if (!(per > 0)) return -1;
-    const rtp = j.series[jpSeries(key)].rtp[String(j.bet_key[mode])], prizes = jpPrizes(mode, bet), wager = bet * PACK[mode].cost;
-    let u = Math.random();
-    for (let k = 0; k < 4; k++) {
-      if (k < 2 && !jpUnlocked(key)) continue;
-      u -= rtp[k] * wager / prizes[k] / per;
-      if (u < 0) return k;
-    }
-    return -1;
-  }
-  function jpPickOrder(win, key) {
-    const lots = jpCfg(key).pick_lots, table = jpUnlocked(key) ? lots.B : lots.A;
-    const cases = table[String(win)] || lots.B[String(win)];
-    const counts = cases[Math.floor(Math.random() * cases.length)];
-    const all = counts.flatMap((n, k) => Array(n).fill(k));
-    for (let i = all.length - 1; i > 0; i--) { const r = Math.floor(Math.random() * (i + 1)); [all[i], all[r]] = [all[r], all[i]]; }
-    let hit = 0, cut = all.length;
-    for (let i = 0; i < all.length; i++) if (all[i] === win && ++hit === 3) { cut = i + 1; break; }
-    return { order: all.slice(0, cut), rest: all.slice(cut) };
-  }
-  function playJackpotGame(win, prize, key) {
-    return new Promise((resolve) => {
-      const { order, rest } = jpPickOrder(win, key);
-      const wrap = document.createElement("div"); wrap.className = "jp-game";
-      const coinsHtml = Array.from({ length: 12 }, (_, i) => '<div class="jp-coin" data-i="' + i + '"><span class="face front">OP</span><span class="face back"><b></b></span></div>').join("");
-      wrap.innerHTML = '<div class="jp-game-title">OP JACKPOT</div><div class="jp-game-grid">' + coinsHtml + '</div><div class="jp-game-msg">' + tr("PICK COINS — MATCH 3 TO WIN", "翻開金幣，集滿 3 個相同的彩金") + "</div>";
-      $("board").appendChild(wrap);
-      const coins = [...wrap.querySelectorAll(".jp-coin")];
-      let step = 0, timer = 0, done = false;
-      const open = (c, k) => { c.classList.add("is-open", "j" + k); c.querySelector(".back b").textContent = JP_NAMES[k]; c.dataset.k = k; };
-      const finish = () => {
-        done = true; clearInterval(timer);
-        coins.filter((c) => !c.classList.contains("is-open")).forEach((c, i) => { if (rest[i] != null) open(c, rest[i]); c.classList.add("is-dim"); });
-        coins.filter((c) => Number(c.dataset.k) === win && !c.classList.contains("is-dim")).forEach((c) => c.classList.add("is-win"));
-        wrap.querySelector(".jp-game-msg").textContent = JP_NAMES[win] + "  " + fmt(prize);
-        const box = document.querySelector('#jpBar .jp-box[data-jp="' + win + '"]');
-        box?.classList.add("is-hit");
-        setTimeout(() => { wrap.remove(); box?.classList.remove("is-hit"); resolve(); }, state.auto ? 1400 : 1800);
-      };
-      const pick = (c) => { if (done || !c || c.classList.contains("is-open")) return; open(c, order[step++]); if (step >= order.length) finish(); };
-      const pickRandom = () => { const left = coins.filter((c) => !c.classList.contains("is-open")); pick(left[Math.floor(Math.random() * left.length)]); };
-      coins.forEach((c) => c.addEventListener("click", (e) => { e.stopPropagation(); pick(c); }));
-      wrap.addEventListener("click", pickRandom);
-      if (state.auto) timer = setInterval(pickRandom, Math.max(120, 380 / speed()));
-    });
-  }
-  async function jpSettle(round, bet) {
-    if (!jpCfg(round.key)) return 0;
-    const s = round.spins[0], hasTrigger = windowIds(s, round.pk).some((id) => JP_TRIGGER.has(id));
-    const k = round.jpForce != null ? round.jpForce : jpDraw(round.mode, bet, round.key, hasTrigger);
-    if (k < 0) return 0;
-    const prize = jpPrizes(round.mode, bet)[k], j = jpCfg(round.key);
-    liveLog("OP Jackpot | " + JP_NAMES[k] + " " + fmt(prize) + " | JP0100" + jpSeries(round.key), "result");
-    await playJackpotGame(k, prize, round.key);
-    if (k < 2) state.jp.pool[k] = j.seed[k];
-    state.jp.wins += prize; state.jp.hits++;
-    renderJp();
+  // R4 可見 3 格（pos−1、pos、pos+1；中間格可被結果覆蓋，同 setReel 畫法）中 C2／C3 的位置
+  const jpTriggerRows = (s, pk) => {
+    const L = pk.r4Strip.length, p = s.r4Show.pos;
+    return [pk.r4Strip[(p - 1 + L) % L], s.r4Show.override ?? pk.r4Strip[p], pk.r4Strip[(p + 1) % L]].map((id, i) => (JP_TRIGGER.has(id) ? i : -1)).filter((i) => i >= 0);
+  };
+  // 每局盤面停定後判一次：cells＝R4 上 C2／C3 那幾格；jpForce（RNG 選項 j0～j3）可指定開出的彩金
+  async function jpSettle(round) {
+    if (!round.jp) return 0;
+    const inner = document.querySelector("#board .reel.r4 .reel-strip");
+    const cells = jpTriggerRows(round.spins[0], round.pk).map((i) => inner?.children[i]).filter(Boolean);
+    const prize = await window.demogameJackpot.settle({ ...round.jp, cells, force: round.jpForce ?? undefined, auto: state.auto, speed: speed(), log: (t) => liveLog(t + " | JP0100" + round.jp.series, "result") });
+    if (prize > 0) { state.jp.wins += prize; state.jp.hits++; }
     return prize;
   }
-
   // ===== 狀態 =====
   const START_BALANCE = 100000;
   const state = {
     balance: START_BALANCE, betIndex: BET_LEVELS.indexOf(1), mode: 0, busy: false, auto: false, language: "zh",
     rounds: 0, totalBet: 0, totalWin: 0, hits: 0, maxMultiplier: 0, lastWin: 0, wheelCount: 0, wheelPrizeSum: 0,
-    snapshots: [], snapshotIndex: -1, view: null, jp: { pool: null, wins: 0, hits: 0 }
+    snapshots: [], snapshotIndex: -1, view: null, jp: { wins: 0, hits: 0 }
   };
   const curBet = () => BET_LEVELS[state.betIndex];
   const costMult = (mode = state.mode) => PACK[mode].cost;
@@ -1012,13 +922,14 @@
     setBusy(true);
     const cost = bet * costMult(mode);
     state.balance -= cost; state.totalBet += cost; state.rounds++; state.lastWin = 0;
-    jpAccrue(mode, bet, key); renderJp();
+    round.jp = jpArgs(mode, bet, key, cardActive);
+    if (round.jp) window.demogameJackpot.accrue(round.jp);   // 每局押注累進 GRAND／MAJOR
     updateStats();
     const retry = round.card ? ` | Card Retry ${round.card.tries}${round.card.exceeded ? " (limit)" : ""}` : "";
     liveLog(`#${state.rounds} ${PACK[mode].name} | Bet ${fmt(cost)}${forcedCard != null && !replay ? " | Card Range set" : ""}${replay ? " | Replay" : ""}${retry}`, "mode");
     liveLog(`RNG ${window.demogameRng.format({ config: round.code, mode: MODE_CODE[mode], card: cardActive, opts: forcedCard != null ? `r${forcedCard}` : "", seed })}`, "rng");
     try { await animateRound(round, bet); } catch (error) { console.error(error); }
-    const s = round.spins[0], jpWin = await jpSettle(round, bet), win = round.total10 / 10 * bet + jpWin;
+    const s = round.spins[0], jpWin = await jpSettle(round), win = round.total10 / 10 * bet + jpWin;
     if (jpWin) showLiveWin(win);
     state.balance += win; state.totalWin += win; state.lastWin = win;
     if (win > 0) state.hits++;
@@ -1042,7 +953,7 @@
     const m = PACK[Number(mode)] ? Number(mode) : state.mode;
     const b = BET_LEVELS.includes(Number(bet)) ? Number(bet) : curBet();
     const r = playRound({ mode: m, cardOn: cardOn(), card: activeCard(m, b) });
-    const x = r.total10 / 10 / PACK[m].cost;
+    const x = r.total10 / 10 / PACK[m].cost;   // 批次模擬不含彩金（2026-12-01 使用者：Demo 彩金只是示意）
     return { multiplier: x, lineMultiplier: x, fgTriggered: false, maxMultiplier: x, retryLimitExceeded: r.card?.exceeded ? 1 : 0, retryCount: r.card?.tries || 0 };
   };
   window.H024Demo = {
@@ -1139,7 +1050,7 @@
     state.snapshots = []; state.snapshotIndex = -1; updateStepButtons();
   }
   function reset() {
-    state.jp = { pool: null, wins: 0, hits: 0 };
+    state.jp = { wins: 0, hits: 0 };
     Object.assign(state, { balance: START_BALANCE, rounds: 0, totalBet: 0, totalWin: 0, hits: 0, maxMultiplier: 0, lastWin: 0, auto: false, wheelCount: 0, wheelPrizeSum: 0 });
     $("autoBtn").textContent = "Auto";
     $("lineList").innerHTML = ""; $("spinResultList").innerHTML = "";
@@ -1150,7 +1061,7 @@
   function setMode(mode) {
     if (state.busy) return;
     state.mode = mode;
-    initialBoard(); rebuildCardSelect();
+    initialBoard(); rebuildCardSelect(); jpSync();
     setMessage(["Ready — press Spin", "準備完成 — 請按 Spin"]);
     updateStats();
     window.demogameLineChart?.setMode?.(MODE_CODE[mode]);
@@ -1159,7 +1070,7 @@
   function setBetIndex(index) {
     if (state.busy) return;
     state.betIndex = Math.max(0, Math.min(BET_LEVELS.length - 1, index));
-    rebuildCardSelect(); renderJp();
+    rebuildCardSelect(); jpSync();
     updateStats();
   }
 
@@ -1181,7 +1092,7 @@
     try { localStorage.setItem("h024ConfigValue", configValue()); } catch (_) {}
     window.DEMOGAME_CARD_SYSTEM_ENABLED = cardOn();
     document.dispatchEvent(new CustomEvent("demogame:card-system-change", { detail: { enabled: cardOn() } }));
-    rebuildCardSelect(); renderJp(); updateStats();
+    rebuildCardSelect(); jpSync(); updateStats();
     liveLog(`Config ${configLabel()} loaded | Version ${versionText()} | Card System ${cardOn() ? "On" : "Off"}`, "result");
   });
 
@@ -1213,14 +1124,15 @@
   setTimeout(applyLanguage, 0);
   setDebug(false);
   reset();
-  rebuildCardSelect(); renderJp();
+  rebuildCardSelect(); jpSync();
+  window.addEventListener("DOMContentLoaded", () => setTimeout(jpSync, 0), { once: true });
   window.addEventListener("DOMContentLoaded", () => liveLog(`Config ${configLabel()} loaded | Version ${versionText()} | Card System ${cardOn() ? "On" : "Off"}`, "result"), { once: true });
 })();
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-11-27 11:37"; window.DEMOGAME_TUNING_CODE = "R8MZ3P";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 13:57"; window.DEMOGAME_TUNING_CODE = "VKLBLT";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;</script>
-  <script>window.DEMOGAME_OVERVIEW={"competitor": "YB Dragon Gems", "expect": "等特色轉輪停在輪盤，外圈大倍數乘上內圈加乘一次爆分。", "changes": ["3×3 盤面 5 條線＋右側特色轉輪，中線倍數 1X～15X 乘上線獎", "特色轉輪停在輪盤時轉幸運輪盤：外圈 1X～1000X × 內圈 1X～10X，沒中線也有獎", "有線獎時線獎再乘內圈倍數，與輪盤獎相加", "Extra Bet（1.5 倍）移除 1X、換豪華輪盤，內圈 5X～50X", "特色轉輪出現輪盤時隨機觸發 OP Jackpot（12 枚金幣湊 3 個相同）"]};</script>
-  <script src="../demogame_common.js?v=20261201-113519"></script>
+  <script>window.DEMOGAME_OVERVIEW={"competitor": "YB Dragon Gems", "expect": "等特色轉輪停在輪盤，外圈大倍數乘上內圈加乘一次爆分。", "changes": ["3×3 盤面 5 條線＋右側特色轉輪，中線倍數 1X～15X 乘上線獎", "特色轉輪停在輪盤時轉幸運輪盤：外圈 1X～1000X × 內圈 1X～10X，沒中線也有獎", "有線獎時線獎再乘內圈倍數，與輪盤獎相加", "Extra Bet（1.5 倍）移除 1X、換豪華輪盤，內圈 5X～50X", "OP Jackpot：R4 輪盤 C2／C3 出現時判定，共用彩金列與選幣小遊戲（02 Reskin 也開：Bonus 2%＋Progressive 2%）"]};</script>
+  <script src="../demogame_common.js?v=20261201-143956"></script>
   <script>
     document.dispatchEvent(new CustomEvent("demogame:card-system-change", { detail: { enabled: window.DEMOGAME_CARD_SYSTEM_ENABLED } }));
   </script>

@@ -19,6 +19,7 @@
 - [§7. 免費遊戲（Free Spins / Free Game, FG）](#7-免費遊戲free-spins--free-game-fg)
 - [§8. Buy Feature（購買特色）](#8-buy-feature購買特色)
 - [§9. 邊界 / 例外情境（Edge Cases）](#9-邊界--例外情境edge-cases)
+- [§10. OP Jackpot](#10-op-jackpot2026-12-01-新增同-h032-亡靈派對)
 - [附錄 A. 詞彙對照](#附錄-a-詞彙對照)
 - [附錄 B. 文件來源 / 參考](#附錄-b-文件來源--參考)
 
@@ -330,6 +331,20 @@
 * **SC 間距限制**：同一條循環輪帶上，任兩個相鄰 `C1 / SC` 之間至少須保留 4 個非 SC 格位；輪帶首尾銜接處亦須套用相同限制。
 * **R1 金框限制**：第一輪（R1）不得配置或生成任何金框符號。
 * **大鬼 WW 位置限制**：大鬼特色產生的 `WW2` 不得配置或複製到第一輪（R1）；額外 `WW2` 的有效位置僅限 R2～R5。
+
+---
+
+## §10. OP Jackpot（2026-12-01 新增，同 H032 亡靈派對）
+
+* 觸發符號：`C1`。每一轉（主遊戲、購買進場盤、FG 每一轉）所有消除結束後，只要最終盤面有 `C1` 就判定一次 OP JACKPOT；FG 中途也可能觸發。
+* 在遊戲中，OP JACKPOT 特色由盤面上的 1 個或以上 `C1` 隨機觸發。
+* OP JACKPOT 特色會在畫面中出現 12 個幣，其中包括 GRAND、MAJOR、MINOR 及 MINI；選擇 1 個幣以揭示 GRAND、MAJOR、MINOR 或 MINI。
+* 當玩家獲得 3 個相同的 OP JACKPOT 特色符號，即可獲得該 OP JACKPOT 並結算總獎金。
+* GRAND、MAJOR 為連機累進彩金；單場遊戲中，投注選項選擇 2.00 以上即可解鎖 GRAND、MAJOR。
+* MINOR、MINI 為紅利彩金，依照投注選項改變（NB 50／10 倍底注；Buy Feature 50／10 倍底注；Buy Super Feature 250／50 倍底注）。
+* 玩家投注越高，觸發 OP JACKPOT 特色的機會越高。
+* 彩金數學用 `Slots/OP Jackpot/JP0100A／B／C.xlsm` 第 28 組（押注鍵 NB 1、Buy Feature 40.5、Buy Super Feature 250）；SCR 取自 `Source/H016197A_Bet1／Bet2.xlsx` 的 OP Jackpot 頁；參數寫在 `config_01A.js` 各層級的 `jackpot`。
+* 系列：卡片系統關閉用 JP0100A；底注未滿 $2 用 JP0100C（GRAND／MAJOR 不開放）；$2 以上用 JP0100B。
 
 ---
 

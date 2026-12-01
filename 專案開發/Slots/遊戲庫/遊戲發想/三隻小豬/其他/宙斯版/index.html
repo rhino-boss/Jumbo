@@ -278,7 +278,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../../../../../demogame_common.css?v=20261201-113519x" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../../../../../demogame_common.css?v=20261201-143956x" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator h027">
@@ -710,7 +710,7 @@
     if (H027_BASE_CONFIG) {
       document.write(`<script src="./${String(H027_BASE_CONFIG).replace(/^\.\.\//, "")}?v=${H027_CONFIG_VERSION}" onerror="h027ConfigLoadFailed()"><\/script>`);
     }
-    document.write(`<script src="./${H027_ACTIVE_CONFIG}?v=${H027_CONFIG_VERSION}" onerror="h027ConfigLoadFailed()"><\/script>`);
+    document.write(`<script src="./${H027_ACTIVE_CONFIG}?v=${H027_CONFIG_VERSION}&c=20261201jp" onerror="h027ConfigLoadFailed()"><\/script>`);
   </script>
   <script>
 if (typeof data === "undefined") {
@@ -1518,7 +1518,10 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
       const host = win.offsetParent || document.body;
       // 精確小數位置與尺寸：輪帶複本與真格逐像素對齊，停輪換回真格時不跳 1px
       const hostRect = host.getBoundingClientRect();
-      const boxes = cells.map((cell) => { const r = cell.getBoundingClientRect(); return { cell, x: r.left - hostRect.left - host.clientLeft + host.scrollLeft, y: r.top - hostRect.top - host.clientTop + host.scrollTop, w: r.width, h: r.height }; });
+      const boxes = (() => {   /* 用輪帶窗本身量「left/top=0 的實際位置」與縮放比，外層有 zoom／transform（共用版面縮放）也對得上，2026-12-01 */
+        win.style.left = "0px"; win.style.top = "0px"; const p0 = win.getBoundingClientRect(); win.style.left = "100px"; const sc = ((win.getBoundingClientRect().left - p0.left) / 100) || 1;
+        return cells.map((cell) => { const r = cell.getBoundingClientRect(); return { cell, x: (r.left - p0.left) / sc, y: (r.top - p0.top) / sc, w: r.width / sc, h: r.height / sc }; });
+      })();
       const left = Math.min(...boxes.map((b) => b.x)) - 3, top = Math.min(...boxes.map((b) => b.y));   // 左右各留 3px，滾動時格子外框／光暈不被遮罩切到
       const right = Math.max(...boxes.map((b) => b.x + b.w)) + 3, bottom = Math.max(...boxes.map((b) => b.y + b.h));
       Object.assign(win.style, { left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px` });
@@ -1564,7 +1567,8 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
     probe.remove();
     const rectIn = (node) => {
       const r = node.getBoundingClientRect(), h = host.getBoundingClientRect();
-      return { x: r.left - h.left - host.clientLeft + host.scrollLeft, y: r.top - h.top - host.clientTop + host.scrollTop, w: r.width, h: r.height };
+      const o = (() => { const p = document.createElement("div"); p.style.cssText = "position:absolute;left:0;top:0;width:0;height:0;margin:0"; board.appendChild(p); const a = p.getBoundingClientRect(); p.style.left = "100px"; const s = ((p.getBoundingClientRect().left - a.left) / 100) || 1; p.remove(); return { a, s }; })();   /* 量 left/top=0 的實際位置與縮放比（外層 zoom／transform 也對），2026-12-01 */
+      void h; return { x: (r.left - o.a.left) / o.s, y: (r.top - o.a.top) / o.s, w: r.width / o.s, h: r.height / o.s };
     };
     const strip = ["hit", "symbol-cleared", "symbol-drop", "symbol-settle", "symbol-refill", "reel-spin", "demogame-grow"];
     const copyOf = (cell, box) => {
@@ -1729,6 +1733,7 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
   }
 
   function updateControls() {
+    try { jpSetView(); } catch (_) { /* 初始化早期 JP 尚未宣告時略過 */ }   // 彩金列跟著目前押注模式／底注／卡片狀態
     const wagerLocked = state.busy || Boolean(state.pendingFg);
     const cardEnabled = cardSystemActive();
     const forcedCard = el.cardRange.value !== "";
@@ -1962,6 +1967,7 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
       spin.retrigger = extra.length;
     }
     await playback(spin);
+    fg.win += await jpSettleSpin(spin);   // FG 每轉出現 C1 也判一次彩金（FG 結束時與 FG 得分一起入帳）
     appendLog(`FG ${fg.played}/${fg.total} | ${spin.tableName} | Cascade ${spin.steps.length} | C1 ${spin.scatterCount} | Multi x${spin.multiplier.total} | Win ${money(toMoney(spin.finalPay))}`, spin.steps.length ? "cascade" : "info");
     updateStats();
     if (hasPrepared ? !fg.preparedSpins.length : !fg.queue.length) finishFreeGame();
@@ -2264,6 +2270,41 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
     }
   };
 
+  // ===== OP Jackpot：共用模板（demogame_common.js「op-jackpot」，外觀同 H032；Demogame規範 §9）=====
+  // 參數讀 config 的 jackpot 區塊（發想 Demo：沿用 H032 示意值）；觸發符號 C1：每一轉盤面停定（連消結束）後盤面有 C1 就判一次（BG／購買進場盤、FG 每轉）。
+  // 本作金額已是元（betMoney／wagerMoney），共用模板直接用；盤面得分是 credit，彩金不經 credit 換算。
+  const JP = Box.jackpot && Box.jackpot.enabled ? Box.jackpot : null;
+  function jpContext(mode = state.selectedMode) {
+    const m = mode === MODE_BUY ? 2 : mode === MODE_EXTRA ? 1 : 0;
+    const betUnit = betMoney(), cost = m === 2 ? Number(Box.featurebuy) : m === 1 ? Number(Box.extrabet) : Number(Box.normalbet);
+    const wager = betUnit * cost;
+    // 檔位同模擬程式規範 §1.2.3：NB／EB 用實際押注、BF 用底注；卡片關 → A（本作無新手 Profile），< unlock_bet → C，其餘 B；只有 B 可中 GRAND／MAJOR
+    const tierAmount = m === 2 ? betUnit : wager;
+    const series = !cardSystemActive() ? "A" : tierAmount < Number(JP?.unlock_bet ?? 2) ? "C" : "B";
+    return { jackpot: JP, mode: m, wager, betUnit, series, unlocked: series === "B", newbie: false };
+  }
+  // 彩金列顯示：跟著目前押注模式／底注／卡片狀態（updateControls 每次都會呼叫）
+  function jpSetView() {
+    if (!JP || !window.demogameJackpot?.setView) return;
+    const ctx = (state.pendingFg && state.jpRound) || jpContext();   // FG／BF 進行中跟著該局，其餘跟著目前選擇
+    window.demogameJackpot.setView({ jackpot: JP, mode: ctx.mode, betUnit: ctx.betUnit, unlocked: ctx.unlocked });
+  }
+  window.addEventListener("load", () => { try { jpSetView(); } catch (_) {} });
+  const jpC1Cells = (board) => {
+    const cells = [], nodes = el.board.children;
+    (board || []).forEach((row, r) => row.forEach((symbol, c) => { if (symbol === C1) { const node = nodes[r * row.length + c]; if (node) cells.push(node); } }));
+    return cells;
+  };
+  // 每一轉盤面停定後判定；回傳彩金（元），由呼叫端加進餘額與得分
+  async function jpSettleSpin(spin) {
+    if (!JP || !window.demogameJackpot || !(spin.scatterCount > 0)) return 0;
+    const cells = jpC1Cells(spin.finalBoard);
+    if (!cells.length) return 0;
+    const ctx = state.jpRound || jpContext();
+    const prize = await window.demogameJackpot.settle({ ...ctx, cells, auto: state.auto, speed: Number(state.speed) || 1, force: undefined,
+      log: (text) => appendLog(`${text} | JP0100${ctx.series}（H032 示意值）`, "result") });
+    return prize > 0 ? prize : 0;
+  }
   async function doSpin() {
     if (state.busy) return;
     state.busy = true;
@@ -2290,6 +2331,8 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
       state.totalBet += wager;
       state.roundCount += 1;
       state.lastWin = 0;
+      state.jpRound = jpContext();   // 本局彩金參數（FG 沿用）
+      window.demogameJackpot?.accrue(state.jpRound);   // 每局押注累進 GRAND／MAJOR
       updateStats();
 
       const forceFeature = el.forceFg.checked;
@@ -2318,10 +2361,11 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
       appendLog(`#${state.roundCount} ${MODE_LOG_NAME[state.selectedMode]} | Bet ${money(wager)}${rangeValue ? " | Card Range set" : ""}${code ? " | Replay" : ""}${cardText}`, result.retryLimitExceeded ? "error" : "mode");
       appendLog(`RNG ${rngCode}`, "rng");   // 共用模組讓這行可點：複製並填入 #rngInput
       await playback(spin);
+      const jpPrize = await jpSettleSpin(spin);   // BG／購買進場盤出現 C1 判一次彩金
       appendLog(`${state.selectedMode === MODE_BUY ? "BF Entry" : "BG"} | ${spin.tableName} | Cascade ${spin.steps.length} | C1 ${spin.scatterCount} | Multi x${spin.multiplier.total} | Win ${money(toMoney(spin.finalPay))} (${(toMoney(spin.finalPay) / betMoney()).toFixed(2)}x)`, spin.finalPay > 0 ? "result" : "info");
       window.demogameHistory?.record({ bg: toMoney(spin.finalPay) / betMoney() });   // 共用歷史紀錄：BG 最大倍數（÷ 底注；BF 入場盤面也算）
 
-      state.lastWin = toMoney(spin.finalPay);
+      state.lastWin = toMoney(spin.finalPay) + jpPrize;   // 含 OP 彩金
       state.balance += state.lastWin;
       state.totalWin += state.lastWin;
       state.maxMultiplier = Math.max(state.maxMultiplier, Number(spin.effectiveMultiplier) || 0);
@@ -2644,10 +2688,10 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
 
   </script>
   <script>window.DEMOGAME_CARD_SYSTEM_SUPPORTED = Boolean(data.card_system?.enabled);</script>
-    <script>window.DEMOGAME_LAST_TUNING = "2026-11-18 11:32"; window.DEMOGAME_TUNING_CODE = "H5V3EJ";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+    <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 14:04"; window.DEMOGAME_TUNING_CODE = "ZCW5BY";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
-  <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "宙斯", "expect": "消除過的格子一層層蓋成茅草、木頭、磚頭屋，連消越多框越硬、倍數越大。", "changes": ["移除 C2／C3 倍數球", "每次中獎消除，被消除的格子加一層框：茅草 → 木頭 → 磚頭（最多 3 層）", "連消結束後每個框刷出倍數：茅草 1～5x、木頭 5～20x、磚頭 20～2500x", "所有框的倍數相加，乘該次 Spin 的一般符號總得分", "BG、FG 每局重置框與倍數（FG 不累積）"]};</script>
-  <script src="../../../../../demogame_common.js?v=20261201-113519"></script>
+  <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "宙斯", "expect": "消除過的格子一層層蓋成茅草、木頭、磚頭屋，連消越多框越硬、倍數越大。", "changes": ["移除 C2／C3 倍數球", "每次中獎消除，被消除的格子加一層框：茅草 → 木頭 → 磚頭（最多 3 層）", "連消結束後每個框刷出倍數：茅草 1～5x、木頭 5～20x、磚頭 20～2500x", "所有框的倍數相加，乘該次 Spin 的一般符號總得分", "BG、FG 每局重置框與倍數（FG 不累積）", "OP Jackpot：C1 出現時判定，共用彩金列與選幣小遊戲"]};</script>
+  <script src="../../../../../demogame_common.js?v=20261201-143956"></script>
   <script>window.h027BindCommonControls();</script>
 </body>
 

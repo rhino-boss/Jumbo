@@ -159,7 +159,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../../../demogame_common.css?v=20261201-113519zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../../../demogame_common.css?v=20261201-143956zt" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator mm">
@@ -326,7 +326,7 @@
     </div>
   </dialog>
 
-  <script src="./config_99A.js?v=0.1.0.0&c=20261120"></script>
+  <script src="./config_99A.js?v=0.1.0.0&c=20261201jp"></script>
   <script>
     (() => {
       "use strict";
@@ -814,7 +814,10 @@
           windows.push(win);
           const host = win.offsetParent || document.body;
           const hostRect = host.getBoundingClientRect();
-          const boxes = cells.map((cell) => { const r = cell.getBoundingClientRect(); return { cell, x: r.left - hostRect.left - host.clientLeft + host.scrollLeft, y: r.top - hostRect.top - host.clientTop + host.scrollTop, w: r.width, h: r.height }; });
+          const boxes = (() => {   /* 用輪帶窗本身量「left/top=0 的實際位置」與縮放比，外層有 zoom／transform（共用版面縮放）也對得上，2026-12-01 */
+        win.style.left = "0px"; win.style.top = "0px"; const p0 = win.getBoundingClientRect(); win.style.left = "100px"; const sc = ((win.getBoundingClientRect().left - p0.left) / 100) || 1;
+        return cells.map((cell) => { const r = cell.getBoundingClientRect(); return { cell, x: (r.left - p0.left) / sc, y: (r.top - p0.top) / sc, w: r.width / sc, h: r.height / sc }; });
+      })();
           const left = Math.min(...boxes.map((b) => b.x)) - 3, top = Math.min(...boxes.map((b) => b.y));
           const right = Math.max(...boxes.map((b) => b.x + b.w)) + 3, bottom = Math.max(...boxes.map((b) => b.y + b.h));
           Object.assign(win.style, { left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px` });
@@ -1038,6 +1041,7 @@
         document.body.classList.toggle("fg-mode", inFg);
       }
       function updateControls() {
+        try { jpSetView(); } catch (_) { /* 初始化早期 JP 尚未宣告時略過 */ }   // 彩金列跟著目前模式／底注
         const inFg = st.fg.remaining > 0, lock = st.busy || inFg;
         $("spinBtn").disabled = st.busy;
         $("autoBtn").textContent = tr(st.auto ? "stop" : "auto");
@@ -1096,6 +1100,36 @@
       }
       function noteMaxWin(win) { const x = win / bet(); if (x > st.maxWinX) st.maxWinX = x; }
 
+      // ── OP Jackpot：共用模板（demogame_common.js「op-jackpot」，外觀同 H032；Demogame規範 §9）────────────
+      // 參數讀 config 的 jackpot 區塊（克隆 Demo：沿用 H032 示意值）；觸發符號 C1（藍貼紙）：每一轉（BG、FG 每轉）停定後，該轉有落下 C1 就判一次。
+      // 模式對應：Normal＝NB、Extra Bet（BonusHunt）＝EB、Extra Bet 2（Spray）＝EB、Buy Feature＝BF、Super Feature＝SF；購買模式沒有 BG 盤。
+      // 本作金額已是元（bet()／modeCost()），共用模板直接用。
+      const JP = CFG.jackpot && CFG.jackpot.enabled ? CFG.jackpot : null;
+      function jpContext(mode = st.mode) {
+        const m = mode === MODE_BUY_INK ? 3 : mode === MODE_BUY_SS ? 2 : mode === MODE_BH || mode === MODE_SPRAY ? 1 : 0;
+        const betUnit = bet(), wager = modeCost(mode);
+        // 檔位同模擬程式規範 §1.2.3：本作未實作 Card System → 一律 A（不得中 GRAND／MAJOR）
+        const series = "A";
+        return { jackpot: JP, mode: m, wager, betUnit, series, unlocked: false, newbie: false };
+      }
+      // 彩金列顯示：FG 進行中跟著該局，其餘跟著目前模式／底注（updateControls 每次都會呼叫）
+      function jpSetView() {
+        if (!JP || !window.demogameJackpot?.setView) return;
+        const ctx = (st.fg.remaining > 0 && st.jpRound) || jpContext();
+        window.demogameJackpot.setView({ jackpot: ctx.jackpot, mode: ctx.mode, betUnit: ctx.betUnit, unlocked: ctx.unlocked });
+      }
+      const jpC1Key = (spin) => { const land = spin?.steps?.[0]; return land && land.landed.includes("blue") ? land.stickerKeys.blue : null; };
+      // 每一轉停定後判定；回傳彩金（元），由呼叫端加進餘額與得分
+      async function jpSettleSpin(spin) {
+        const key = jpC1Key(spin);
+        if (!JP || !window.demogameJackpot || key == null) return 0;
+        const cell = cellEl(key);
+        if (!cell) return 0;
+        const ctx = st.jpRound || jpContext();
+        const prize = await window.demogameJackpot.settle({ ...ctx, cells: [cell], auto: st.auto, speed: speed(), force: undefined,
+          log: (text) => appendLog(`${text} | JP0100${ctx.series}（H032 示意值）`, "result") });
+        return prize > 0 ? prize : 0;
+      }
       async function playPaid(mode) {
         const code = takeRngCode();
         if (code) mode = code.modeValue;
@@ -1107,6 +1141,8 @@
         st.roundCode = window.demogameRng.format({ config: configLabel(), mode: RNG_TOKEN[mode][0], card: false, opts: RNG_TOKEN[mode][1], seed });
         st.winShown = 0;
         st.balance -= cost; st.totalBet += cost; st.rounds++;
+        st.jpRound = jpContext(mode);   // 本局彩金參數（FG 沿用）
+        window.demogameJackpot?.accrue(st.jpRound);   // 每局押注累進 GRAND／MAJOR
         if (!isBuyMode(mode)) st.normalRounds++;
         appendLog(`#${st.rounds} ${MM_TEXT.en[{ [MODE_NORMAL]: "normal", [MODE_BH]: "bonushunt", [MODE_SPRAY]: "spray", [MODE_BUY_SS]: "buySkater", [MODE_BUY_INK]: "buyInk" }[mode]]} | Bet ${fmt(cost)}${code ? " | Replay" : ""}`, "mode");
         appendLog(`RNG ${st.roundCode}`, "rng");
@@ -1128,7 +1164,8 @@
         const spin = round.bg;
         finishSpin(spin);
         await playSpin(spin, 0);
-        const win = spin.total;
+        const jpPrize = await jpSettleSpin(spin);   // BG 出現 C1 判一次彩金
+        const win = spin.total + jpPrize;   // 含 OP 彩金
         setWinShown(win);
         say(() => (win > 0 ? `WIN ${fmt(win)}` : tr("noWin")));   // BG 結束（同 H032）
         st.totalWin += win; st.balance += win;
@@ -1145,13 +1182,14 @@
         const fgBase = st.fg.base + st.fg.win;
         finishSpin(spin, fgBase);
         await playSpin(spin, fgBase);
+        const jpPrize = await jpSettleSpin(spin);   // FG 每轉出現 C1 也判一次彩金
         st.fg.remaining--; st.fg.played++;
         if (spin.fs?.extra) { st.fg.remaining += spin.fs.extra; st.fg.total += spin.fs.extra; }
         const upgraded = spin.fgTypeAfter !== st.fg.type;
         st.fg.type = spin.fgTypeAfter;
         if (spin.maxWin) st.fg.remaining = 0;
-        st.fg.win += spin.total;
-        st.totalWin += spin.total; st.balance += spin.total;
+        st.fg.win += spin.total + jpPrize;
+        st.totalWin += spin.total + jpPrize; st.balance += spin.total + jpPrize;   // 含 OP 彩金
         setWinShown(st.fg.base + st.fg.win);
         appendLog(spinLogLine(`FG ${st.fg.played}/${st.fg.spins.length} | ${fgName(spin.fgType)}`, spin), spin.total > 0 ? "cascade" : "info");
         if (upgraded) {
@@ -1370,10 +1408,10 @@ Buy Feature（原 Buy Steezy Skater）50x；Super Feature（原 Buy Ink the City
 克隆 Demo：符號權重、Sticker 機率與各數值權重為示意假值，RTP 未校準（原廠 96.31%）。
   </script>
   <script>window.DEMOGAME_HISTORY = true;</script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-10-22 10:43"; window.DEMOGAME_TUNING_CODE = "GZDJZ7";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
-  <script>window.DEMOGAME_OVERVIEW={"competitor": "Hacksaw Gaming Minted Mike", "expect": "貼紙觸發 Hot Line 與 Wild 噴漆，升級到更高階的 Free Spins。", "changes": []};</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 14:04"; window.DEMOGAME_TUNING_CODE = "2U96O0";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_OVERVIEW={"competitor": "Hacksaw Gaming Minted Mike", "expect": "貼紙觸發 Hot Line 與 Wild 噴漆，升級到更高階的 Free Spins。", "changes": ["OP Jackpot：C1 出現時判定，共用彩金列與選幣小遊戲"]};</script>
   <script>window.DEMOGAME_PHONE_TOP = ["#meter"];   // 手機版：計量條移到盤面上方</script>
-  <script src="../../../demogame_common.js?v=20261201-113519"></script>
+  <script src="../../../demogame_common.js?v=20261201-143956"></script>
   <script>window.mmBindCommonControls();</script>
 </body>
 

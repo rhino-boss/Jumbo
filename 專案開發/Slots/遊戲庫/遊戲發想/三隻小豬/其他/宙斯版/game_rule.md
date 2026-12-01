@@ -111,6 +111,12 @@ Demo 暫用主題 icon（正式美術待定）：
 
 ---
 
+## OP Jackpot（Demo 示意，2026-12-01）
+
+- 觸發符號：C1（Scatter，滿月）。每一轉盤面停定（連消結束）後，盤面上有 C1（Scatter，滿月） 就判定一次（BG／購買進場盤、FG 每轉）。
+- 彩金列（GRAND／MAJOR／MINOR／MINI＋寶箱）與 12 選 3 選幣小遊戲用共用模板（demogame_common.js「op-jackpot」，外觀同 H032 亡靈派對）。
+- 參數直接沿用 H032 亡靈派對 config（JP0100 第 28 組），僅示意，金額／機率不代表正式數值；批次模擬不含彩金。
+
 ## 待確認事項
 
 - ⏳ 遊戲正式名稱、Max Win、目標 RTP。

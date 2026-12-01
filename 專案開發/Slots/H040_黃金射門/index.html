@@ -14,7 +14,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../demogame_common.css?v=20261201-113519zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../demogame_common.css?v=20261201-143956zt" onload="document.documentElement.classList.add('dg-css-ok')">
   <style id="h040-by-game">
     *, *::before, *::after { box-sizing: border-box; }
     #feature-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; }
@@ -380,7 +380,7 @@
 | 規則說明 | ▪ 遊戲出現故障時，所有賠付與遊戲結果均視為無效。 | ▪ MALFUNCTION VOIDS ALL PAYS AND PLAYS. |
 | 規則說明 | ▪ 若玩家在特色遊戲期間中斷連線，系統將自動完成該局結算，並將中獎金額加入餘額。 | ▪ IF THE PLAYER LOSES CONNECTION DURING THE FEATURE GAME, THE SYSTEM WILL CALCULATE THE GAME RESULTS AUTOMATICALLY AND THE WINNING PRIZES WILL BE ADDED INTO THE BALANCE. |
   </script>
-  <script src="./config_01A.js?v=20261127a"></script>
+  <script src="./config_01A.js?v=20261201a"></script>
   <script>
 (() => {
   "use strict";
@@ -551,6 +551,31 @@
     window.H040_CONFIG = code === "base" ? { ...BASE } : { ...BASE, ...Object.fromEntries(Object.entries(SET.tiers[code]).filter(([k]) => k !== "source")) };
   }
 
+  // ===== OP Jackpot（2026-12-01：共用模板 window.demogameJackpot，彩金列 #m2-jp；觸發符號 WW）=====
+  // Demo 彩金只是示意（批次模擬不含彩金）；參數讀目前層級 config 的 jackpot（SCR＝Parameter-卡片A Scatter Combo Rate、其餘 JP0100 第 28 組）；選 Base（卡片關）沒有 jackpot → 彩金列隱藏、不判定。
+  // 本作模式 0 NB／3 BF 對應共用模板的 0 NB／2 BF；BF 以底注判斷檔位，NB 以實際押注；< unlock_bet → C（無 GRAND／MAJOR），否則 B；卡片關 → A。Demo 無新手分支。
+  const JP_MODE = { 0: 0, 3: 2 };
+  const jpCfg = (mode = state.mode, bet = curBet()) => { const code = tierCode(mode, bet); return code === "base" ? null : (SET.tiers[code].jackpot?.enabled ? SET.tiers[code].jackpot : null); };
+  const jpSeries = (mode = state.mode, bet = curBet()) => { const J = jpCfg(mode, bet); return !cardOn() || !J ? "A" : (tierAmount(mode, bet) < Number(J.unlock_bet) ? "C" : "B"); };
+  const jpArgs = (mode = state.mode, bet = curBet()) => {
+    const series = jpSeries(mode, bet);
+    return { jackpot: jpCfg(mode, bet), mode: JP_MODE[mode] ?? 0, wager: bet * PACK[mode].cost, betUnit: bet, series, unlocked: series === "B", newbie: false };
+  };
+  // 彩金列跟著目前押注／層級更新；Base 時隱藏
+  function jpView(mode = 0) {
+    const a = jpArgs(mode), bar = document.getElementById("m2-jp");
+    if (bar) bar.style.display = a.jackpot ? "" : "none";
+    window.demogameJackpot?.setView({ jackpot: a.jackpot, mode: a.mode, betUnit: a.betUnit, unlocked: a.unlocked });
+  }
+  // 盤面停定後：盤面上的 WW 格子交給共用模板（金幣飛向寶箱 → 判定 → 選幣小遊戲），回傳彩金金額（元）
+  async function jpSettle(mode, bet, force) {
+    const J = window.demogameJackpot, a = jpArgs(mode, bet);
+    if (!J || !a.jackpot) return 0;
+    const cells = reelEls.flatMap((reel) => [...reel.querySelector(".reel-strip").children].filter((c) => Number(c.dataset.sym) === WILD));
+    return await J.settle({ ...a, cells, auto: state.auto, speed: speed(), force: force == null || force === false ? undefined : force,
+      log: (msg) => liveLog(`${msg} | JP0100${a.series}（第 28 組）`, "result") });
+  }
+
   // ===== 符號圖（Source/Image/*.webp；共用圖片介面，載入失敗改用代號）=====
   const IMG = "./Source/Image/";
   const ART_CODES = ["WW", "M1", "M2", "M3", "A", "K", "Q", "J"];
@@ -707,6 +732,8 @@
       snapshot("Lines");
       await wait(350 / speed());
     }
+    // OP Jackpot：盤面停定後出現 WW 就判一次（BG 與購買進場盤；足球特色不是轉輪，不另判）
+    round.jpPrize = await jpSettle(round.mode, bet, round.jpForce);
     if (s.feature) {
       const f = s.feature;
       setStatus(["FOOTBALL FEATURE", "足球特色"]);
@@ -739,8 +766,10 @@
     } else if (s.line10 > 0) {
       showLiveWin(win);
     }
-    if (win === 0) setMessage(["No Win", "未中獎"]);
-    state.view.liveWin = win;
+    const jp = Number(round.jpPrize || 0);
+    if (jp > 0) { showLiveWin(win + jp); hitMessage(`OP JACKPOT +${fmt(jp)} · WIN ${fmt(win + jp)}`); }
+    else if (win === 0) setMessage(["No Win", "未中獎"]);
+    state.view.liveWin = win + jp;
     snapshot("Result");
   }
 
@@ -849,12 +878,14 @@
     setBusy(true);
     const cost = bet * costMult(mode);
     state.balance -= cost; state.totalBet += cost; state.rounds++; state.lastWin = 0;
+    { const a = jpArgs(mode, bet); if (a.jackpot) window.demogameJackpot?.accrue({ jackpot: a.jackpot, series: a.series, wager: a.wager, betUnit: a.betUnit, mode: a.mode, unlocked: a.unlocked }); }
     updateStats();
     const retry = round.card ? ` | Card Retry ${round.card.tries}${round.card.exceeded ? " (limit)" : ""}` : "";
     liveLog(`#${state.rounds} ${PACK[mode].name} | Bet ${fmt(cost)}${forcedCard != null && !replay ? " | Card Range set" : ""}${replay ? " | Replay" : ""}${retry}`, "mode");
     liveLog(`RNG ${window.demogameRng.format({ config: round.label, mode: MODE_CODE[mode], card: cardActive, opts: forcedCard != null ? `r${forcedCard}` : "", seed })}`, "rng");
     try { await animateRound(round, bet); } catch (error) { console.error(error); }
-    const s = round.spins[0], win = round.total10 / 10 * bet;
+    const s = round.spins[0], jpPrize = Number(round.jpPrize || 0), win = round.total10 / 10 * bet + jpPrize;   // 得分含 OP Jackpot
+    if (jpPrize > 0) liveLog(`OP Jackpot | +${fmt(jpPrize)}`, "result");
     state.balance += win; state.totalWin += win; state.lastWin = win;
     if (win > 0) state.hits++;
     if (mode === 0) { state.nbRounds++; if (s.feature) state.nbFeatures++; }
@@ -867,6 +898,7 @@
     renderDebug(round, bet);
     state.mode = 0;
     updateStats();
+    jpView(0);
     await window.demogameRoundPause?.();
     setBusy(false);
     if (mode === 3) document.dispatchEvent(new Event("dg-feature-end"));
@@ -882,7 +914,7 @@
     const m = PACK[Number(mode)] ? Number(mode) : 0;
     const b = BET_LEVELS.includes(Number(bet)) ? Number(bet) : curBet();
     const r = playRound({ mode: m, cardOn: cardOn(), card: activeCard(m, b) });
-    const x = r.total10 / 10 / PACK[m].cost;
+    const x = r.total10 / 10 / PACK[m].cost;   // 批次模擬不含 OP Jackpot（Demo 彩金只是示意）
     return { multiplier: x, lineMultiplier: x, fgTriggered: Boolean(r.spins[0].feature), maxMultiplier: x, retryLimitExceeded: r.card?.exceeded ? 1 : 0, retryCount: r.card?.tries || 0 };
   };
   window.H040Demo = {
@@ -992,6 +1024,7 @@
     state.betIndex = Math.max(0, Math.min(BET_LEVELS.length - 1, index));
     rebuildCardSelect();
     updateStats();
+    jpView(0);
   }
 
   // Setting：Config（產線編號在前；Base＝卡片關；01-A 依押注切 97A_Bet1／97A_Bet2）
@@ -1009,7 +1042,7 @@
     try { localStorage.setItem("h040ConfigValue", configValue()); } catch (_) {}
     window.DEMOGAME_CARD_SYSTEM_ENABLED = cardOn();
     document.dispatchEvent(new CustomEvent("demogame:card-system-change", { detail: { enabled: cardOn() } }));
-    rebuildCardSelect(); updateStats();
+    rebuildCardSelect(); updateStats(); jpView(0);
     liveLog(`Config ${configLabel()} loaded | Version ${versionText()} | Card System ${cardOn() ? "On" : "Off"}`, "result");
   });
 
@@ -1042,13 +1075,16 @@
   setDebug(false);
   reset();
   rebuildCardSelect();
+  window.addEventListener("load", () => jpView(0));
+  // 驗證用：H040Demo.jpSettle(2) 強制中 MINOR（局外呼叫時直接入帳到餘額）
+  window.H040Demo.jpSettle = async (force) => { const prize = await jpSettle(0, curBet(), force); if (prize > 0 && !state.busy) { state.balance += prize; state.totalWin += prize; state.lastWin = prize; updateStats(); } return prize; };
   window.addEventListener("DOMContentLoaded", () => liveLog(`Config ${configLabel()} loaded | Version ${versionText()} | Card System ${cardOn() ? "On" : "Off"}`, "result"), { once: true });
 })();
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-11-27 10:40"; window.DEMOGAME_TUNING_CODE = "R7KX3M";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 13:53"; window.DEMOGAME_TUNING_CODE = "B682OQ";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;</script>
-  <script>window.DEMOGAME_OVERVIEW={"competitor": "—", "expect": "得分線帶到第 3 輪的 WW 就進足球特色，5 球連中把盤面贏分一路乘上去。", "changes": ["3×3 盤面 5 條線，WW 只出現在第 3 輪", "得分線含 WW 觸發足球特色：以盤面總贏分為底踢 5 球，每球球門出現 6 個倍數（2X～500X），踢中就把累積倍數乘上去", "腳本預先決定 5 球的成敗（至少中 3 球），累積倍數最低 ×12", "Buy Feature（50 倍）保證觸發足球特色"]};</script>
-  <script src="../demogame_common.js?v=20261201-113519"></script>
+  <script>window.DEMOGAME_OVERVIEW={"competitor": "—", "expect": "得分線帶到第 3 輪的 WW 就進足球特色，5 球連中把盤面贏分一路乘上去。", "changes": ["3×3 盤面 5 條線，WW 只出現在第 3 輪", "得分線含 WW 觸發足球特色：以盤面總贏分為底踢 5 球，每球球門出現 6 個倍數（2X～500X），踢中就把累積倍數乘上去", "腳本預先決定 5 球的成敗（至少中 3 球），累積倍數最低 ×12", "Buy Feature（50 倍）保證觸發足球特色", "OP Jackpot：WW 出現時判定，共用彩金列與選幣小遊戲"]};</script>
+  <script src="../demogame_common.js?v=20261201-143956"></script>
   <script>
     document.dispatchEvent(new CustomEvent("demogame:card-system-change", { detail: { enabled: window.DEMOGAME_CARD_SYSTEM_ENABLED } }));
   </script>

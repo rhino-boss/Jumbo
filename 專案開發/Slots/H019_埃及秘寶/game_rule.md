@@ -134,6 +134,13 @@ C2 可直接出現在輪帶，也可由參與中獎消除的 WW 轉換而來。�
 
 本遊戲沒有 Extra Bet 模式。
 
+### 8.1 OP Jackpot（2026-12-01 新增，同 H032 亡靈派對）
+
+- 觸發符號：`C1`。每一轉（主遊戲、購買進場盤、FG 每一轉）所有消除結束後，只要最終盤面有 `C1` 就判定一次 OP JACKPOT；FG 中途也可能觸發。
+- 觸發後出現 12 枚金幣（GRAND、MAJOR、MINOR、MINI），翻到 3 個相同的即得該彩金；GRAND／MAJOR 為連機累進（投注 2.00 以上解鎖），MINOR／MINI 依投注改變（NB 50／10 倍底注、BF 100／20 倍、SF 500／100 倍）。
+- 彩金數學用 `Slots/OP Jackpot/JP0100A／B／C.xlsm` 第 28 組（押注鍵 NB 1、BF 100、SF 500）；SCR 取自 `Source/H019197A_Bet1／Bet2.xlsx` 的 OP Jackpot 頁；參數寫在 `config_01A.js` 各層級的 `jackpot`。
+- Demo 只有自然機率（01-A-Base，沒有卡片 config），系列一律 A（JP0100A），GRAND／MAJOR 不開放；Demo 彩金僅示意。
+
 ---
 
 ## §9. 數學與實作資料來源

@@ -258,7 +258,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../demogame_common.css?v=20261201-113519zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../demogame_common.css?v=20261201-143956zt" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator tc2">
@@ -479,7 +479,7 @@
     </div>
   </dialog>
 
-  <script src="./config_01A.js?v=0.0.0.0&c=20261130-reel"></script>
+  <script src="./config_01A.js?v=0.0.0.0&c=20261201-jp"></script>
   <script>
     (() => {
       "use strict";
@@ -502,7 +502,7 @@
         ? (() => {
             const { source, ...override } = CFG_SET.tiers[CFG_TIER];
             const tier = { ...CFG_SET.base, ...override };
-            return { ...CFG_SET.base, card_system: tier.card_system, config_code: tier.config_code, rtp_label: tier.rtp_label,
+            return { ...CFG_SET.base, card_system: tier.card_system, jackpot: tier.jackpot, config_code: tier.config_code, rtp_label: tier.rtp_label,
                      excel_version: tier.excel_version, profile: (tier.profiles || ["Oldhand"])[0] };
           })()
         : null;
@@ -1400,6 +1400,33 @@
       const CARD = CFG.card_system?.enabled ? CFG.card_system : null;
       const RETRY_LIMIT = Number(CARD?.retry_limit || 5000);
       const cardOn = () => Boolean(CARD) && window.DEMOGAME_CARD_SYSTEM_ENABLED !== false;
+
+      // ── OP Jackpot（共用模板 demogame_common.js「op-jackpot」；參數讀 config 層級的 jackpot 區塊）────
+      // 判定時機：每一轉盤面停定後有 C1 就判一次（BG／購買進場盤、FG 每轉）。選 Base（卡片關）不判定（Demogame規範 §9）。
+      const JPC = CFG.jackpot && CFG.jackpot.enabled ? CFG.jackpot : null;
+      const JP_MODE = { [MODE_NORMAL]: 0, [MODE_EXTRA]: 1, [MODE_BUY]: 2 };
+      const jpOn = () => Boolean(JPC) && cardOn();
+      const jpTierAmount = (mode) => (mode === MODE_BUY ? bet() : modeCost(mode));   // BF 用底注判檔位，NB／EB 用實際押注
+      const jpSeries = (mode) => (jpTierAmount(mode) < Number(JPC.unlock_bet) ? "C" : "B");
+      const jpUnlocked = (mode) => jpTierAmount(mode) >= Number(JPC.unlock_bet);
+      const jpCells = () => [...boardEl.children].filter((cell) => cell.classList.contains("cell") && cell.querySelector('img[alt="C1"]'));
+      function jpAccrue(mode) {
+        if (jpOn()) window.demogameJackpot?.accrue({ jackpot: JPC, series: jpSeries(mode), wager: modeCost(mode), betUnit: bet(), mode: JP_MODE[mode] });
+      }
+      // 回傳彩金金額（沒中＝0），並加進餘額、總得分與 Win 顯示
+      async function jpSettle(mode, hasC1) {
+        if (!jpOn() || !window.demogameJackpot || !hasC1) return 0;
+        let cells = jpCells();
+        if (!cells.length) cells = [boardEl];   // 符號圖片關閉等找不到 C1 圖時，金幣從盤面中央飛出，仍照常判定
+        const prize = await window.demogameJackpot.settle({ jackpot: JPC, mode: JP_MODE[mode], wager: modeCost(mode), betUnit: bet(), unlocked: jpUnlocked(mode),
+          series: jpSeries(mode), newbie: false, cells, auto: st.auto, speed: speed(), log: (text) => appendLog(text, "result") });
+        if (prize > 0) {
+          st.balance += prize; st.totalWin += prize; st.lastWin += prize;
+          if (st.fg && st.fg.remaining > 0) st.fg.jp = (st.fg.jp || 0) + prize;   // FG 期間的 Win 顯示要一路帶著彩金
+          setWinShown((st.winShown || 0) + prize); updateStats();
+        }
+        return prize;
+      }
       function cardsFor(mode, key) {
         const seg = CARD?.oldhand || {};
         if (mode === MODE_BUY) return seg.buy_feature?.weight_fg || [];
@@ -1528,6 +1555,7 @@
         st.roundCode = window.demogameRng.format({ config: configLabel(), mode: RNG_MODE_TOKEN[mode], card: cardOn(), opts: "", seed });
         st.winShown = 0;   // 新的一局 Win 從 0 開始
         st.balance -= cost; st.totalBet += cost; st.rounds++;
+        jpAccrue(mode);   // OP Jackpot：每局押注累進 GRAND／MAJOR
         if (mode !== MODE_BUY) st.normalRounds++;
         appendLog(`#${st.rounds} ${modeLabel(mode)} | Bet ${fmt(cost)}${code ? " | Replay" : ""}`, "mode");
         appendLog(`RNG ${st.roundCode}`, "rng");   // 共用模組讓這行可點：複製並填入 #rngInput
@@ -1542,6 +1570,7 @@
           await animateReels(round.entryBoard, zeroGrid());
           fxMark(round.entryBoard);
           appendLog(`BF Entry | Cascade 0 | C1 3 | Win ${fmt(0)} (0.00x)`, "info");
+          await jpSettle(MODE_BUY, true);   // OP Jackpot：購買進場盤有 C1，判一次
           say(() => tr("fgTrigger")(3, round.award));
           await wait(400);
           await showFgBanner(round.award);
@@ -1573,6 +1602,7 @@
           appendLog(fgStartLine("Free Game triggered", round), "mode");
         }
         if (win > 0) { window.slotFx?.totalWin(fxLayer, tr("totalWin"), fmt(win)); await wait(1100); }
+        await jpSettle(mode, spin.scatterCount > 0);   // OP Jackpot：BG 盤面停定後有 C1 就判一次
         if (round.award > 0) await showFgBanner(round.award);   // 自然觸發：BG 結算後顯示「獲得 N 場免費遊戲」看板
         return true;   // BG 分數已結算（Buy Feature 入場無分數，回傳 undefined、不停頓）
       }
@@ -1608,7 +1638,7 @@
       async function playFreeSpin() {
         // FG 每局結果已在觸發當局的 demogameRng.run() 內算好，這裡只播放
         const spin = st.fg.spins[st.fg.played];
-        const fgBase = (st.fg.base || 0) + (st.fg.win || 0);   // FG 期間 Win＝觸發局 BG 得分＋FG 累計（只影響顯示）
+        const fgBase = (st.fg.base || 0) + (st.fg.win || 0) + (st.fg.jp || 0);   // FG 期間 Win＝觸發局 BG 得分＋FG 累計（只影響顯示）
         finishSpin(spin, fgBase);
         await playSpin(spin, fgBase);
         st.fg.remaining--; st.fg.played++;
@@ -1617,7 +1647,7 @@
           st.fg.remaining += spin.retrigger; st.fg.total += spin.retrigger;
         }
         st.fg.win = (st.fg.win || 0) + spin.total;
-        setWinShown((st.fg.base || 0) + st.fg.win);   // FG 結束時＝整局總得分（BG＋FG）
+        setWinShown((st.fg.base || 0) + st.fg.win + (st.fg.jp || 0));   // FG 結束時＝整局總得分（BG＋FG）
         appendLog(`FG ${st.fg.played}/${st.fg.spins.length} | Free | Cascade ${spin.cascadeCount} | C1 ${spin.scatterCount} | Win ${fmt(spin.total)}`, spin.cascadeCount ? "cascade" : "info");
         const played = st.fg.played, total = st.fg.total;
         const retrig = spin.retrigger;
@@ -1630,6 +1660,7 @@
           st.fg.spins = [];
         }
         if (spin.total > 0) { window.slotFx?.totalWin(fxLayer, tr("spinWin"), fmt(spin.total)); await wait(900); }
+        await jpSettle(st.fg.isBuy ? MODE_BUY : st.fg.mode, spin.scatterCount > 0);   // OP Jackpot：FG 每轉有 C1 也判一次（還原 BG 盤面之前）
         if (st.fg.remaining <= 0 && st.fg.restore) { restoreBoard(st.fg.restore); st.fg.restore = null; }   // 回到 BG：還原觸發局最終盤面（BF 為入場盤）
         if (st.fg.remaining <= 0) document.dispatchEvent(new Event("dg-feature-end"));   // 購買鈕立刻恢復（共用 demogame_common.js）
         return true;   // 這一轉 FG 分數已結算
@@ -1676,7 +1707,7 @@
         const cost = modeCost(useMode);
         const maxSum = Math.max(round.bg ? round.bg.finalSum : 0, ...round.fgSpins.map((s) => s.finalSum));
         const result = {
-          multiplier: round.total / cost,                                     // 總得分（含 FG）÷ 實際押注
+          multiplier: round.total / cost,                                     // 總得分（含 FG）÷ 實際押注；彩金只是示意，批次模擬不含（2026-12-01 使用者）
           lineMultiplier: round.total / (useMode === MODE_BUY ? bet() : cost),  // 線型口徑：BF ÷ 底注，其餘 ÷ 押注
           fgTriggered: round.fgSpins.length > 0,
           maxMultiplier: maxSum,
@@ -1882,14 +1913,18 @@
 
 100 倍押注（發想暫定），直接進入 10 局免費遊戲。
 
+## OP JACKPOT
+
+盤面上出現 1 個或以上 C1 會隨機觸發 OP JACKPOT：畫面出現 12 個幣，翻到 3 個相同的 GRAND／MAJOR／MINOR／MINI 即獲得該彩金。GRAND、MAJOR 為連機累進彩金，投注選項 2.00 以上解鎖；MINOR、MINI 為紅利彩金，依投注選項改變。投注越高，觸發機會越高。
+
 ## NOTE
 
 發想草稿：符號權重與購買價格為示意假值，RTP 未定義。
   </script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-11-30 18:03"; window.DEMOGAME_TUNING_CODE = "MPCP9X";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
-  <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "糖果轟炸 1000（H022）", "expect": "同一格反覆消除讓位置倍數累加，整盤得分一起放大。", "changes": ["盤面改 5×5，連線門檻少 1 顆", "賠率改 7 級距加爆炸區", "Extra Bet 底板改 5～50", "FG 觸發改 3／4／5 顆給 10／15／20 場", "得分符號全盤一併消除（未相連的格子倍數框不加）", "改用輪帶（同色兩格一疊），連消分布參考 Sugar Rush Super Scatter", "輪帶重做：自然連消比競品略長；BG 觸發 FG 那一轉大多不得分"]};</script>
-  <script src="../demogame_common.js?v=20261201-113519"></script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 13:42"; window.DEMOGAME_TUNING_CODE = "2YD4ZK";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "糖果轟炸 1000（H022）", "expect": "同一格反覆消除讓位置倍數累加，整盤得分一起放大。", "changes": ["盤面改 5×5，連線門檻少 1 顆", "賠率改 7 級距加爆炸區", "Extra Bet 底板改 5～50", "FG 觸發改 3／4／5 顆給 10／15／20 場", "得分符號全盤一併消除（未相連的格子倍數框不加）", "改用輪帶（同色兩格一疊），連消分布參考 Sugar Rush Super Scatter", "輪帶重做：自然連消比競品略長；BG 觸發 FG 那一轉大多不得分", "有 OP 彩金（盤面出現 C1 隨機觸發，選幣小遊戲）"]};</script>
+  <script src="../demogame_common.js?v=20261201-143956"></script>
   <script>window.tc2BindCommonControls();</script>
 </body>
 

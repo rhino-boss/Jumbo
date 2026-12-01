@@ -29,7 +29,7 @@
 | --- | --- | --- |
 | 副標題 | 小丑符號 | JOKER SYMBOL |
 | 規則說明 | ▪ 停輪盤面出現 {3}／{4}／{5} 個以上 [C1]，獲得 {8}／{10}／{12} 局免費遊戲。 | ▪ {3}/{4}/{5}+ [C1] AWARD {8}/{10}/{12} FREE SPINS. |
-| 規則說明 | ▪ 主遊戲每個 [C1] 會打出一枚金幣，有機會觸發彩金小遊戲。 | ▪ IN THE BASE GAME, EACH [C1] FIRES A COIN THAT MAY TRIGGER THE JACKPOT MINI GAME. |
+| 規則說明 | ▪ 盤面上出現 [C1] 時，有機會觸發 OP JACKPOT 特色。 | ▪ [C1] ON THE REELS MAY TRIGGER THE OP JACKPOT FEATURE. |
 
 ## GOLDEN SYMBOL
 
@@ -56,7 +56,7 @@
 | 主要標題 | 免費遊戲 | FREE GAME |
 | 規則說明 | ▪ 免費遊戲開場直接打開特色框 x30，特色框倍數整場累積。 | ▪ THE FEATURE FRAME OPENS AT x30 AND ACCUMULATES FOR THE WHOLE FREE GAME. |
 | 規則說明 | ▪ 每一場至少累積到 x50，總贏分至少 {25}～{30} 倍押注。 | ▪ EACH FREE GAME REACHES AT LEAST x50 AND PAYS AT LEAST {25}-{30}x BET. |
-| 規則說明 | ▪ 免費遊戲中不會再觸發免費遊戲或彩金小遊戲。 | ▪ FREE SPINS CANNOT BE RETRIGGERED AND THE MINI GAME IS NOT AVAILABLE. |
+| 規則說明 | ▪ 免費遊戲中不會再觸發免費遊戲。 | ▪ FREE SPINS CANNOT BE RETRIGGERED. |
 
 ## BUY FEATURE
 
@@ -66,11 +66,17 @@
 | 規則說明 | ▪ 玩家可支付 {50}x 總投注，直接購買一次免費遊戲進場機會。 | ▪ BUY FEATURE CAN BE PURCHASED FOR {50}X TOTAL BET TO ENTER THE FREE GAME FEATURE DIRECTLY. |
 | 規則說明 | ▪ 購買後轉出的盤面保證有 {3} 個以上 [C1] 且不會得獎，依 [C1] 數量獲得免費遊戲局數。 | ▪ THE PURCHASED SPIN ALWAYS LANDS {3} OR MORE [C1] WITH NO WIN; FREE SPINS ARE AWARDED BY THE NUMBER OF [C1]. |
 
-## JACKPOT MINI GAME
+## OP JACKPOT
 
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
-| 主要標題 | 彩金小遊戲 | JACKPOT MINI GAME |
-| 規則說明 | ▪ 12 枚金幣蓋著，依序翻開，先湊到 {3} 枚相同的彩金就獲得該彩金。 | ▪ PICK FROM 12 COINS; THE FIRST JACKPOT TO MATCH {3} COINS IS AWARDED. |
-| 規則說明 | ▪ [MINI] {10} 倍、[MINOR] {50} 倍、[MAJOR] {200} 倍、[GRAND] {1000} 倍押注。 | ▪ [MINI] {10}x, [MINOR] {50}x, [MAJOR] {200}x, [GRAND] {1000}x BET. |
-| 規則說明 | ▪ 一局最多觸發一次。 | ▪ THE MINI GAME CAN TRIGGER AT MOST ONCE PER SPIN. |
+| 主要標題 | OP JACKPOT | OP JACKPOT |
+| 規則說明 | ▪ 在遊戲中，OP JACKPOT 特色由盤面上的 {1} 個或以上 [C1] 隨機觸發。 | ▪ THE OP JACKPOT FEATURE IS TRIGGERED RANDOMLY BY {1} OR MORE [C1] ON THE REELS. |
+| 規則說明 | ▪ OP JACKPOT 特色會在畫面中出現 {12} 個 [幣]，其中包括 [GRAND]、[MAJOR]、[MINOR] 及 [MINI]。 | ▪ DURING THE OP JACKPOT FEATURE, THERE ARE {12} [COIN], WHICH CONSIST OF [GRAND], [MAJOR], [MINOR], AND [MINI]. |
+| 規則說明 | ▪ 選擇 {1} 個 [幣] 以揭示 [GRAND]、[MAJOR]、[MINOR] 或 [MINI]。 | ▪ SELECT A [COIN] TO REVEAL [GRAND], [MAJOR], [MINOR], OR [MINI]. |
+| 規則說明 | ▪ 當玩家獲得 {3} 個相同的 OP JACKPOT 特色符號，即可獲得該 OP JACKPOT 並結算總獎金。 | ▪ IF THE PLAYER REVEALS {3} OF THE SAME JACKPOT SYMBOL, THE PLAYER WINS THAT JACKPOT AND IT IS ADDED TO THE TOTAL WIN. |
+| 規則說明 | ▪ [GRAND] 為連機累進彩金。單場遊戲中，投注選項選擇 {2.00} 以上即可解鎖 [GRAND]。 | ▪ [GRAND] IS A LINKED PROGRESSIVE JACKPOT. IF THE SINGLE GAME BET OPTION IS {2.00} OR ABOVE, [GRAND] WILL BE UNLOCKED. |
+| 規則說明 | ▪ [MAJOR] 為連機累進彩金。單場遊戲中，投注選項選擇 {2.00} 以上即可解鎖 [MAJOR]。 | ▪ [MAJOR] IS A LINKED PROGRESSIVE JACKPOT. IF THE SINGLE GAME BET OPTION IS {2.00} OR ABOVE, [MAJOR] WILL BE UNLOCKED. |
+| 規則說明 | ▪ [MINOR] 為紅利彩金，依照投注選項改變。 | ▪ [MINOR] WILL CHANGE IF THE PLAYER SELECTS A DIFFERENT BET OPTION. |
+| 規則說明 | ▪ [MINI] 為紅利彩金，依照投注選項改變。 | ▪ [MINI] WILL CHANGE IF THE PLAYER SELECTS A DIFFERENT BET OPTION. |
+| 規則說明 | ▪ 玩家投注越高，觸發 OP JACKPOT 特色的機會越高。 | ▪ THE HIGHER THE BET, THE HIGHER THE CHANCE TO TRIGGER THE OP JACKPOT FEATURE. |

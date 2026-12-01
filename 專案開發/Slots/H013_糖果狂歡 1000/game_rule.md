@@ -202,6 +202,15 @@
 
 ---
 
+## §10. OP Jackpot（2026-12-01 新增）
+
+* **觸發符號：[C1]**。每一轉（主遊戲、購買進場盤、FG 每一轉）所有消除結束後，最終盤面只要有 1 個以上 [C1] 就判定一次 OP JACKPOT；每顆 [C1] 各飛一顆金幣到彩金列中間的寶箱。
+* 中獎時進入選幣小遊戲：12 枚金幣，翻到 3 個相同即得該彩金（GRAND／MAJOR 為累進彩金，押注 ≥ $2.00 且老手才可中；MINOR／MINI 為底注倍數）。
+* 彩金數學用 `Slots/OP Jackpot/JP0100A／B／C.xlsm` 的**第 28 組**，SCR／Threshold 取自 `Source/H013197A_Bet1／Bet2.xlsx` 的 OP Jackpot 頁（NB／EB／BF／SF），寫在 `config_01A.js` 各層級的 `jackpot`。
+* Demo 的彩金列、寶箱、選幣小遊戲用共用模板（`demogame_common.js` op-jackpot 段，外觀同 H032 亡靈派對）；Demo 彩金只是示意，批次模擬不含彩金。
+
+---
+
 ## 附錄 A. 詞彙對照
 
 | 詞彙 | 說明 |

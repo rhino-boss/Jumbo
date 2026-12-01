@@ -57,6 +57,9 @@
     body.h027 .feature-pill .k { color: #5a88aa; }
     body.h027 .feature-pill .v { color: #b0d4f0; }
     body.h027 .feature-pill.hidden { display: none; }
+    /* Dev 模式：彩金列（共用 H032 樣式）下面到盤面之間是宙斯的位置；手機吃掉剩下的高度，桌機固定留 170px（2026-12-01） */
+    html body.slot-simulator.m2 #m2.dv > #m2-jp { margin-bottom: auto !important; }
+    html body.slot-simulator.m2 #m2.dv.m2-fixed > #m2-jp { margin-bottom: 170px !important; }
     body.slot-simulator.h027 #grid-panel {
       display: flex;
       flex-direction: column;
@@ -237,7 +240,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../demogame_common.css?v=20261201-113519zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../demogame_common.css?v=20261201-143956zt" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator h027">
@@ -823,7 +826,7 @@
         message.className = "message-bar error";
       }
     };
-    if (H027_ACTIVE_CONFIG) document.write(`<script src="./${H027_ACTIVE_CONFIG}?v=${H027_CONFIG_VERSION}&c=20261127-r97" onerror="h027ConfigLoadFailed()"><\/script>`);
+    if (H027_ACTIVE_CONFIG) document.write(`<script src="./${H027_ACTIVE_CONFIG}?v=${H027_CONFIG_VERSION}&c=20261201-jp" onerror="h027ConfigLoadFailed()"><\/script>`);
   </script>
   <script>
 // 一個市場一份 config：base 疊上 tiers[層級]（淺層覆蓋、source 不疊入），每個層級展開成一份完整 Box（代號大寫，例 97A_BET300）。
@@ -1597,7 +1600,10 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
       const host = win.offsetParent || document.body;
       // 精確小數位置與尺寸：輪帶複本與真格逐像素對齊，停輪換回真格時不跳 1px
       const hostRect = host.getBoundingClientRect();
-      const boxes = cells.map((cell) => { const r = cell.getBoundingClientRect(); return { cell, x: r.left - hostRect.left - host.clientLeft + host.scrollLeft, y: r.top - hostRect.top - host.clientTop + host.scrollTop, w: r.width, h: r.height }; });
+      const boxes = (() => {   /* 用輪帶窗本身量「left/top=0 的實際位置」與縮放比，外層有 zoom／transform（共用版面縮放）也對得上，2026-12-01 */
+        win.style.left = "0px"; win.style.top = "0px"; const p0 = win.getBoundingClientRect(); win.style.left = "100px"; const sc = ((win.getBoundingClientRect().left - p0.left) / 100) || 1;
+        return cells.map((cell) => { const r = cell.getBoundingClientRect(); return { cell, x: (r.left - p0.left) / sc, y: (r.top - p0.top) / sc, w: r.width / sc, h: r.height / sc }; });
+      })();
       const left = Math.min(...boxes.map((b) => b.x)) - 3, top = Math.min(...boxes.map((b) => b.y));   // 左右各留 3px，滾動時格子外框／光暈不被遮罩切到
       const right = Math.max(...boxes.map((b) => b.x + b.w)) + 3, bottom = Math.max(...boxes.map((b) => b.y + b.h));
       Object.assign(win.style, { left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px` });
@@ -1643,7 +1649,8 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
     probe.remove();
     const rectIn = (node) => {
       const r = node.getBoundingClientRect(), h = host.getBoundingClientRect();
-      return { x: r.left - h.left - host.clientLeft + host.scrollLeft, y: r.top - h.top - host.clientTop + host.scrollTop, w: r.width, h: r.height };
+      const o = (() => { const p = document.createElement("div"); p.style.cssText = "position:absolute;left:0;top:0;width:0;height:0;margin:0"; board.appendChild(p); const a = p.getBoundingClientRect(); p.style.left = "100px"; const s = ((p.getBoundingClientRect().left - a.left) / 100) || 1; p.remove(); return { a, s }; })();   /* 量 left/top=0 的實際位置與縮放比（外層 zoom／transform 也對），2026-12-01 */
+      void h; return { x: (r.left - o.a.left) / o.s, y: (r.top - o.a.top) / o.s, w: r.width / o.s, h: r.height / o.s };
     };
     const strip = ["hit", "symbol-cleared", "symbol-drop", "symbol-settle", "symbol-refill", "reel-spin", "demogame-grow"];
     const copyOf = (cell, box) => {
@@ -1808,6 +1815,7 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
   }
 
   function updateControls() {
+    try { jpView(); } catch (_) {}   // 彩金列（初始化早期還沒定義時略過）
     const wagerLocked = state.busy || Boolean(state.pendingFg);
     const cardEnabled = cardSystemActive();
     const forcedCard = el.cardRange.value !== "";
@@ -1932,6 +1940,7 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
       spin.retrigger = extra.length;
     }
     await playback(spin);
+    await jpSettle();   // OP Jackpot：FG 每轉停定後判定，中了立刻進選幣小遊戲
     appendLog(`FG ${fg.played}/${fg.total} | ${spin.tableName} | Cascade ${spin.steps.length} | C1 ${spin.scatterCount} | Multi x${spin.multiplier.total} | Win ${money(toMoney(spin.finalPay))}`, spin.steps.length ? "cascade" : "info");
     updateStats();
     if (hasPrepared ? !fg.preparedSpins.length : !fg.queue.length) finishFreeGame();
@@ -2202,6 +2211,33 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
   // （卡片權重仍用頁面選定的 config，不依押注換 Bet1／Bet2／Bet300）
   window.demogameSimulationBets = BET_OPTIONS.map((level) => ({ value: level, label: `Bet ${Number(level).toFixed(2)}` }));
   window.demogameSimulationBetDefault = () => BET_OPTIONS[state.betIndex];
+  // ===== OP Jackpot（2026-12-01 使用者：所有遊戲接共用模板 window.demogameJackpot，外觀＝H032；觸發符號 C1）=====
+  // 參數讀目前層級 config 的 jackpot（Source 工作簿 OP Jackpot 頁 SCR＋JP0100 第 28 組，押注鍵 NB 1／EB 2／BF 100）；金額單位＝元
+  // 檔位同模擬程式規範 §1.2.3：NB／EB 用實際押注、BF 用底注；< unlock_bet → C（無 GRAND／MAJOR），≥ → B；卡片系統關 → A（本作 Demo 無新手選單）
+  const jpCfg = () => (H027_TIER_SET[activeRtpCode] || data).jackpot || null;
+  const jpTierAmount = (mode = state.selectedMode) => mode === MODE_BUY ? betMoney() : betMoney() * (mode === MODE_EXTRA ? Number(Box.extrabet) : Number(Box.normalbet));
+  const jpSeries = (mode = state.selectedMode) => !cardSystemActive() ? "A" : (jpTierAmount(mode) < Number(jpCfg()?.unlock_bet ?? 2) ? "C" : "B");
+  const jpUnlocked = (mode = state.selectedMode) => jpSeries(mode) === "B";
+  let jpViewKey = "";
+  function jpView() {   // 彩金列跟著押注模式、底注、卡片開關即時更新（BF 局中顯示 BF 的 MINOR／MINI）
+    const J = window.demogameJackpot; if (!J?.setView) return;
+    const mode = state.selectedMode, key = [mode, betMoney(), jpUnlocked(mode), activeRtpCode].join("|");
+    if (key === jpViewKey) return;
+    jpViewKey = key;
+    J.setView({ jackpot: jpCfg(), mode, betUnit: betMoney(), unlocked: jpUnlocked(mode) });
+  }
+  // 每一轉盤面停定後（BG／購買進場盤、FG 每轉）：盤面有 C1 → 金幣飛向寶箱 → 判定 → 選幣小遊戲（共用模板）；獎金進餘額、得分、畫面 RTP
+  async function jpSettle(mode = state.selectedMode) {
+    const J = window.demogameJackpot; if (!J?.settle) return 0;
+    const cells = [...document.querySelectorAll("#board .cell.symbol-c1")];
+    if (!cells.length) return 0;
+    const series = jpSeries(mode);
+    const prize = Number(await J.settle({ jackpot: jpCfg(), mode, wager: wagerMoney(), betUnit: betMoney(), unlocked: jpUnlocked(mode), series, newbie: false, cells,
+      auto: state.auto, speed: Number(state.speed) || 1, force: undefined, log: (text) => appendLog(`${text} | JP0100${series}（第 28 組）`, "result") })) || 0;
+    if (prize > 0) { state.balance += prize; state.totalWin += prize; state.lastWin += prize; }
+    updateStats();
+    return prize;
+  }
   window.demogameSimulateRound = ({ mode, bet } = {}) => {
     const previousMode = state.selectedMode;
     const previousBetIndex = state.betIndex;
@@ -2213,7 +2249,7 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
       const result = generateRound(false, null);
       const totalCredits = result.base.finalPay + Number(result.session?.winCredits || 0);
       return {
-        multiplier: toMoney(totalCredits) / wagerMoney(),
+        multiplier: toMoney(totalCredits) / wagerMoney(),   // 批次模擬不含彩金（2026-12-01 使用者：Demo 彩金只是示意）
         lineMultiplier: cardRatio(totalCredits),   // 線型口徑：BF ÷ 底注，其餘 ÷ 押注
         fgTriggered: Boolean(result.session),
         maxMultiplier: Math.max(result.base.multiplier.total, Number(result.session?.carry || 0)),
@@ -2254,6 +2290,7 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
       if (state.balance < wager) throw new Error(tr("Insufficient balance", "餘額不足"));
       state.lineRound = state.selectedMode === MODE_BUY ? null : { wager, mode: state.selectedMode === MODE_EXTRA ? "EB" : "NB" };   // 累積倍率線型：本局押注與模式（BF 不記錄）
       state.balance -= wager;
+      window.demogameJackpot?.accrue({ jackpot: jpCfg(), series: jpSeries(), wager, betUnit: betMoney(), mode: state.selectedMode, unlocked: jpUnlocked() });   // OP Jackpot 累進 GRAND／MAJOR
       state.totalBet += wager;
       state.roundCount += 1;
       state.lastWin = 0;
@@ -2289,6 +2326,7 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
       state.lastWin = toMoney(spin.finalPay);
       state.balance += state.lastWin;
       state.totalWin += state.lastWin;
+      await jpSettle();   // OP Jackpot：BG／購買進場盤停定後判定（獎金另加進餘額與得分）
       state.maxMultiplier = Math.max(state.maxMultiplier, spin.multiplier.total);
       const triggered = spin.scatterCount >= FG_TRIGGER_COUNT || state.selectedMode === MODE_BUY;
       if (triggered) {
@@ -2609,13 +2647,13 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
   </script>
   <script>window.DEMOGAME_CARD_SYSTEM_SUPPORTED = Boolean(data.card_system?.enabled);</script>
   <script>window.DEMOGAME_REPORT_URL = "./report.html";</script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-10-12 14:43"; window.DEMOGAME_TUNING_CODE = "EQQN6H";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 13:57"; window.DEMOGAME_TUNING_CODE = "78MGFB";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_DEV_SKIN = "./Source/Dev/";   // Dev 模式：遊玩區用 dev 環境的美術（Source/Dev/，2026-11-27 使用者）</script>
   <script>window.DEMOGAME_DEV_HERO = { img: "Zeus_Idle.webp", x0: -320, x1: 320, y0: 130, y1: 690, yBottom: 292, yTop: 660, width: 571, anims: { show: ["Zeus_Show.webp", 1167], win: ["Zeus_Win.webp", 667] } };   // Dev 模式的宙斯（dev 骨架動畫逐格算成的動畫圖：待機、舉手放雷電、握拳）
     window.DEMOGAME_DEV_FEATURE = { idle: ["GameIdle_MSG1", "GameIdle_MSG2"], idleFg: ["GameIdle_MSG1_FG", "GameIdle_MSG2_FG", "GameIdle_MSG3_FG"], heroWin: true };   // 買特色確認、進 FG 轉場、FG 結算、FG 自動接續（兩種模式都有）；Dev 模式另有緞帶待機圖、FG 下半部、宙斯動作（同 dev）</script>
-  <script>window.DEMOGAME_OVERVIEW={"competitor": "Pragmatic Play Gates of Olympus 1000", "expect": "倍數球落下並在連消中升級，免費遊戲倍數越疊越高。", "changes": ["倍數球上限提高到 2500x（競品是 1000x）", "新增 C3 超級倍數球，每次中獎消除就升一級", "加入 OP Jackpot"]};</script>
-  <script src="../demogame_common.js?v=20261201-113519"></script>
+  <script>window.DEMOGAME_OVERVIEW={"competitor": "Pragmatic Play Gates of Olympus 1000", "expect": "倍數球落下並在連消中升級，免費遊戲倍數越疊越高。", "changes": ["倍數球上限提高到 2500x（競品是 1000x）", "新增 C3 超級倍數球，每次中獎消除就升一級", "加入 OP Jackpot：盤面出現 C1 隨機觸發，12 選 3 選幣小遊戲（共用模板，同 H032）"]};</script>
+  <script src="../demogame_common.js?v=20261201-143956"></script>
   <script>window.h027BindCommonControls();</script>
 </body>
 

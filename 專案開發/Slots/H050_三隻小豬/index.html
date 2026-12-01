@@ -1898,7 +1898,7 @@
     #multPill.pig-bump,#demogame-info-bar .dib-item.pig-bump{animation:pigBump 260ms ease-out}
     @keyframes pigBump{0%{transform:scale(1.25);filter:brightness(1.8)}100%{transform:scale(1);filter:brightness(1)}}
   </style>
-  <link rel="stylesheet" href="../demogame_common.css?v=20261201-113519zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../demogame_common.css?v=20261201-143956zt" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator">
@@ -2070,6 +2070,7 @@
           <h4>v1（1.0.0.0）</h4>
           <ol start="38">
             <li>BG 輪帶重排＋權重、卡片重調：BG 表 0～2 第 2 輪把低分金色符號換到同符號正上方（符號種類與數量不變），金色變成的 WW 會跟著往下掉，原本的框不會馬上被消成木頭；BG 停輪權重重算、掉落金色減半、選表只用表 0；Oldhand 一般押注 BG 卡片重解。開卡片 6 萬局（未驗證）：RTP 90.85 ± 7.52%、BG 2 次以上連消 15.1%（前版 14.1%）、3 次以上 3.3%（前版 2.4%）、磚頭每 214 轉（前版 214）、蓋框後同一轉升到木頭以上 43.4%（前版 56.2%）。FG、BF 沒動。</li>
+            <li>接上 OP Jackpot（共用模板，外觀同亡靈派對；Demo 示意用）：盤面停定後有 Scatter（C1）就判一次彩金（BG／Buy Feature 進場盤、FG 每一轉），中了進 12 選 3 選幣小遊戲，彩金計入餘額、得分與畫面 RTP。參數＝JP0100 第 28 組；SCR 用 Demo 引擎開卡片量的暫定值（每局出現 C1 的轉數：NB 0.2995、NB 新手 0.2997、EB 0.3192、BF 1.687），示意用、不再用正式模擬更新；批次模擬不含彩金；數學模型與版本不變（1.0.0.0）。（12/1）</li>
           </ol>
         </article>
         <article class="change-log-entry">
@@ -2346,7 +2347,7 @@
     const H050_VERSION_ENTRY = (H050_MANIFEST.versions || []).find((item) => item.version === new URLSearchParams(window.location.search).get("version"))
       || (H050_MANIFEST.versions || []).find((item) => item.version === H050_MANIFEST.current) || null;
     const H050_CONFIG_DIR = H050_VERSION_ENTRY && H050_VERSION_ENTRY.version !== H050_MANIFEST.current ? `./Versions/${H050_VERSION_ENTRY.version}/` : "./";
-    document.write(`<script src="${H050_CONFIG_DIR}${H026_ACTIVE_CONFIG}?v=${encodeURIComponent(H050_VERSION_ENTRY ? H050_VERSION_ENTRY.version : "")}-20261130b"><\/script>`);
+    document.write(`<script src="${H050_CONFIG_DIR}${H026_ACTIVE_CONFIG}?v=${encodeURIComponent(H050_VERSION_ENTRY ? H050_VERSION_ENTRY.version : "")}-20261201a"><\/script>`);
     document.write(`<script>
       (() => {
         const set = window.H026_CONFIG_01A;
@@ -2360,6 +2361,84 @@
   <script>
     const Box = window.H026_BOX_DATA;
     const DENOM = 0.002;
+
+    // ===== OP Jackpot（2026-12-01）：共用模板（demogame_common.js「op-jackpot」，外觀同 H032 亡靈派對），觸發符號 C1 =====
+    // Demo 彩金只是示意（2026-12-01 使用者）：介面有彩金列、觸發邏輯正確即可；參數讀 config 的 jackpot 區塊（JP0100 第 28 組＋暫定 SCR），批次模擬不含彩金。
+    // 舊版本 config 沒有 jackpot 區塊時只播金幣飛向寶箱、不判定。
+    // 判定時機同 Simulator：每一轉盤面停定後有 C1（BG／BF 進場盤、FG 每一轉）各判一次；FG 中途中彩金也立刻進選幣小遊戲。
+    // 系列：卡片關／新手＝A（不可中 GRAND／MAJOR）、老手檔位金額 < unlock_bet＝C（不可中）、其餘＝B；檔位金額＝實際押注，購買類看底注（同 H032）。
+    const JPC = Box.jackpot && Box.jackpot.enabled ? Box.jackpot : null;
+    const JP_SCRIPTS = [
+      { key: "jp", zh: "OP 彩金（隨機）", en: "OP Jackpot (random)" },
+      { key: "jp0", zh: "OP 彩金 GRAND", en: "OP Jackpot GRAND" },
+      { key: "jp1", zh: "OP 彩金 MAJOR", en: "OP Jackpot MAJOR" },
+      { key: "jp2", zh: "OP 彩金 MINOR", en: "OP Jackpot MINOR" },
+      { key: "jp3", zh: "OP 彩金 MINI", en: "OP Jackpot MINI" }
+    ];
+    function jpContext(round) {
+      const mode = round.bet_mode === Box.mode_featurebuy ? 2 : round.bet_mode === Box.mode_extrabet ? 1 : 0;
+      const betUnit = toMoney(roundBaseBet(round));
+      const wager = toMoney(round.coin_in);
+      const tierAmount = mode === 2 ? betUnit : wager;
+      const newbie = CARD_SYSTEM_ENABLED && state.cardProfile === "newbie";
+      const series = !CARD_SYSTEM_ENABLED || newbie ? "A" : tierAmount < Number(JPC?.unlock_bet ?? 2) ? "C" : "B";
+      return { jackpot: JPC, mode, wager, betUnit, series, newbie, unlocked: series === "B" };
+    }
+    // 盤面上計分格（不含頂端半格）的 C1 格子元素：金幣從這些格子飛向寶箱
+    function jpScatterCells() {
+      const board = lastBoardRender?.board || [];
+      const cellEls = Array.from(boardEl.children).filter((node) => node.classList.contains("cell"));
+      const targets = [];
+      board.forEach((row, rowIndex) => {
+        if (board.length > Box.window_size && rowIndex === 0) return;
+        row.forEach((cell, colIndex) => {
+          const cellEl = cellEls[rowIndex * row.length + colIndex];
+          if (cell?.is_scatter && cellEl) targets.push(cellEl);
+        });
+      });
+      return targets;
+    }
+    // 彩金列（MINOR／MINI、GRAND／MAJOR 鎖灰）跟著目前押注、模式、卡片與新手設定：用共用模板的 setView；一局進行中由該局的 accrue／settle 決定
+    let jpBarKey = "";
+    function jpSyncBar(force = false) {
+      const jackpot = window.demogameJackpot;
+      if (!jackpot?.setView || state.isBusy || state.pendingRound) return;
+      const mode = state.extraBetEnabled ? 1 : 0;
+      const betUnit = getBetMoney();
+      const newbie = CARD_SYSTEM_ENABLED && state.cardProfile === "newbie";
+      const unlocked = CARD_SYSTEM_ENABLED && !newbie && getSelectedBetCostMoney() >= Number(JPC?.unlock_bet ?? 2);
+      const key = `${mode}|${betUnit}|${unlocked}`;
+      if (!force && key === jpBarKey) return;
+      jpBarKey = key;
+      jackpot.setView({ jackpot: JPC, mode, betUnit, unlocked });
+    }
+    window.addEventListener("load", () => jpSyncBar(true));
+    // 一轉停定後判彩金；force＝腳本指定（true 隨機一種、0～3 指定彩金）。回傳彩金金額（顯示幣值），並計入餘額、本局贏分與畫面 RTP
+    async function jpSettleSpin(round, spin, force = null) {
+      const jackpot = window.demogameJackpot;
+      if (!jackpot) return 0;
+      const cells = spin.scatter_count > 0 ? jpScatterCells() : [];
+      if (!cells.length && force === null) return 0;
+      const context = jpContext(round);
+      const options = {
+        ...context, cells, auto: state.autoEnabled, speed: Number(speedRangeEl.value) || 1,
+        log: (text) => appendLiveLog(`${text} | JP0100${context.series}（第 28 組）`, "result")
+      };
+      if (force !== null) options.force = force;
+      const prize = Number(await jackpot.settle(options)) || 0;
+      if (prize > 0) {
+        const credit = prize / DENOM;
+        round.jp_win = (round.jp_win || 0) + credit;
+        state.balance += credit;
+        state.totalWin += credit;
+        state.displayRoundWin += credit;
+        state.displayWin = state.displayRoundWin;
+        state.displayBalance = state.balance - round.total_win - round.jp_win + state.displayRoundWin;
+        updateSessionCards();
+      }
+      return prize;
+    }
+    // ===== /OP Jackpot =====
     const INITIAL_BALANCE_MONEY = 10000;
     const INITIAL_BALANCE = INITIAL_BALANCE_MONEY / DENOM;
     const FEATURE_TRIGGER_SCATTER_MIN = 3;
@@ -3092,7 +3171,7 @@
     function applyDisplaySpinWin(round, amount) {
       state.displayRoundWin += amount;
       state.displayWin = state.displayRoundWin;
-      state.displayBalance = state.balance - round.total_win + state.displayRoundWin;
+      state.displayBalance = state.balance - round.total_win - (round.jp_win || 0) + state.displayRoundWin;   // jp_win：這一局已中的 OP 彩金（已入餘額與本局贏分）
     }
 
     function queueAutoSpin() {
@@ -3993,7 +4072,7 @@
       const current = scriptSelectEl.value;
       const zh = state.language === "zh";
       scriptSelectEl.innerHTML = "";
-      [{ key: "", zh: "無", en: "None" }, ...PIG_SCRIPTS].forEach((script) => {
+      [{ key: "", zh: "無", en: "None" }, ...PIG_SCRIPTS, ...JP_SCRIPTS].forEach((script) => {
         const option = document.createElement("option");
         option.value = script.key;
         option.textContent = zh ? script.zh : script.en;
@@ -4295,7 +4374,7 @@
       state.balance = Number.MAX_SAFE_INTEGER / 4;
       try {
         const round = runRound(betMode, false, null);
-        const totalWin = Number(round.total_win) || 0;
+        const totalWin = Number(round.total_win) || 0;   // 批次模擬不含 OP 彩金（Demo 彩金只是示意，2026-12-01 使用者）
         const fgSpins = round.spins.slice(1);
         return {
           multiplier: totalWin / round.coin_in,
@@ -4420,6 +4499,7 @@
 
     window.demogameAddCredit = (n) => { state.balance += n / DENOM; state.displayBalance += n / DENOM; updateSessionCards(); };   // 餘額旁「＋」加錢（demogame_common.js）
     function updateSessionCards() {
+      jpSyncBar();   // OP 彩金列：押注／模式變了就同步 MINOR／MINI（共用模板）
       const activeBetMode = state.pendingRound
         ? state.pendingRound.bet_mode
         : state.extraBetEnabled
@@ -4620,7 +4700,10 @@
         const host = win.offsetParent || document.body;
         // 精確小數位置與尺寸：輪帶複本與真格逐像素對齊，停輪換回真格時不跳 1px
         const hostRect = host.getBoundingClientRect();
-        const boxes = cells.map((cell) => { const r = cell.getBoundingClientRect(); return { cell, x: r.left - hostRect.left - host.clientLeft + host.scrollLeft, y: r.top - hostRect.top - host.clientTop + host.scrollTop, w: r.width, h: r.height }; });
+        const boxes = (() => {   /* 用輪帶窗本身量「left/top=0 的實際位置」與縮放比，外層有 zoom／transform（共用版面縮放）也對得上，2026-12-01 */
+        win.style.left = "0px"; win.style.top = "0px"; const p0 = win.getBoundingClientRect(); win.style.left = "100px"; const sc = ((win.getBoundingClientRect().left - p0.left) / 100) || 1;
+        return cells.map((cell) => { const r = cell.getBoundingClientRect(); return { cell, x: (r.left - p0.left) / sc, y: (r.top - p0.top) / sc, w: r.width / sc, h: r.height / sc }; });
+      })();
         const left = Math.floor(Math.min(...boxes.map((b) => b.x)) - 3), top = Math.floor(Math.min(...boxes.map((b) => b.y)));   // 左右各留 3px，滾動時格子外框／光暈不被遮罩切到；視窗對齊整數像素（輪帶層會被瀏覽器對齊整數像素，視窗若在小數位置，停輪換回真格會偏移不到 1px）
         const right = Math.ceil(Math.max(...boxes.map((b) => b.x + b.w)) + 3), bottom = Math.ceil(Math.max(...boxes.map((b) => b.y + b.h)));
         Object.assign(win.style, { left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px` });
@@ -4955,6 +5038,7 @@
           updateSceneTheme(spin);   // 進 FG 的每一轉（含第一轉）滾輪開始前就換 FG 背景
           await animateReels(spin.board_init, spin.frames_initial);
           await playbackSpin(round, spin);
+          await jpSettleSpin(round, spin);   // OP 彩金：FG 每一轉停定後有 C1 也判一次
           appendLiveLog(`FG ${state.pendingSpinIndex}/${round.spins.length - 1} | ${spin.table_name} | Cascade ${spin.board_steps.length} | C1 ${spin.scatter_count} | Win ${formatMoney(spin.final_pay)}`, spin.board_steps.length ? "cascade" : "info");
           writeMessage(fgSpinText(round, state.pendingSpinIndex));
           state.pendingSpinIndex += 1;
@@ -4981,7 +5065,14 @@
           }
         } else {
           writeMessage("Spin");
+          const jpScript = /^jp\d?$/.test(scriptThisSpin) ? scriptThisSpin : "";   // OP 彩金腳本：盤面照常抽（卡片照開），BG 停定後直接給彩金
+          if (jpScript) scriptThisSpin = "";
           const { round, rngText } = runSeededRound(betMode, forceFgThisSpin, cardIndex, rngCode, scriptThisSpin);   // 先算好整局結果（含 FG），滾輪才能逐輪停在最終符號
+          {
+            const context = jpContext(round);   // 每局扣押注：累進 GRAND／MAJOR，彩金列換成這一局的模式
+            window.demogameJackpot?.accrue({ jackpot: context.jackpot, series: context.series, wager: context.wager, betUnit: context.betUnit, mode: context.mode, unlocked: context.unlocked });
+            jpBarKey = "";   // 這一局結束後彩金列回到目前押注／模式
+          }
           window.demogameLineChart?.setMode(betMode === Box.mode_featurebuy ? "BF" : null);   // Buy Feature 不是 is-active 切換，買的局顯示 BF（不記錄）；NB／EB 依按鈕
           const rangeSet = cardIndex !== null && !scriptThisSpin && (rngCode ? rngCode.card : CARD_SYSTEM_ENABLED) && betMode !== Box.mode_featurebuy;
           appendLiveLog(`#${state.roundCount} ${roundModeLabel(round)} | Bet ${formatMoney(round.coin_in)}${rangeSet ? " | Card Range set" : ""}${forceFgThisSpin ? " | Force FG" : ""}${round.retry_count ? ` | Card retry ${round.retry_count}` : ""}${round.retry_limit_exceeded ? " | Retry limit" : ""}${rngCode ? " | Replay" : ""}`, "mode");
@@ -4991,6 +5082,7 @@
           renderAll(round, round.spins[0]);
           await playbackSpin(round, round.spins[0]);
           renderAll(round, round.spins[0]);
+          await jpSettleSpin(round, round.spins[0], jpScript ? (jpScript === "jp" ? true : Number(jpScript[2])) : null);   // OP 彩金：BG／BF 進場盤停定後有 C1 就判一次
           const baseSpin = round.spins[0];
           appendLiveLog(`${round.bet_mode === Box.mode_featurebuy ? "BF Entry" : "BG"} | ${baseSpin.table_name} | Cascade ${baseSpin.board_steps.length} | C1 ${baseSpin.scatter_count} | Win ${formatMoney(baseSpin.final_pay)} (${(baseSpin.final_pay / roundBaseBet(round)).toFixed(2)}x)`, baseSpin.final_pay > 0 ? "result" : "info");
           window.demogameHistory?.record({ bg: baseSpin.final_pay / roundBaseBet(round) });   // 共用歷史紀錄：BG 最大倍數（BF 進場盤面也算 BG）
@@ -5063,6 +5155,7 @@
       }
       renderCardRangeOptions();   // Set RNG 設定保留（選項不存在才回 Auto），按 Set RNG Reset 才清
       updateDebugControls();
+      jpSyncBar();   // 新手不可中 GRAND／MAJOR：彩金列鎖灰跟著換
       writeMessage(`Player Profile | ${state.cardProfile === "newbie" ? "Newbie" : "Oldhand"}`);
     });
 
@@ -5072,6 +5165,7 @@
       cardProfileSelectEl.disabled = !CARD_SYSTEM_ENABLED;
       updateSpinButtonState();
       updateDebugControls();
+      jpSyncBar();   // 卡片關不可中 GRAND／MAJOR：彩金列鎖灰跟著換
       writeMessage(CARD_SYSTEM_ENABLED
         ? `Card System On | ${state.cardProfile === "newbie" ? "Newbie" : "Oldhand"}`
         : "Card System Off");
@@ -5263,10 +5357,10 @@
       appendLiveLog(`Config ${H026_ACTIVE_CONFIG.replace(/^config_|\.js$/g, "")} loaded（層級 ${H026_ACTIVE_TIER}） | Version ${Box.excel_version || "--"} | Card System ${CARD_SYSTEM_ENABLED ? "On" : "Off"}`, "result");
     });
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-11-30 15:40"; window.DEMOGAME_TUNING_CODE = "CRI31D";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 14:05"; window.DEMOGAME_TUNING_CODE = "3CJ8SJ";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
-  <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "彩罐熱舞", "expect": "金色符號在同一格反覆中獎，框從茅草一路蓋成木頭、磚頭屋，框越堅固倍數越大。", "changes": ["金框改成金色符號：不帶倍數，中獎一樣在原位轉 Wild，並在該格加茅草框", "有框的格子只要有符號被消除就升級（茅草 → 木頭 → 磚頭）；BG 每局重置框，FG 框整場保留", "連消結束框開出倍數（茅草 1～2x、木頭 3～14x、磚頭 15～2500x），Mult＝1＋所有框倍數相加，乘該局得分", "FG 局數改 3／4／5 Scatter → 10／15／20 局；FG 中再出 3 顆以上 Scatter 固定 +5 局", "輪帶改用 PG Piñata Wins（含 BF 進場盤），沒有第 3 輪整輪金色；Buy Feature 進場固定 3 顆 Scatter、10 局（進場那一轉不會得分）", "BG 補牌金色比例 R2～R4 為 45.5%", "賠率：M1 2／10／40x、M2 1／3／10x、M3 0.75／2.25／7.5x、M4 0.5／1.5／5x、M5 0.25／0.75／2.5x、A～J 0.1／0.5／1x"]};</script>
-  <script src="../demogame_common.js?v=20261201-113519"></script>
+  <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "彩罐熱舞", "expect": "金色符號在同一格反覆中獎，框從茅草一路蓋成木頭、磚頭屋，框越堅固倍數越大。", "changes": ["金框改成金色符號：不帶倍數，中獎一樣在原位轉 Wild，並在該格加茅草框", "有框的格子只要有符號被消除就升級（茅草 → 木頭 → 磚頭）；BG 每局重置框，FG 框整場保留", "連消結束框開出倍數（茅草 1～2x、木頭 3～14x、磚頭 15～2500x），Mult＝1＋所有框倍數相加，乘該局得分", "FG 局數改 3／4／5 Scatter → 10／15／20 局；FG 中再出 3 顆以上 Scatter 固定 +5 局", "輪帶改用 PG Piñata Wins（含 BF 進場盤），沒有第 3 輪整輪金色；Buy Feature 進場固定 3 顆 Scatter、10 局（進場那一轉不會得分）", "BG 補牌金色比例 R2～R4 為 45.5%", "賠率：M1 2／10／40x、M2 1／3／10x、M3 0.75／2.25／7.5x、M4 0.5／1.5／5x、M5 0.25／0.75／2.5x、A～J 0.1／0.5／1x", "OP Jackpot：盤面停定後有 Scatter 就有機會觸發彩金（主遊戲、Buy Feature 進場盤、FG 每一轉各判一次），12 枚金幣翻到 3 個相同即得；GRAND／MAJOR 押注 2.00 以上解鎖"]};</script>
+  <script src="../demogame_common.js?v=20261201-143956"></script>
 </body>
 
 </html>

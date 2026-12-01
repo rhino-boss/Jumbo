@@ -13,30 +13,25 @@
 
     body.hp #feature-bar { display: flex; align-items: center; min-height: 38px; padding: 8px 12px; }
     body.hp #game-title { color: #5a88aa; font-size: 13px; font-weight: 700; }
-    body.hp #gameName { color: #ffb38a; }
+    body.hp #gameName { color: #b0d4f0; }
     body.slot-simulator.hp #strip-bar { height: 52px; margin-top: 10px; overflow: hidden; }
     body.hp .feature-strip { min-width: max-content; height: 100%; display: flex; align-items: center; gap: 9px; padding: 8px 16px; }
     body.hp .feature-pill.hidden { display: none; }
 
-    body.slot-simulator.hp #grid-panel { container-type: inline-size; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; overflow: hidden;
-      background: radial-gradient(circle at 50% 0%, rgba(160, 40, 20, .28), transparent 70%); }
-
-    /* 鍋底倍數條（盤面上方；手機版由共用模組移到盤面正上方） */
-    body.hp #potMeter { width: 100%; height: 40px; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 12px;
-      background: linear-gradient(180deg, #2a0e0a, #160806); border: 1px solid rgba(255, 120, 60, .28); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04); }
-    body.hp #potMeter .lbl { font: 700 12px "Microsoft JhengHei", "Segoe UI", sans-serif; color: #c98a6a; letter-spacing: 1px; }
-    body.hp #potMeter .val { min-width: 54px; text-align: center; font: 900 22px/1 "Segoe UI", system-ui, sans-serif; color: #5a3a30; transition: color 160ms, text-shadow 160ms; }
-    body.hp #potMeter.on .val { color: #ffcf4a; text-shadow: 0 0 10px rgba(255, 170, 40, .9), 0 0 20px rgba(255, 80, 20, .6); }
-    body.hp #potMeter.bump .val { animation: hp-bump 320ms ease-out; }
+    /* 版面同 H026 彩罐熱舞：深藍盤面區、無盤面框與格子底色；倍數用共用的盤面上方資訊條（Mult 膠囊） */
+    body.slot-simulator.hp #grid-panel { container-type: inline-size; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 20px; overflow: hidden; }
+    body.hp .feature-pill.hp-bump .v { display: inline-block; animation: hp-bump 320ms ease-out; }
     @keyframes hp-bump { 40% { transform: scale(1.45); filter: brightness(1.8); } }
 
     body.hp .board-shell { width: 100%; position: relative; display: flex; justify-content: center; }
-    body.hp #board { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--hp-gap); padding: 6px; border-radius: 14px;
-      background: linear-gradient(180deg, rgba(60, 16, 10, .55), rgba(30, 8, 6, .55)); }
-    body.hp .reel { position: relative; display: flex; flex-direction: column; gap: var(--hp-gap); border-radius: 10px; transition: box-shadow 200ms; }
-    body.hp .reel.hp-wild-reel { box-shadow: 0 0 0 2px rgba(255, 90, 40, .85), 0 0 16px rgba(255, 70, 20, .6); }
-    body.hp .cell { width: var(--hp-cell); height: var(--m2-cell-h, var(--hp-cell)); position: relative; display: flex; align-items: center; justify-content: center; border-radius: 9px;
-      background: rgba(255, 255, 255, .035); }
+    body.hp #board { position: relative; display: flex; align-items: flex-start; justify-content: center; gap: var(--hp-gap); }
+    body.hp .reel { position: relative; display: flex; flex-direction: column; gap: var(--hp-gap); }
+    body.hp .reel.hp-clip { overflow: hidden; }
+    body.hp .cell { width: var(--hp-cell); height: var(--m2-cell-h, var(--hp-cell)); position: relative; display: flex; align-items: center; justify-content: center; border-radius: 9px; }
+    /* 露出第 4 排（peek 列，同 H026）：只露出符號下半截，頂端被盤面上緣截斷 */
+    body.hp .cell.peek-row { height: calc(var(--m2-cell-h, var(--hp-cell)) * .55); overflow: hidden; border-radius: 0 0 8px 8px; align-items: flex-end; }
+    body.hp .cell.peek-row .card { top: auto; bottom: 1px; height: calc(var(--m2-cell-h, var(--hp-cell)) - 2px); }
+    body.hp .cell.peek-row .hp-tag { top: auto; bottom: calc(var(--m2-cell-h, var(--hp-cell)) - 2px - 1.2em); }
 
     /* 符號：emoji icon（規範 2.3：無美術用 icon，加 has-symbol-art）；鍋蓋用 SVG 圖 */
     body.hp .card { position: absolute; inset: 1px; display: flex; align-items: center; justify-content: center; }
@@ -50,14 +45,36 @@
       background: linear-gradient(180deg, #ffe27a, #f0a020); color: #5a1d00; font: 900 calc(var(--hp-cell) * .19) / 1.15 "Segoe UI", system-ui, sans-serif;
       box-shadow: 0 0 8px rgba(255, 190, 40, .8); }
     /* 鍋子：作用中發光；蓋上後疊鍋蓋 */
-    body.hp .cell.hp-pot-on { box-shadow: 0 0 0 2px #ff7a3a, 0 0 18px rgba(255, 110, 40, .85); background: rgba(255, 90, 30, .14); }
-    body.hp .cell.hp-pot-on .sym-icon { animation: hp-boil 520ms ease-in-out infinite alternate; }
+    /* 共用 CSS 會清掉有符號圖格子的框線，鍋子光圈改用偽元素 */
+    body.hp #board .cell.hp-pot-on::before { content: ""; position: absolute; inset: 0; z-index: 0; border-radius: 9px; pointer-events: none;
+      box-shadow: 0 0 0 2px #ff7a3a, 0 0 18px rgba(255, 110, 40, .85); background: radial-gradient(circle, rgba(255, 110, 40, .28), rgba(255, 90, 30, .08) 70%);
+      animation: hp-glow 700ms ease-in-out infinite alternate; }
+    @keyframes hp-glow { to { box-shadow: 0 0 0 2px #ffb34a, 0 0 26px rgba(255, 140, 40, 1); } }
+    body.hp .card.hp-special img { width: 94%; height: 94%; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .55)); }
+    body.hp .cell.hp-pot-on .card { animation: hp-boil 520ms ease-in-out infinite alternate; }
     @keyframes hp-boil { to { transform: translateY(-3px) scale(1.06); } }
     body.hp .hp-lid-on { position: absolute; left: 14%; top: 2%; width: 72%; height: 50%; object-fit: contain; z-index: 4; pointer-events: none; }
     body.hp .cell.hp-closed { animation: hp-shake 300ms ease-in-out; }
     @keyframes hp-shake { 25% { transform: translate(-3px, 1px); } 50% { transform: translate(3px, -1px); } 75% { transform: translate(-2px, 0); } }
     /* 掉落中的符號（浮在該輪上） */
     body.hp .hp-fall { position: absolute; left: 0; z-index: 5; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+    /* 金框符號（同 H026，R2～R4）：CSS 金框；共用 CSS 會清掉格子框線，改畫在偽元素 */
+    body.hp #board .cell.gold::before { content: ""; position: absolute; inset: 1px; z-index: 2; border-radius: 9px; pointer-events: none;
+      border: 3px solid #f2b51e; box-shadow: inset 0 0 10px rgba(255, 200, 60, .45), 0 0 8px rgba(255, 190, 40, .55); }
+    body.hp #board .cell.peek-row.gold::before { top: auto; height: calc(var(--m2-cell-h, var(--hp-cell)) - 2px); }
+    /* 金框得分：原位轉百搭 */
+    body.hp #board .cell.hp-convert .card { animation: hp-wild-in 420ms cubic-bezier(.34, 1.56, .64, 1) both; }
+    /* 連消：得分格消失、原位灑火花（同撲克連消） */
+    @keyframes hp-vanish { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(.6); } }
+    @keyframes hp-ring { 0% { transform: scale(.35); opacity: 0; } 25% { opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
+    body.hp #board .cell.hp-cleared { overflow: visible; }
+    body.hp #board .cell.hp-cleared > .card { animation: hp-vanish 160ms ease-in forwards; }
+    body.hp #board .cell.hp-cleared::after { content: ""; position: absolute; inset: -12%; border-radius: 50%; pointer-events: none; z-index: 4;
+      background:
+        radial-gradient(circle at 50% 8%, #fff6c2 0 2px, transparent 3px), radial-gradient(circle at 88% 30%, #ffd75a 0 2px, transparent 3px),
+        radial-gradient(circle at 92% 70%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 50% 94%, #ffcf3f 0 2px, transparent 3px),
+        radial-gradient(circle at 10% 70%, #ffe68a 0 1.5px, transparent 2.5px), radial-gradient(circle at 12% 28%, #fff2a8 0 2px, transparent 3px);
+      animation: hp-ring 460ms ease-out both; }
     /* 整輪變百搭 */
     body.hp .cell.hp-wild-in .card { animation: hp-wild-in 380ms cubic-bezier(.34, 1.56, .64, 1) both; }
     @keyframes hp-wild-in { from { transform: scale(.2) rotate(-20deg); opacity: 0; filter: brightness(2.5); } }
@@ -70,10 +87,10 @@
 
     /* 盤面中央橫幅 */
     body.hp .hp-banner { position: absolute; left: 50%; top: 50%; z-index: 45; min-width: 60%; padding: 10px 18px; border-radius: 12px;
-      transform: translate(-50%, -50%); text-align: center; pointer-events: none; background: rgba(20, 6, 4, .9); border: 2px solid var(--c); box-shadow: 0 0 26px var(--c);
+      transform: translate(-50%, -50%); text-align: center; pointer-events: none; background: rgba(6, 10, 30, .9); border: 2px solid var(--c); box-shadow: 0 0 26px var(--c);
       animation: hp-banner-in 280ms cubic-bezier(.2, 1.4, .4, 1) both; }
     body.hp .hp-banner .t { font: 900 24px "Microsoft JhengHei", "Segoe UI", sans-serif; color: var(--c); text-shadow: 0 0 12px var(--c); }
-    body.hp .hp-banner .s { margin-top: 4px; font: 700 13px "Microsoft JhengHei", "Segoe UI", sans-serif; color: #ffeede; }
+    body.hp .hp-banner .s { margin-top: 4px; font: 700 13px "Microsoft JhengHei", "Segoe UI", sans-serif; color: #e8f4ff; }
     body.hp .hp-banner.out { animation: hp-banner-out 200ms ease-in forwards; }
     @keyframes hp-banner-in { from { transform: translate(-50%, -50%) scale(.3); opacity: 0; } }
     @keyframes hp-banner-out { to { transform: translate(-50%, -50%) scale(1.2); opacity: 0; } }
@@ -93,7 +110,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../../../demogame_common.css?v=20261201-113519zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../../../demogame_common.css?v=20261201-143956zt" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator hp">
@@ -106,14 +123,13 @@
     <div id="strip-bar" aria-label="Feature status">
       <div class="feature-strip">
         <span id="modeText">Base Game</span>
-        <span class="feature-pill hidden" id="multPill"><span class="k">Mult</span><span class="v" id="multValue">x0</span></span>
+        <span class="feature-pill" id="multPill"><span class="k">Mult</span><span class="v" id="multValue">x0</span></span>
         <span class="feature-pill hidden" id="fgLeftPill"><span class="k" data-hp-text="fgLeft">FG Left</span><span class="v" id="fgLeftValue">0/0</span></span>
       </div>
     </div>
 
     <div id="app-shell">
       <section id="grid-panel">
-        <div id="potMeter" aria-label="Hot pot multiplier"><span class="lbl" id="potMeterLabel">鍋底倍數</span><span class="val" id="potMeterValue">x0</span></div>
         <div class="board-shell" id="boardShell">
           <div id="board"></div>
         </div>
@@ -154,6 +170,8 @@
           <span class="zone-label">Bet Mode</span>
           <div class="zone-body">
             <button class="mode-btn is-active" id="normalBetBtn" type="button">Normal Bet</button>
+            <button class="mode-btn" id="extraBetBtn" type="button">Extra Bet (2x)</button>
+            <button id="buyFeatureBtn" type="button">Buy Feature (75x)</button>
           </div>
         </section>
 
@@ -196,6 +214,9 @@
           <h4>v0（0.1.0.0）</h4>
           <ol>
             <li>初版：5 輪 × 3 列、20 線（同 H026）；食材 M1～M8 賠率暫定（M1 2／10／50 倍押注）；C2 鍋子只在 R2～R4（BG 輪帶各 1 顆、FG 各 2 顆／100 格），鍋子上方的符號逐顆掉進鍋子直到鍋蓋出現（每顆鍋蓋機率 BG 0.36／FG 0.27），新掉入食材帶倍數機率 BG 0.33／FG 0.52（x1～x50），倍數累加、總贏分 × 鍋底倍數，收完整輪變 WW；C1 每輪 3 顆，3／4／5 顆進 FG 10／12／15 局，FG 鍋底倍數整場累積、可再觸發（上限 50 局）；Max Win 5,000 倍。只有一般押注；Card System 關；RTP 未校準。（12/01）</li>
+            <li>盤面上方露出第 4 排（輪帶停點上一格，同 H026，不判獎、不計 C1）；鍋子收集時 peek 列的符號接在鍋子上方符號之後掉進鍋子（不帶倍數）。新增 Buy Feature 50x（暫定）：進場盤用專用輪帶（R1／R3／R5 每 3 格 1 顆 C1 → 剛好 3 顆、R1 與 R2 食材不重複 → 不得分、無 C2），進 FG 10 局。RTP 未校準。（12/01）</li>
+            <li>改成連消：每段先處理鍋子，再判 20 線；得分格（含 WW）消除，同輪上方落下、空格由輪帶接續往上的符號補入（peek 列先掉，同一輪最多 1 顆 C1），補進來的 C2 下一段觸發鍋子；重複到沒有得分，本局總得分 × 鍋底倍數。鍋蓋之後由輪帶補滿鍋子上方。C1 改看連消結束後的最終盤面。RTP 未校準（Demo 內建模擬約 150%）。（12/01）</li>
+            <li>基本玩法改成同 H026 彩罐熱舞（沒有 R3 整條金框特色）：符號改 M1～M5＋A／K／Q／J 九種食材、賠率同 H026；R2～R4 食材停輪／補入時 BG 10%／FG 14% 帶金框、金框 35%（EB／FG 45%）帶倍數 x2～x1000，中獎原位轉 WW 並收集倍數；本轉有收集到倍數才乘累積倍數（FG 整場不歸零）；掉進鍋子的金框倍數也收集；FG 改 12／14／16 局；新增 Extra Bet 2x（金框倍數改 eb 權重）、Buy Feature 改 75x（進場 12 局）。押注選項改同 01 地區；新增 OP Jackpot（第 28 組，參數沿用 H032 亡靈派對，觸發符號 C1；Demo 示意用，批次模擬不含彩金）。RTP 未校準（Demo 內建模擬 NB 約 199%）。（12/01）</li>
           </ol>
         </article>
       </div>
@@ -235,25 +256,45 @@
       const rand = () => Math.random();
       const NF = CFG.food_count, WW = CFG.wild_index, C1 = CFG.scatter_index, C2 = CFG.pot_index, LD = CFG.lid_index;
       const ROWS = CFG.window_size, NREEL = CFG.reel_num;
-      const PAY = CFG.pay_table, LINES = CFG.paylines, STRIPS = CFG.reel_strips, POT = CFG.pot;
+      const PAY = CFG.pay_table, LINES = CFG.paylines, STRIPS = CFG.reel_strips, POT = CFG.pot, GOLD = CFG.gold;
       const FS = CFG.free_spins, FG_CAP = Number(CFG.fg_max_spins), MAX_WIN = Number(CFG.max_win);
+      const GUARD = Number(CFG.cascade_guard || 100);
       const r2 = (v) => Math.round(v * 1e6) / 1e6;
+      const mod = (i, n) => ((i % n) + n) % n;
+      const copy = (g) => g.map((col) => col.map((c) => ({ ...c })));
+      const WILD = () => ({ s: WW, g: 0, m: 0 });
       function pickW(weights) { const t = weights.reduce((a, b) => a + b, 0); let r = rand() * t; for (let i = 0; i < weights.length; i++) { r -= weights[i]; if (r < 0) return i; } return weights.length - 1; }
-      // 停輪：各輪均勻抽停點，取連續 3 格（停點＝最上列）
-      function rollBoard(strips) {
-        return strips.map((strip) => { const p = Math.floor(rand() * strip.length); return Array.from({ length: ROWS }, (_, k) => strip[(p + k) % strip.length]); });
+      // ctx：{ scene: "bg"|"fg"（金框機率）, mw: "nb"|"eb"|"fg"（金框倍數權重）, noGold }
+      // 一格符號：{ s, g（金框）, m（倍數，0＝無） }；金框只出現在 R2～R4 的食材（同 H026）
+      function mk(s, ri, ctx) {
+        if (s < NF && !ctx.noGold && GOLD.reels.includes(ri) && rand() < GOLD.prob[ctx.scene]) {
+          const m = rand() < GOLD.mult_prob[ctx.mw] ? GOLD.mult_values[pickW(GOLD.mult_weights[ctx.mw])] : 0;
+          return { s, g: 1, m };
+        }
+        return { s, g: 0, m: 0 };
       }
-      const countC1 = (g) => g.flat().filter((s) => s === C1).length;
+      // 停輪：各輪均勻抽停點，取連續 3 格（停點＝最上列）；next＝下一顆會從上方掉進盤面的符號（＝peek 列，露出第 4 排）
+      function rollBoard(strips, ctx) {
+        const grid = [], next = [], ptr = [];
+        strips.forEach((strip, ri) => {
+          const p = Math.floor(rand() * strip.length);
+          grid.push(Array.from({ length: ROWS }, (_, k) => mk(strip[(p + k) % strip.length], ri, ctx)));
+          next.push(mk(strip[mod(p - 1, strip.length)], ri, ctx));
+          ptr.push(mod(p - 2, strip.length));
+        });
+        return { grid, next, ptr };
+      }
+      const countC1 = (g) => g.flat().filter((c) => c.s === C1).length;
       const fgSpinsFor = (n) => (n >= 3 ? Number(FS[Math.min(n, 5)]) : 0);
       // 鍋子掉落：新掉進盤面的符號依 stream 抽；鍋蓋出現就停（超過 max_steps 強制鍋蓋）
       function potStream(isFg) {
         const sp = POT.stream[isFg ? "fg" : "bg"];
         const items = [];
         for (let step = 0; ; step++) {
-          if (step >= POT.max_steps || rand() < sp.lid_prob) { items.push({ s: LD, m: 0 }); break; }
+          if (step >= POT.max_steps || rand() < sp.lid_prob) { items.push({ s: LD, g: 0, m: 0 }); break; }
           const s = pickW(sp.food_weights);
           const m = rand() < sp.tag_prob ? sp.mult_values[pickW(sp.mult_weights)] : 0;
-          items.push({ s, m });
+          items.push({ s, g: 0, m });
         }
         return items;
       }
@@ -261,10 +302,9 @@
       function evalLines(g) {
         const wins = [];
         LINES.forEach((line, li) => {
-          const seq = line.map((row, ri) => g[ri][row]);
           let target = -1, len = 0;
           for (let ri = 0; ri < NREEL; ri++) {
-            const s = seq[ri];
+            const s = g[ri][line[ri]].s;
             if (s === WW) { len++; continue; }
             if (s >= NF) break;
             if (target < 0) target = s;
@@ -276,33 +316,88 @@
         });
         return wins;
       }
-      // 一轉：停輪 → 鍋子由左而右依序收倍數、整輪變 WW → 判線 → 總贏分 × 累積倍數（有收集才乘）
-      function resolveSpin(isFg, accIn = 0) {
-        const grid = rollBoard(STRIPS[isFg ? "fg" : "bg"]);
-        const c1 = countC1(grid);
-        const board = grid.map((col) => col.slice());
-        const pots = [];
-        let acc = accIn;
-        for (const ri of POT.reels) {
-          const row = grid[ri].indexOf(C2);
-          if (row < 0) continue;
-          const above = grid[ri].slice(0, row).reverse();   // 由下往上依序掉進鍋子
-          const stream = potStream(isFg);
-          const collected = stream.reduce((a, it) => a + it.m, 0);
-          acc += collected;
-          pots.push({ reel: ri, row, above, stream, collected, accAfter: acc });
-          board[ri] = Array(ROWS).fill(WW);
+      // 一轉（連消，同 H026，另加鍋子）：
+      //   每一段先處理盤面上的鍋子（R2～R4 由左而右：上方符號＋peek 掉進鍋、收倍數、鍋蓋後由輪帶補滿上方、整輪變 WW）
+      //   → 20 線判獎 → 得分格消除；金框得分格原位轉 WW（不參與補位）並收集倍數 → 同輪其餘符號落下、空格由輪帶接續補入 → 重複到沒有得分
+      //   本轉有實際收集到倍數時，總得分 × 累積倍數；C1 看連消結束後的最終盤面
+      function resolveSpin(ctx, accIn = 0, strips = STRIPS[ctx.scene]) {
+        const { grid, next, ptr } = rollBoard(strips, ctx);
+        const g = copy(grid), nx = next.map((c) => ({ ...c })), ptrs = ptr.slice();
+        const peekNow = () => nx.map((c) => ({ ...c }));
+        const take = (ri, hasC1) => {
+          for (let i = 0; i <= strips[ri].length; i++) {
+            const c = nx[ri];
+            nx[ri] = mk(strips[ri][ptrs[ri]], ri, ctx);
+            ptrs[ri] = mod(ptrs[ri] - 1, strips[ri].length);
+            if (c.s === C1 && hasC1()) continue;
+            return c;
+          }
+          return { s: 0, g: 0, m: 0 };
+        };
+        const events = [];
+        let acc = accIn, raw = 0, cascades = 0, collected = false;
+        for (let guard = 0; guard < GUARD; guard++) {
+          for (const ri of POT.reels) {
+            const row = g[ri].findIndex((c) => c.s === C2);
+            if (row < 0) continue;
+            const before = copy(g), beforePeek = peekNow();
+            const above = g[ri].slice(0, row).reverse().concat([take(ri, () => false)]);   // 鍋子上方由下往上掉進鍋子，最後是 peek 列
+            const stream = potStream(ctx.scene === "fg");
+            const fill = Array.from({ length: row }, () => take(ri, () => false));           // 鍋蓋之後由輪帶補滿鍋子上方
+            const got = above.concat(stream).reduce((a, c) => a + c.m, 0);                 // 掉進鍋子的倍數（含金框倍數）都收集
+            acc += got;
+            if (got > 0) collected = true;
+            g[ri] = Array.from({ length: ROWS }, WILD);
+            events.push({ type: "pot", reel: ri, row, above, stream, after: fill.concat([{ ...nx[ri] }]), collected: got, accAfter: acc, before, beforePeek, board: copy(g), peek: peekNow() });
+          }
+          const lines = evalLines(g);
+          if (!lines.length) break;
+          const pay = r2(lines.reduce((a, w) => a + w.pay, 0));
+          raw = r2(raw + pay);
+          const rm = new Set(lines.flatMap((w) => w.cells.map(([ri, row]) => `${ri}:${row}`)));
+          const before = copy(g), beforePeek = peekNow();
+          const conv = [], moves = [];
+          for (let ri = 0; ri < NREEL; ri++) {
+            const locked = new Array(ROWS).fill(false), movers = [];
+            g[ri].forEach((c, row) => {
+              if (!rm.has(`${ri}:${row}`)) { movers.push({ c, from: row }); return; }
+              if (c.g) {   // 金框得分：原位轉 WW、收集倍數，這一段不參與補位
+                locked[row] = true;
+                conv.push([ri, row, c.m]);
+                if (c.m) { acc += c.m; collected = true; }
+              }
+            });
+            const free = locked.map((l, row) => (l ? -1 : row)).filter((row) => row >= 0);
+            if (free.length === movers.length) {   // 這輪沒有空格（只有轉 WW 的金框）
+              locked.forEach((l, row) => { if (l) g[ri][row] = WILD(); });
+              continue;
+            }
+            const items = movers.slice();
+            const added = [];
+            for (let j = 0; j < free.length - movers.length; j++) {   // 第 1 顆＝原 peek（from -1），依序往上
+              const c = take(ri, () => g[ri].some((x, row) => x.s === C1 && !rm.has(`${ri}:${row}`)) || added.some((a) => a.c.s === C1));
+              added.push({ c, from: -1 - j });
+            }
+            // 第 1 顆補入的（原 peek）落在最下面的空格：added 依由上到下排，from 越小越上面
+            added.sort((a, b) => a.from - b.from);
+            const order = added.concat(items);   // 由上到下
+            const col = new Array(ROWS);
+            locked.forEach((l, row) => { if (l) col[row] = WILD(); });
+            free.forEach((row, i) => { col[row] = order[i].c; if (order[i].from !== row) moves.push({ ri, row, from: order[i].from }); });
+            g[ri] = col;
+          }
+          events.push({ type: "win", k: cascades, lines, pay, cells: [...rm].map((k) => k.split(":").map(Number)), conv, accAfter: acc, before, beforePeek, board: copy(g), peek: peekNow(), moves });
+          cascades++;
         }
-        const lines = evalLines(board);
-        const raw = r2(lines.reduce((a, w) => a + w.pay, 0));
-        const mult = acc > 0 ? acc : 1;
-        return { grid, board, c1, pots, accIn, acc, raw, mult, win: r2(raw * mult), lines };
+        const c1 = countC1(g);
+        const mult = collected && acc > 0 ? acc : 1;
+        return { grid, peek: next, board: copy(g), peekFinal: peekNow(), c1, events, pots: events.filter((e) => e.type === "pot"), cascades, accIn, acc, collected, raw, mult, win: r2(raw * mult) };
       }
-      function planFreeGames(count) {
+      function planFreeGames(count, mw) {
         const spins = [];
         let total = 0, acc = 0, n = count, retrig = 0;
         for (let i = 0; i < n; i++) {
-          const sp = resolveSpin(true, acc);
+          const sp = resolveSpin({ scene: "fg", mw }, acc);
           const add = Math.min(fgSpinsFor(sp.c1), FG_CAP - n);
           if (add > 0) { n += add; retrig++; }
           sp.retrigger = add > 0 ? add : 0;
@@ -312,16 +407,33 @@
         }
         return { spins, total, acc, count: n, retrig };
       }
-      function computeOnce() {
-        const bg = resolveSpin(false, 0);
+      // mode："NB"｜"EB"（EB 的金框倍數用 eb 權重，BG 與 FG 都是）
+      function computeOnce(mode = "NB") {
+        const eb = mode === "EB";
+        const bg = resolveSpin({ scene: "bg", mw: eb ? "eb" : "nb" }, 0);
         const fgCount = fgSpinsFor(bg.c1);
-        const fg = fgCount ? planFreeGames(fgCount) : null;
+        const fg = fgCount ? planFreeGames(fgCount, eb ? "eb" : "fg") : null;
         let total = r2(bg.win + (fg ? fg.total : 0));
         const capped = total > MAX_WIN;
         if (capped) total = MAX_WIN;
-        return { bg, fgCount, fg, total, capped };
+        return { mode, bg, fgCount, fg, total, capped };
       }
-      return { rollBoard, evalLines, potStream, resolveSpin, planFreeGames, computeOnce, fgSpinsFor, countC1, pickW, r2 };
+      // Buy Feature：進場盤用 entry_strips 照常停輪（輪帶保證 C1 ≥ 3、任何線都不得分、沒有 C2 → 不會連消），C1 數決定 FG 局數
+      const BUY = CFG.buy_feature;
+      function computeBuy() {
+        const { grid, next } = rollBoard(BUY.entry_strips, { scene: "bg", mw: "nb", noGold: true });
+        const c1 = countC1(grid);
+        if (evalLines(grid).length) throw new Error("BF entry strips must guarantee no win on the entry board");
+        if (c1 < Number(BUY.min_scatter)) throw new Error("BF entry strips must guarantee at least 3 C1");
+        const bg = { grid, peek: next, board: grid, peekFinal: next, c1, events: [], pots: [], cascades: 0, accIn: 0, acc: 0, collected: false, raw: 0, mult: 1, win: 0 };
+        const fgCount = fgSpinsFor(c1);
+        const fg = planFreeGames(fgCount, "fg");
+        let total = fg.total;
+        const capped = total > MAX_WIN;
+        if (capped) total = MAX_WIN;
+        return { mode: "BF", buy: true, bg, fgCount, fg, total, capped };
+      }
+      return { rollBoard, evalLines, potStream, resolveSpin, planFreeGames, computeOnce, computeBuy, fgSpinsFor, countC1, pickW, r2 };
     };
   </script>
   <script>
@@ -331,7 +443,8 @@
 
       // ── Config 載入檢查（缺欄位明確報錯，不得靜默用舊值）──────────────────────
       const REQUIRED = ["display_name", "game_name_zh", "excel_version", "config_code", "reel_num", "window_size", "paylines", "symbol_codes", "symbol_icons",
-        "food_count", "wild_index", "scatter_index", "pot_index", "lid_index", "pay_table", "reel_strips", "pot", "free_spins", "fg_max_spins", "max_win",
+        "food_count", "wild_index", "scatter_index", "pot_index", "lid_index", "pay_table", "reel_strips", "gold", "pot", "free_spins", "fg_max_spins", "max_win",
+        "extra_bet", "buy_feature", "jackpot",
         "bet_options", "initial_balance"];
       const CFG = (() => {
         const set = window.HOTPOT_CONFIG_99A;
@@ -354,25 +467,28 @@
       const NREEL = CFG.reel_num, ROWS = CFG.window_size, CODES = CFG.symbol_codes, ICONS = CFG.symbol_icons;
       const WW = CFG.wild_index, C1 = CFG.scatter_index, C2 = CFG.pot_index, LD = CFG.lid_index;
       const BET_LEVELS = CFG.bet_options.map(Number);
+      const BUY_COST = Number(CFG.buy_feature.cost_multiplier), EB_COST = Number(CFG.extra_bet.cost_multiplier);
       const r2 = M.r2;
 
       // ── By Game 文字（中英）─────────────────────────────────────────────
       const TEXT = {
         en: {
-          baseGame: "Base Game", freeGame: "Free Game", fgLeft: "FG Left", spin: "Spin", freeSpin: "Free Spin", auto: "Auto", stop: "Stop",
+          baseGame: "Base Game", freeGame: "Free Game", buyFeature: "Buy Feature", fgLeft: "FG Left", spin: "Spin", freeSpin: "Free Spin", auto: "Auto", stop: "Stop",
           ready: "Ready — press Spin", noWin: "No Win", rngReset: "Set RNG cleared", insufficient: "Insufficient balance",
           meterBg: "HOT POT MULT", meterFg: "FG HOT POT MULT", potStart: (r) => `HOT POT on reel ${r}!`, potTitle: "HOT POT!", potSub: "Food drops in until the lid falls",
           lidDown: (c) => (c ? `Lid on · collected +x${c}` : "Lid on · no multiplier"), wildReel: (r) => `Reel ${r} → WILD`,
           potRate: "Hot Pot rate (BG)", potAvg: "Avg collected mult (BG pot spins)", script: "Script", none: "None", retrig: (k) => `+${k} FG`,
-          scripts: { pot: "Hot Pot (BG)", pot2: "2+ Hot Pots (BG)", potx10: "Hot Pot mult x10+ (BG)", win50: "Base Game 50x+", fg: "Free Game", fg100: "Free Game 100x+" }
+          extraBet: "Extra Bet", normalBet: "Normal Bet",
+          scripts: { cascade3: "BG Cascade 3+", gold: "Golden symbol → Wild (BG)", multx10: "Collected mult x10+ (BG)", pot: "Hot Pot (BG)", pot2: "2+ Hot Pots (BG)", win50: "Base Game 50x+", jp: "Jackpot (random)", fg: "Free Game", fg100: "Free Game 100x+" }
         },
         zh: {
-          baseGame: "基礎遊戲", freeGame: "免費遊戲", fgLeft: "FG 剩餘", spin: "Spin", freeSpin: "Free Spin", auto: "自動", stop: "停止",
+          baseGame: "基礎遊戲", freeGame: "免費遊戲", buyFeature: "購買特色", fgLeft: "FG 剩餘", spin: "Spin", freeSpin: "Free Spin", auto: "自動", stop: "停止",
           ready: "準備完成 — 請按 Spin", noWin: "未中獎", rngReset: "Set RNG 已重置", insufficient: "餘額不足",
           meterBg: "鍋底倍數", meterFg: "FG 鍋底倍數（整場累積）", potStart: (r) => `第 ${r} 輪火鍋開滾！`, potTitle: "火鍋開滾！", potSub: "食材掉進鍋子，直到鍋蓋蓋上",
           lidDown: (c) => (c ? `鍋蓋蓋上 · 收集 +x${c}` : "鍋蓋蓋上 · 沒有收到倍數"), wildReel: (r) => `第 ${r} 輪變百搭`,
           potRate: "鍋子出現率（BG）", potAvg: "平均收集倍數（BG 鍋子局）", script: "腳本", none: "無", retrig: (k) => `+${k} FG`,
-          scripts: { pot: "出現鍋子（BG）", pot2: "兩個以上鍋子（BG）", potx10: "鍋底倍數 x10 以上（BG）", win50: "主遊戲 50x 以上", fg: "觸發免費遊戲", fg100: "免費遊戲 100x 以上" }
+          extraBet: "額外押注", normalBet: "一般押注",
+          scripts: { cascade3: "BG 連消 3 次以上", gold: "金框變百搭（BG）", multx10: "收集倍數 x10 以上（BG）", pot: "出現鍋子（BG）", pot2: "兩個以上鍋子（BG）", win50: "主遊戲 50x 以上", jp: "觸發彩金（隨機）", fg: "觸發免費遊戲", fg100: "免費遊戲 100x 以上" }
         }
       };
       const lang = () => (/^zh/i.test($("languageSelect")?.value || "") ? "zh" : "en");
@@ -385,7 +501,7 @@
       const st = {
         balance: CFG.initial_balance, betIndex: Math.max(0, BET_LEVELS.indexOf(1)), busy: false, auto: false, autoTimer: null,
         rounds: 0, totalBet: 0, totalWin: 0, hitRounds: 0, fgRounds: 0, potRounds: 0, potAccSum: 0, maxX: 0,
-        winShown: 0, grid: null, frames: [], frameIndex: -1, fgLeft: 0, fgTotal: 0, inFg: false, meter: 0
+        winShown: 0, grid: null, frames: [], frameIndex: -1, fgLeft: 0, fgTotal: 0, inFg: false, meter: 0, mode: "NB"
       };
       const bet = () => BET_LEVELS[st.betIndex];
       const fmt = (n) => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -395,23 +511,26 @@
 
       // ── Set RNG 腳本：自然機率重抽到符合條件（BG 情境要求不觸發 FG；抽不到用最後一把）──
       const SCRIPTS = {
+        cascade3: { bg: true, ok: (r) => r.bg.cascades >= 3 },
+        gold: { bg: true, ok: (r) => r.bg.events.some((e) => e.type === "win" && e.conv.length) },
+        multx10: { bg: true, ok: (r) => r.bg.collected && r.bg.acc >= 10 },
         pot: { bg: true, ok: (r) => r.bg.pots.length > 0 },
         pot2: { bg: true, ok: (r) => r.bg.pots.length >= 2 },
-        potx10: { bg: true, ok: (r) => r.bg.acc >= 10 },
         win50: { bg: true, ok: (r) => r.bg.win >= 50 },
+        jp: { bg: true, ok: (r) => r.bg.c1 > 0 },   // 盤面有 C1，彩金強制觸發（隨機一種）
         fg: { bg: false, ok: (r) => r.fgCount > 0 },
         fg100: { bg: false, ok: (r) => r.fgCount > 0 && r.fg.total >= 100 }
       };
       const SCRIPT_LIMIT = 60000;
-      function computeRound(scriptKey = "") {
+      function computeRound(scriptKey = "", mode = "NB") {
         const sc = SCRIPTS[scriptKey];
-        if (!sc) return M.computeOnce();
+        if (!sc) return M.computeOnce(mode);
         let round = null;
         for (let i = 0; i < SCRIPT_LIMIT; i++) {
-          round = M.computeOnce();
+          round = M.computeOnce(mode);
           if (sc.bg && round.fgCount) continue;
           if (scriptKey === "fg100" && round.fgCount) {   // 有 FG 就重抽 FG 段直到 100x 以上
-            for (let j = 0; j < 400 && round.fg.total < 100; j++) round.fg = M.planFreeGames(round.fgCount);
+            for (let j = 0; j < 400 && round.fg.total < 100; j++) round.fg = M.planFreeGames(round.fgCount, mode === "EB" ? "eb" : "fg");
             round.total = Math.min(r2(round.bg.win + round.fg.total), Number(CFG.max_win));
           }
           if (sc.ok(round)) return { ...round, scriptTries: i + 1 };
@@ -421,12 +540,16 @@
 
       // ══ Render ══════════════════════════════════════════════════════════
       const boardEl = $("board"), shellEl = $("boardShell");
-      const cellEls = [], reelEls = [];
+      const cellEls = [], reelEls = [], peekEls = [];
       function buildBoard() {
         boardEl.innerHTML = "";
         for (let ri = 0; ri < NREEL; ri++) {
           const reel = document.createElement("div");
           reel.className = "reel";
+          const peek = document.createElement("div");
+          peek.className = "cell peek-row";
+          reel.appendChild(peek);
+          peekEls[ri] = peek;
           cellEls[ri] = [];
           for (let row = 0; row < ROWS; row++) {
             const cell = document.createElement("div");
@@ -442,42 +565,94 @@
       // 符號圖：沒有美術，用 emoji icon（規範 2.3）；鍋蓋沒有 emoji，用 SVG 圖
       const LID_SVG = "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#f6f8fb'/><stop offset='1' stop-color='#8793a4'/></linearGradient></defs><rect x='26' y='12' width='12' height='9' rx='4' fill='#d0402a' stroke='#7a1d10' stroke-width='1.5'/><path d='M6 46 C6 28 18 21 32 21 C46 21 58 28 58 46 Z' fill='url(#g)' stroke='#4f5a68' stroke-width='2'/><path d='M14 38 C16 30 22 26 30 25' fill='none' stroke='#fff' stroke-width='3' stroke-linecap='round' opacity='.7'/><rect x='3' y='45' width='58' height='7' rx='3.5' fill='#5f6b7b'/></svg>");
       const emojiSvg = (e) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text x='32' y='51' font-size='50' text-anchor='middle' font-family='Segoe UI Emoji,Apple Color Emoji,Noto Color Emoji,sans-serif'>${e}</text></svg>`);
+      // 特殊符號專屬設計（一眼分辨）：WW＝綠底金框辣椒＋WILD、C1＝紅燈籠＋SCATTER、C2＝冒煙紅湯鍋＋HOT POT
+      const svgUri = (body) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>${body}</svg>`);
+      const LABEL = (txt, size, fill, stroke, y = 88) => `<text x='50' y='${y}' text-anchor='middle' font-family='Arial Black,Impact,Segoe UI,sans-serif' font-weight='900' font-size='${size}' letter-spacing='.5' fill='${fill}' stroke='${stroke}' stroke-width='3.2' stroke-linejoin='round' paint-order='stroke'>${txt}</text>`;
+      const SPECIAL_SVG = {
+        WW: svgUri(`<defs><linearGradient id='b' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#3cf0a8'/><stop offset='1' stop-color='#0a6b4c'/></linearGradient>
+          <linearGradient id='c' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#ff6a3d'/><stop offset='.6' stop-color='#e01b12'/><stop offset='1' stop-color='#9c0a08'/></linearGradient></defs>
+          <rect x='5' y='5' width='90' height='90' rx='16' fill='url(#b)' stroke='#ffd54a' stroke-width='4.5'/>
+          <rect x='11' y='11' width='78' height='78' rx='11' fill='none' stroke='#fff' stroke-opacity='.3' stroke-width='1.5'/>
+          <path d='M24 24 C29 19 38 19 42 24 C49 35 58 47 80 58 C62 63 43 57 32 45 C26 38 22 30 24 24 Z' fill='url(#c)' stroke='#6e0806' stroke-width='1.8'/>
+          <path d='M31 30 C36 40 46 49 62 55' fill='none' stroke='#fff' stroke-opacity='.6' stroke-width='3' stroke-linecap='round'/>
+          <path d='M20 25 C24 19 34 19 39 25 C33 29 25 30 20 25 Z' fill='#3bc24a' stroke='#1d6d27' stroke-width='1.2'/>
+          <path d='M30 21 C29 15 33 10 41 9' fill='none' stroke='#2e9d3a' stroke-width='4' stroke-linecap='round'/>
+          <rect x='9' y='67' width='82' height='25' rx='8' fill='#073d2b' fill-opacity='.9' stroke='#ffd54a' stroke-width='1.5'/>
+          ${LABEL("WILD", 21, "#ffffff", "#0a5a3c", 87)}`),
+        C1: svgUri(`<defs><radialGradient id='g' cx='.5' cy='.42' r='.55'><stop offset='0' stop-color='#ffe48a'/><stop offset='.55' stop-color='#ff9b2e' stop-opacity='.55'/><stop offset='1' stop-color='#ff9b2e' stop-opacity='0'/></radialGradient>
+          <radialGradient id='l' cx='.4' cy='.35' r='.7'><stop offset='0' stop-color='#ff7a4a'/><stop offset='.7' stop-color='#d4160f'/><stop offset='1' stop-color='#8e0806'/></radialGradient></defs>
+          <circle cx='50' cy='42' r='44' fill='url(#g)'/>
+          <line x1='50' y1='3' x2='50' y2='13' stroke='#ffd54a' stroke-width='2.5'/>
+          <rect x='36' y='12' width='28' height='8' rx='2.5' fill='#ffcc33' stroke='#8a5a00' stroke-width='1.3'/>
+          <ellipse cx='50' cy='40' rx='29' ry='22' fill='url(#l)' stroke='#7a0806' stroke-width='1.6'/>
+          <ellipse cx='50' cy='40' rx='16' ry='22' fill='none' stroke='#ffcf6a' stroke-opacity='.55' stroke-width='1.4'/>
+          <ellipse cx='50' cy='40' rx='5' ry='22' fill='none' stroke='#ffcf6a' stroke-opacity='.4' stroke-width='1.2'/>
+          <text x='50' y='48' text-anchor='middle' font-family='Microsoft JhengHei,PingFang TC,sans-serif' font-weight='900' font-size='21' fill='#ffd54a' stroke='#7a0806' stroke-width='1' paint-order='stroke'>福</text>
+          <rect x='36' y='60' width='28' height='7' rx='2.5' fill='#ffcc33' stroke='#8a5a00' stroke-width='1.3'/>
+          <path d='M44 67 V72 M47 67 V74 M50 67 V75 M53 67 V74 M56 67 V72' stroke='#ffcc33' stroke-width='1.8'/>
+          <rect x='7' y='72' width='86' height='22' rx='8' fill='#8e0806' stroke='#ffd54a' stroke-width='2'/>
+          ${LABEL("SCATTER", 15, "#ffe27a", "#4a0402", 88.5)}`),
+        C2: svgUri(`<defs><radialGradient id='o' cx='.5' cy='.45' r='.55'><stop offset='0' stop-color='#ffd15a'/><stop offset='.65' stop-color='#ff7a1e'/><stop offset='1' stop-color='#c2380a'/></radialGradient>
+          <linearGradient id='p' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#6f7785'/><stop offset='1' stop-color='#1f232b'/></linearGradient>
+          <radialGradient id='r' cx='.45' cy='.4' r='.7'><stop offset='0' stop-color='#ff5a2a'/><stop offset='1' stop-color='#b0120a'/></radialGradient></defs>
+          <circle cx='50' cy='46' r='44' fill='url(#o)' stroke='#ffe08a' stroke-width='3'/>
+          <path d='M34 30 C29 24 39 19 34 12 M50 28 C45 21 55 16 50 7 M66 30 C61 24 71 19 66 12' fill='none' stroke='#fff' stroke-opacity='.9' stroke-width='3.2' stroke-linecap='round'/>
+          <rect x='7' y='46' width='14' height='7' rx='3.5' fill='#2a2f38' stroke='#9aa3ad' stroke-width='1.2'/>
+          <rect x='79' y='46' width='14' height='7' rx='3.5' fill='#2a2f38' stroke='#9aa3ad' stroke-width='1.2'/>
+          <path d='M17 42 H83 C83 64 70 74 50 74 C30 74 17 64 17 42 Z' fill='url(#p)' stroke='#11141a' stroke-width='1.6'/>
+          <path d='M24 50 C30 62 40 67 50 67' fill='none' stroke='#fff' stroke-opacity='.25' stroke-width='3' stroke-linecap='round'/>
+          <ellipse cx='50' cy='42' rx='34' ry='9' fill='#3a3f48' stroke='#c7ced6' stroke-width='1.5'/>
+          <ellipse cx='50' cy='42' rx='29' ry='6.5' fill='url(#r)'/>
+          <circle cx='38' cy='41' r='2.4' fill='#ffb15a'/><circle cx='56' cy='43' r='2' fill='#ffd27a'/><circle cx='63' cy='40' r='1.6' fill='#ffb15a'/>
+          <path d='M43 44 l6 -3 M58 39 l5 2' stroke='#3bc24a' stroke-width='2.4' stroke-linecap='round'/>
+          <rect x='8' y='74' width='84' height='21' rx='8' fill='#7a1a05' stroke='#ffe08a' stroke-width='2'/>
+          ${LABEL("HOT POT", 15.5, "#fff3b0", "#3d0c00", 89.5)}`)
+      };
       let useSymbolImages = true;
-      function cardHtml(s, m = 0) {
-        const code = CODES[s];
-        const tag = m ? `<span class="hp-tag">x${m}</span>` : "";
+      // 一格：{ s, g（金框）, m（倍數） }；金框＝CSS 金框（keep-symbol-frame），倍數顯示在符號上方
+      function cardHtml(c) {
+        const code = CODES[c.s];
+        const tag = c.m ? `<span class="hp-tag">x${c.m}</span>` : "";
         if (!useSymbolImages) return `<div class="card"><div class="glyph">${code}</div></div>${tag}`;
-        if (s === LD) return `<div class="card"><img src="${LID_SVG}" alt="LD" draggable="false"></div>${tag}`;
-        return `<div class="card"><span class="sym-icon">${ICONS[s]}</span></div>${tag}`;
+        if (c.s === LD) return `<div class="card"><img src="${LID_SVG}" alt="LD" draggable="false"></div>${tag}`;
+        if (SPECIAL_SVG[code]) return `<div class="card hp-special"><img src="${SPECIAL_SVG[code]}" alt="${code}" draggable="false"></div>${tag}`;
+        return `<div class="card"><span class="sym-icon">${ICONS[c.s]}</span></div>${tag}`;
       }
-      function fillCell(el, s, m = 0) {
-        if (s == null) { el.className = "cell"; el.innerHTML = ""; delete el.dataset.symbolId; return; }
-        el.className = "cell has-symbol-art";
-        el.dataset.symbolId = CODES[s];
+      const WILD_CELL = { s: WW, g: 0, m: 0 };
+      function fillCell(el, c) {
+        const base = el.classList.contains("peek-row") ? "cell peek-row" : "cell";
+        if (!c) { el.className = base; el.innerHTML = ""; delete el.dataset.symbolId; return; }
+        el.className = `${base} has-symbol-art${c.g ? " gold keep-symbol-frame" : ""}`;
+        el.dataset.symbolId = CODES[c.s];
         el.style.visibility = "";
-        el.innerHTML = cardHtml(s, m);
+        el.innerHTML = cardHtml(c);
       }
-      function renderGrid(g, hits = null, lines = null) {
-        st.grid = g;
+      // peek：露出第 4 排（每輪一格，null＝空）
+      function renderGrid(g, hits = null, lines = null, peek = st.peek) {
+        st.grid = g; st.peek = peek;
         const hs = hits ? new Set(hits.map(([ri, row]) => `${ri}:${row}`)) : null;
         g.forEach((col, ri) => {
-          col.forEach((s, row) => { const el = cellEl(ri, row); fillCell(el, s); if (hs?.has(`${ri}:${row}`)) el.classList.add("hit"); });
-          reelEls[ri].classList.toggle("hp-wild-reel", col.every((s) => s === WW));
+          fillCell(peekEls[ri], peek ? peek[ri] : null);
+          col.forEach((c, row) => { const el = cellEl(ri, row); fillCell(el, c); if (hs?.has(`${ri}:${row}`)) el.classList.add("hit"); });
         });
         window.demogameTagSymbols?.();
         drawLines(lines);
       }
+      // 鍋子收完的輪：peek 列是鍋蓋之後補進來的食材
+      const finalPeek = (sp) => sp.peekFinal;
       // 20 線：得分線整條畫出（共用 demogameWinLines，依 paylines 連過每一輪）
       function drawLines(lines) {
         window.demogameWinLines?.draw(boardEl, (lines || []).map((w) => CFG.paylines[w.line].map((row, ri) => cellEl(ri, row))));
       }
+      // 鍋底倍數：放在共用的盤面上方資訊條（#multPill 鏡射），同 H026 的 Mult 膠囊
       function setMeter(v, bump = false) {
         st.meter = v;
-        $("potMeterValue").textContent = `x${v}`;
-        $("potMeterLabel").textContent = tr(st.inFg ? "meterFg" : "meterBg");
-        $("potMeter").classList.toggle("on", v > 0);
         $("multValue").textContent = `x${v}`;
-        if (bump) { const m = $("potMeter"); m.classList.remove("bump"); void m.offsetWidth; m.classList.add("bump"); }
+        if (bump) {
+          [$("multPill"), document.querySelector("#demogame-info-bar .feature-pill, #demogame-info-bar [data-mirror='multPill']")].filter(Boolean).forEach((p) => {
+            p.classList.remove("hp-bump"); void p.offsetWidth; p.classList.add("hp-bump");
+          });
+        }
       }
 
       async function banner(title, sub, color, ms) {
@@ -498,7 +673,7 @@
         const spinMs = motion ? motion.reelSpinMs() : 380;
         const gapMs = motion ? motion.stopStaggerMs() : 80;
         const pool = cellEls.flat().filter(Boolean);
-        const strip = ["hit", "hp-pot-on", "hp-closed", "hp-wild-in", "hp-sc-hit", "demogame-grow"];
+        const strip = ["hit", "hp-pot-on", "hp-closed", "hp-wild-in", "hp-sc-hit", "demogame-grow", "peek-row"];
         const copyCell = (node, w, h, x, y) => {
           const copy = node.cloneNode(true);
           copy.classList.remove(...strip);
@@ -519,8 +694,11 @@
           const host = win.offsetParent || document.body;
           const hr = host.getBoundingClientRect();
           const sc = hr.width / Math.max(1, host.offsetWidth) || 1;   // 共用版面縮放時換回未縮放座標
-          const boxes = cells.map((cell) => { const r = cell.getBoundingClientRect(); return { cell, x: (r.left - hr.left) / sc - host.clientLeft, y: (r.top - hr.top) / sc - host.clientTop, w: r.width / sc, h: r.height / sc }; });
-          const left = Math.min(...boxes.map((b) => b.x)) - 3, top = Math.min(...boxes.map((b) => b.y));
+          const boxOf = (cell) => { const r = cell.getBoundingClientRect(); return { cell, x: (r.left - hr.left) / sc - host.clientLeft, y: (r.top - hr.top) / sc - host.clientTop, w: r.width / sc, h: r.height / sc }; };
+          const boxes = cells.map(boxOf);
+          const peekBox = boxOf(peekEls[reel]);
+          // 視窗上緣＝peek 列上緣：輪帶上的符號在 peek 區只露出下半截（同 H026）
+          const left = Math.min(...boxes.map((b) => b.x)) - 3, top = peekBox.y;
           const right = Math.max(...boxes.map((b) => b.x + b.w)) + 3, bottom = Math.max(...boxes.map((b) => b.y + b.h));
           Object.assign(win.style, { left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px` });
           const last = boxes[boxes.length - 1];
@@ -530,16 +708,18 @@
           belt.style.cssText = `position:absolute;left:0;top:0;width:100%;height:${last.y - top + last.h + extra * pitch}px;will-change:transform`;
           boxes.forEach((b) => belt.appendChild(copyCell(b.cell, b.w, b.h, b.x - left, b.y - top)));
           for (let k = 1; k <= extra; k++) {
-            // 輪帶最下面 ROWS 格接前一盤：動畫起點就是舊盤面，先往下捲走，新盤面再從上方捲進來
+            // 輪帶最下面接前一盤（peek＋3 列）：動畫起點就是舊盤面，先往下捲走，新盤面再從上方捲進來
             const prevRow = k - (extra - boxes.length + 1);
-            const prevCell = prevRow >= 0 ? prevColumns?.[reel]?.[prevRow] : null;
-            const pick = prevCell || pool[Math.floor(Math.random() * pool.length)];
+            const prevCell = prevRow >= -1 ? prevColumns?.[reel]?.[prevRow + 1] : null;
+            const pick = (prevCell && prevCell.querySelector(".card")) ? prevCell : pool[Math.floor(Math.random() * pool.length)];
             belt.appendChild(copyCell(pick, last.w, last.h, last.x - left, last.y - top + k * pitch));
           }
-          const above = pool[Math.floor(Math.random() * pool.length)];
+          // 結果盤面上一格＝peek 列的符號（停輪時正好露出下半截）；peek 為空時墊隨機符號
+          const above = peekEls[reel].querySelector(".card") ? peekEls[reel] : pool[Math.floor(Math.random() * pool.length)];
           belt.appendChild(copyCell(above, boxes[0].w, boxes[0].h, boxes[0].x - left, boxes[0].y - top - pitch));
           win.appendChild(belt);
           cells.forEach((cell) => { cell.style.visibility = "hidden"; });
+          peekEls[reel].style.visibility = "hidden";
           belt.style.transform = `translateY(${-extra * pitch}px)`;
           const anim = belt.animate([
             { transform: `translateY(${-extra * pitch}px)`, easing: "cubic-bezier(.2,.65,.35,1)" },
@@ -551,12 +731,13 @@
         await Promise.all(jobs);
         windows.forEach((w) => w.remove());
         pool.forEach((cell) => { cell.style.visibility = ""; });
+        peekEls.forEach((cell) => { cell.style.visibility = ""; });
       }
 
       // ── 鍋子演出：上方符號逐顆掉進鍋子 → 倍數飛到鍋底倍數 → 鍋蓋蓋上 → 整輪變百搭 ──
       const stepMs = () => Math.max(110, 340 / speed());
       function flyTag(fromEl, m) {
-        const target = $("potMeterValue");
+        const target = window.demogameFxTarget?.("multPill") || $("multPill");
         const a = fromEl.getBoundingClientRect(), b = target.getBoundingClientRect();
         const el = document.createElement("div");
         el.className = "hp-fly";
@@ -569,32 +750,35 @@
           { transform: `translate(${x1 - x0}px, ${y1 - y0}px) scale(.8)` }], { duration: ms, easing: "ease-in-out", fill: "both" });
         return new Promise((res) => { anim.onfinish = () => { el.remove(); res(); }; setTimeout(() => { el.remove(); res(); }, ms + 80); });
       }
-      async function playPot(p, accBefore, disp) {
+      async function playPot(p, accBefore, disp, dispPeek) {
         const ri = p.reel, row = p.row, reel = reelEls[ri];
         const potEl = cellEl(ri, row);
         potEl.classList.add("hp-pot-on");
         sayHit(() => tr("potStart")(ri + 1));
         await banner(tr("potTitle"), tr("potSub"), "#ff7a3a", 700);
-        const pitch = row > 0 ? potEl.offsetTop - cellEl(ri, row - 1).offsetTop : (cellEl(ri, 1).offsetTop - cellEl(ri, 0).offsetTop);
-        let col = disp[ri].slice(0, row).map((s) => ({ s, m: 0 }));   // 鍋子上方（上→下）
-        const queue = p.stream.slice();
+        const pitch = cellEl(ri, 1).offsetTop - cellEl(ri, 0).offsetTop;
+        // 鍋子上方的窗格（上→下）：peek 列＋鍋子上方各列；掉落順序＝由下往上，接著是新掉入的符號
+        const slots = [peekEls[ri], ...cellEls[ri].slice(0, row)];
+        let col = [dispPeek[ri], ...disp[ri].slice(0, row)].map((c) => (c ? { ...c } : null));
+        const queue = p.stream.concat(p.after.map((s) => ({ s, m: 0 })));   // 鍋蓋之後接著補進的食材
         let acc = accBefore;
+        reel.classList.add("hp-clip");
         for (let guard = 0; guard < 200; guard++) {
-          let item;
-          if (row > 0) { item = col[row - 1]; col = [queue.length ? queue.shift() : null, ...col.slice(0, row - 1)]; }
-          else item = queue.shift();
-          if (!item) break;
+          const item = col[col.length - 1];
+          col = [queue.length ? queue.shift() : null, ...col.slice(0, -1)];
+          if (!item) { if (!col.some(Boolean)) break; continue; }
           const ms = stepMs();
-          // 掉落中的符號：從鍋子正上方一格落進鍋子（鍋子在最上列時從盤面上方落下）
+          // 掉落中的符號：從鍋子正上方一格落進鍋子
           const fall = document.createElement("div");
           fall.className = "hp-fall cell has-symbol-art";
           fall.style.cssText = `top:${potEl.offsetTop - pitch}px;width:${potEl.offsetWidth}px;height:${potEl.offsetHeight}px`;
-          fall.innerHTML = cardHtml(item.s, item.m);
+          if (item.g) fall.classList.add("gold");
+          fall.innerHTML = cardHtml(item);
           reel.appendChild(fall);
-          // 上方符號下移一格、最上面補進新符號
+          // 上方符號下移一格、peek 列補進新符號
           col.forEach((it, r) => {
-            const el = cellEl(ri, r);
-            fillCell(el, it ? it.s : null, it ? it.m : 0);
+            const el = slots[r];
+            fillCell(el, it);
             if (it) el.animate([{ transform: `translateY(${-pitch}px)` }, { transform: "translateY(0)" }], { duration: ms * 0.8, easing: "cubic-bezier(.5,0,.6,1)" });
           });
           const isLid = item.s === LD;
@@ -621,15 +805,16 @@
         }
         await pace(260, 120);
         setMeter(p.accAfter, false);
-        // 整輪變百搭
+        // 整輪變百搭；peek 列留著鍋蓋之後補進來的食材
+        dispPeek[ri] = p.after[p.after.length - 1];
+        reel.classList.remove("hp-clip");
         for (let r = 0; r < ROWS; r++) {
           const el = cellEl(ri, r);
-          fillCell(el, WW);
+          fillCell(el, WILD_CELL);
           el.classList.add("hp-wild-in");
-          disp[ri][r] = WW;
+          disp[ri][r] = WILD_CELL;
           await sleep(Math.max(40, 110 / speed()));
         }
-        reel.classList.add("hp-wild-reel");
         sayHit(() => tr("wildReel")(ri + 1));
         await pace(380, 160);
       }
@@ -642,38 +827,83 @@
         setMeter(sp.accIn);
         say(() => tr(isFg ? "freeSpin" : "spin"));
         drawLines(null);
-        const prevColumns = cellEls.map((col) => col.map((n) => n.cloneNode(true)));
-        renderGrid(sp.grid);
+        const prevColumns = cellEls.map((col, ri) => [peekEls[ri], ...col].map((n) => n.cloneNode(true)));
+        renderGrid(sp.grid, null, null, sp.peek);
         await reelStripSpin(prevColumns);
-        const disp = sp.grid.map((col) => col.slice());
-        let acc = sp.accIn;
-        for (const p of sp.pots) { await playPot(p, acc, disp); acc = p.accAfter; }
-        if (sp.lines.length) {
-          const hits = sp.lines.flatMap((w) => w.cells);
-          renderGrid(sp.board, hits, sp.lines);
+        let acc = sp.accIn, paid = 0;
+        for (const ev of sp.events) {
+          if (ev.type === "pot") {
+            renderGrid(ev.before, null, null, ev.beforePeek);
+            await playPot(ev, acc, ev.before.map((col) => col.slice()), ev.beforePeek.slice());
+            acc = ev.accAfter;
+          } else paid = await playWin(ev, winBase, paid);
+        }
+        renderGrid(sp.board, null, null, sp.peekFinal);
+        if (sp.raw > 0) {
           setWinShown(winBase + sp.win * bet());
-          const raw = sp.raw * bet(), pay = sp.win * bet();
-          sayHit(() => (sp.mult > 1 ? `WIN ${fmt(raw)} × ${sp.mult} = ${fmt(pay)}` : `WIN ${fmt(pay)}`));
-          await sleep(delay() * 2 + (sp.mult > 1 ? delay() : 0));
-        } else renderGrid(sp.board);
+          if (sp.mult > 1) {
+            sayHit(() => `WIN ${fmt(sp.raw * bet())} × ${sp.mult} = ${fmt(sp.win * bet())}`);
+            await sleep(delay() * 3);
+          } else sayHit(() => `WIN ${fmt(sp.win * bet())}`);
+        }
         if (sp.c1 >= 3) {
-          sp.grid.forEach((col, ri) => col.forEach((s, row) => { if (s === C1 && sp.board[ri][row] === C1) cellEl(ri, row).classList.add("hp-sc-hit"); }));
+          sp.board.forEach((col, ri) => col.forEach((c, row) => { if (c.s === C1) cellEl(ri, row).classList.add("hp-sc-hit"); }));
           await pace(900, 450);
         }
         return sp.win;
       }
+      // 連消一段：標出得分格與得分線 → 消除（灑火花）→ 同輪上方落下、輪帶補入（peek 列先掉）
+      async function playWin(ev, winBase, paidBefore) {
+        renderGrid(ev.before, ev.cells, ev.lines, ev.beforePeek);
+        const paid = r2(paidBefore + ev.pay);
+        setWinShown(winBase + paid * bet());
+        sayHit(() => `WIN ${fmt(ev.pay * bet())}`);
+        await sleep(delay() * 2);
+        drawLines(null);
+        // 金框得分格：原位轉百搭、倍數飛到 Mult（同 H026）；其餘得分格消除
+        const convKey = new Set(ev.conv.map(([ri, row]) => `${ri}:${row}`));
+        ev.cells.forEach(([ri, row]) => { const el = cellEl(ri, row); el.classList.toggle("hit", false); if (!convKey.has(`${ri}:${row}`)) el.classList.add("hp-cleared"); });
+        const flies = ev.conv.filter(([, , m]) => m).map(([ri, row, m]) => flyTag(cellEl(ri, row), m));
+        ev.conv.forEach(([ri, row]) => { const el = cellEl(ri, row); fillCell(el, WILD_CELL); el.classList.add("hp-convert"); });
+        if (flies.length) Promise.all(flies).then(() => setMeter(ev.accAfter, true));
+        await sleep(Math.max(220, 380 / speed()) + (flies.length ? Math.max(160, 300 / speed()) : 0));
+        await playDrop(ev);
+        return paid;
+      }
+      async function playDrop(ev) {
+        renderGrid(ev.board, null, null, ev.peek);
+        const pitch = cellEl(0, 1).offsetTop - cellEl(0, 0).offsetTop;
+        const ms = Math.max(160, window.demogameMotion?.dropMs() ?? 380);
+        const reels = [...new Set(ev.moves.map((m) => m.ri))];
+        reels.forEach((ri) => reelEls[ri].classList.add("hp-clip"));
+        const anims = ev.moves.map((m) => cellEl(m.ri, m.row).animate([
+          { transform: `translateY(${(m.from - m.row) * pitch}px)`, easing: "cubic-bezier(.5,0,.75,.55)" },
+          { transform: `translateY(${pitch * 0.06}px)`, offset: 0.82, easing: "cubic-bezier(.3,0,.4,1)" },
+          { transform: "translateY(0)" }
+        ], { duration: ms }));
+        reels.forEach((ri) => anims.push(peekEls[ri].animate([{ transform: `translateY(${-pitch}px)` }, { transform: "translateY(0)" }], { duration: ms, easing: "ease-out" })));
+        await Promise.race([Promise.all(anims.map((a) => a.finished.catch(() => {}))), sleep(ms + 150)]);
+        reels.forEach((ri) => reelEls[ri].classList.toggle("hp-clip", false));
+      }
 
       // ── Debug：逐步檢視（最後一轉）────────────────────────────────────
       function captureFrames(sp, winBase) {
-        const frames = [{ grid: sp.grid, acc: sp.accIn, win: winBase, label: `Stop | C1 ${sp.c1}${sp.pots.length ? ` | Pot ${sp.pots.map((p) => `R${p.reel + 1}`).join(",")}` : ""}` }];
-        const g = sp.grid.map((col) => col.slice());
-        sp.pots.forEach((p) => {
-          g[p.reel] = Array(ROWS).fill(WW);
-          frames.push({ grid: g.map((col) => col.slice()), acc: p.accAfter, win: winBase,
-            label: `Pot R${p.reel + 1} row ${p.row + 1} | drop ${p.above.length + p.stream.length - 1} + lid | tags ${p.stream.filter((it) => it.m).map((it) => `x${it.m}`).join(",") || "-"} | +x${p.collected} → x${p.accAfter}` });
+        const frames = [{ grid: sp.grid, peek: sp.peek, acc: sp.accIn, win: winBase, label: "Stop" }];
+        let paid = 0, acc = sp.accIn;
+        sp.events.forEach((ev) => {
+          if (ev.type === "pot") {
+            acc = ev.accAfter;
+            frames.push({ grid: ev.board, peek: ev.peek, acc, win: winBase + paid * bet(),
+              label: `Pot R${ev.reel + 1} row ${ev.row + 1} | drop ${ev.above.length + ev.stream.length - 1} + lid | tags ${ev.stream.filter((it) => it.m).map((it) => `x${it.m}`).join(",") || "-"} | +x${ev.collected} → x${ev.accAfter}` });
+          } else {
+            paid = r2(paid + ev.pay);
+            frames.push({ grid: ev.before, peek: ev.beforePeek, hits: ev.cells, lines: ev.lines, acc, win: winBase + paid * bet(),
+              label: `Cascade ${ev.k + 1} | ${ev.lines.map((w) => `L${w.line + 1} ${CODES[w.sym]}×${w.len}`).join(" · ")} | +${fmt(ev.pay * bet())}` });
+            frames.push({ grid: ev.board, peek: ev.peek, acc, win: winBase + paid * bet(), label: `Refill ${ev.cells.length}` });
+          }
         });
-        frames.push({ grid: sp.board, hits: sp.lines.flatMap((w) => w.cells), lines: sp.lines, acc: sp.acc, win: winBase + sp.win * bet(),
-          label: sp.lines.length ? `${sp.lines.map((w) => `L${w.line + 1} ${CODES[w.sym]}×${w.len}`).join(" · ")} | ${fmt(sp.raw * bet())}${sp.mult > 1 ? ` × ${sp.mult}` : ""} = ${fmt(sp.win * bet())}` : "No Win" });
+        frames.push({ grid: sp.board, peek: sp.peekFinal, acc: sp.acc, win: winBase + sp.win * bet(),
+          label: `End | Cascade ${sp.cascades} | C1 ${sp.c1} | ${fmt(sp.raw * bet())}${sp.mult > 1 ? ` × ${sp.mult}` : ""} = ${fmt(sp.win * bet())}` });
         st.frames = frames;
         st.frameIndex = frames.length - 1;
         updateStepButtons();
@@ -682,7 +912,7 @@
         if (!st.frames.length || st.busy) return;
         st.frameIndex = Math.max(0, Math.min(i, st.frames.length - 1));
         const f = st.frames[st.frameIndex];
-        renderGrid(f.grid, f.hits, f.lines);
+        renderGrid(f.grid, f.hits, f.lines, f.peek);
         setMeter(f.acc);
         $("winValue").textContent = fmt(f.win);
         say(() => `Step ${st.frameIndex + 1}/${st.frames.length} | ${f.label}`);
@@ -705,7 +935,7 @@
       function updateStats() {
         const inFg = st.inFg;
         $("balanceValue").textContent = fmt(st.balance);
-        $("betValue").textContent = fmt(bet());
+        $("betValue").textContent = fmt(st.mode === "EB" ? bet() * EB_COST : bet());   // 押注欄：一般＝底注、額外押注＝底注 × 倍數
         $("betBtn").textContent = `Bet ${fmt(bet())}`;
         $("roundCountValue").textContent = st.rounds;
         $("rtpValue").textContent = st.totalBet ? `${(st.totalWin / st.totalBet * 100).toFixed(2)}%` : "0.00%";
@@ -716,14 +946,19 @@
         $("potAvgValue").textContent = st.potRounds ? (st.potAccSum / st.potRounds).toFixed(2) : "0.00";
         $("fgLeftPill").classList.toggle("hidden", !inFg);
         $("fgLeftValue").textContent = `${Math.max(0, st.fgTotal - st.fgLeft + (inFg ? 1 : 0))}/${st.fgTotal}`;
-        $("multPill").classList.toggle("hidden", !inFg);
         $("modeText").textContent = tr(inFg ? "freeGame" : "baseGame");
         document.body.classList.toggle("fg-mode", inFg);
       }
       function updateControls() {
         $("spinBtn").disabled = st.busy;
+        $("buyFeatureBtn").disabled = st.busy;
+        $("buyFeatureBtn").textContent = `${tr("buyFeature")} (${BUY_COST}x)`;
         $("autoBtn").textContent = tr(st.auto ? "stop" : "auto");
-        $("normalBetBtn").classList.add("is-active");
+        $("normalBetBtn").classList.toggle("is-active", st.mode === "NB");
+        $("extraBetBtn").classList.toggle("is-active", st.mode === "EB");
+        $("extraBetBtn").disabled = st.busy;
+        $("extraBetBtn").textContent = `${tr("extraBet")} (${EB_COST}x)`;
+        $("normalBetBtn").textContent = tr("normalBet");
         $("betMinusBtn").disabled = st.busy || st.betIndex === 0;
         $("betPlusBtn").disabled = st.busy || st.betIndex === BET_LEVELS.length - 1;
         $("betBtn").disabled = st.busy;
@@ -745,7 +980,12 @@
       function setBetIndex(i) {
         if (st.busy) return;
         st.betIndex = Math.max(0, Math.min(i, BET_LEVELS.length - 1));
-        buildBetMenu(); updateStats(); updateControls();
+        buildBetMenu(); updateStats(); updateControls(); jpView?.();
+      }
+      function setMode(m) {
+        if (st.busy) return;
+        st.mode = m;
+        updateStats(); updateControls(); jpView();
       }
       function buildScriptSelect() {
         const sel = $("scriptSelect"), cur = sel.value;
@@ -753,87 +993,121 @@
         sel.value = cur;
       }
 
-      // ── 可重現 RNG：碼 <Config>/NB/off/<腳本|->/<種子> ────────────────────
+      // ── 可重現 RNG：碼 <Config>/<NB|EB|BF>/off/<腳本|->/<種子> ────────────────────
       const configLabel = () => String(CFG.config_code || "Base").trim();
 
+      // ── OP Jackpot（共用模板 window.demogameJackpot；參數＝config.jackpot，同 01 第 28 組；觸發符號 C1）──
+      // series：Demo 一律老手；實際押注（BF 用底注）未滿 unlock_bet＝'C'（GRAND／MAJOR 鎖住），否則 'B'
+      const JP = CFG.jackpot;
+      const MODE_CODE = { NB: 0, EB: 1, BF: 2 };
+      const jpWager = (mode, b) => (mode === "EB" ? b * EB_COST : mode === "BF" ? b * BUY_COST : b);
+      const jpUnlocked = (mode, b) => (mode === "BF" ? b : jpWager(mode, b)) >= Number(JP.unlock_bet || 0);
+      const jpSeries = (mode, b) => (jpUnlocked(mode, b) ? "B" : "C");
+      function jpView() {
+        window.demogameJackpot?.setView?.({ jackpot: JP, mode: MODE_CODE[st.mode], betUnit: bet(), unlocked: jpUnlocked(st.mode, bet()) });
+      }
+      // 盤面停定（含所有消除）後判定：C1 格子飛金幣到寶箱、依公式判彩金，中了進選幣小遊戲；回傳彩金（元）
+      async function jpSettle(sp, mode, b, force) {
+        if (!window.demogameJackpot?.settle) return 0;
+        const cells = [];
+        sp.board.forEach((col, ri) => col.forEach((c, row) => { if (c.s === C1) cells.push(cellEl(ri, row)); }));
+        return window.demogameJackpot.settle({
+          jackpot: JP, mode: MODE_CODE[mode], wager: jpWager(mode, b), betUnit: b, unlocked: jpUnlocked(mode, b), series: jpSeries(mode, b), newbie: false,
+          cells, auto: st.auto, speed: speed(), log: (m) => appendLog(m, "result"), force: force || undefined
+        });
+      }
+
       // ── 回合流程 ─────────────────────────────────────────────────────
-      async function playRound() {
+      async function playRound(requested = "NB") {
         const code = window.demogameRng.takeInput();
-        if (code && code.mode !== "NB") throw new Error(`RNG mode ${code.mode} not supported`);
-        const scriptKey = code ? (SCRIPTS[code.opts] ? code.opts : "") : ($("debugModeInput").checked ? $("scriptSelect").value : "");
-        const b = bet();
-        if (st.balance < b) throw new Error(tr("insufficient"));
+        if (code && !["NB", "EB", "BF"].includes(code.mode)) throw new Error(`RNG mode ${code.mode} not supported`);
+        const mode = code ? code.mode : requested === "BF" ? "BF" : st.mode;
+        const buy = mode === "BF";
+        const scriptKey = buy ? "" : code ? (SCRIPTS[code.opts] ? code.opts : "") : ($("debugModeInput").checked ? $("scriptSelect").value : "");
+        const b = bet(), cost = jpWager(mode, b);
+        if (st.balance < cost) throw new Error(tr("insufficient"));
         if (code && code.config !== configLabel()) appendLog(`RNG Config ${code.config} ≠ ${configLabel()}`, "error");
         const seed = code ? code.seed : window.demogameRng.newSeed();
-        const round = window.demogameRng.run(seed, () => computeRound(scriptKey));
-        const rngCode = window.demogameRng.format({ config: configLabel(), mode: "NB", card: false, opts: scriptKey, seed });
-        st.balance -= b; st.totalBet += b; st.rounds++;
+        const round = window.demogameRng.run(seed, () => (buy ? M.computeBuy() : computeRound(scriptKey, mode)));
+        const rngCode = window.demogameRng.format({ config: configLabel(), mode, card: false, opts: scriptKey, seed });
+        window.demogameLineChart?.setMode?.(buy ? "BF" : mode);   // BF 局線型不記錄，局末還原
+        st.balance -= cost; st.totalBet += cost; st.rounds++;
+        window.demogameJackpot?.accrue?.({ jackpot: JP, series: jpSeries(mode, b), wager: cost, betUnit: b, mode: MODE_CODE[mode], unlocked: jpUnlocked(mode, b) });
         setWinShown(0);
-        appendLog(`#${st.rounds} Normal Bet | Bet ${fmt(b)}${code ? " | Replay" : ""}${scriptKey ? ` | Script ${scriptKey}${round.scriptFailed ? " (not found, last roll)" : ` (${round.scriptTries} tries)`}` : ""}`, "mode");
+        const modeName = buy ? `Buy Feature (${BUY_COST}x)` : mode === "EB" ? `Extra Bet (${EB_COST}x)` : "Normal Bet";
+        appendLog(`#${st.rounds} ${modeName} | Bet ${fmt(cost)}${code ? " | Replay" : ""}${scriptKey ? ` | Script ${scriptKey}${round.scriptFailed ? " (not found, last roll)" : ` (${round.scriptTries} tries)`}` : ""}`, "mode");
         appendLog(`RNG ${rngCode}`, "rng");
-        if (round.total > 0) st.hitRounds++;
         if (round.bg.pots.length) { st.potRounds++; st.potAccSum += round.bg.acc; }
         updateStats();
 
-        // BG
+        // BG（BF 為進場盤：輪帶保證不得分）
+        let jpMoney = 0;
         st.inFg = false;
         const bg = round.bg;
         captureFrames(bg, 0);
         await playSpin(bg, { isFg: false, winBase: 0 });
         const bgMoney = bg.win * b;
         setWinShown(bgMoney);
-        appendLog(`BG | C1 ${bg.c1}${potLog(bg)} | Mult x${bg.mult} | Win ${fmt(bgMoney)} (${bg.win.toFixed(2)}x)`, bg.win > 0 ? "result" : "info");
-        window.demogameHistory?.record({ bg: bg.win });
+        appendLog(`${buy ? "BF Entry" : "BG"} | Cascade ${bg.cascades} | C1 ${bg.c1}${potLog(bg)} | Mult x${bg.mult} | Win ${fmt(bgMoney)} (${bg.win.toFixed(2)}x)`, bg.win > 0 ? "result" : "info");
+        jpMoney += await jpSettle(bg, mode, b, scriptKey === "jp");
+        setWinShown(bgMoney + jpMoney);
+        if (!buy) window.demogameHistory?.record({ bg: bg.win + jpMoney / b });
         if (!round.fgCount) {
-          say(() => (bg.win > 0 ? (bg.mult > 1 ? `WIN ${fmt(bg.raw * b)} × ${bg.mult} = ${fmt(bgMoney)}` : `WIN ${fmt(bgMoney)}`) : tr("noWin")));
+          say(() => (bg.win > 0 || jpMoney > 0 ? (bg.mult > 1 ? `WIN ${fmt(bg.raw * b)} × ${bg.mult} = ${fmt(bgMoney)}` : `WIN ${fmt(bgMoney + jpMoney)}`) : tr("noWin")));
         } else {
           // FG
-          st.fgRounds++;
-          appendLog(`Free Game triggered | ${round.fgCount} spins${round.fg.retrig ? ` (Retrigger ×${round.fg.retrig})` : ""}`, "mode");
+          if (!buy) st.fgRounds++;
+          appendLog(`${buy ? "Buy Feature" : "Free Game triggered"} | ${round.fgCount} spins${round.fg.retrig ? ` (Retrigger ×${round.fg.retrig})` : ""}`, "mode");
           await window.demogameFgBanner?.trigger({ spins: round.fgCount, icon: "C1", auto: () => st.auto });
           st.inFg = true; st.fgTotal = round.fgCount; st.fgLeft = round.fgCount;
           setMeter(0);
           updateStats();
-          let fgPaid = 0;
+          let fgPaid = 0, fgJp = 0;
           for (const [i, sp] of round.fg.spins.entries()) {
             await window.demogameRoundPause?.();
             updateStats();
-            const base = bgMoney + fgPaid * b;
+            const base = bgMoney + jpMoney + fgPaid * b;
             captureFrames(sp, base);
             await playSpin(sp, { isFg: true, winBase: base });
             fgPaid = r2(fgPaid + sp.win);
             st.fgLeft--;
             if (sp.retrigger) { st.fgTotal += sp.retrigger; st.fgLeft += sp.retrigger; }
-            setWinShown(bgMoney + fgPaid * b);
-            appendLog(`FG ${i + 1}/${st.fgTotal} | C1 ${sp.c1}${potLog(sp)} | Mult x${sp.acc} | Win ${fmt(sp.win * b)}${sp.retrigger ? ` | Retrigger +${sp.retrigger}` : ""}`, sp.win > 0 ? "cascade" : "info");
+            setWinShown(bgMoney + jpMoney + fgPaid * b);
+            appendLog(`FG ${i + 1}/${st.fgTotal} | Cascade ${sp.cascades} | C1 ${sp.c1}${potLog(sp)} | Mult x${sp.acc}${sp.collected ? "" : " (not applied)"} | Win ${fmt(sp.win * b)}${sp.retrigger ? ` | Retrigger +${sp.retrigger}` : ""}`, sp.win > 0 ? "cascade" : "info");
+            const prize = await jpSettle(sp, mode, b);
+            jpMoney += prize; fgJp += prize;
+            setWinShown(bgMoney + jpMoney + fgPaid * b);
             say(() => `FG ${i + 1}/${st.fgTotal} · ${sp.win > 0 ? `WIN ${fmt(sp.win * b)}` : tr("noWin")}${sp.retrigger ? ` · ${tr("retrig")(sp.retrigger)}` : ""}`);
             updateStats();
           }
           appendLog(`FG complete | Mult x${round.fg.acc} | Total ${fmt(round.fg.total * b)} (${round.fg.total.toFixed(2)}x)`, "result");
           await window.demogameRoundPause?.();
-          await window.demogameFgBanner?.end({ win: round.fg.total * b, bet: b, format: fmt, auto: () => st.auto });
-          window.demogameHistory?.record({ fg: round.fg.total });
+          await window.demogameFgBanner?.end({ win: round.fg.total * b + fgJp, bet: b, format: fmt, auto: () => st.auto });
+          window.demogameHistory?.record({ fg: round.fg.total + fgJp / b });
           st.inFg = false; st.fgLeft = 0; st.fgTotal = 0;
-          renderGrid(bg.board);
+          renderGrid(bg.board, null, null, finalPeek(bg));
           setMeter(bg.acc);
           updateStats();
+          jpView();
           document.dispatchEvent(new Event("dg-feature-end"));
-          say(() => `WIN ${fmt(round.total * b)}`);
+          say(() => `WIN ${fmt(round.total * b + jpMoney)}`);
         }
         if (round.capped) appendLog(`Max Win cap | ${CFG.max_win}x`, "result");
-        const winMoney = round.total * b;
+        const winMoney = round.total * b + jpMoney;
+        if (winMoney > 0) st.hitRounds++;
         st.totalWin += winMoney; st.balance += winMoney;
         setWinShown(winMoney);
-        if (round.total > st.maxX) st.maxX = round.total;
-        window.demogameLineChart?.record(round.total, "NB");
+        if (winMoney / b > st.maxX) st.maxX = winMoney / b;
+        if (!buy) window.demogameLineChart?.record(winMoney / cost, mode);
+        window.demogameLineChart?.setMode?.(null);
         if (scriptKey && round.scriptFailed) appendLog(`Script ${scriptKey} not found in ${SCRIPT_LIMIT} rolls — used last roll`, "error");
       }
 
-      async function play() {
+      async function play(mode = "NB") {
         if (st.busy) return;
         st.busy = true; updateControls();
         try {
-          await playRound();
+          await playRound(mode);
           updateStats();
           await window.demogameRoundPause?.();
         } catch (err) {
@@ -849,14 +1123,18 @@
       }
 
       // ── 批次模擬（共用 Simulation 面板；不播動畫、不動主統計）────────────────
-      window.demogameSimulationModes = [{ value: "normal", label: "Normal Bet" }];
-      window.demogameSimulateRound = () => {
-        const r = M.computeOnce();
-        return { multiplier: r.total, lineMultiplier: r.total, fgTriggered: r.fgCount > 0, maxMultiplier: r.total, retryLimitExceeded: 0, retryCount: 0 };
+      // Demo 彩金只是示意，批次模擬不含彩金（2026-12-01 使用者）
+      window.demogameSimulationModes = [{ value: "normal", label: "Normal Bet" }, { value: "extra", label: "Extra Bet" }, { value: "bf", label: "Buy Feature" }];
+      window.demogameSimulateRound = ({ mode } = {}) => {
+        const m = mode === "bf" ? "BF" : mode === "extra" ? "EB" : "NB";
+        const r = m === "BF" ? M.computeBuy() : M.computeOnce(m);
+        const per = m === "EB" ? EB_COST : m === "BF" ? BUY_COST : 1;   // 倍數＝得分 ÷ 實際押注（BF 線型用 ÷ 底注）
+        return { multiplier: r.total / per, lineMultiplier: m === "BF" ? r.total : r.total / per, fgTriggered: r.fgCount > 0, maxMultiplier: r.total, retryLimitExceeded: 0, retryCount: 0,
+          bgCascade: r.bg.cascades, fgCascades: r.fg ? r.fg.spins.map((s) => s.cascades) : [] };
       };
 
       // ── Help（共用 API：其他/game_help.md，離線讀內嵌副本；賠率表由 Config 依目前押注產生）──
-      window.DEMOGAME_SYMBOL_ART = Object.fromEntries(CODES.map((c, i) => [c, i === LD ? LID_SVG : emojiSvg(ICONS[i])]));
+      window.DEMOGAME_SYMBOL_ART = Object.fromEntries(CODES.map((c, i) => [c, i === LD ? LID_SVG : SPECIAL_SVG[c] || emojiSvg(ICONS[i])]));
       function openHelp() {
         if (window.demogameHelp?.open) window.demogameHelp.open({ config: CFG, baseBet: 1, bet: () => bet(), format: fmt });
         else $("helpDialog").showModal();
@@ -881,7 +1159,7 @@
 
       // 符號圖（emoji icon）：共用 Setting；圖片載入失敗時共用模組改用代號文字
       window.DEMOGAME_IMAGE_TOGGLE = {
-        supported: true, defaultEnabled: true, images: [],
+        supported: true, defaultEnabled: true, images: [...Object.values(SPECIAL_SVG), LID_SVG],
         setEnabled(on) { useSymbolImages = !!on; if (st.grid) renderGrid(st.grid); }
       };
       window.DEMOGAME_SYMBOL_ID = (cell) => cell?.dataset?.symbolId || null;
@@ -890,9 +1168,11 @@
       window.hpBindCommonControls = () => {
         if (typeof window.slotBindCommonControls !== "function") throw new Error("demogame_common.js control API is unavailable");
         window.slotBindCommonControls({
-          spin: () => play(),
+          spin: () => play("NB"),
+          buyFeatureMode: () => { if (st.auto) { st.auto = false; clearTimeout(st.autoTimer); } play("BF"); },
           toggleAuto: () => { st.auto = !st.auto; if (!st.auto) clearTimeout(st.autoTimer); updateControls(); if (st.auto && !st.busy) play(); },
-          normalMode: () => {},
+          normalMode: () => setMode("NB"),
+          extraMode: () => setMode(st.mode === "EB" ? "NB" : "EB"),
           betMinus: () => setBetIndex(st.betIndex - 1),
           betPlus: () => setBetIndex(st.betIndex + 1),
           toggleBetMenu: (e) => { e.stopPropagation(); $("betMenu").classList.toggle("hidden"); },
@@ -919,11 +1199,11 @@
       buildBetMenu();
       buildScriptSelect();
       toggleDebug(false);
-      renderGrid(M.rollBoard(CFG.reel_strips.bg));
+      { const b0 = M.rollBoard(CFG.reel_strips.bg, { scene: "bg", mw: "nb" }); renderGrid(b0.grid, null, null, b0.next); }
       applyLanguage();
       setMeter(0);
       say(() => tr("ready"));
-      document.addEventListener("DOMContentLoaded", () => { appendLog(`Config ${configLabel()} loaded | Version ${CFG.excel_version} | Card System Off`, "result"); });
+      document.addEventListener("DOMContentLoaded", () => { appendLog(`Config ${configLabel()} loaded | Version ${CFG.excel_version} | Card System Off`, "result"); jpView(); });
     })();
   </script>
   <script id="embeddedGameHelpMarkdown" type="text/plain">
@@ -935,6 +1215,7 @@
 | 規則說明 | ▪ 盤面 {5} 輪 × {3} 列，固定 {20} 條賠付線。 | ▪ 5 REELS × 3 ROWS WITH {20} FIXED PAYLINES. |
 | 規則說明 | ▪ 所有符號必須由最左至右連續出現，方可獲獎；每條線只取最高獎。 | ▪ ALL WINS MUST BE ON CONSECUTIVE REELS FROM LEFTMOST TO RIGHT. ONLY THE HIGHEST WIN PER LINE IS PAID. |
 | 規則說明 | ▪ 賠付值為總押注的倍數，所有線的獎金相加。 | ▪ PAYOUT VALUES ARE MULTIPLES OF TOTAL BET; ALL LINE WINS ARE ADDED. |
+| 規則說明 | ▪ 中獎符號消除後，上方符號落下、空格由上方補入新符號，再次判獎，直到沒有得獎為止。 | ▪ WINNING SYMBOLS ARE REMOVED, SYMBOLS ABOVE FALL DOWN AND NEW SYMBOLS DROP IN UNTIL THERE ARE NO MORE WINS. |
 
 ### WILD SYMBOL
 
@@ -942,7 +1223,7 @@
 | --- | --- | --- |
 | 副標題 | 百搭符號 | WILD SYMBOL |
 | 規則說明 | ▪ [WW] 可替代所有食材符號，不替代 [C1]、[C2]。 | ▪ [WW] SUBSTITUTES FOR ALL FOOD SYMBOLS EXCEPT [C1] AND [C2]. |
-| 規則說明 | ▪ [WW] 不會自然出現，只由 [C2] 收完食材後整輪轉出。 | ▪ [WW] ONLY APPEARS WHEN A [C2] REEL TURNS FULLY WILD. |
+| 規則說明 | ▪ [WW] 不會自然出現，由金框符號中獎後轉出，或由 [C2] 收完食材後整輪轉出。 | ▪ [WW] ONLY COMES FROM WINNING GOLDEN SYMBOLS OR A FULL [C2] REEL. |
 
 ### HOT POT SYMBOL
 
@@ -950,35 +1231,74 @@
 | --- | --- | --- |
 | 副標題 | 鍋子符號 | HOT POT SYMBOL |
 | 規則說明 | ▪ [C2] 只出現在第 {2}～{4} 輪。 | ▪ [C2] ONLY APPEARS ON REELS {2}-{4}. |
-| 規則說明 | ▪ [C2] 停在盤面時，上方的食材會一顆一顆掉進鍋子，直到 [LD] 掉下來蓋住鍋子為止。 | ▪ WHEN [C2] LANDS, FOOD SYMBOLS ABOVE IT DROP INTO THE POT ONE BY ONE UNTIL [LD] FALLS AND COVERS THE POT. |
-| 規則說明 | ▪ 掉進鍋子的食材若帶有倍數，倍數會收集並累加到盤面上方。 | ▪ MULTIPLIERS ON FOOD SYMBOLS THAT DROP INTO THE POT ARE COLLECTED AND ADDED TO THE METER ABOVE THE REELS. |
-| 規則說明 | ▪ 收完後，[C2] 所在的整輪變成 [WW]。 | ▪ AFTER COLLECTING, THE WHOLE [C2] REEL TURNS INTO [WW]. |
+| 規則說明 | ▪ [C2] 出現時，上方的符號（含盤面上方露出的一排）會一顆一顆掉進鍋子，直到 [LD] 掉下來蓋住鍋子為止。 | ▪ WHEN [C2] APPEARS, SYMBOLS ABOVE IT (INCLUDING THE PARTIALLY VISIBLE TOP ROW) DROP INTO THE POT ONE BY ONE UNTIL [LD] FALLS AND COVERS THE POT. |
+| 規則說明 | ▪ 掉進鍋子的符號若帶有倍數，倍數會收集並累加到盤面上方。 | ▪ MULTIPLIERS ON SYMBOLS THAT DROP INTO THE POT ARE COLLECTED AND ADDED TO THE METER ABOVE THE REELS. |
+| 規則說明 | ▪ 收完後，[C2] 所在的整輪變成 [WW]；連消補進來的 [C2] 也會觸發。 | ▪ AFTER COLLECTING, THE WHOLE [C2] REEL TURNS INTO [WW]. A [C2] THAT DROPS IN DURING CASCADES ALSO TRIGGERS. |
 
 ### SCATTER SYMBOL
 
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
-| 副標題 | 燈籠符號 | LANTERN SYMBOL |
-| 規則說明 | ▪ 停輪盤面出現 {3}／{4}／{5} 個 [C1]，獲得 {10}／{12}／{15} 局免費遊戲。 | ▪ {3}/{4}/{5} [C1] AWARD {10}/{12}/{15} FREE SPINS. |
+| 副標題 | 燈籠分散符號 | LANTERN SCATTER SYMBOL |
+| 規則說明 | ▪ 連消結束後盤面出現 {3}／{4}／{5} 個 [C1]，獲得 {12}／{14}／{16} 局免費遊戲。 | ▪ {3}/{4}/{5} [C1] ON THE FINAL BOARD AFTER CASCADES AWARD {12}/{14}/{16} FREE SPINS. |
+| 規則說明 | ▪ 連消補牌時，同一輪已有 [C1] 就不會再補入 [C1]。 | ▪ A REEL WITH A [C1] WILL NOT RECEIVE ANOTHER [C1] DURING CASCADES. |
 
-## HOT POT MULTIPLIER
+## GOLDEN SYMBOL
 
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
-| 主要標題 | 鍋底倍數 | HOT POT MULTIPLIER |
-| 規則說明 | ▪ 收集到的倍數累加到盤面上方的鍋底倍數。 | ▪ COLLECTED MULTIPLIERS ARE ADDED TO THE HOT POT MULTIPLIER ABOVE THE REELS. |
-| 規則說明 | ▪ 本局有收集到倍數時，總贏分乘上鍋底倍數。 | ▪ IF ANY MULTIPLIER IS COLLECTED, THE TOTAL WIN OF THE SPIN IS MULTIPLIED BY THE HOT POT MULTIPLIER. |
-| 規則說明 | ▪ 一局出現多個 [C2] 時，由左至右依序收集，倍數相加。 | ▪ MULTIPLE [C2] ARE RESOLVED FROM LEFT TO RIGHT AND THEIR MULTIPLIERS ARE ADDED. |
-| 規則說明 | ▪ 主遊戲每一局鍋底倍數歸零。 | ▪ IN THE BASE GAME, THE HOT POT MULTIPLIER RESETS EVERY SPIN. |
+| 主要標題 | 金框符號 | GOLDEN SYMBOL |
+| 規則說明 | ▪ 第 {2}～{4} 輪的食材符號有機會帶金框，金框符號有機會帶倍數。 | ▪ FOOD SYMBOLS ON REELS {2}-{4} MAY HAVE A GOLDEN FRAME, AND A GOLDEN SYMBOL MAY CARRY A MULTIPLIER. |
+| 規則說明 | ▪ 金框符號中獎後留在原位轉為 [WW]，不參與這次補位。 | ▪ A WINNING GOLDEN SYMBOL STAYS IN PLACE AND TURNS INTO [WW]. |
+| 規則說明 | ▪ 倍數：x2、x3、x5、x8、x10、x15、x20、x25、x50、x100、x500、x1000。 | ▪ MULTIPLIERS: x2, x3, x5, x8, x10, x15, x20, x25, x50, x100, x500, x1000. |
+
+## MULTIPLIER
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 倍數 | MULTIPLIER |
+| 規則說明 | ▪ 中獎消除的金框倍數、掉進鍋子的倍數，都會收集並累加到盤面上方。 | ▪ MULTIPLIERS FROM WINNING GOLDEN SYMBOLS AND FROM THE HOT POT ARE COLLECTED AND ADDED TO THE METER ABOVE THE REELS. |
+| 規則說明 | ▪ 本局連消結束時，若本局有收集到倍數，總贏分乘上累積倍數。 | ▪ WHEN THE CASCADES END, IF ANY MULTIPLIER WAS COLLECTED IN THE SPIN, THE TOTAL WIN IS MULTIPLIED BY THE ACCUMULATED MULTIPLIER. |
+| 規則說明 | ▪ 主遊戲每一局累積倍數歸零。 | ▪ IN THE BASE GAME, THE MULTIPLIER RESETS EVERY SPIN. |
 
 ## FREE GAME
 
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
 | 主要標題 | 免費遊戲 | FREE GAME |
+| 規則說明 | ▪ 免費遊戲中累積倍數整場保留、不歸零；該局有收集到倍數時，贏分乘上累積倍數。 | ▪ DURING FREE SPINS THE MULTIPLIER IS KEPT; A FREE SPIN WIN IS MULTIPLIED BY IT WHEN A MULTIPLIER IS COLLECTED IN THAT SPIN. |
 | 規則說明 | ▪ 免費遊戲中 [C2] 出現機率提高。 | ▪ [C2] APPEARS MORE OFTEN DURING FREE SPINS. |
-| 規則說明 | ▪ 鍋底倍數整場免費遊戲累積、不歸零，每一局有贏分都乘上目前的鍋底倍數。 | ▪ THE HOT POT MULTIPLIER IS KEPT FOR THE WHOLE FREE GAME; EVERY FREE SPIN WIN IS MULTIPLIED BY THE CURRENT HOT POT MULTIPLIER. |
-| 規則說明 | ▪ 免費遊戲中再出現 {3}／{4}／{5} 個 [C1]，再加 {10}／{12}／{15} 局，總局數最多 {50} 局。 | ▪ {3}/{4}/{5} [C1] DURING FREE SPINS AWARD {10}/{12}/{15} MORE SPINS, UP TO {50} SPINS IN TOTAL. |
+| 規則說明 | ▪ 免費遊戲中再出現 {3}／{4}／{5} 個 [C1]，再加 {12}／{14}／{16} 局，總局數最多 {50} 局。 | ▪ {3}/{4}/{5} [C1] DURING FREE SPINS AWARD {12}/{14}/{16} MORE SPINS, UP TO {50} SPINS IN TOTAL. |
+
+## EXTRA BET
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 額外押注 | EXTRA BET |
+| 規則說明 | ▪ 額外押注花費 {2}x 押注，金框符號帶的倍數較高。 | ▪ EXTRA BET COSTS {2}X BET; GOLDEN SYMBOLS CARRY HIGHER MULTIPLIERS. |
+
+## BUY FEATURE
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 購買特色 | BUY FEATURE |
+| 規則說明 | ▪ 玩家可支付 {75}x 總投注，直接購買一次免費遊戲進場機會。 | ▪ BUY FEATURE CAN BE PURCHASED FOR {75}X TOTAL BET TO ENTER THE FREE GAME FEATURE DIRECTLY. |
+| 規則說明 | ▪ 購買後轉出的盤面保證有 {3} 個 [C1] 且不會得獎，獲得 {12} 局免費遊戲。 | ▪ THE PURCHASED SPIN ALWAYS LANDS {3} [C1] WITH NO WIN AND AWARDS {12} FREE SPINS. |
+
+## OP JACKPOT
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | OP JACKPOT | OP JACKPOT |
+| 規則說明 | ▪ 在遊戲中，OP JACKPOT 特色由盤面上的 {1} 個或以上 [C1] 隨機觸發。 | ▪ THE OP JACKPOT FEATURE IS TRIGGERED RANDOMLY BY {1} OR MORE [C1] ON THE REELS. |
+| 規則說明 | ▪ OP JACKPOT 特色會在畫面中出現 {12} 個 [幣]，其中包括 [GRAND]、[MAJOR]、[MINOR] 及 [MINI]。 | ▪ DURING THE OP JACKPOT FEATURE, THERE ARE {12} [COIN], WHICH CONSIST OF [GRAND], [MAJOR], [MINOR], AND [MINI]. |
+| 規則說明 | ▪ 選擇 {1} 個 [幣] 以揭示 [GRAND]、[MAJOR]、[MINOR] 或 [MINI]。 | ▪ SELECT A [COIN] TO REVEAL [GRAND], [MAJOR], [MINOR], OR [MINI]. |
+| 規則說明 | ▪ 當玩家獲得 {3} 個相同的 OP JACKPOT 特色符號，即可獲得該 OP JACKPOT 並結算總獎金。 | ▪ IF THE PLAYER REVEALS {3} OF THE SAME JACKPOT SYMBOL, THE PLAYER WINS THAT JACKPOT AND IT IS ADDED TO THE TOTAL WIN. |
+| 規則說明 | ▪ [GRAND] 為連機累進彩金。單場遊戲中，投注選項選擇 {2.00} 以上即可解鎖 [GRAND]。 | ▪ [GRAND] IS A LINKED PROGRESSIVE JACKPOT. IF THE SINGLE GAME BET OPTION IS {2.00} OR ABOVE, [GRAND] WILL BE UNLOCKED. |
+| 規則說明 | ▪ [MAJOR] 為連機累進彩金。單場遊戲中，投注選項選擇 {2.00} 以上即可解鎖 [MAJOR]。 | ▪ [MAJOR] IS A LINKED PROGRESSIVE JACKPOT. IF THE SINGLE GAME BET OPTION IS {2.00} OR ABOVE, [MAJOR] WILL BE UNLOCKED. |
+| 規則說明 | ▪ [MINOR] 為紅利彩金，依照投注選項改變。 | ▪ [MINOR] WILL CHANGE IF THE PLAYER SELECTS A DIFFERENT BET OPTION. |
+| 規則說明 | ▪ [MINI] 為紅利彩金，依照投注選項改變。 | ▪ [MINI] WILL CHANGE IF THE PLAYER SELECTS A DIFFERENT BET OPTION. |
+| 規則說明 | ▪ 玩家投注越高，觸發 OP JACKPOT 特色的機會越高。 | ▪ THE HIGHER THE BET, THE HIGHER THE CHANCE TO TRIGGER THE OP JACKPOT FEATURE. |
 
 ## PAYLINES
 
@@ -995,23 +1315,22 @@
 | 規則說明 | ▪ 單局最高贏分為總押注的 {5,000} 倍。 | ▪ THE MAXIMUM WIN PER ROUND IS {5,000}X TOTAL BET. |
 | 規則說明 | ▪ 遊戲故障時，所有派彩與遊戲無效。 | ▪ MALFUNCTION VOIDS ALL PAYS AND PLAYS. |
   </script>
-  <script>window.DEMOGAME_HISTORY = true; window.DEMOGAME_WIN_DETAIL = false; window.DEMOGAME_INFO_BAR = false;   // 倍數由盤面上方的鍋底倍數條顯示</script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 12:26"; window.DEMOGAME_TUNING_CODE = "QHARF7";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
-  <script>window.DEMOGAME_OVERVIEW = { competitor: "H026 彩罐熱舞 1000（倍數累積做法）", label: "base", expect: "等鍋子落在 R2～R4，看食材一顆顆掉進鍋、倍數越滾越高，鍋蓋一蓋整輪變辣椒百搭，配上鍋底倍數大贏。", changes: [
-    "盤面 5 輪 × 3 列、20 線（同 H026）；得分符號全是火鍋食材（M1～M8），沒有消除連消。",
-    "C2 鍋子只出現在 R2～R4：鍋子上方的符號逐顆掉進鍋子，直到平常不出現的鍋蓋（LD）掉下來才停。",
-    "新掉進來的食材上方可帶倍數（x1～x50），掉進鍋子就累加到盤面上方的鍋底倍數。",
-    "鍋蓋蓋上後鍋子那一整輪變成辣椒百搭（WW）再判線；本局有收到倍數時總贏分 × 鍋底倍數（照彩罐做法）。",
-    "3／4／5 顆燈籠（C1）進 FG 10／12／15 局：鍋子更常出現，鍋底倍數整場累積不歸零，可再觸發（上限 50 局）。"
-  ], en: { expect: "Wait for a Hot Pot on reels 2-4, watch food drop in and the multiplier boil up, then the lid turns the whole reel wild for a multiplied win.", changes: [
-    "5×3 reels, 20 lines (same as H026); all paying symbols are hot pot food (M1-M8), no cascades.",
-    "C2 Hot Pot lands only on reels 2-4: symbols above it drop into the pot one by one until the Lid (LD) falls.",
-    "New food symbols may carry multipliers (x1-x50) that add to the Hot Pot multiplier above the reels.",
-    "When the lid closes, the whole pot reel turns into Chili Wilds; the spin win is multiplied by the collected multiplier.",
-    "3/4/5 Lanterns (C1) award 10/12/15 free spins with more pots and a multiplier that never resets (retrigger up to 50)."
+  <script>window.DEMOGAME_HISTORY = true; window.DEMOGAME_WIN_DETAIL = false;   // 累積倍數用共用盤面上方資訊條（#multPill 鏡射，同 H026 Mult 膠囊）</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 14:22"; window.DEMOGAME_TUNING_CODE = "LRR3JP";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_OVERVIEW = { competitor: "H026 彩罐熱舞 1000", label: "base", expect: "彩罐的金框百搭與倍數累積照玩，再等鍋子落在 R2～R4：上方符號一顆顆掉進鍋、倍數越滾越高，鍋蓋一蓋整輪變辣椒百搭。", changes: [
+    "基本玩法同 H026：5 輪 × 3 列、20 線連消、R2～R4 金框符號中獎轉百搭並收集倍數（x2～x1000）、FG 12／14／16 局倍數不重置、Extra Bet 2x、Buy Feature 75x；符號換成火鍋食材。",
+    "拿掉 H026 的 R3 整條金框特色（BG 隨機、FG 必定都沒有）。",
+    "新增鍋子 C2（只在 R2～R4，連消補進來也會觸發）：上方符號（含露出的第 4 排）逐顆掉進鍋子，直到平常不出現的鍋蓋掉下來才停。",
+    "掉進鍋子的倍數（新掉入食材的倍數、金框倍數）都收集到盤面上方；收完鍋子那一整輪變成辣椒百搭再判線。",
+    "OP Jackpot：燈籠（C1）出現時判定，共用彩金列與選幣小遊戲（參數沿用 H032，示意用）；押注選項同 01 地區。"
+  ], en: { expect: "Play the Pinata gold-frame wilds and multipliers, then wait for a Hot Pot on reels 2-4: symbols drop into the pot, multipliers boil up and the lid turns the whole reel wild.", changes: [
+    "Base play is H026: 5×3, 20 lines with cascades, golden symbols on reels 2-4 turn wild and collect multipliers (x2-x1000), 12/14/16 free spins with a persistent multiplier, Extra Bet 2x, Buy Feature 75x; symbols are hot pot food.",
+    "The H026 full golden reel 3 feature is removed.",
+    "New Hot Pot (C2, reels 2-4, also from cascades): symbols above it (including the peek row) drop into the pot until the Lid falls.",
+    "Multipliers that drop into the pot are collected; the pot reel then turns fully wild.",
+    "OP Jackpot: triggered by Lanterns (C1) with the shared jackpot bar and coin pick game (H032 parameters, for illustration); bet options as region 01."
   ] } };</script>
-  <script>window.DEMOGAME_PHONE_TOP = ["#potMeter"];   // 手機版：鍋底倍數條移到盤面正上方</script>
-  <script src="../../../demogame_common.js?v=20261201-113519"></script>
+  <script src="../../../demogame_common.js?v=20261201-143956"></script>
   <script>window.hpBindCommonControls();</script>
 </body>
 </html>

@@ -4452,7 +4452,8 @@
     probe.remove();
     const rectIn = (node) => {
       const r = node.getBoundingClientRect(), h = host.getBoundingClientRect();
-      return { x: r.left - h.left - host.clientLeft + host.scrollLeft, y: r.top - h.top - host.clientTop + host.scrollTop, w: r.width, h: r.height };
+      const o = (() => { const p = document.createElement("div"); p.style.cssText = "position:absolute;left:0;top:0;width:0;height:0;margin:0"; board.appendChild(p); const a = p.getBoundingClientRect(); p.style.left = "100px"; const s = ((p.getBoundingClientRect().left - a.left) / 100) || 1; p.remove(); return { a, s }; })();   /* 量 left/top=0 的實際位置與縮放比（外層 zoom／transform 也對），2026-12-01 */
+      void h; return { x: (r.left - o.a.left) / o.s, y: (r.top - o.a.top) / o.s, w: r.width / o.s, h: r.height / o.s };
     };
     const oldCols = (columnsOf() || []).map((list) => (list || []).filter(Boolean).map((cell) => { const box = rectIn(cell); return { node: clone(cell, box, 0, 0), ...box }; }));
     render?.();
@@ -5170,28 +5171,27 @@
 
   /* 彩金列（遊戲自帶 #jpBar 就用遊戲的；有 OP Jackpot 但沒有 #jpBar 用這條展示列） */
   html body.slot-simulator.m2 #m2 > #jpBar { flex: 0 0 auto; width: 100% !important; margin: 0 !important; }
-  #m2-jp { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr 76px 1fr 1fr; align-items: center; height: 54px; padding: 0 6px; border-radius: 12px;
+  #m2-jp { flex: 0 0 auto; display: grid; grid-template-columns: 1fr 1fr 84px 1fr 1fr; align-items: center; height: 56px; padding: 0 10px; border-radius: 12px;
     background: linear-gradient(90deg, #030b17 0, #06152b 50%, #030b17 100%); border: 1px solid rgba(120, 170, 230, .16); box-shadow: inset 0 2px 10px rgba(0, 0, 0, .7); overflow: hidden; }
   #m2-jp .jp-box { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 100%; min-width: 0; line-height: 1; transition: opacity .2s, filter .2s; }
   #m2-jp .jp-major::before, #m2-jp .jp-mini::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 1px; background: linear-gradient(180deg, transparent, rgba(120, 170, 230, .28), transparent); }
-  #m2-jp .jp-k { font-size: 10.5px; font-weight: 800; letter-spacing: .12em; }
-  #m2-jp .jp-v { max-width: 100%; padding: 0 3px; overflow: hidden; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; color: #f2f7ff; white-space: nowrap; }
+  #m2-jp .jp-k { font-size: 11px; font-weight: 800; letter-spacing: .14em; }
+  #m2-jp .jp-v { max-width: 100%; padding: 0 3px; overflow: hidden; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; color: #f2f7ff; white-space: nowrap; }
   #m2-jp .jp-grand .jp-k { color: #ff7a84; } #m2-jp .jp-grand .jp-v { text-shadow: 0 0 10px rgba(255, 110, 120, .55); }
   #m2-jp .jp-major .jp-k { color: #c597ff; } #m2-jp .jp-major .jp-v { text-shadow: 0 0 10px rgba(190, 140, 255, .55); }
   #m2-jp .jp-minor .jp-k { color: #62b9ff; } #m2-jp .jp-minor .jp-v { text-shadow: 0 0 10px rgba(90, 180, 255, .55); }
   #m2-jp .jp-mini .jp-k { color: #6ce49c; } #m2-jp .jp-mini .jp-v { text-shadow: 0 0 10px rgba(100, 224, 150, .5); }
   #m2-jp .jp-box.is-locked { opacity: .45; filter: grayscale(.85); }
   #m2-jp .jp-box.is-locked .jp-v { text-shadow: none; }
-  #m2-jp .jp-op { position: relative; justify-self: center; display: flex; align-items: center; justify-content: center; width: 76px; height: 54px; }
-  #m2-jp .jp-op::before { content: ""; position: absolute; left: 50%; top: 50%; width: 90px; height: 90px; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  #m2-jp .jp-op { position: relative; justify-self: center; display: flex; align-items: center; justify-content: center; width: 84px; height: 56px; }
+  #m2-jp .jp-op::before { content: ""; position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
     background: radial-gradient(circle, rgba(95, 180, 255, .45), rgba(95, 180, 255, .12) 45%, transparent 70%); }
-  #m2-jp .jp-op::after { content: ""; position: absolute; left: 50%; top: 50%; width: 86px; height: 86px; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  #m2-jp .jp-op::after { content: ""; position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
     background: repeating-conic-gradient(from 0deg, rgba(150, 210, 255, .22) 0 8deg, transparent 8deg 22deg);
     -webkit-mask: radial-gradient(circle, transparent 30%, #000 45%, transparent 70%); mask: radial-gradient(circle, transparent 30%, #000 45%, transparent 70%); animation: m2-spot-spin 14s linear infinite; }
   @keyframes m2-spot-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
-  #m2-jp .jp-op svg { position: relative; z-index: 1; display: block; width: 56px; height: 56px; overflow: visible; }
+  #m2-jp .jp-op svg { position: relative; z-index: 1; display: block; width: 62px; height: 62px; overflow: visible; }
   #m2-jp .jp-op .lvp { display: none; }
-  #m2-jp .jp-op .l1 { display: inline; }
   #m2-jp .jp-op .root { transform: translateY(-3.6px); }
   #m2-jp .jp-op .glow { opacity: 0; }
 
@@ -5440,10 +5440,10 @@
       .forEach(([k, v]) => document.body.style.setProperty(k, v));
     const icon = (d) => SVG(d, 'aria-hidden="true"').replace('stroke="#000"', 'stroke="currentColor"');
 
-    // 有 OP Jackpot（Help 有 OP JACKPOT 段）但遊戲沒有自己的彩金列 → 放展示用彩金列（寶箱圖同 H032）
+    // 遊戲沒有自己的彩金列 → 一律放展示用彩金列（寶箱圖同 H032；2026-12-01 使用者「所有遊戲都要有」，不再看 Help 有沒有 OP JACKPOT 段）
     const helpText = ($("embeddedGameHelpMarkdown") || {}).textContent || "";
     const ownJp = $("jpBar");
-    const showJp = !ownJp && /OP JACKPOT/i.test(helpText);
+    const showJp = !ownJp;
     function jpChestSvg() {
       return `<svg viewBox="0 0 48 48" aria-hidden="true"><defs>
         <linearGradient id="m2cBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a5d9f"/><stop offset="1" stop-color="#0f2a52"/></linearGradient>
@@ -5728,7 +5728,7 @@
     });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") toggleSettings(false); });
 
-    // 展示用彩金列：Demo 不模擬彩金累積，GRAND／MAJOR 顯示 OP Jackpot 起始值 1,000／200，MINOR／MINI 為底注 × 50／× 10；實際押注未滿 2.00 時 GRAND／MAJOR 變灰
+    // 展示用彩金列：Demo 不模擬彩金累積，GRAND／MAJOR 顯示 OP Jackpot 起始值 500,000／100,000（第 28 組 Start Up Pool，2026-12-01 使用者「數值顯示要對」），MINOR／MINI 為底注 × 50／× 10；實際押注未滿 2.00 時 GRAND／MAJOR 變灰
     const fmt = (v) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const num = (el) => parseFloat(((el || {}).textContent || "0").replace(/[^0-9.]/g, "")) || 0;
     // 底注：目前押注（已乘模式倍數）÷ 選取中模式的倍數；各模式按鈕金額一律 底注 × 該模式倍數（額外押注開啟不影響購買特色，2026-11-27 使用者）
@@ -5754,17 +5754,23 @@
     const syncJp = () => {
       if (!showJp) return;
       const base = baseBet(), wager = num($("betValue"));
-      const vals = [1000, 200, base * 50, base * 10];
+      const jpPool = (window.demogameJackpot && window.demogameJackpot.state.pool) || [500000, 100000];
+      const vals = (window.demogameJackpot && window.demogameJackpot.values(base)) || [jpPool[0], jpPool[1], base * 50, base * 10];
       root.querySelectorAll("#m2-jp .jp-box").forEach((box) => {
         const k = Number(box.dataset.jp), el = box.querySelector(".jp-v");
         // 塞不下就拿掉小數點，再塞不下改 K／M 縮寫（2026-11-27 使用者）
         const forms = [fmt(vals[k]), Math.round(vals[k]).toLocaleString("en-US"),
           vals[k] >= 1e6 ? +(vals[k] / 1e6).toFixed(1) + "M" : +(vals[k] / 1e3).toFixed(1) + "K"];
         for (const t of forms) { el.textContent = t; if (!el.clientWidth || el.scrollWidth <= el.clientWidth) break; }
-        box.classList.toggle("is-locked", k < 2 && wager < 2);
+        box.style.display = k >= 2 && vals[k] === 0 && window.demogameJackpot && window.demogameJackpot.values(base) ? "none" : "";   // Reskin 沒有 MINOR／MINI（固定倍數 0）就隱藏
+        const lk = window.demogameJackpot && window.demogameJackpot.state && window.demogameJackpot.state.locked;
+        box.classList.toggle("is-locked", k < 2 && (lk != null ? lk : wager < 2));
       });
     };
     ["betBtn", "betValue"].forEach((id) => { const el = $(id); if (el) new MutationObserver(syncJp).observe(el, { childList: true, characterData: true, subtree: true }); });
+    window.addEventListener("dg-jp-refresh", syncJp);
+    // 剛載入時版面未排好會被縮成 K（例 MINI「0K」），排好後與視窗大小改變時重算一次
+    window.addEventListener("load", () => setTimeout(syncJp, 300)); window.addEventListener("resize", syncJp); setTimeout(syncJp, 800);
 
     // 押注模式鈕：顯示按下去要花多少錢（底注 × 模式倍數，例如額外押注 2.00、購買特色 100.00），不顯示 (2x) 與括號
     const syncPrices = () => {
@@ -5799,7 +5805,8 @@
       if (board) { board.style.removeProperty("--m2-cell-h"); board.style.removeProperty("--rowh"); }
       let avail = stage.clientHeight, w = stage.clientWidth, h = gp.offsetHeight, gw = gp.offsetWidth;
       const cell = board && board.querySelector(".cell");
-      if (cell && w / Math.max(1, gw) < avail / Math.max(1, h)) {
+      // 格子用絕對定位排版的遊戲（例 H015 賞金列車 3-4-5-5-4-3 盤面，top 依 --cell-size 算）不拉高，否則符號散開（2026-12-01）
+      if (cell && getComputedStyle(cell).position !== "absolute" && w / Math.max(1, gw) < avail / Math.max(1, h)) {
         const cw = cell.offsetWidth, ch = cell.offsetHeight;
         const sib = cell.parentElement.querySelectorAll(":scope > .cell").length;   // 輪帶式（每輪一個容器）用同輪格數；平鋪式用不同 top 的列數
         const rows = sib > 1 && cell.parentElement !== board ? sib : new Set([...board.querySelectorAll(".cell")].map((c) => c.offsetTop)).size;
@@ -6153,30 +6160,6 @@
   html body.slot-simulator.m2.fg-mode #m2.dv { background: var(--dv-fgBg) center top / auto calc(var(--dv-split, 50%) + 2px) no-repeat,
     var(--dv-fgBgDown) center bottom / auto calc(100% - var(--dv-split, 50%) + 2px) no-repeat, #1b1736 !important; }
   ${P} > #feature-bar { background: rgba(4, 14, 26, .55) !important; }
-  /* 彩金列：GRAND／MAJOR 上排、MINOR／MINI 下排，中間 OP JACKPOT */
-  ${P} #m2-jp { height: auto !important; grid-template-columns: 1fr 78px 1fr !important; grid-template-rows: 38px 38px; gap: 14px 4px !important; padding: 12px 0 0 !important;
-    background: none !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; }
-  /* 彩金牌：九宮格（兩端圓角維持比例，只拉中間） */
-  ${P} #m2-jp .jp-box { height: 34px !important; box-sizing: border-box !important; justify-content: center; background: none !important; border-style: solid !important; border-width: 0 17px !important; border-color: transparent; border-radius: 0 !important; box-shadow: none !important;
-    border-image-source: var(--dv-jpArt) !important; border-image-slice: 0 50 fill !important; border-image-width: 0 17px !important; border-image-repeat: stretch !important; }
-  ${P} #m2-jp .jp-box::before { display: none !important; }
-  ${P} #m2-jp .jp-grand { grid-area: 1 / 1 !important; --dv-jpArt: var(--dv-grand); }
-  ${P} #m2-jp .jp-major { grid-area: 1 / 3 !important; --dv-jpArt: var(--dv-major); }
-  ${P} #m2-jp .jp-minor { grid-area: 2 / 1 !important; --dv-jpArt: var(--dv-minor); }
-  ${P} #m2-jp .jp-mini { grid-area: 2 / 3 !important; --dv-jpArt: var(--dv-mini); }
-  ${P} #m2-jp .jp-k { position: absolute; top: -13px; left: -11px; width: 64%; height: 18px; font-size: 0 !important; background: left center / contain no-repeat; }
-  ${P} #m2-jp .jp-major .jp-k, ${P} #m2-jp .jp-mini .jp-k { left: auto; right: -11px; background-position: right center; }
-  ${P} #m2-jp .jp-grand .jp-k { background-image: var(--dv-tGrand); }
-  ${P} #m2-jp .jp-major .jp-k { background-image: var(--dv-tMajor); }
-  ${P} #m2-jp .jp-minor .jp-k { background-image: var(--dv-tMinor); }
-  ${P} #m2-jp .jp-mini .jp-k { background-image: var(--dv-tMini); }
-  ${P} #m2-jp .jp-v { margin-top: 4px; color: #ffe27a !important; font: 900 18px/1 "Segoe UI", sans-serif !important; text-shadow: 0 1px 0 #6b3a00, 0 0 6px rgba(0, 0, 0, .8) !important; }
-  ${P} #m2-jp .jp-op { grid-area: 1 / 2 / 3 / 3 !important; width: 78px !important; height: 70px !important; align-self: start; padding-top: 0; margin-top: -12px;
-    background: var(--dv-opTop) center top / 82% auto no-repeat, var(--dv-opBoard) center 30px / 100% 26px no-repeat; }
-  ${P} #m2-jp .jp-op > * { display: none !important; }
-  ${P} #m2-jp .jp-op::before { display: none !important; }
-  ${P} #m2-jp .jp-op::after { content: "JACKPOT"; position: absolute; left: 0; right: 0; top: 34px; width: auto; height: auto; transform: none; animation: none; background: none;
-    -webkit-mask: none; mask: none; border-radius: 0; text-align: center; color: #ffe27a; font: 900 13px/1 "Segoe UI", sans-serif; letter-spacing: .5px; text-shadow: 0 1px 0 #6b3a00; }
   /* Mult：金框紫底膠囊 */
   ${P} #m2-mult::before, ${P} #m2-mult::after { background: linear-gradient(90deg, transparent, rgba(201, 154, 46, .7)) !important; }
   ${P} #m2-mult::after { background: linear-gradient(90deg, rgba(201, 154, 46, .7), transparent) !important; }
@@ -6241,12 +6224,9 @@
   html body.slot-simulator.m2 #m2.dv:not(.m2-fixed) { position: relative; }
   #m2-zeus { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; display: block; max-width: none; user-select: none; }
   #m2:not(.dv) #m2-zeus { display: none; }
-  ${P} #m2-jp { flex: 1 1 auto !important; min-height: auto; align-content: start; }
-  html body.slot-simulator.m2 #m2.dv.m2-fixed #m2-jp { min-height: 196px; }   /* 桌機遊玩區高度跟著內容，給意象區固定高度 */
   /* 觸控手機：標題列疊在意象區上、不另佔一排；意象區可縮，確保下面操作列（SPIN）在畫面內（2026-11-27 使用者） */
   ${P} > #feature-bar { position: absolute !important; left: 8px !important; right: 8px !important; top: 6px !important; z-index: 30; min-height: 32px !important; padding: 2px 10px !important;
     background: rgba(4, 14, 26, .45) !important; }
-  ${P}:has(> #feature-bar) #m2-jp { padding-top: 54px !important; }
   ${P} #m2-stage { flex: 0 1 auto !important; min-height: 0 !important; }   /* 畫面不夠高時盤面等比縮小（版面程式依可用高度縮放） */
   /* 盤面框貼齊手機左右邊（抵掉遊玩區左右內距：桌機 10px、手機 2px） */
   ${P} #m2-stage { margin-left: -10px !important; margin-right: -10px !important; }
@@ -6545,3 +6525,307 @@
   attach();
 })();
 // ==== /no-base-option ====
+
+// ==== op-jackpot：共用彩金模板（2026-12-01 使用者「所有遊戲都要有」「直接套一個共用的模板」「統一用這個（H032）」）====
+// 彩金列外觀＝H032 亡靈派對（寶箱四階＋光暈＋旋轉光芒）；觸發金幣飛向寶箱、12 選 3 選幣小遊戲都在這裡，遊戲不各自做。
+// 遊戲端在「每一轉盤面停定後」呼叫：
+//   const prize = await window.demogameJackpot.settle({ jackpot, mode, wager, betUnit, unlocked, series, newbie, cells, auto, speed, log });
+//     jackpot＝目前層級 config 的 jackpot 區塊（同 H032 格式）；mode 0 NB／1 EB／2 BF／3 SF；wager＝實際押注；betUnit＝底注；
+//     unlocked＝可中 GRAND／MAJOR；series＝'A'|'B'|'C'；cells＝盤面上觸發符號的格子元素（空陣列＝不判定）；回傳彩金金額（0＝沒中），由遊戲加進餘額與得分。
+//   每局扣押注時呼叫 window.demogameJackpot.accrue({ jackpot, series, wager, betUnit, mode, unlocked }) 累進 GRAND／MAJOR。
+//   切 EB／換底注／BF 結束／卡片開關時呼叫 window.demogameJackpot.setView({ jackpot, mode, betUnit, unlocked }) 更新彩金列。
+//   不靠觸發符號、每轉都判定的遊戲傳 always: true（cells 可為空，不播金幣飛行）。
+//   起始彩池可在 jackpot.seed_value 指定（元）；fixed_x 為 0 的 MINOR／MINI 會自動隱藏（Reskin）。
+//   金額單位一律「元」（遊戲內部用 credit 的要先換算）；force 沒指定請傳 undefined（false 也視為沒指定）。
+// 沒有 jackpot 參數時 settle 只播金幣飛向寶箱、不判定。觸發符號見 Demogame規範 §9。
+(function () {
+  const NAMES = ["GRAND", "MAJOR", "MINOR", "MINI"];
+  const SEED = [500000, 100000];   // 第 28 組 Start Up Pool（JP1 500,000／JP2 100,000），2026-12-01 使用者
+  const st = { pool: SEED.slice(), spins: 0, strikes: 0, wins: 0, hits: [0, 0, 0, 0], jackpot: null, betUnit: 0, mode: 0 };
+  const num = (o) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [Number(k), v]));
+  const money = (v) => Number(v || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const zh = () => !/^en/i.test((document.getElementById("languageSelect") || {}).value || "zh");
+  function chestSvg() {
+    const flat = (x, y, rx = 4.2, ry = 2, rot = 0) => `<g transform="rotate(${rot} ${x} ${y})"><ellipse cx="${x}" cy="${y + ry * .5}" rx="${rx}" ry="${ry}" fill="#a87800"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#dgjpcCoin)" stroke="#7a5600" stroke-width=".35"/><ellipse cx="${x - rx * .08}" cy="${y - ry * .05}" rx="${rx * .55}" ry="${ry * .5}" fill="none" stroke="#fff4b8" stroke-opacity=".7" stroke-width=".35"/></g>`;
+    const stand = (x, y, r = 3.2, rot = 0) => `<g transform="rotate(${rot} ${x} ${y})"><circle cx="${x + r * .28}" cy="${y}" r="${r}" fill="#a87800"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#dgjpcCoin)" stroke="#7a5600" stroke-width=".35"/><circle cx="${x}" cy="${y}" r="${r * .6}" fill="none" stroke="#fff4b8" stroke-opacity=".7" stroke-width=".35"/></g>`;
+    const spark = (x, y, s, k) => `<path class="spark ${k}" d="M${x} ${y - s}L${x + s * .3} ${y - s * .3}L${x + s} ${y}L${x + s * .3} ${y + s * .3}L${x} ${y + s}L${x - s * .3} ${y + s * .3}L${x - s} ${y}L${x - s * .3} ${y - s * .3}Z" fill="#fffbe6"/>`;
+    const mound = [[10, 23], [16, 23.4], [22, 23.6], [28, 23.6], [34, 23.4], [40, 23], [13, 20.3], [19, 20.6], [25, 20.7], [31, 20.6], [37, 20.3],
+      [16, 17.6], [22, 17.9], [28, 17.9], [34, 17.6], [19, 15], [25, 15.2], [31, 15], [22, 12.4], [28, 12.4], [25, 9.8]];
+    return `<svg viewBox="0 0 48 48" aria-hidden="true"><defs>
+      <linearGradient id="dgjpcBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a5d9f"/><stop offset="1" stop-color="#0f2a52"/></linearGradient>
+      <linearGradient id="dgjpcLid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f66ad"/><stop offset="1" stop-color="#16376a"/></linearGradient>
+      <linearGradient id="dgjpcIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1d38"/><stop offset="1" stop-color="#132c55"/></linearGradient>
+      <linearGradient id="dgjpcLock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe66a"/><stop offset="1" stop-color="#b57e10"/></linearGradient>
+      <linearGradient id="dgjpcCoin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#d99a00"/></linearGradient>
+      <radialGradient id="dgjpcGlow"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".95"/><stop offset=".5" stop-color="#ffc840" stop-opacity=".45"/><stop offset="1" stop-color="#ffc840" stop-opacity="0"/></radialGradient></defs><g class="root">
+      <ellipse class="glow" cx="24" cy="17" rx="22" ry="14" fill="url(#dgjpcGlow)"/>
+      <g class="lvp l3"><path d="M6 18.5C6 7.5 11 3.5 24 3.5S42 7.5 42 18.5Z" fill="url(#dgjpcIn)"/><path d="M6 18.5C6 7.5 11 3.5 24 3.5S42 7.5 42 18.5" fill="none" stroke="#5fb4ff" stroke-width="1.2"/><path d="M11 4V19M34 4V19" stroke="#5fb4ff" stroke-width="2.5" opacity=".3"/></g>
+      <g class="lvp l4"><g transform="translate(0 3) scale(1 .9)"><path d="M7 21C7 12 12 9 24 9S41 12 41 21Z" fill="url(#dgjpcIn)"/><path d="M7 21C7 12 12 9 24 9S41 12 41 21" fill="none" stroke="#5fb4ff" stroke-width="1.2"/><path d="M12 10V21M33 10V21" stroke="#5fb4ff" stroke-width="2.5" opacity=".2"/></g></g>
+      <path d="M5 24.5L8.5 19H39.5L43 24.5Z" fill="#071227"/>
+      <g class="lvp l2"><path d="M8.5 19L5 24.5H43L39.5 19Z" fill="#ffd700" opacity=".4"/></g>
+      <g class="lvp c2">${flat(24, 22.4, 4.6, 2.1)}</g>
+      <g class="lvp c3">${flat(18.5, 22.6, 4.4, 2)}${flat(29.5, 22.6, 4.4, 2)}${flat(24, 20.6, 4.2, 1.9)}</g>
+      <g class="lvp c4">${mound.map(([x, y]) => flat(x, y, 4.1, 1.9)).join("")}</g>
+      <g class="lvp l3"><path d="M4 18.5Q24 21 44 18.5L44.5 19.5Q24 22.5 3.5 19.5Z" fill="#2f66ad"/></g>
+      <path d="M4 24H44V39C44 42 41.5 44 38.5 44H9.5C6.5 44 4 42 4 39Z" fill="url(#dgjpcBody)"/>
+      <path d="M4 24H44V27H4Z" fill="#5fb4ff"/><rect x="11" y="24" width="3" height="20" fill="#5fb4ff"/><rect x="34" y="24" width="3" height="20" fill="#5fb4ff"/>
+      <rect x="20.5" y="27.5" width="7" height="8.5" rx="1" fill="url(#dgjpcLock)"/><circle cx="24" cy="31.5" r="1.5" fill="#0f2a52"/>
+      <g class="lvp c4">${flat(7.5, 25.5, 4, 1.9, -38)}${flat(40.5, 25.8, 4, 1.9, 40)}${stand(15.5, 27.8, 3, -12)}${stand(32.5, 28.3, 2.8, 14)}
+        ${flat(5, 43, 4, 1.8)}${flat(8.5, 45.3, 3.6, 1.6, -8)}${stand(3.3, 38.8, 3, -18)}${flat(43, 43.2, 4, 1.8)}${flat(39.5, 45.6, 3.4, 1.5, 10)}${stand(45, 38.5, 2.9, 20)}
+        ${spark(41.5, 13, 2.4, "s1")}${spark(6, 15, 2, "s2")}${spark(34, 6, 1.8, "s3")}</g>
+      <g class="lvp l1"><path d="M4 24C4 14 8.5 10 24 10S44 14 44 24Z" fill="url(#dgjpcLid)"/><path d="M4 21.5H44V24.5H4Z" fill="#5fb4ff"/><path d="M11 10.5V24.5H14V10.5ZM34 10.5V24.5H37V10.5Z" fill="#5fb4ff"/></g>
+      <g class="lvp l2"><g transform="translate(0 -3)"><path d="M4 21C4 11 8.5 7 24 7S44 11 44 21Q24 23.5 4 21Z" fill="url(#dgjpcLid)"/><path d="M4 18.5Q24 21 44 18.5V21.5Q24 24 4 21.5Z" fill="#5fb4ff"/><path d="M11 7.5V21H14V7.5ZM34 7.5V21H37V7.5Z" fill="#5fb4ff"/></g></g>
+      </g></svg>`;   // .root 依階層上下位移，讓看得到的部分維持置中
+  }
+  const CSS = `
+    #m2-jp .jp-op svg{position:relative;z-index:1;display:block;width:62px;height:62px;overflow:visible;transform-origin:50% 85%}   /* 2026-11-17：寶箱不加陰影、不加立體邊 */
+    #m2-jp .jp-op .lvp{display:none}
+    #m2-jp .jp-op[data-lv="1"] .l1,#m2-jp .jp-op[data-lv="2"] :is(.l2,.c2),#m2-jp .jp-op[data-lv="3"] :is(.l3,.c2,.c3),#m2-jp .jp-op[data-lv="4"] :is(.l4,.c2,.c3,.c4){display:inline}
+    /* 各階看得到的範圍上下置中（viewBox 48） */
+    #m2-jp .jp-op .root{transform:translateY(-3.6px)}
+    #m2-jp .jp-op[data-lv="2"] .root{transform:translateY(-0.6px)}
+    #m2-jp .jp-op[data-lv="3"] .root{transform:translateY(-0.35px)}
+    #m2-jp .jp-op[data-lv="4"] .root{transform:translateY(-2.9px)}
+    #m2-jp .jp-op .glow{opacity:0;transition:opacity .3s}
+    #m2-jp .jp-op[data-lv="2"] .glow{opacity:.35}
+    #m2-jp .jp-op[data-lv="3"] .glow{opacity:.65}
+    #m2-jp .jp-op[data-lv="4"] .glow{opacity:1;animation:jp-chest-breath 1.8s ease-in-out infinite}
+    #m2-jp .jp-op .spark{transform-box:fill-box;transform-origin:center}
+    #m2-jp .jp-op[data-lv="4"] .spark{animation:jp-chest-spark 1.8s ease-in-out infinite}
+    #m2-jp .jp-op[data-lv="4"] .spark.s2{animation-delay:.6s}
+    #m2-jp .jp-op[data-lv="4"] .spark.s3{animation-delay:1.2s}
+    @keyframes jp-chest-breath{0%,100%{opacity:.65}50%{opacity:1}}
+    @keyframes jp-chest-spark{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1)}}
+    /* 被 SC 金幣打中：以底部為軸左右晃一下＋亮一下 */
+    #m2-jp .jp-op.is-struck svg{animation:jp-strike .5s ease-out}
+    @keyframes jp-strike{0%{transform:rotate(0) scale(1)}15%{transform:rotate(-9deg) scale(1.1);filter:drop-shadow(0 0 10px rgba(120,200,255,1))}35%{transform:rotate(8deg) scale(1.06)}55%{transform:rotate(-5deg)}75%{transform:rotate(3deg)}100%{transform:rotate(0) scale(1)}}
+    @keyframes jp-hit{50%{filter:brightness(1.6)}}
+    .fx-jp-coin{position:fixed;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;z-index:90;pointer-events:none;filter:drop-shadow(0 0 6px rgba(255,210,60,.8))}
+    .fx-jp-coin svg{display:block;width:100%;height:100%}
+    /* 彩金遊戲：12 枚金幣，翻到 3 個相同即得該彩金 */
+    .dg-jp-host .jp-game{position:absolute;inset:0;z-index:85;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(3,11,23,.86);border-radius:10px;animation:fg-banner-in .16s ease-out}
+    .dg-jp-host .jp-game-title{font-weight:800;font-size:15px;letter-spacing:.16em;color:#dceeff}
+    .dg-jp-host .jp-game-grid{display:grid;grid-template-columns:repeat(4,58px);gap:10px 14px;perspective:600px}
+    /* 金幣（2026-11-17）：金屬外圈＋凸起內盤＋左上高光＋OP 浮雕字；點了翻面，背面是彩金色細框＋彩金名稱 */
+    .dg-jp-host .jp-coin{position:relative;width:58px;height:58px;cursor:pointer;user-select:none;transform-style:preserve-3d;transition:transform .4s ease}
+    .dg-jp-host .jp-coin:not(.is-open):hover{transform:translateY(-2px)}
+    .dg-jp-host .jp-coin.is-open{cursor:default;transform:rotateY(180deg)}
+    .dg-jp-host .jp-coin .face{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;font-family:"Segoe UI",system-ui,sans-serif}
+    /* 金幣正面（2026-11-17 Gemini 版，依使用者參考圖簡化）：亮金外圈＋凹盤＋置中 OP；Demo 深藍底上只加柔和金光，不加主題裝飾 */
+    .dg-jp-host .jp-coin .front{background:none;box-shadow:0 0 12px rgba(255,200,60,.35),0 4px 8px rgba(0,0,0,.5)}
+    .dg-jp-host .jp-coin .front svg{display:block;width:100%;height:100%}
+    .dg-jp-host .jp-coin .front .glint{position:absolute;right:12%;top:10%;width:12px;height:12px;pointer-events:none;
+      background:radial-gradient(circle,#fff 0 18%,transparent 22%),linear-gradient(#fff,#fff) center/1.6px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 1.6px no-repeat;
+      opacity:0;animation:jp-glint 2.4s ease-in-out infinite;animation-delay:calc(var(--d,0) * 1s)}
+    @keyframes jp-glint{0%,70%,100%{opacity:0;transform:scale(.4) rotate(0)}82%{opacity:1;transform:scale(1) rotate(45deg)}}
+    .dg-jp-host .jp-coin:not(.is-open):hover .front{filter:brightness(1.08)}
+    .dg-jp-host .jp-coin .front b{position:relative;z-index:1;font-size:15px;font-weight:900;letter-spacing:.03em;color:#8a5400;text-shadow:0 1px 0 rgba(255,244,196,.9),0 -1px 0 rgba(110,60,0,.35)}
+    /* 翻開的彩金幣（2026-11-17）：同一枚金幣的亮金外圈，內盤換成該彩金的寶石色＋白字 */
+    .dg-jp-host .jp-coin .back{--c1:#8fc8ff;--c2:#1d5fa8;--g:120,170,230;transform:rotateY(180deg);
+      background:linear-gradient(135deg,#fff7ae 0,#f8d132 30%,#d4a017 70%,#8b6508 100%);box-shadow:0 4px 8px rgba(0,0,0,.5)}
+    .dg-jp-host .jp-coin .back::before{content:"";position:absolute;inset:12%;border-radius:50%;
+      background:radial-gradient(circle at 38% 30%,var(--c1),var(--c2) 75%);box-shadow:inset 0 2px 4px rgba(255,255,255,.35),inset 0 -3px 5px rgba(0,0,0,.35),0 0 0 1px #b8860b}
+    .dg-jp-host .jp-coin .back::after{content:"";position:absolute;left:24%;top:17%;width:40%;height:16%;border-radius:50%;background:rgba(255,255,255,.35);filter:blur(1px)}
+    .dg-jp-host .jp-coin .back b{position:relative;z-index:1;font-size:10.5px;font-weight:900;letter-spacing:.03em;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+    .dg-jp-host .jp-coin.j0 .back{--c1:#ff8a95;--c2:#b0152e;--g:255,96,110}
+    .dg-jp-host .jp-coin.j1 .back{--c1:#d2a8ff;--c2:#5e24ad;--g:184,128,255}
+    .dg-jp-host .jp-coin.j2 .back{--c1:#8fd0ff;--c2:#1666b8;--g:70,172,255}
+    .dg-jp-host .jp-coin.j3 .back{--c1:#8ff0b8;--c2:#138a4f;--g:70,214,132}
+    .dg-jp-host .jp-coin.is-dim{opacity:.35}
+    .dg-jp-host .jp-coin.is-win .back{animation:jp-coin-win .5s ease-in-out 3}
+    @keyframes jp-coin-win{50%{box-shadow:0 0 0 2px rgba(var(--g),.9),0 0 16px rgba(var(--g),.9);filter:brightness(1.15)}}
+    .dg-jp-host .jp-game-msg{min-height:22px;font-size:13px;color:rgba(220,232,250,.8)}
+    .dg-jp-host { position: relative; }
+    #m2-jp .jp-box.is-hit { animation: jp-hit .5s ease-in-out 4; }
+    html.dg-jp-open, html.dg-jp-open body { overflow: hidden !important; overscroll-behavior: none; }
+    .dg-jp-host .jp-game { position: absolute; inset: 0; z-index: 85; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(3,11,23,.86); border-radius: 10px; }
+  `;
+  const boot = () => {
+    if (!document.head || !document.body) return;
+    if (!document.getElementById("dg-op-jackpot-style")) { const s = document.createElement("style"); s.id = "dg-op-jackpot-style"; s.textContent = CSS; document.head.appendChild(s); }
+    if (!document.getElementById("dg-jp-defs")) { const d = document.createElement("div"); d.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="dgjpcoRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7ae"/><stop offset=".3" stop-color="#f8d132"/><stop offset=".7" stop-color="#d4a017"/><stop offset="1" stop-color="#8b6508"/></linearGradient><radialGradient id="dgjpcoFace" cx=".5" cy=".5" r=".5"><stop offset=".6" stop-color="#e6b800"/><stop offset="1" stop-color="#997a00"/></radialGradient><linearGradient id="dgjpcoTxt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff280"/></linearGradient><symbol id="dgjpCoinArt" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="url(#dgjpcoRim)"/><circle cx="50" cy="50" r="38" fill="url(#dgjpcoFace)" stroke="#b8860b" stroke-width="1"/><g transform="translate(47.3 45.5) scale(.9)" fill="url(#dgjpcoTxt)"><path d="M-22,-18C-35,-18 -42,-8 -42,5C-42,18 -32,28 -20,28C-7,28 1,18 1,5C1,-8 -9,-18 -22,-18ZM-21,-8C-15,-8 -12,-3 -12,5C-12,13 -16,18 -21,18C-26,18 -29,13 -29,5C-29,-3 -26,-8 -21,-8Z"/><path d="M10,-18L32,-18C42,-18 48,-12 48,-3C48,6 42,12 32,12L22,12L22,28L8,28L10,-18ZM23,-8L23,2L30,2C34,2 36,0 36,-3C36,-6 34,-8 30,-8L23,-8Z"/></g></symbol></defs></svg>`; const svg = d.firstElementChild; svg.id = "dg-jp-defs"; document.body.appendChild(svg); }
+    const op = document.querySelector("#m2-jp .jp-op");
+    if (op && !op.dataset.dgChest) { op.dataset.dgChest = "1"; op.innerHTML = chestSvg(); op.dataset.lv = "1"; }
+  };
+  new MutationObserver(boot).observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener("DOMContentLoaded", boot);
+
+  const chest = () => document.querySelector("#m2-jp .jp-op");
+  const renderChest = () => { const op = chest(); if (!op) return; op.dataset.lv = String(Math.min(4, st.strikes + 1)); op.title = `${zh() ? "距上次彩金押注次數" : "Spins since last jackpot"}：${st.spins}`; };
+  function values(base) {
+    const J = st.jackpot;
+    if (!J || !J.enabled) return null;
+    const key = (J.bet_key || [1, 2, 75, 300])[st.mode] ?? 1, x = num(J.fixed_x)[key] || [50, 10], b = st.betUnit || base || 0;
+    return [st.pool[0], st.pool[1], x[0] * b, x[1] * b];
+  }
+  const refreshBar = () => window.dispatchEvent(new Event("dg-jp-refresh"));
+  // 起始彩池：jackpot.seed_value（元，例 Reskin [100000, 20000]＝規範 SC 值、1 SC＝1 元）＞預設 [500000, 100000]（第 28 組）；config 的 seed 欄不讀
+  // 設定面板「彩金」選單選的組別優先（st.seedOverride），其次 config 的 seed_value，最後預設 01 菲律賓
+  const seedOf = (J) => (st.seedOverride ? st.seedOverride : J && Array.isArray(J.seed_value) ? J.seed_value.map(Number) : SEED);
+  function setSeed(seed) { st.seedOverride = seed ? seed.map(Number) : null; st.pool = seedOf(st.jackpot).slice(); refreshBar(); }
+  function use(J, betUnit, mode, unlocked) {
+    if (J && J.enabled && J !== st.jackpot) { const first = !st.jackpot; st.jackpot = J; if (first) st.pool = seedOf(J).slice(); }
+    if (betUnit) st.betUnit = betUnit;
+    if (mode != null) st.mode = mode;
+    if (unlocked != null) st.locked = !unlocked;
+  }
+  // 遊戲切 EB／換底注／BF 結束／卡片開關時呼叫，讓彩金列的 MINOR／MINI 與 GRAND／MAJOR 鎖灰立即更新
+  function setView({ jackpot, mode, betUnit, unlocked } = {}) { use(jackpot, betUnit, mode, unlocked); refreshBar(); }
+  function accrue(opts0 = {}) {
+    const { jackpot, series = "B", wager = 0, betUnit, mode } = opts0;
+    use(jackpot, betUnit, mode, opts0.unlocked); st.spins++; renderChest();
+    const s = st.jackpot && st.jackpot.series && st.jackpot.series[series];
+    if (s && s.inc) { st.pool[0] += wager * s.inc[0]; st.pool[1] += wager * s.inc[1]; }
+    refreshBar();
+  }
+  async function fly(cells, speed = 1) {
+    const op = chest(); if (!op || !cells || !cells.length) return;
+    const orc = op.getBoundingClientRect(), ox = orc.left + orc.width / 2, oy = orc.top + orc.height / 2, dur = Math.max(120, 420 / speed);   // 1 倍速約 0.42 秒（原 H032 0.68 秒，使用者嫌慢）
+    let struck = false;
+    await Promise.all([...cells].map((cell) => {
+      const r = cell.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const coin = document.createElement("div"); coin.className = "fx-jp-coin"; coin.style.cssText = `left:${x}px;top:${y}px`;
+      coin.innerHTML = '<svg viewBox="0 0 100 100"><use href="#dgjpCoinArt"/></svg>'; document.body.appendChild(coin);
+      const a = coin.animate([{ transform: "translate(0,0) scale(1)", opacity: 0 }, { transform: "translate(0,0) scale(1.15)", opacity: 1, offset: .12 }, { transform: "translate(0,-14px) scale(1)", opacity: 1, offset: .25 },
+        { transform: `translate(${ox - x}px,${oy - y}px) scale(.8)`, opacity: 1 }], { duration: dur, easing: "cubic-bezier(.5,0,.75,.4)", fill: "forwards" });
+      return Promise.race([a.finished.catch(() => {}), new Promise((r) => setTimeout(r, dur + 80))]).then(() => {
+        coin.remove();
+        if (!struck) { struck = true; st.strikes++; renderChest(); op.classList.remove("is-struck"); void op.offsetWidth; op.classList.add("is-struck"); }
+      });
+    }));
+  }
+  function draw({ mode = 0, wager = 0, unlocked = true, series = "B", newbie = false, force }) {
+    if (typeof force === "number") return force;
+    if (force) { const ok = [0, 1, 2, 3].filter((k) => k >= 2 || unlocked); return ok[Math.floor(Math.random() * ok.length)]; }
+    const J = st.jackpot;
+    if (!J || !J.enabled) return -1;
+    const key = (J.bet_key || [1, 2, 75, 300])[mode] ?? 1, rtp = num(J.series && J.series[series] && J.series[series].rtp)[key];
+    if (!rtp) return -1;
+    const name = ["NB", "EB", "BF", "SF"][mode] || "NB", scr = J.scr || {};
+    const per = Number((newbie && scr[name + "_Newbie"]) || scr[name] || J.threshold) / Number(J.threshold || 1) || 1;
+    const prizes = values();
+    let u = Math.random();
+    for (let k = 0; k < 4; k++) { if (k < 2 && !unlocked) continue; u -= rtp[k] * wager / prizes[k] / per; if (u < 0) return k; }
+    return -1;
+  }
+  function pickOrder(win, unlocked) {
+    const lots = (st.jackpot && st.jackpot.pick_lots) || {};
+    const table = num(unlocked ? lots.B : lots.A);
+    const cases = table[win] || num(lots.B)[win] || [[0, 1, 2, 3].map((k) => (k === win ? 3 : 2))];
+    const counts = cases[Math.floor(Math.random() * cases.length)];
+    const bag = counts.flatMap((n, k) => Array(n).fill(k));
+    for (let i = bag.length - 1; i > 0; i--) { const r = Math.floor(Math.random() * (i + 1)); [bag[i], bag[r]] = [bag[r], bag[i]]; }
+    let hit = 0, cut = bag.length;
+    for (let i = 0; i < bag.length; i++) if (bag[i] === win && ++hit === 3) { cut = i + 1; break; }
+    return { order: bag.slice(0, cut), rest: bag.slice(cut) };
+  }
+  let spaceHook = null;
+  window.addEventListener("keydown", (e) => {
+    if (!spaceHook || (e.code !== "Space" && e.key !== " ")) return;
+    e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) spaceHook();
+  }, true);
+  function play(win, prize, { unlocked = true, auto = false, speed = 1 } = {}) {
+    return new Promise((resolve) => {
+      const host = document.getElementById("board") || document.getElementById("grid-panel") || document.body;
+      host.classList.add("dg-jp-host");
+      const { order, rest } = pickOrder(win, unlocked);
+      const wrap = document.createElement("div"); wrap.className = "jp-game";
+      wrap.innerHTML = `<div class="jp-game-title">OP JACKPOT</div><div class="jp-game-grid">${Array.from({ length: 12 }, (_, i) => `<div class="jp-coin" data-i="${i}" style="--d:${(i * 0.37) % 2.4}"><span class="face front"><svg viewBox="0 0 100 100"><use href="#dgjpCoinArt"/></svg><i class="glint"></i></span><span class="face back"><b></b></span></div>`).join("")}</div><div class="jp-game-msg">${zh() ? "翻開金幣，集滿 3 個相同的彩金" : "PICK COINS — MATCH 3 TO WIN"}</div>`;
+      host.appendChild(wrap); document.documentElement.classList.add("dg-jp-open");
+      const coins = [...wrap.querySelectorAll(".jp-coin")];
+      let step = 0, timer = 0, done = false;
+      const open = (c, k) => { c.classList.add("is-open", `j${k}`); c.querySelector(".back b").textContent = NAMES[k]; c.dataset.k = k; };
+      const box = () => document.querySelector(`#m2-jp .jp-box[data-jp="${win}"]`);
+      const finish = () => {
+        done = true; clearInterval(timer); spaceHook = null;
+        coins.filter((c) => !c.classList.contains("is-open")).forEach((c, i) => { if (rest[i] != null) open(c, rest[i]); c.classList.add("is-dim"); });
+        coins.filter((c) => Number(c.dataset.k) === win && !c.classList.contains("is-dim")).forEach((c) => c.classList.add("is-win"));
+        wrap.querySelector(".jp-game-msg").textContent = `${NAMES[win]}  ${money(prize)}`;
+        const b = box(); if (b) b.classList.add("is-hit");
+        setTimeout(() => { wrap.remove(); document.documentElement.classList.remove("dg-jp-open"); const b2 = box(); if (b2) b2.classList.remove("is-hit"); resolve(); }, auto ? 1400 : 1800);
+      };
+      const pick = (c) => { if (done || !c || c.classList.contains("is-open")) return; open(c, order[step++]); if (step >= order.length) finish(); };
+      const pickRandom = () => { const left = coins.filter((c) => !c.classList.contains("is-open")); pick(left[Math.floor(Math.random() * left.length)]); };
+      coins.forEach((c) => c.addEventListener("click", (e) => { e.stopPropagation(); pick(c); }));
+      wrap.addEventListener("click", (e) => { e.stopPropagation(); pickRandom(); });
+      spaceHook = pickRandom;
+      if (auto) timer = setInterval(pickRandom, Math.max(120, 380 / speed));
+    });
+  }
+  async function settle(opts = {}) {
+    const { jackpot, mode = 0, betUnit, cells = [], unlocked = true, auto = false, log } = opts;
+    // 速度一律取遊戲傳入值與畫面加速檔（speedRange）較大者，加速時金幣飛行與自動翻幣跟著變快（2026-12-01 使用者「飛過去速度超慢」）
+    const speed = Math.max(Number(opts.speed) || 1, Number((document.getElementById("speedRange") || {}).value) || 1);
+    use(jackpot, betUnit, mode, unlocked);
+    if (opts.force === false) opts.force = undefined;   // false＝沒有腳本指定
+    if (!cells.length && opts.force == null && !opts.always) return 0;   // always＝不靠符號、每轉都判定（例 Cubes）
+    await fly(cells, speed);
+    const k = draw(opts);
+    if (k < 0) return 0;
+    const prize = values(betUnit)?.[k] ?? [SEED[0], SEED[1], (betUnit || 1) * 50, (betUnit || 1) * 10][k];
+    if (typeof log === "function") log(`OP Jackpot | ${NAMES[k]} ${money(prize)}`);
+    await play(k, prize, { unlocked, auto, speed });
+    if (k < 2) st.pool[k] = seedOf(st.jackpot)[k];
+    st.spins = 0; st.strikes = 0; renderChest(); st.wins += prize; st.hits[k]++;
+    refreshBar();
+    return prize;
+  }
+  window.demogameJackpot = { settle, accrue, setView, setSeed, fly, play, values, state: st, names: NAMES };
+})();
+// ==== /op-jackpot ====
+
+// ==== jp-group-select：設定面板「彩金」選單（2026-12-01 使用者）====
+// 依目前 Config 的產線列出可選的彩金組別（GRAND／MAJOR 起始金額）；發想中（99）或沒標產線的遊戲當 01。
+// 01：菲律賓 500,000／100,000（預設）、小平台 100,000／20,000；02 Reskin：SC 100,000／20,000（預設）、GC 10,000,000／2,000,000；03 墨西哥：100,000／20,000。
+(function () {
+  const GROUPS = {
+    "01": [{ id: "01", zh: "01 菲律賓", en: "01 Philippines", seed: [500000, 100000] }, { id: "01s", zh: "01 小平台", en: "01 Small platform", seed: [100000, 20000] }],
+    "02": [{ id: "02sc", zh: "02 Reskin SC", en: "02 Reskin SC", seed: [100000, 20000] }, { id: "02gc", zh: "02 Reskin GC", en: "02 Reskin GC", seed: [10000000, 2000000] }],
+    "03": [{ id: "03", zh: "03 墨西哥", en: "03 Mexico", seed: [100000, 20000] }],
+  };
+  const fmtK = (v) => (v >= 1e6 ? v / 1e6 + "M" : v / 1e3 + "K");
+  const lineNow = () => {
+    const cfg = document.getElementById("demogameConfigSelect");
+    const text = String(cfg && cfg.selectedOptions[0] ? cfg.selectedOptions[0].textContent : "").trim();
+    const m = text.match(/^(0[1-3])/);
+    if (m) return m[1];
+    const d = String(window.DEMOGAME_PRODUCT_LINE || "").trim().slice(0, 2);
+    return GROUPS[d] ? d : "01";
+  };
+  const zh = () => !/^en/i.test((document.getElementById("languageSelect") || {}).value || "zh");
+  let sel = null, line = null;
+  const apply = () => {
+    const g = (GROUPS[line] || GROUPS["01"]).find((x) => x.id === sel.value) || GROUPS[line][0];
+    try { localStorage.setItem("dgJpGroup_" + line, g.id); } catch (_) {}
+    if (window.demogameJackpot) window.demogameJackpot.setSeed(g.seed);
+  };
+  const build = () => {
+    const cfg = document.getElementById("demogameConfigSelect");
+    if (!cfg || !document.getElementById("m2-jp") && !document.getElementById("jpBar")) return;
+    if (!sel || !document.body.contains(sel)) {
+      const label = document.createElement("label");
+      label.className = (cfg.closest("label") || {}).className || "config-control";
+      label.id = "demogameJpGroupLabel";
+      const cap = document.createElement("span"); cap.className = "dg-jp-group-cap";
+      sel = document.createElement("select"); sel.id = "demogameJpGroupSelect";
+      label.append(cap, sel);
+      (cfg.closest("label") || cfg).insertAdjacentElement("afterend", label);
+      sel.addEventListener("change", apply);
+      line = null;
+    }
+    const cap = document.querySelector("#demogameJpGroupLabel .dg-jp-group-cap");
+    if (cap) cap.textContent = zh() ? "彩金 " : "Jackpot ";
+    const ln = lineNow();
+    if (ln === line && sel.options.length) { [...sel.options].forEach((o, i) => { const g = GROUPS[line][i]; o.textContent = `${zh() ? g.zh : g.en}（${fmtK(g.seed[0])}／${fmtK(g.seed[1])}）`; }); return; }
+    line = ln;
+    let saved = null; try { saved = localStorage.getItem("dgJpGroup_" + line); } catch (_) {}
+    sel.innerHTML = "";
+    GROUPS[line].forEach((g) => sel.appendChild(new Option(`${zh() ? g.zh : g.en}（${fmtK(g.seed[0])}／${fmtK(g.seed[1])}）`, g.id, false, g.id === saved)));
+    apply();
+  };
+  const tick = () => { try { build(); } catch (_) {} };
+  document.addEventListener("change", (e) => { if (e.target && (e.target.id === "demogameConfigSelect" || e.target.id === "languageSelect")) setTimeout(tick, 0); });
+  window.addEventListener("load", () => setTimeout(tick, 300));
+  setTimeout(tick, 1200);
+})();
+// ==== /jp-group-select ====

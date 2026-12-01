@@ -282,7 +282,9 @@ R4 首抽為 BOOST 且盤面有線獎時觸發，分兩種（模型上是兩個�
 
 - 由 R4 的重轉球隨機觸發（送驗 Game Description）。畫面出現 12 枚錢幣，內含 GRAND、MAJOR、MINOR、MINI；每次選 1 枚揭示，先集滿 3 個相同彩金符號即獲得該彩金。
 - GRAND、MAJOR 為連機累進彩金；MINOR、MINI 依投注選項改變；投注越高，觸發機率越高。
-- 觸發率參數（`Parameter-卡片 A` 的 Scatter Combo Rate）原作有填，但 Config 無彩金參數；Simulator 與 Demo 不模擬彩金。
+- 觸發符號：R4 的重轉球。每一轉盤面停定後，R4 可見 3 格（上、中、下）的重轉球每顆各判一次（同 H020），不論有無得分；Super Feature 5 轉每轉都判。
+- 觸發率參數（`Parameter-卡片 A` 的 Scatter Combo Rate）原作有填；Simulator 不模擬彩金。
+- Demo（2026-12-01 使用者：彩金只是示意）：用共用彩金模板（Demogame規範 §9）；Config `jackpot` 的 series／fixed_x／pick_lots 沿用 H032（JP0100 第 28 組），SCR 抄上述 Scatter Combo Rate（SF 原作填 1，沿用 H032）。
 
 ---
 

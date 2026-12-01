@@ -195,7 +195,8 @@
 ### 5.5 OP Jackpot
 
 - 盤面出現 `WW` 時有機會隨機觸發 OP Jackpot（Game Description）；觸發基準 SCR 為 `Parameter-卡片A` 的 Scatter Combo Rate：Normal Bet 老手 3,054,455,500、新手 3,084,470,454，Feature Buy 10,000,000,000（每 10¹⁰ 局）。
-- 彩金選 12 個金幣、湊到 3 個相同彩金得獎（GRAND／MAJOR 為連線累積彩金；MINOR／MINI 依押注變動），參數由系統提供。Simulator 與 Demo 不模擬彩金。
+- 彩金選 12 個金幣、湊到 3 個相同彩金得獎（GRAND／MAJOR 為連線累積彩金；MINOR／MINI 依押注變動），參數由系統提供。
+- 觸發符號：`WW`。Demo（2026-12-01 起）用共用彩金模板：每局押注累進 GRAND／MAJOR，盤面停定後（BG 與購買進場盤）出現 `WW` 判定一次；參數讀 config_01A.js 各層級 `jackpot`（JP0100 第 28 組＋上述 SCR、Threshold 10¹⁰；BF 50 倍用 Bet 50 欄）。Simulator 不模擬彩金。
 
 ---
 
