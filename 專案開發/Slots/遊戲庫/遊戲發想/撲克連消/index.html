@@ -143,32 +143,43 @@
     @media (max-width: 600px) { body.pc .pc-swm .lbl { font-size: 12px; } }
 
     /* 小丑打金幣 */
-    .pc-coin { position: fixed; z-index: 9000; width: 26px; height: 26px; border-radius: 50%; pointer-events: none;
-      background: radial-gradient(circle at 35% 30%, #fff3b0, #f0b423 60%, #9a6a06); border: 2px solid #ffe58a; box-shadow: 0 0 12px rgba(255, 200, 60, .9); }
+    .pc-coin { position: fixed; z-index: 9000; width: 40px; height: 40px; border-radius: 50%; pointer-events: none; filter: drop-shadow(0 0 6px rgba(255, 210, 60, .8)); }
+    .pc-coin svg { display: block; width: 100%; height: 100%; }
 
-    /* 盤面中央橫幅 */
-    body.pc .pc-banner { position: absolute; left: 50%; top: 50%; z-index: 45; min-width: 64%; padding: 10px 18px; border-radius: 12px;
-      transform: translate(-50%, -50%); text-align: center; pointer-events: none; background: rgba(6, 10, 30, .9); border: 2px solid var(--c); box-shadow: 0 0 26px var(--c);
-      animation: pc-banner-in 280ms cubic-bezier(.2, 1.4, .4, 1) both; }
-    body.pc .pc-banner .t { font: 900 26px "Segoe UI", system-ui, sans-serif; color: var(--c); text-shadow: 0 0 12px var(--c); }
-    body.pc .pc-banner .s { margin-top: 4px; font: 700 13px "Microsoft JhengHei", "Segoe UI", sans-serif; color: #e8f4ff; }
-    body.pc .pc-banner.out { animation: pc-banner-out 200ms ease-in forwards; }
-    @keyframes pc-banner-in { from { transform: translate(-50%, -50%) scale(.3); opacity: 0; } }
-    @keyframes pc-banner-out { to { transform: translate(-50%, -50%) scale(1.2); opacity: 0; } }
-
-    /* 彩金小遊戲（12 選 3，蓋在盤面上） */
-    body.pc .pc-mg { position: absolute; inset: -4px; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-      border-radius: 12px; background: rgba(4, 10, 24, .94); border: 2px solid #f0b423; box-shadow: 0 0 24px rgba(255, 190, 40, .5); }
-    body.pc .pc-mg .ttl { font: 900 17px "Microsoft JhengHei", "Segoe UI", sans-serif; color: #ffd84a; }
-    body.pc .pc-mg .tip { font: 600 12px "Microsoft JhengHei", "Segoe UI", sans-serif; color: #8fb3d0; }
-    body.pc .pc-mg .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: min(92%, 300px); }
-    body.pc .pc-mg button { aspect-ratio: 1; border-radius: 50%; border: 2px solid #ffe58a; cursor: pointer; padding: 0;
-      background: radial-gradient(circle at 35% 30%, #fff3b0, #f0b423 60%, #9a6a06); color: #5a3a00; font: 900 18px "Segoe UI", sans-serif; transition: transform 160ms; }
-    body.pc .pc-mg button:hover:not(:disabled) { transform: scale(1.07); }
-    body.pc .pc-mg button.open { background: #081a30; border-color: var(--jc); color: var(--jc); font-size: 10px; animation: pc-flip 260ms ease-out both; }
-    body.pc .pc-mg button.rest { opacity: .38; }
-    body.pc .pc-mg button.win { box-shadow: 0 0 14px var(--jc), 0 0 26px var(--jc); }
-    body.pc .pc-mg button.GRAND { --jc: #ff5a5a; } body.pc .pc-mg button.MAJOR { --jc: #c77dff; } body.pc .pc-mg button.MINOR { --jc: #4fa3ff; } body.pc .pc-mg button.MINI { --jc: #4fd17a; }
+    /* 彩金小遊戲（同 H032 亡靈派對，所有遊戲一致）：12 枚金幣，翻到 3 個相同即得該彩金 */
+    body.pc .jp-game { position: absolute; inset: 0; z-index: 85; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+      background: rgba(3, 11, 23, .86); border-radius: 10px; animation: pc-jp-game-in .16s ease-out; }
+    @keyframes pc-jp-game-in { from { opacity: 0; transform: scale(.96); } }
+    body.pc .jp-game-title { font-weight: 800; font-size: 15px; letter-spacing: .16em; color: #dceeff; }
+    body.pc .jp-game-grid { display: grid; grid-template-columns: repeat(4, 58px); gap: 10px 14px; perspective: 600px; }
+    body.pc .jp-coin { position: relative; width: 58px; height: 58px; cursor: pointer; user-select: none; transform-style: preserve-3d; transition: transform .4s ease; }
+    body.pc .jp-coin:not(.is-open):hover { transform: translateY(-2px); }
+    body.pc .jp-coin.is-open { cursor: default; transform: rotateY(180deg); }
+    body.pc .jp-coin .face { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; font-family: "Segoe UI", system-ui, sans-serif; }
+    body.pc .jp-coin .front { background: none; box-shadow: 0 0 12px rgba(255, 200, 60, .35), 0 4px 8px rgba(0, 0, 0, .5); }
+    body.pc .jp-coin .front svg { display: block; width: 100%; height: 100%; }
+    body.pc .jp-coin .front .glint { position: absolute; right: 12%; top: 10%; width: 12px; height: 12px; pointer-events: none;
+      background: radial-gradient(circle, #fff 0 18%, transparent 22%), linear-gradient(#fff, #fff) center/1.6px 100% no-repeat, linear-gradient(#fff, #fff) center/100% 1.6px no-repeat;
+      opacity: 0; animation: pc-jp-glint 2.4s ease-in-out infinite; animation-delay: calc(var(--d, 0) * 1s); }
+    @keyframes pc-jp-glint { 0%, 70%, 100% { opacity: 0; transform: scale(.4) rotate(0); } 82% { opacity: 1; transform: scale(1) rotate(45deg); } }
+    body.pc .jp-coin:not(.is-open):hover .front { filter: brightness(1.08); }
+    body.pc .jp-coin .back { --c1: #8fc8ff; --c2: #1d5fa8; --g: 120, 170, 230; transform: rotateY(180deg);
+      background: linear-gradient(135deg, #fff7ae 0, #f8d132 30%, #d4a017 70%, #8b6508 100%); box-shadow: 0 4px 8px rgba(0, 0, 0, .5); }
+    body.pc .jp-coin .back::before { content: ""; position: absolute; inset: 12%; border-radius: 50%;
+      background: radial-gradient(circle at 38% 30%, var(--c1), var(--c2) 75%); box-shadow: inset 0 2px 4px rgba(255, 255, 255, .35), inset 0 -3px 5px rgba(0, 0, 0, .35), 0 0 0 1px #b8860b; }
+    body.pc .jp-coin .back::after { content: ""; position: absolute; left: 24%; top: 17%; width: 40%; height: 16%; border-radius: 50%; background: rgba(255, 255, 255, .35); filter: blur(1px); }
+    body.pc .jp-coin .back b { position: relative; z-index: 1; font-size: 10.5px; font-weight: 900; letter-spacing: .03em; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .55); }
+    body.pc .jp-coin.j0 .back { --c1: #ff8a95; --c2: #b0152e; --g: 255, 96, 110; }
+    body.pc .jp-coin.j1 .back { --c1: #d2a8ff; --c2: #5e24ad; --g: 184, 128, 255; }
+    body.pc .jp-coin.j2 .back { --c1: #8fd0ff; --c2: #1666b8; --g: 70, 172, 255; }
+    body.pc .jp-coin.j3 .back { --c1: #8ff0b8; --c2: #138a4f; --g: 70, 214, 132; }
+    body.pc .jp-coin.is-dim { opacity: .35; }
+    body.pc .jp-coin.is-win .back { animation: pc-jp-coin-win .5s ease-in-out 3; }
+    @keyframes pc-jp-coin-win { 50% { box-shadow: 0 0 0 2px rgba(var(--g), .9), 0 0 16px rgba(var(--g), .9); filter: brightness(1.15); } }
+    body.pc .jp-game-msg { min-height: 22px; font-size: 13px; color: rgba(220, 232, 250, .8); }
+    body.pc #jpBar .jp.is-hit { animation: pc-jp-box-hit .5s ease-in-out 3; }
+    @keyframes pc-jp-box-hit { 50% { filter: brightness(1.6); transform: scale(1.08); } }
+    @media (max-width: 420px) { body.pc .jp-game-grid { grid-template-columns: repeat(4, 50px); gap: 8px 10px; } body.pc .jp-coin { width: 50px; height: 50px; } }
 
     body.pc .message-bar { width: 100%; min-height: 30px; padding: 6px 10px; border-radius: 6px; color: #5a88aa; background: #0c2240;
       font-family: Consolas, monospace; font-size: 12px; display: flex; align-items: center; justify-content: center; text-align: center; }
@@ -386,7 +397,7 @@
           ready: "Ready — press Spin", noWin: "No Win", rngReset: "Set RNG cleared", insufficient: "Insufficient balance",
           frameLocked: "FRAME", swTitle: "SUPER WILD!", swBox: "SUPER MULTIPLIER", swSub: (n, s) => `${n} Super Wild → Feature Frame +${s}`,
           frameOpen: "FEATURE FRAME",
-          mgTitle: "Match 3 Jackpots", mgTip: "Click coins to reveal", mgAuto: "Auto revealing…", jpWin: (t, a) => `${t} ${a}`,
+          mgTip: "PICK COINS — MATCH 3 TO WIN", jpWin: (t, a) => `${t} ${a}`,
           swRate: "Super Wild (BG)", miniRate: "Jackpot Mini Game", script: "Script", none: "None",
           scripts: { cascade5: "BG Cascade 5+", gold: "Golden symbol → Wild", sw: "Super Wild (BG)", frame: "Feature Frame x30+ (BG)", mini: "Jackpot Mini Game", fg: "Free Game", fg100: "Free Game 100x+" }
         },
@@ -395,7 +406,7 @@
           ready: "準備完成 — 請按 Spin", noWin: "未中獎", rngReset: "Set RNG 已重置", insufficient: "餘額不足",
           frameLocked: "特色框", swTitle: "SUPER WILD!", swBox: "SUPER 倍數", swSub: (n, s) => `${n} 張超級百搭 → 特色框 +${s} 階`,
           frameOpen: "特色框",
-          mgTitle: "選出 3 個相同的彩金", mgTip: "點金幣翻開", mgAuto: "自動翻開中…", jpWin: (t, a) => `${t} ${a}`,
+          mgTip: "翻開金幣，集滿 3 個相同的彩金", jpWin: (t, a) => `${t} ${a}`,
           swRate: "超級百搭（BG）", miniRate: "彩金小遊戲", script: "腳本", none: "無",
           scripts: { cascade5: "BG 連消 5 次以上", gold: "金框符號變百搭", sw: "出現超級百搭（BG）", frame: "特色框 x30 以上（BG）", mini: "彩金小遊戲", fg: "觸發免費遊戲", fg100: "免費遊戲 100x 以上" }
         }
@@ -693,18 +704,6 @@
       }
       function renderJp() { JP.order.forEach((t) => { $(`jp${t}`).textContent = fmt(JP.pay[t] * bet()); }); }
 
-      async function banner(title, sub, color, ms) {
-        const el = document.createElement("div");
-        el.className = "pc-banner";
-        el.style.setProperty("--c", color);
-        el.innerHTML = `<div class="t">${title}</div>${sub ? `<div class="s">${sub}</div>` : ""}`;
-        shellEl.appendChild(el);
-        await pace(ms, Math.min(ms, 450));
-        el.classList.add("out");
-        await sleep(200);
-        el.remove();
-      }
-
       // ── 動畫時間（同 H045 幸運鑽石）＋ Super Wild 時間倍率 ─────────────
       const delay = () => Math.max(45, 360 / speed());
       // 補牌落下到位時間：同 H045（Speed 1 為 160ms，其他 Speed 依 demogameMotion.dropMs 等比例）
@@ -789,7 +788,8 @@
           const a = cell.getBoundingClientRect(), b = target.getBoundingClientRect();
           const coin = document.createElement("div");
           coin.className = "pc-coin";
-          const sx = a.left + a.width / 2 - 13, sy = a.top + a.height / 2 - 13, tx = b.left + b.width / 2 - 13, ty = b.top + b.height / 2 - 13;
+          coin.innerHTML = `<svg viewBox="0 0 100 100"><use href="#jpCoinArt"/></svg>`;   // 同 H032 彩金金幣圖
+          const sx = a.left + a.width / 2 - 20, sy = a.top + a.height / 2 - 20, tx = b.left + b.width / 2 - 20, ty = b.top + b.height / 2 - 20;
           coin.style.left = `${sx}px`; coin.style.top = `${sy}px`;
           document.body.appendChild(coin);
           const anim = coin.animate([
@@ -804,35 +804,47 @@
         }
       }
 
-      // 彩金小遊戲（12 選 3）：結果開局就決定，畫面照順序翻；Auto／長按時自動翻
+      // 彩金小遊戲（同 H032 亡靈派對，所有遊戲一致）：12 枚金幣，先湊滿 3 個的就是中的彩金（結果開局就決定）；
+      //  Auto 自動翻，非 Auto 點金幣翻；點金幣以外的地方或按空白鍵＝隨機幫忙翻一枚；結束時揭露剩下的籤並變暗、中獎幣閃 3 下
+      const JP_NAMES = ["GRAND", "MAJOR", "MINOR", "MINI"];
+      // 彩金金幣圖（12 選 3、飛向寶箱共用，同 H032）
+      document.body.insertAdjacentHTML("beforeend", '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="jpcoRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff7ae"/><stop offset=".3" stop-color="#f8d132"/><stop offset=".7" stop-color="#d4a017"/><stop offset="1" stop-color="#8b6508"/></linearGradient><radialGradient id="jpcoFace" cx=".5" cy=".5" r=".5"><stop offset=".6" stop-color="#e6b800"/><stop offset="1" stop-color="#997a00"/></radialGradient><linearGradient id="jpcoTxt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff280"/></linearGradient><symbol id="jpCoinArt" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="url(#jpcoRim)"/><circle cx="50" cy="50" r="38" fill="url(#jpcoFace)" stroke="#b8860b" stroke-width="1"/><g transform="translate(47.3 45.5) scale(.9)" fill="url(#jpcoTxt)"><path d="M-22,-18C-35,-18 -42,-8 -42,5C-42,18 -32,28 -20,28C-7,28 1,18 1,5C1,-8 -9,-18 -22,-18ZM-21,-8C-15,-8 -12,-3 -12,5C-12,13 -16,18 -21,18C-26,18 -29,13 -29,5C-29,-3 -26,-8 -21,-8Z"/><path d="M10,-18L32,-18C42,-18 48,-12 48,-3C48,6 42,12 32,12L22,12L22,28L8,28L10,-18ZM23,-8L23,2L30,2C34,2 36,0 36,-3C36,-6 34,-8 30,-8L23,-8Z"/></g></symbol></defs></svg>');
+      // 彩金小遊戲中空白鍵＝隨機翻一枚：要比共用的「空白鍵＝Spin」（demogame_common.js 較晚載入）先註冊，才攔得到
+      let jpSpaceHook = null;
+      window.addEventListener("keydown", (e) => {
+        if (!jpSpaceHook || (e.code !== "Space" && e.key !== " ")) return;
+        e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) jpSpaceHook();
+      }, true);
       function playMini(mini) {
         return new Promise((resolve) => {
-          const box = document.createElement("div");
-          box.className = "pc-mg";
-          box.innerHTML = `<div class="ttl">${tr("mgTitle")}</div><div class="grid"></div><div class="tip"></div>`;
-          const grid = box.querySelector(".grid"), tip = box.querySelector(".tip");
-          const coins = Array.from({ length: 12 }, () => { const b = document.createElement("button"); b.type = "button"; b.textContent = "$"; grid.appendChild(b); return b; });
-          shellEl.appendChild(box);
-          let next = 0, done = false, timer = null;
-          const autoOn = () => st.auto || window.demogameSpaceHolding;
-          const flip = async (btn) => {
-            if (done || btn.classList.contains("open")) return;
-            const t = mini.seq[next++];
-            btn.classList.add("open", t); btn.textContent = t;
-            if (next < mini.seq.length) return;
-            done = true; clearInterval(timer);
-            coins.filter((b) => b.classList.contains(mini.tier)).forEach((b) => b.classList.add("win"));
-            await pace(700, 300);
-            coins.filter((b) => !b.classList.contains("open")).forEach((b, i) => { const r = mini.rest[i]; b.classList.add("open", "rest", r); b.textContent = r; });
-            coins.forEach((b) => { b.disabled = true; });
-            await banner(mini.tier, `+${fmt(mini.pay * bet())}`, getComputedStyle(coins.find((b) => b.classList.contains("win"))).getPropertyValue("--jc") || "#ffd84a", 1300);
-            box.remove();
-            resolve();
+          const win = JP_NAMES.indexOf(mini.tier);
+          const order = mini.seq.map((t) => JP_NAMES.indexOf(t)), rest = mini.rest.map((t) => JP_NAMES.indexOf(t));
+          const wrap = document.createElement("div");
+          wrap.className = "jp-game";
+          wrap.innerHTML = `<div class="jp-game-title">OP JACKPOT</div><div class="jp-game-grid">${Array.from({ length: 12 }, (_, i) => `<div class="jp-coin" data-i="${i}" style="--d:${(i * 0.37) % 2.4}"><span class="face front"><svg viewBox="0 0 100 100"><use href="#jpCoinArt"/></svg><i class="glint"></i></span><span class="face back"><b></b></span></div>`).join("")}</div><div class="jp-game-msg">${tr("mgTip")}</div>`;
+          shellEl.appendChild(wrap);
+          const coins = Array.from(wrap.querySelectorAll(".jp-coin"));
+          const hitBox = $(`jp${mini.tier}`)?.parentElement;
+          let step = 0, timer = 0, finished = false;
+          const open = (coin, k) => { coin.classList.add("is-open", `j${k}`); coin.querySelector(".back b").textContent = JP_NAMES[k]; coin.dataset.k = k; };
+          const finish = () => {
+            finished = true; clearInterval(timer); jpSpaceHook = null;
+            coins.filter((c) => !c.classList.contains("is-open")).forEach((c, i) => { if (rest[i] != null) open(c, rest[i]); c.classList.add("is-dim"); });   // 剩下的籤揭露並變暗
+            coins.filter((c) => Number(c.dataset.k) === win && !c.classList.contains("is-dim")).forEach((c) => c.classList.add("is-win"));
+            wrap.querySelector(".jp-game-msg").textContent = `${mini.tier}  ${fmt(mini.pay * bet())}`;
+            hitBox?.classList.add("is-hit");
+            setTimeout(() => { wrap.remove(); hitBox?.classList.remove("is-hit"); resolve(); }, st.auto ? 1400 : 1800);
           };
-          coins.forEach((b) => b.addEventListener("click", () => flip(b)));
-          const tick = () => { tip.textContent = autoOn() ? tr("mgAuto") : tr("mgTip"); if (autoOn() && !done) { const c = coins.filter((b) => !b.classList.contains("open")); flip(c[Math.floor(Math.random() * c.length)]); } };
-          tick();
-          timer = setInterval(tick, Math.max(220, 480 / speed()));
+          const pick = (coin) => {
+            if (finished || !coin || coin.classList.contains("is-open")) return;
+            open(coin, order[step++]);
+            if (step >= order.length) finish();
+          };
+          coins.forEach((c) => c.addEventListener("click", (e) => { e.stopPropagation(); pick(c); }));
+          const pickRandom = () => { const left = coins.filter((c) => !c.classList.contains("is-open")); if (left.length) pick(left[Math.floor(Math.random() * left.length)]); };
+          wrap.addEventListener("click", () => pickRandom());
+          jpSpaceHook = pickRandom;
+          if (st.auto) timer = setInterval(pickRandom, Math.max(120, 380 / speed()));
         });
       }
 
