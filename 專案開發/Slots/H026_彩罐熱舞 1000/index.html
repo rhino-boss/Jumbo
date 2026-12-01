@@ -4205,7 +4205,7 @@
 
     // ==== OP Jackpot（2026-12-01 使用者：所有遊戲 Demo 統一用共用模板，外觀＝H032 亡靈派對）====
     // 彩金列、四階寶箱、金幣飛行、選幣小遊戲都在 demogame_common.js「op-jackpot」段（window.demogameJackpot，彩金列 #m2-jp）；
-    // 這裡只留系列／解鎖判定、盤面 C1 格子，以及批次模擬用的判定。參數一律讀目前層級 config 的 jackpot 區塊（JP0100 第 28 組＋工作簿 OP Jackpot 頁的 SCR），不寫死。
+    // 這裡只留系列／解鎖判定、盤面 C1 格子。參數一律讀目前層級 config 的 jackpot 區塊（JP0100 第 28 組＋工作簿 OP Jackpot 頁的 SCR），不寫死。
     // 觸發符號＝C1：每一轉盤面停定後有 C1 就判一次（BG／購買進場盤、FG 每轉），同 SCR 口徑。
     // 系列同模擬程式規範 1.2.3：卡片關／新手 → A（不得中 GRAND／MAJOR）；NB／EB 看實際押注、BF 看底注，未滿 unlock_bet → C，否則 B。金額單位一律「元」。
     function jpContext(betMode, betMoney = getBetMoney()) {
@@ -4271,32 +4271,7 @@
       }
       return prize;
     }
-    // 批次模擬用（獨立彩池，不動畫面上的彩池）：同一套判定，回傳這一局的彩金（元）
-    function jpSimulateRound(round, betMode) {
-      const ctx = jpContext(betMode), J = ctx.jackpot;
-      if (!J) return 0;
-      const seed = Array.isArray(J.seed_value) ? J.seed_value.map(Number) : [500000, 100000];   // 起始彩池同共用模板：jackpot.seed_value（Reskin）＞第 28 組 Start Up Pool 500,000／100,000
-      const sim = window.__h026SimJp || (window.__h026SimJp = { pool: [seed[0], seed[1]], hits: [0, 0, 0, 0], pay: [0, 0, 0, 0] });
-      const s = J.series?.[ctx.series];
-      if (!s) return 0;
-      sim.pool[0] += ctx.wager * s.inc[0]; sim.pool[1] += ctx.wager * s.inc[1];
-      const key = String((J.bet_key || [1, 2, 75, 300])[ctx.mode] ?? 1);
-      const rtp = s.rtp?.[key], x = J.fixed_x?.[key] || [50, 10];
-      if (!rtp) return 0;
-      const name = ["NB", "EB", "BF", "SF"][ctx.mode] || "NB";
-      const per = Number((ctx.newbie && J.scr?.[name + "_Newbie"]) || J.scr?.[name] || J.threshold) / Number(J.threshold || 1) || 1;
-      let win = 0;
-      const events = round.spins.filter(jpSpinHasC1).length;
-      for (let e = 0; e < events; e++) {
-        const prizes = [sim.pool[0], sim.pool[1], x[0] * ctx.betUnit, x[1] * ctx.betUnit];
-        let u = Math.random(), k = -1;
-        for (let i = 0; i < 4; i++) { if (i < 2 && !ctx.unlocked) continue; u -= rtp[i] * ctx.wager / prizes[i] / per; if (u < 0) { k = i; break; } }
-        if (k < 0) continue;
-        win += prizes[k]; sim.hits[k]++; sim.pay[k] += prizes[k];
-        if (k < 2) sim.pool[k] = seed[k];
-      }
-      return win;
-    }
+    // 批次模擬（Simulation 面板）不含彩金（2026-12-01 使用者：Demo 彩金只是示意，介面有彩金列、觸發邏輯正確即可）
     // ==== /OP Jackpot ====
 
     // 共用 Simulation 面板（demogame_common.js）的 N 局模擬介面：用與實際遊玩相同的 runRound（含 Card System），
@@ -4328,9 +4303,8 @@
         const round = runRound(betMode, false, null);
         const totalWin = Number(round.total_win) || 0;
         const fgSpins = round.spins.slice(1);
-        const jpWin = jpSimulateRound(round, betMode) / DENOM;   // Demogame規範 9：批次模擬也含 OP 彩金（獨立彩池），線型口徑不含彩金
         return {
-          multiplier: (totalWin + jpWin) / round.coin_in,
+          multiplier: totalWin / round.coin_in,
           // 線型口徑：BF ÷ 底注，其餘 ÷ 押注
           lineMultiplier: totalWin / (betMode === Box.mode_featurebuy ? coinIn(Box.mode_normalbet) : round.coin_in),
           fgTriggered: Boolean(round.trigger_source),
@@ -5254,7 +5228,7 @@
   <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 14:11"; window.DEMOGAME_TUNING_CODE = "5GR7FC";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_REPORT_URL = "./report.html";   // 設定彈窗的「報告」按鈕（共用 demogame_common.js；2026-11-30 補上）</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
-  <script>window.DEMOGAME_OVERVIEW={"expect": "消除到帶倍數的金框，倍數一路累積，Spin 結束時一次乘上總得分。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 符號可帶金框，中獎後原位轉 Wild", "金框可帶 x2～x1000 倍數，消除時收集累積，Spin 結束乘上總得分", "提供 Extra Bet 與 Buy Feature（75 倍押注）", "產線 01（菲律賓）依押注用 97A_Bet1／Bet2／Bet300；產線 02（美國 Reskin）出 92A／94A／96A 三版，Demo 只放 RTP 最高的 96A（02-A）；5.0.0.0 起停輪權重與 01 不同：主遊戲出現 R3 整輪金框時約 70% 會中獎，免費遊戲每轉約 44% 中獎、累積到高倍數後仍會消除，4／5 連線比例拉近競品", "試調版 02-A-P3、02-A-P7（2026-12-01，連消往競品靠）：只改免費遊戲三張表第 1～3 輪的停輪權重，讓第二、三次連消更容易接上；P7 另把免費遊戲掉落的 A、K 加重。卡片沿用 5.0.0.0，僅供試玩比較", "OP Jackpot（2026-12-01）：彩金列、寶箱、選幣小遊戲改用共用模板（外觀同 H032 亡靈派對）；每一轉盤面有 C1 就判一次彩金（主遊戲、購買進場盤、免費遊戲每轉），押注累進 GRAND／MAJOR；新手或關卡片不可中 GRAND／MAJOR，押注未滿 2.00 也不可中；Simulation 的 RTP 含彩金；Debug 腳本可選「中 OP 彩金」"]};</script>
+  <script>window.DEMOGAME_OVERVIEW={"expect": "消除到帶倍數的金框，倍數一路累積，Spin 結束時一次乘上總得分。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 符號可帶金框，中獎後原位轉 Wild", "金框可帶 x2～x1000 倍數，消除時收集累積，Spin 結束乘上總得分", "提供 Extra Bet 與 Buy Feature（75 倍押注）", "產線 01（菲律賓）依押注用 97A_Bet1／Bet2／Bet300；產線 02（美國 Reskin）出 92A／94A／96A 三版，Demo 只放 RTP 最高的 96A（02-A）；5.0.0.0 起停輪權重與 01 不同：主遊戲出現 R3 整輪金框時約 70% 會中獎，免費遊戲每轉約 44% 中獎、累積到高倍數後仍會消除，4／5 連線比例拉近競品", "試調版 02-A-P3、02-A-P7（2026-12-01，連消往競品靠）：只改免費遊戲三張表第 1～3 輪的停輪權重，讓第二、三次連消更容易接上；P7 另把免費遊戲掉落的 A、K 加重。卡片沿用 5.0.0.0，僅供試玩比較", "OP Jackpot（2026-12-01）：彩金列、寶箱、選幣小遊戲改用共用模板（外觀同 H032 亡靈派對）；每一轉盤面有 C1 就判一次彩金（主遊戲、購買進場盤、免費遊戲每轉），押注累進 GRAND／MAJOR；新手或關卡片不可中 GRAND／MAJOR，押注未滿 2.00 也不可中；彩金只是示意，Simulation 不含彩金；Debug 腳本可選「中 OP 彩金」"]};</script>
   <script src="../demogame_common.js?v=20261201-142103"></script>
   <script>
     // 試調版在共用 Config 選單的名稱：02-A-P3／02-A-P7（自然機率為 02-A-P3-Base…）。共用模組只認得 RTP 代號，這裡補上名稱。
