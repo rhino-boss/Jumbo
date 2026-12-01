@@ -35272,7 +35272,7 @@ window.H026_CONFIG_01B = {
       "config_code": "97B_Bet1",
       "rtp_label": "97B_Bet1",
       "excel_version": "4.1.0.0",
-      "generated_at": "2026-11-27T16:52:27",
+      "generated_at": "2026-12-01T09:43:01",
       "card_system": {
         "enabled": true,
         "retry_limit": 5000,
@@ -36849,7 +36849,7 @@ window.H026_CONFIG_01B = {
                 "type": "range",
                 "min": -1.0,
                 "max": 0.0,
-                "weight": 722093672
+                "weight": 722086542
               },
               {
                 "type": "range",
@@ -36945,19 +36945,19 @@ window.H026_CONFIG_01B = {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 598885
+                "weight": 598836
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 292694
+                "weight": 292947
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 107305
+                "weight": 107642
               },
               {
                 "type": "range",
@@ -36969,43 +36969,43 @@ window.H026_CONFIG_01B = {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 132369
+                "weight": 132459
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 94924
+                "weight": 95262
               },
               {
                 "type": "range",
                 "min": 80.0,
                 "max": 90.0,
-                "weight": 72188
+                "weight": 73053
               },
               {
                 "type": "range",
                 "min": 90.0,
                 "max": 100.0,
-                "weight": 57960
+                "weight": 59404
               },
               {
                 "type": "range",
                 "min": 100.0,
                 "max": 120.0,
-                "weight": 83814
+                "weight": 84060
               },
               {
                 "type": "range",
                 "min": 120.0,
                 "max": 140.0,
-                "weight": 54791
+                "weight": 55709
               },
               {
                 "type": "range",
                 "min": 140.0,
                 "max": 160.0,
-                "weight": 38821
+                "weight": 40515
               },
               {
                 "type": "range",
@@ -37023,7 +37023,7 @@ window.H026_CONFIG_01B = {
                 "type": "range",
                 "min": 200.0,
                 "max": 250.0,
-                "weight": 30319
+                "weight": 31313
               },
               {
                 "type": "range",
@@ -38809,7 +38809,7 @@ window.H026_CONFIG_01B = {
       "config_code": "97B_Bet2",
       "rtp_label": "97B_Bet2",
       "excel_version": "4.1.0.0",
-      "generated_at": "2026-11-27T16:52:27",
+      "generated_at": "2026-12-01T09:43:01",
       "card_system": {
         "enabled": true,
         "retry_limit": 5000,
@@ -40386,7 +40386,7 @@ window.H026_CONFIG_01B = {
                 "type": "range",
                 "min": -1.0,
                 "max": 0.0,
-                "weight": 722093832
+                "weight": 722086702
               },
               {
                 "type": "range",
@@ -40482,19 +40482,19 @@ window.H026_CONFIG_01B = {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 598885
+                "weight": 598836
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 292694
+                "weight": 292948
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 107306
+                "weight": 107643
               },
               {
                 "type": "range",
@@ -40506,43 +40506,43 @@ window.H026_CONFIG_01B = {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 132369
+                "weight": 132459
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 94924
+                "weight": 95263
               },
               {
                 "type": "range",
                 "min": 80.0,
                 "max": 90.0,
-                "weight": 72188
+                "weight": 73053
               },
               {
                 "type": "range",
                 "min": 90.0,
                 "max": 100.0,
-                "weight": 57960
+                "weight": 59404
               },
               {
                 "type": "range",
                 "min": 100.0,
                 "max": 120.0,
-                "weight": 83814
+                "weight": 84061
               },
               {
                 "type": "range",
                 "min": 120.0,
                 "max": 140.0,
-                "weight": 54791
+                "weight": 55709
               },
               {
                 "type": "range",
                 "min": 140.0,
                 "max": 160.0,
-                "weight": 38822
+                "weight": 40515
               },
               {
                 "type": "range",
@@ -40560,7 +40560,7 @@ window.H026_CONFIG_01B = {
                 "type": "range",
                 "min": 200.0,
                 "max": 250.0,
-                "weight": 30319
+                "weight": 31313
               },
               {
                 "type": "range",
@@ -42346,7 +42346,7 @@ window.H026_CONFIG_01B = {
       "config_code": "97B_Bet300",
       "rtp_label": "97B_Bet300",
       "excel_version": "4.1.0.0",
-      "generated_at": "2026-11-27T16:52:27",
+      "generated_at": "2026-12-01T09:43:01",
       "card_system": {
         "enabled": true,
         "retry_limit": 5000,
@@ -43923,7 +43923,7 @@ window.H026_CONFIG_01B = {
                 "type": "range",
                 "min": -1.0,
                 "max": 0.0,
-                "weight": 722093832
+                "weight": 722086702
               },
               {
                 "type": "range",
@@ -44019,19 +44019,19 @@ window.H026_CONFIG_01B = {
                 "type": "range",
                 "min": 35.0,
                 "max": 40.0,
-                "weight": 598885
+                "weight": 598836
               },
               {
                 "type": "range",
                 "min": 40.0,
                 "max": 45.0,
-                "weight": 292694
+                "weight": 292948
               },
               {
                 "type": "range",
                 "min": 45.0,
                 "max": 50.0,
-                "weight": 107306
+                "weight": 107643
               },
               {
                 "type": "range",
@@ -44043,43 +44043,43 @@ window.H026_CONFIG_01B = {
                 "type": "range",
                 "min": 60.0,
                 "max": 70.0,
-                "weight": 132369
+                "weight": 132459
               },
               {
                 "type": "range",
                 "min": 70.0,
                 "max": 80.0,
-                "weight": 94924
+                "weight": 95263
               },
               {
                 "type": "range",
                 "min": 80.0,
                 "max": 90.0,
-                "weight": 72188
+                "weight": 73053
               },
               {
                 "type": "range",
                 "min": 90.0,
                 "max": 100.0,
-                "weight": 57960
+                "weight": 59404
               },
               {
                 "type": "range",
                 "min": 100.0,
                 "max": 120.0,
-                "weight": 83814
+                "weight": 84061
               },
               {
                 "type": "range",
                 "min": 120.0,
                 "max": 140.0,
-                "weight": 54791
+                "weight": 55709
               },
               {
                 "type": "range",
                 "min": 140.0,
                 "max": 160.0,
-                "weight": 38822
+                "weight": 40515
               },
               {
                 "type": "range",
@@ -44097,7 +44097,7 @@ window.H026_CONFIG_01B = {
                 "type": "range",
                 "min": 200.0,
                 "max": 250.0,
-                "weight": 30319
+                "weight": 31313
               },
               {
                 "type": "range",

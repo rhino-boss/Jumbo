@@ -2061,6 +2061,7 @@
           <li>結果：Game RTP Bet1 94.0000%、Bet2／Bet300 92.0000%，NB BG 68.0000%，FG 週期 238，EB／BF RTP 不變；Newbie 權重不變。版本 4.0.0.9 → 4.1.0.0（A、B 共用，A 權重未改）。（11/27）</li>
           <li>新增 config_01B.js（base 與 01A 相同，層級 97B_Bet1／97B_Bet2／97B_Bet300），Demo 加 01-B 系列；PARsheet/01 的 B 三份重出。（11/27）</li>
           <li>Card-On 正式驗證（老手，11/30）：Bet1 NB 10⁹ 93.89%（目標 94%，−2.73σ）、EB 10⁸ 94.11%（+1.18σ）、BF 10⁷ 92.57%（+0.43σ）；Bet2 NB 10⁹ 91.92%（目標 92%，−2.15σ）、EB 10⁸ 92.05%（+0.61σ）、BF 10⁷ 92.43%（−0.46σ）；Bet300 NB 10⁸ 91.97%（−0.43σ）、EB 10⁸ 92.00%（+0.04σ）、BF 10⁷ 92.52%（+0.42σ）。NB 5000x 以上週期實測 Bet1 1,841,621、Bet2 1,754,386 場。Bet1、Bet2 的 NB 在 10⁹ 場超出 1.96σ：BG RTP 67.90～67.93%（目標 68%）偏低約 0.09%，原因是 BG 延伸到 200～250x 後，自然率接近 0.05% 門檻的高倍區間重抽超過上限（NB 每 10⁶ 局約 7.8 次，規範 ≤ 10），待決定是否補償權重或降低 BG 上限。（11/30）</li>
+          <li>老手 NB 的 BG 卡片補償重抽上限失敗（數學模型規範 2.4 節；使用者 12/01 決定重調 Bet1、Bet2 的 NB，版本號暫不變、是否升版待使用者決定）：11/27 延伸 BG 上限時沒有計入重抽上限（5,000 次）失敗，(140,160]、(200,250] 等自然機率偏低的區間約 4.2%、3.2% 抽不到，抽不到就用最後一次的自然結果，所以實測 BG 偏低 0.09%。做法：NB BG 的 11 個區間（(35,40]～(200,250]，不含 (50,60]）權重除以命中率 s＝1−(1−自然機率×(1−自然觸發率))^5000，再整體乘 0.99962 扣掉失敗時自然結果的貢獻，多出的權重由 (-1,0] 扣除；最大調整 (140,160] +4.4%、(200,250] +3.3%、(90,100] +2.5%、(120,140] +1.7%、(80,90] +1.2%。模型表上的 NB BG RTP 68.00% → 68.09%（Game RTP Bet1 94.09%、Bet2／Bet300 92.09%，高出的 0.09% 是刻意設計），計入失敗後預期實測 BG 68.00%；重抽超過上限預期每 10⁶ 局 7.85 → 8.02 次（11/30 實測 7.83～7.87）。不中獎權重 72.2094% → 72.2087%，FG 觸發權重、NB FG、EB、BF、Newbie 不變；Bet2 與 Bet300 的 NB BG 是共用欄，Bet300 跟著改、仍逐格相同。config_01B.js、PARsheet/01 的 B 三份重出；Card-On 正式驗證待排。EB 的 BG 同樣偏低約 0.04%（10⁸ 局看不出來），尚未處理。（12/01）</li>
         </ol>
       </article>
       <article class="change-log-entry">
@@ -2363,7 +2364,7 @@
       : { mid: `97${H026_ACTIVE_CONFIG}_Bet2`, small: `97${H026_ACTIVE_CONFIG}_Bet1`, big: `97${H026_ACTIVE_CONFIG}_Bet300` };
     window.DEMOGAME_PRODUCT_LINE = "01";   // 產線編號（說明書 ID 對照表：01＝菲律賓主流遊戲、02＝美國 Reskin，02 的選項帶 data-line）；Config 選單顯示 01-A-Base／01-A／01-B／02-A-Base／02-A
     window.DEMOGAME_SHARED_BASE = true;   // A、B 自然機率相同，只列 01-A-Base
-    document.write(`<script src="./config_${H026_LINE}${H026_ACTIVE_CONFIG}.js?v=20261130e"><\/script>`);   // ?v=：2026-11-30 02A 停輪權重、5.0.0.0（2026-11-27 B 版權重、4.1.0.0）
+    document.write(`<script src="./config_${H026_LINE}${H026_ACTIVE_CONFIG}.js?v=20261201a"><\/script>`);   // ?v=：2026-12-01 01B NB BG 重抽失敗補償（2026-11-30 02A 停輪權重、5.0.0.0；2026-11-27 B 版權重、4.1.0.0）
     document.write(`<script>
       (() => {
         const file = "config_" + H026_LINE + H026_ACTIVE_CONFIG + ".js";
@@ -5097,7 +5098,7 @@
       appendLiveLog(`Config ${H026_LINE}-${H026_LINE === "02" ? H026_TIER_CODE.mid : H026_ACTIVE_CONFIG} loaded（${H026_LINE === "02" ? "Reskin 平台指定版本，不分押注" : `依押注自動：${H026_TIER_CODE[H026_ACTIVE_TIER]}`}） | Version ${Box.excel_version || "--"} | Card System ${CARD_SYSTEM_ENABLED ? "On" : "Off"}`, "result");
     });
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-11-30 19:06"; window.DEMOGAME_TUNING_CODE = "KXY4HJ";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 09:43"; window.DEMOGAME_TUNING_CODE = "QVMSL4";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_REPORT_URL = "./report.html";   // 設定彈窗的「報告」按鈕（共用 demogame_common.js；2026-11-30 補上）</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"expect": "消除到帶倍數的金框，倍數一路累積，Spin 結束時一次乘上總得分。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 符號可帶金框，中獎後原位轉 Wild", "金框可帶 x2～x1000 倍數，消除時收集累積，Spin 結束乘上總得分", "提供 Extra Bet 與 Buy Feature（75 倍押注）", "產線 01（菲律賓）依押注用 97A_Bet1／Bet2／Bet300；產線 02（美國 Reskin）出 92A／94A／96A 三版，Demo 只放 RTP 最高的 96A（02-A）；5.0.0.0 起停輪權重與 01 不同：主遊戲出現 R3 整輪金框時約 70% 會中獎，免費遊戲每轉約 44% 中獎、累積到高倍數後仍會消除，4／5 連線比例拉近競品"]};</script>
