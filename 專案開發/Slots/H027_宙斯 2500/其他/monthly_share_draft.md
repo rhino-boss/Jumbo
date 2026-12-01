@@ -14,7 +14,7 @@
 | game_type | Video Slot - Pay Anywhere / Cascade |
 | 對標競品 | Gates of Olympus 1000（Pragmatic Play） |
 | 主推版本 | B 版（A 版為 AB Test 對照組，見第 2 節） |
-| 數據來源 | `個人筆記/數值報告.md`（Card-On 正式報表 7.4.0.0，92 中 Bet、Oldhand）；自然機率取 `Record/H0271B_07_2609300630_betmode0_109.xlsx`（卡片關，10 億轉）；線上轉數 `Slots/其他/一些記錄/基本資訊.md` |
+| 數據來源 | `個人筆記/數值報告.md`（Card-On 正式報表 7.4.0.0，92 中 Bet、Oldhand）；自然機率取 `Record/H0271B_07_2609300630_betmode0_109.xlsx`（卡片關，10 億轉）；線上轉數 `Slots/共用資料/一些記錄/基本資訊.md` |
 | 草稿日期 | 2026-11-25 |
 
 ---

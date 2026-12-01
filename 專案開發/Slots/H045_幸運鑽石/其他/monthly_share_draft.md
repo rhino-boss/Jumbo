@@ -14,7 +14,7 @@
 | game_type | Video Slot - Ways / Cascade |
 | 對標競品 | Super Ace（JILI） |
 | 主推版本 | A 版（B 版為 AB Test 較深的一組，見第 2 節） |
-| 數據來源 | `個人筆記/數值報告.md`（Card-On 正式報表 7.0.0.0，92 中 Bet、Oldhand；7.0.1.0 只改 SCR 與新手，老手數據不變）；競品為 Super Ace 實機側錄（BG 166,050 局、FG 14,215 轉）；線上轉數 `Slots/其他/一些記錄/基本資訊.md` |
+| 數據來源 | `個人筆記/數值報告.md`（Card-On 正式報表 7.0.0.0，92 中 Bet、Oldhand；7.0.1.0 只改 SCR 與新手，老手數據不變）；競品為 Super Ace 實機側錄（BG 166,050 局、FG 14,215 轉）；線上轉數 `Slots/共用資料/一些記錄/基本資訊.md` |
 | 草稿日期 | 2026-11-25 |
 
 ---
