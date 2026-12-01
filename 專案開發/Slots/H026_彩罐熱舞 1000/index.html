@@ -527,6 +527,14 @@
        與滾輪複本（整格、底邊對齊、上半截被盤面上緣遮住）一致；--full-cell-ph 由 renderBoard 寫入整格內高 */
     #board .cell.peek-row .symbol-wrap { top: auto; bottom: calc(var(--full-cell-ph, 72px) * 0.03); height: calc(var(--full-cell-ph, 72px) * 0.94); }
     #board .cell.peek-row .multi-badge { min-width: 28px; padding: 2px 5px; font-size: 11px; }
+    /* 倍數標籤樣式（2026-12-01 使用者「倍數用這樣的樣式」，同 H045 幸運鑽石）：格子右上角的小圓角金色標籤、深色字、寫 ×N */
+    #board .cell .multi-badge, #board .cell.peek-row .multi-badge {
+      top: 2px; right: 3px; bottom: auto; left: auto; min-width: 0; z-index: 3;
+      padding: 0 4px; border-radius: 5px;
+      font: 700 11px/15px system-ui, sans-serif; color: #0b1020;
+      background: linear-gradient(180deg, #ffe89a, #ffb347);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .55);
+    }
     /* 最上排半格（2026-10-21）：不留上框線與上方圓角，裁切線就是盤面上緣，跟滾輪畫面一樣，停輪後不會被多蓋一點 */
     #board .cell.peek-row { border-top-width: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
     /* 盤面只裁上緣：掉落中的符號不會超出盤面（左右下保留光暈） */
@@ -590,7 +598,7 @@
     html body #board .cell.r3-reveal { z-index: 5; animation: h026-r3-cell var(--r3-dur, 520ms) ease-out var(--r3-delay, 0ms) both !important; }
     #board .cell.r3-reveal .frame-top { animation: h026-r3-frame calc(var(--r3-dur, 520ms) * .55) cubic-bezier(.2,.8,.3,1) var(--r3-delay, 0ms) both; }
     #board .cell.r3-reveal .symbol-wrap::before { animation: h026-r3-fade calc(var(--r3-dur, 520ms) * .5) ease-out var(--r3-delay, 0ms) both; }
-    #board .cell.r3-reveal .multi-badge { transform-origin: 80% 80%; animation: h026-r3-badge calc(var(--r3-dur, 520ms) * .8) cubic-bezier(.3,1.4,.5,1) calc(var(--r3-delay, 0ms) + var(--r3-dur, 520ms) * .3) both; }
+    #board .cell.r3-reveal .multi-badge { transform-origin: 80% 20%; animation: h026-r3-badge calc(var(--r3-dur, 520ms) * .8) cubic-bezier(.3,1.4,.5,1) calc(var(--r3-delay, 0ms) + var(--r3-dur, 520ms) * .3) both; }
     #board .r3-beam {
       position: absolute; z-index: 7; pointer-events: none; border-radius: 12px; mix-blend-mode: screen;
       background: linear-gradient(180deg, rgba(255, 240, 170, .25) 0%, rgba(255, 220, 100, .8) 22%, rgba(255, 248, 210, .95) 50%, rgba(255, 220, 100, .8) 78%, rgba(255, 240, 170, .25) 100%);
@@ -4391,7 +4399,7 @@
           if (cell.is_gold && cell.multiplier > 0) {
             const multi = document.createElement("div");
             multi.className = "multi-badge";
-            multi.textContent = `x${cell.multiplier}`;
+            multi.textContent = `×${cell.multiplier}`;
             cellEl.appendChild(multi);
           }
           boardEl.appendChild(cellEl);
