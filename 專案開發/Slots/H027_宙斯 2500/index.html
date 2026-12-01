@@ -370,6 +370,15 @@
       <div class="diagnostic-header">版本紀錄</div>
       <div id="changeLogBody">
         <article class="change-log-entry">
+          <h4>v7（7.4.1.0）</h4>
+          <ol>
+            <li>大 Bet（<code>_Bet300</code>，<code>&gt; $300</code>）FG 倍率上限 1000x → 3000x：本作改用新天花板配置（BG $5,000,000／FG $15,000,000，數學模型規範 §1.7.3），最大押注 $5,000 → FG 3000x（§1.7.2），FG 最高可用區間 <code>(950, 1000]</code> → <code>(2000, 3000]</code>。A、B 兩版的 NB／EB／BF 都改；BG 上限這版不動（A (120,140]、B (180,200]）。（12/01）</li>
+            <li><code>H027197A_Bet300</code>／<code>H027197B_Bet300</code> 只重解 <code>Weight_NB_FG</code>／<code>Weight_EB_FG</code>／<code>Weight_BF</code> 三欄（方法同前版：自然機率 × 均倍^t 最小失真投影，FG 20x 保底（EB 40x）、單區間 ≤ 15%、自然率 < 0.05% 不配；EB 維持 >100x 占比、BF 維持贏錢率 30%）：FG 均倍 NB／EB 90.1660x、BF 89.5x 不變，FG 觸發與 BG、Newbie 四欄逐格不變，RTP 解析值不變。新兩格權重 A：NB 0.1951%／0.0644%、EB 0.0514%／0.0119%、BF 0.1270%／0.0360%；B 相近。以同一程式按 1000x 重解與 7.4.0.0 權重差 ≤ 318／10⁹，確認方法一致。（12/01）</li>
+            <li>兩份工作簿 Overview!B3 與 FG Pay Back、PARsheet <code>H027197AR_Bet300</code>／<code>H027197BR_Bet300</code>、config_01A／01B 大 Bet 層級（FG 權重、<code>excel_version</code> 7.4.1.0、<code>multiplier_cap.oldhand.fg</code> 3000）同步；小／中 Bet 四份與產線 02 維持 7.4.0.0。舊 config 封存到 <code>Versions/7.4.0.0/</code>。FG 的 2500x 球在大 Bet 這版起可以得分。（12/01）</li>
+            <li>Card-On 驗證：A／B 大 Bet 老手 NB／EB／BF 6 組，先 10⁶，待模擬機排程。（12/01）</li>
+          </ol>
+        </article>
+        <article class="change-log-entry">
           <h4>v7（7.4.0.0）</h4>
           <ol>
             <li>菲律賓產線命名改 97（只改名稱與押注門檻，權重不變）：層級 94A → 97A_Bet1、92A → 97A_Bet2、92A_Bet100 → 97A_Bet300（B 版同理），工作簿 H027197A_Bet1／_Bet2／_Bet300；押注分級改 $1 以下／超過 $1 到 $300／超過 $300（原為未滿 $2／$2～$100／超過 $100）。（11/26）</li>
@@ -777,7 +786,7 @@
 | 規則說明 | ▪ 若玩家在免費遊戲期間中斷連接，系統將自動完成該局結算，並將中獎金額加入餘額。 | ▪ IF THE PLAYER LOSES CONNECTION DURING THE FREE GAME FEATURE, THE SYSTEM WILL CALCULATE THE GAME RESULTS AUTOMATICALLY AND THE WINNING PRIZES WILL BE ADDED INTO THE BALANCE. |
   </script>
 
-  <script src="./Versions/version_manifest.js?v=20261126-r97"></script>
+  <script src="./Versions/version_manifest.js?v=20261201-b3000"></script>
   <script>
     const H027_MANIFEST = window.H027_VERSION_MANIFEST || { current: "0.0.0.0", versions: [] };
     const H027_VISIBLE_VERSION_ENTRIES = Array.from(
@@ -826,7 +835,7 @@
         message.className = "message-bar error";
       }
     };
-    if (H027_ACTIVE_CONFIG) document.write(`<script src="./${H027_ACTIVE_CONFIG}?v=${H027_CONFIG_VERSION}&c=20261201-jp" onerror="h027ConfigLoadFailed()"><\/script>`);
+    if (H027_ACTIVE_CONFIG) document.write(`<script src="./${H027_ACTIVE_CONFIG}?v=${H027_CONFIG_VERSION}&c=20261201-b3000" onerror="h027ConfigLoadFailed()"><\/script>`);
   </script>
   <script>
 // 一個市場一份 config：base 疊上 tiers[層級]（淺層覆蓋、source 不疊入），每個層級展開成一份完整 Box（代號大寫，例 97A_BET300）。
@@ -2647,12 +2656,12 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
   </script>
   <script>window.DEMOGAME_CARD_SYSTEM_SUPPORTED = Boolean(data.card_system?.enabled);</script>
   <script>window.DEMOGAME_REPORT_URL = "./report.html";</script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 13:57"; window.DEMOGAME_TUNING_CODE = "78MGFB";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 16:31"; window.DEMOGAME_TUNING_CODE = "Q4K7BX";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_DEV_SKIN = "./Source/Dev/";   // Dev 模式：遊玩區用 dev 環境的美術（Source/Dev/，2026-11-27 使用者）</script>
   <script>window.DEMOGAME_DEV_HERO = { img: "Zeus_Idle.webp", x0: -320, x1: 320, y0: 130, y1: 690, yBottom: 292, yTop: 660, width: 571, anims: { show: ["Zeus_Show.webp", 1167], win: ["Zeus_Win.webp", 667] } };   // Dev 模式的宙斯（dev 骨架動畫逐格算成的動畫圖：待機、舉手放雷電、握拳）
     window.DEMOGAME_DEV_FEATURE = { idle: ["GameIdle_MSG1", "GameIdle_MSG2"], idleFg: ["GameIdle_MSG1_FG", "GameIdle_MSG2_FG", "GameIdle_MSG3_FG"], heroWin: true };   // 買特色確認、進 FG 轉場、FG 結算、FG 自動接續（兩種模式都有）；Dev 模式另有緞帶待機圖、FG 下半部、宙斯動作（同 dev）</script>
-  <script>window.DEMOGAME_OVERVIEW={"competitor": "Pragmatic Play Gates of Olympus 1000", "expect": "倍數球落下並在連消中升級，免費遊戲倍數越疊越高。", "changes": ["倍數球上限提高到 2500x（競品是 1000x）", "新增 C3 超級倍數球，每次中獎消除就升一級", "加入 OP Jackpot：盤面出現 C1 隨機觸發，12 選 3 選幣小遊戲（共用模板，同 H032）"]};</script>
+  <script>window.DEMOGAME_OVERVIEW={"competitor": "Pragmatic Play Gates of Olympus 1000", "expect": "倍數球落下並在連消中升級，免費遊戲倍數越疊越高。", "changes": ["6×5 盤面，同一符號在任意位置出現 8 個以上即得分，中獎消除掉落", "倍數球 x2～x2500，連消結束後盤面倍數相加乘上該轉得分", "C3 超級倍數球每次中獎消除升一級，最高 2500X", "4 個以上 C1 觸發 15 場免費遊戲，倍數整場累積，FG 中 3 個以上 C1 加 5 場", "提供 Extra Bet（2 倍）與 Buy Feature（100 倍）"]};</script>
   <script src="../demogame_common.js?v=20261201-153906"></script>
   <script>window.h027BindCommonControls();</script>
 </body>

@@ -1,5 +1,5 @@
 window.H027_VERSION_MANIFEST = {
-  "current": "7.4.0.0",
+  "current": "7.4.1.0",
   "base_version": "7",
   "next_version": "8.0.0.0",
   "versions": [
@@ -128,8 +128,8 @@ window.H027_VERSION_MANIFEST = {
       "date": "2026-10-14",
       "competitor_initial_version": false,
       "configs": {
-        "01A": "config_01A.js",
-        "01B": "config_01B.js"
+        "01A": "Versions/7.4.0.0/config_01A.js",
+        "01B": "Versions/7.4.0.0/config_01B.js"
       },
       "config_tiers": {
         "01A": [
@@ -158,6 +158,43 @@ window.H027_VERSION_MANIFEST = {
         "Card-On BG ran 0.15-0.4pp low in every 7.x version because a BG range card retries at most 10,000 times; intervals whose natural rate is near the 0.02% threshold miss about 13% of the time and the last (mostly low) natural spin is kept.",
         "Oldhand BG columns (NB/EB) of all six workbooks re-solved with the effective mean e'_i = s_i*e_i + (1-s_i)*F, s_i = 1-(1-p_i)^10000; shape and trigger weight unchanged; FG/BF/Newbie unchanged; SCR unchanged.",
         "Validation: oldhand NB/EB 12 runs at 10^8, BG within +/-0.08pp of target; Newbie/BF 10 runs at 10^7 all within 2 sigma."
+      ]
+    },
+    {
+      "version": "7.4.1.0",
+      "math_key": "7.4.1",
+      "date": "2026-12-01",
+      "competitor_initial_version": false,
+      "configs": {
+        "01A": "config_01A.js",
+        "01B": "config_01B.js"
+      },
+      "config_tiers": {
+        "01A": [
+          "97A_Bet1",
+          "97A_Bet2",
+          "97A_Bet300"
+        ],
+        "01B": [
+          "97B_Bet1",
+          "97B_Bet2",
+          "97B_Bet300"
+        ]
+      },
+      "workbooks": {
+        "97A_Bet1": "Source/01/H027197A_Bet1.xlsx",
+        "97A_Bet2": "Source/01/H027197A_Bet2.xlsx",
+        "97A_Bet300": "Source/01/H027197A_Bet300.xlsx",
+        "97B_Bet1": "Source/01/H027197B_Bet1.xlsx",
+        "97B_Bet2": "Source/01/H027197B_Bet2.xlsx",
+        "97B_Bet300": "Source/01/H027197B_Bet300.xlsx",
+        "base_a": "Source/01/H0271A.xlsx",
+        "base_b": "Source/01/H0271B.xlsx"
+      },
+      "frozen_base": "Versions/7.1.1.0",
+      "changes": [
+        "Big Bet (> $300, 97x_Bet300) Free Game multiplier cap raised from 1000x to 3000x under the new payout ceiling (BG $5,000,000 / FG $15,000,000; $15,000,000 / $5,000 max bet = 3000x); top weighted FG range (950,1000] -> (2000,3000] for NB/EB/BF in both A and B.",
+        "Only Weight_NB_FG / Weight_EB_FG / Weight_BF of the two _Bet300 workbooks re-solved with the same min-distortion method; FG means, FG trigger, BG and Newbie columns unchanged, so analytic RTP is unchanged. Small/Mid Bet workbooks stay 7.4.0.0."
       ]
     }
   ]

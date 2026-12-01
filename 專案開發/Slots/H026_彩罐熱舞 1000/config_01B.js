@@ -35276,7 +35276,7 @@ window.H026_CONFIG_01B = {
       "parsheet_id": "H026197",
       "config_code": "97B_Bet1",
       "rtp_label": "97B_Bet1",
-      "excel_version": "4.1.0.1",
+      "excel_version": "4.1.1.0",
       "ceiling_bet": 1,
       "generated_at": "2026-12-01T11:19:40",
       "card_system": {
@@ -39121,7 +39121,7 @@ window.H026_CONFIG_01B = {
       "parsheet_id": "H026197",
       "config_code": "97B_Bet2",
       "rtp_label": "97B_Bet2",
-      "excel_version": "4.1.0.1",
+      "excel_version": "4.1.1.0",
       "ceiling_bet": 300,
       "generated_at": "2026-12-01T11:19:40",
       "card_system": {
@@ -42966,7 +42966,7 @@ window.H026_CONFIG_01B = {
       "parsheet_id": "H026197",
       "config_code": "97B_Bet300",
       "rtp_label": "97B_Bet300",
-      "excel_version": "4.1.0.1",
+      "excel_version": "4.1.1.0",
       "ceiling_bet": 5000,
       "generated_at": "2026-12-01T11:19:40",
       "card_system": {

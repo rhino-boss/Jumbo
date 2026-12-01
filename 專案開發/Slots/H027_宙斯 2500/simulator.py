@@ -99,6 +99,9 @@ BATCH_RUNS = [
     # BF 新手有獨立卡組 card_system.newbie.buy_feature）。正式場次 NB／EB 10^8、BF 10^7；快速驗證 10^6。
     # *[{"config_file": "config_02A.js", "tier": t, "bet_mode": m, "total_rounds": 10**6, "card_system_enabled": True, "card_system_is_newbie": nb, "base_bet": 2.0}
     #   for t in ("92A", "94A", "96A") for nb in (False, True) for m in (0, 1, 2)],
+    # 7.4.1.0 大 Bet FG 上限 3000x 驗證（2026-12-01）：A／B 大 Bet 老手 NB／EB／BF，先 10^6（正式 NB／EB 10^8、BF 10^7）
+    *[{"config_file": f"config_01{x}.js", "tier": f"97{x}_Bet300", "bet_mode": m, "total_rounds": 10**6, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": b}
+      for x in ("A", "B") for m, b in ((0, 500.0), (1, 250.0), (2, 500.0))],
 ]
 
 THRESHOLD_RECORD = np.array(

@@ -66,14 +66,14 @@ BATCH_RUNS = [
     # # --- 老手中 Bet（$100）+ B：97A_Bet2 / 97B_Bet2 ---
     # {"config_file": "config_01A.js", "tier": "97A_Bet2", "bet_mode": 0, "total_rounds": 10**6, "card_system_enabled": True, "card_system_is_newbie": False, "bet_multi": 100, "jackpot_file": "B", "jackpot_option": 28},
     # {"config_file": "config_01B.js", "tier": "97B_Bet2", "bet_mode": 0, "total_rounds": 10**6, "card_system_enabled": True, "card_system_is_newbie": False, "bet_multi": 100, "jackpot_file": "B", "jackpot_option": 28},
-    # # --- 老手大 Bet（$500；2026-11-26 新分級 > $300，原 $150）+ B：獨立 _Bet300 模型（FG cap 2000x）---
+    # # --- 老手大 Bet（$500；2026-11-26 新分級 > $300，原 $150）+ B：_Bet300 模型（2026-12-01 起老手 NB FG／BF 與 _Bet2 逐格相同：97A FG cap 3000x、97B NB 2000x）---
     # {"config_file": "config_01A.js", "tier": "97A_Bet300", "bet_mode": 0, "total_rounds": 10**6, "card_system_enabled": True, "card_system_is_newbie": False, "bet_multi": 500, "jackpot_file": "B", "jackpot_option": 28},
     # {"config_file": "config_01B.js", "tier": "97B_Bet300", "bet_mode": 0, "total_rounds": 10**6, "card_system_enabled": True, "card_system_is_newbie": False, "bet_multi": 500, "jackpot_file": "B", "jackpot_option": 28},
     # # --- Buy Feature（四版權重共用，跑 97A_Bet1）：購 $75 小（C／Newbie A）、$150 中（B）；JP 一律 75 檔 ---
     # {"config_file": "config_01A.js", "tier": "97A_Bet1", "bet_mode": 2, "total_rounds": 10**5, "card_system_enabled": True, "card_system_is_newbie": False, "bet_multi": 1, "jackpot_file": "C", "jackpot_option": 28},
     # {"config_file": "config_01A.js", "tier": "97A_Bet1", "bet_mode": 2, "total_rounds": 10**5, "card_system_enabled": True, "card_system_is_newbie": True, "bet_multi": 1, "jackpot_file": "A", "jackpot_option": 28},
     # {"config_file": "config_01A.js", "tier": "97A_Bet1", "bet_mode": 2, "total_rounds": 10**5, "card_system_enabled": True, "card_system_is_newbie": False, "bet_multi": 2, "jackpot_file": "B", "jackpot_option": 28},
-    # # --- Buy Feature 大 Bet（購 $37,500 = 500 檔，tier > $300）：_Bet300 模型（BF cap 2000x）---
+    # # --- Buy Feature 大 Bet（購 $37,500 = 500 檔，tier > $300）：_Bet300 模型（2026-12-01 起 BF cap 3000x，同 _Bet2）---
     # {"config_file": "config_01A.js", "tier": "97A_Bet300", "bet_mode": 2, "total_rounds": 10**5, "card_system_enabled": True, "card_system_is_newbie": False, "bet_multi": 500, "jackpot_file": "B", "jackpot_option": 28},
 ]
 
@@ -359,7 +359,8 @@ def get_card_profile_cards(player, mode, segment):
 
 
 # 大 Bet（bet_tier_amount > $300；2026-11-26 前為 > $100）依 H027 實務使用獨立數學模型：
-# config_01A.js 層級 97A_Bet300／config_01B.js 層級 97B_Bet300（FG／BF 卡上限 2000x；原 92A_Bet100／88B_Bet100），
+# config_01A.js 層級 97A_Bet300／config_01B.js 層級 97B_Bet300（原 92A_Bet100／88B_Bet100；2026-12-01 依新天花板 BG $5,000,000／FG $15,000,000 放寬，
+# 老手 NB FG／BF 卡改與 97A_Bet2／97B_Bet2 逐格相同：97A NB／BF 上限 3000x、97B NB 2000x／BF 3000x），
 # 由 CONFIG_TIER="AUTO" 依押注選，或 BATCH_RUNS 的 tier 直接指定。
 
 CARD_PROFILE_LISTS = [

@@ -45,7 +45,7 @@ if hasattr(sys.stdout, "reconfigure"):
 CONFIG_FILE = "config_01A.js"
 CONFIG_TIER = "AUTO"   # AUTO＝依押注檔位自動選（模擬程式規範 §1.2.3）；明寫層級代號（97A_Bet1／97A_Bet2／97A_Bet300…）即 override
 # 檔位對應表（2026-11-26 新分級，數學模型規範 §1.7.1）：老手 小 Bet <= $1 → 97A_Bet1、中 Bet $1 < x <= $300 → 97A_Bet2、大 Bet > $300 → 97A_Bet300（B 版同理 97B_Bet1／97B_Bet2／97B_Bet300；2026-11-26 改名，原 94A／92A／92A_Bet100，原門檻 < $2／$2～$100／> $100）；
-# 小 Bet：NB／EB 用實際押注判；大 Bet：一律用基礎押注判（對齊 SPS isHighBet()，2026-10-27）；BF 皆用基礎押注。Newbie 各版共用 → 固定 97A_Bet2。最大押注 $5000。
+# 小 Bet：NB／EB 用實際押注判；大 Bet：一律用基礎押注判（對齊 SPS isHighBet()，2026-10-27）；BF 皆用基礎押注。Newbie NB／EB 固定 97x_Bet2（Bet1／Bet300 不放新手）；新手 BF 沒有新手表，照押注層級用 oldhand BF（2026-12-01）。最大押注 $5000。
 # 系列（A／B）由 config_file 決定；環境變數 H045_RTP_SERIES 或 --series 可把各批 config_file 換成 config_01<系列>.js
 RTP_SERIES = os.environ.get("H045_RTP_SERIES", "")
 TIER_BY_BET = {"small_bet": "97{s}_Bet1", "medium_bet": "97{s}_Bet2", "big_bet": "97{s}_Bet300"}   # {s}＝config 的 series
@@ -448,7 +448,10 @@ def build_game_data(config: dict[str, Any], rtp_config: dict[str, Any] | None, n
 
     # 卡片
     profile = "newbie" if newbie else "oldhand"
-    prof = ((rtp_config.get("card_system") or {}).get("profiles") or {}).get(profile, {})
+    profs = (rtp_config.get("card_system") or {}).get("profiles") or {}
+    # 2026-12-01 使用者：BF 沒有新手表——新手購買 BF 用該層級 oldhand 的 buy_feature（數學模型規範 §2.2）
+    prof = {sec: (profs.get("oldhand", {}) if sec == "buy_feature" else profs.get(profile, {})).get(sec)
+            for sec in SEC_NAMES}
     ncmax = max([1] + [len(prof.get(sec) or []) for sec in SEC_NAMES])
     card_cum = np.zeros((5, ncmax), np.float64)
     card_n = np.zeros(5, np.int64)
@@ -1820,7 +1823,9 @@ def load_batch_configs(combo: dict[str, Any]) -> None:
     if str(combo.get("tier", "AUTO")).upper() == "AUTO":
         mode, base_bet = int(combo["bet_mode"]), float(combo["base_bet"])
         tier_amount = base_bet if mode == MODE_FEATUREBUY else wager_for_mode(mode, base_bet)
-        tpl = NEWBIE_TIER if combo.get("card_system_is_newbie") else TIER_BY_BET[bet_tier_name(tier_amount, base_bet)]
+        # 新手 NB／EB 一律中 Bet 層級（小／大 Bet 不放新手）；新手 BF 沒有新手表，照押注層級（2026-12-01 使用者）
+        newbie_tier = combo.get("card_system_is_newbie") and mode != MODE_FEATUREBUY
+        tpl = NEWBIE_TIER if newbie_tier else TIER_BY_BET[bet_tier_name(tier_amount, base_bet)]
         combo["tier"] = tpl.format(s=data.get("series", "A"))
         print(f"[auto] bet_mode {mode}、base_bet {base_bet:g}（檔位金額 ${tier_amount:g}）→ {combo['tier']}")
     CFG_RTP = expand_tier(data, combo["tier"], combo["config_file"])

@@ -1,7 +1,7 @@
 # H027 宙斯 2500（Zeus 2500, 101027）Game Description
 
 > 文件目的：說明遊戲模型參數的使用方式與各參數對應的實際遊戲功能。
-> 版本：基礎數學 `7`／RTP 模型 `7.4.0.0`（2026-10-14）
+> 版本：基礎數學 `7`／RTP 模型 `7.4.0.0`（2026-10-14）；大 Bet `_Bet300` 兩份 `7.4.1.0`（2026-12-01，FG 上限 3000x）
 > 一致性來源：`game_rule.md`、`Source/01/H0271A.xlsx`／`H0271B.xlsx`、`Source/01/H02719xX(_Bet100).xlsx`
 > 參數或選表邏輯更新時，本文件必須同步更新。
 
@@ -14,7 +14,7 @@
 | `Source/01/H0271A.xlsx`／`H0271B.xlsx` | 自然機率（A／B 兩套基礎數學）：輪帶、停輪權重、賠率、BG 選表、FG 場次配置、C2／C3 倍數權重、C2→C3 轉換權重 | `config_01A.js`／`config_01B.js` 的 `base`（版本 `7`） |
 | `Source/01/H027194A.xlsx`／`H027194B.xlsx` | 小 Bet（`< $2`）：卡片權重、OP Jackpot SCR | 同檔 `tiers.94A`／`tiers.94B`（`7.4.0.0`） |
 | `Source/01/H027192A.xlsx`／`H027192B.xlsx` | 中 Bet（`$2～$100`）：同上 | 同檔 `tiers.92A`／`tiers.92B` |
-| `Source/01/H027192A_Bet100.xlsx`／`H027192B_Bet100.xlsx` | 大 Bet（`> $100`，含 `> $1,500` 超大 Bet）：BG／FG 上限 1000x，BG 實際上限 200x（天花板） | 同檔 `tiers.92A_Bet100`／`tiers.92B_Bet100` |
+| `Source/01/H027192A_Bet100.xlsx`／`H027192B_Bet100.xlsx` | 大 Bet（`> $100`，含 `> $1,500` 超大 Bet）：FG 上限 3000x（7.4.1.0 起，新天花板 FG $15,000,000 ÷ $5,000），BG 上限 A 140x／B 200x | 同檔 `tiers.92A_Bet100`／`tiers.92B_Bet100` |
 
 一個市場一份 Config（產線 01：`config_01A.js`／`config_01B.js`，2026-11-20 起）：Simulator 與 index 一律以 `base` 疊上 `tiers[層級]` 展開（淺層覆蓋、`source` 不疊入）。送驗只送 A 版 92／94（`文件/101027/`）。
 
@@ -45,7 +45,7 @@
 | --- | --- | --- | --- | --- | --- |
 | Newbie BG／FG 卡 | 新手結果分布 | NB／EB | `card_system_is_newbie = true` | BG 上限 30x、FG 30～120x | `Weight_*_BG/FG_Newbie` → `newbie.*` |
 | 老手 BG 卡 | 老手 BG 結果分布（含 `free_game` 卡決定 FG 週期） | NB／EB | 依押注層級選 94／92／Bet100 | 小／中 Bet A 最高 (200,250]、B 最高 (1000,2000]；大 Bet A (120,140]、B (180,200] | `Weight_NB_BG`／`Weight_EB_BG` |
-| 老手 FG 卡 | 老手 FG Session 分布 | NB／EB 觸發後 | 同上 | 小／中 Bet 20～20,000x；大 Bet 20～1,000x | `Weight_NB_FG`／`Weight_EB_FG` |
+| 老手 FG 卡 | 老手 FG Session 分布 | NB／EB 觸發後 | 同上 | 小／中 Bet 20～20,000x；大 Bet 20～3,000x（7.4.1.0 起） | `Weight_NB_FG`／`Weight_EB_FG` |
 | BF 卡 | BF FG 分布 | BF | 依基礎押注層級 | 目標 FG 89.5%＋入場 3%、贏錢率 30% | `Weight_BF` |
 | Retry Limit | 重抽上限 | 每張卡 | — | 10,000 次；超限保留最後一次結果 | `card_system.retry_limit` |
 

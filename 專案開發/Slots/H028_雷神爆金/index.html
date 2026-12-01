@@ -2131,6 +2131,11 @@
       <div class="diagnostic-header" data-i18n="changeLog">版本紀錄</div>
       <div id="changeLogBody">
         <article class="change-log-entry">
+          <h4>v3（3.5.1.0）</h4>
+          <ol>
+            <li>大 Bet FG 上限放寬（新天花板 BG &#36;5,000,000／FG &#36;15,000,000，規範 §1.7.2／§1.7.3）：97A_Bet300／97B_Bet300 老手 NB FG 與 BF 卡組改與 97A_Bet2／97B_Bet2 逐格相同——97A NB／BF 上限 2000x → 3000x、97B BF 2000x → 3000x（97B NB 維持 2000x，同 97B_Bet2）；Source 與 PARsheet 的 _Bet300 工作簿改為 _Bet2 複本（只差 Overview Model 名稱），RTP 同 _Bet2（Game 92.000000%／BF 92.500039%）。（2026-12-01）</li>
+            <li>版號跳第 3 碼（使用者 12/01 定案）：A、B 六本全升 3.5.1.0（A 原 3.5.0.3、B 原 3.5.0.2），Source／PARsheet 版本格、config excel_version、version_manifest 同步；升版前封存 3.5.0.3（改動前的 config_01A／01B 與六本 97 命名工作簿）到 Versions/3.5.0.3/，舊版 Demo 改讀該處；新增 Source/version.txt（3.5.1.0）。權重與 _Bet2 相同，驗證沿用 _Bet2，未另跑模擬。（2026-12-01）</li>
+          </ol>
           <h4>v3（3.5.0.3）</h4>
           <ol>
             <li>菲律賓產線命名改 97（只改名稱與押注門檻，權重不變）：A 版 94A → 97A_Bet1、92A → 97A_Bet2、92A_Bet100 → 97A_Bet300；B 版 90B → 97B_Bet1、88B → 97B_Bet2、88B_Bet100 → 97B_Bet300；工作簿 H028197A／H028197B_Bet1／_Bet2／_Bet300；押注分級改 $1 以下／超過 $1 到 $300／超過 $300（原為未滿 $2／$2～$100／超過 $100）。（11/26）</li>
@@ -2715,14 +2720,14 @@
 | 規則說明 | 若玩家在免費遊戲期間中斷連接，系統將自動完成該局結算，並將中獎金額加入餘額。 | IF THE PLAYER LOSES CONNECTION DURING THE FREE GAME FEATURE, THE SYSTEM WILL COMPLETE THE RESULT AUTOMATICALLY AND ADD ANY WINNINGS TO THE BALANCE. |
   </script>
 
-  <script src="./Versions/version_manifest.js?v=20261126-r97"></script>
+  <script src="./Versions/version_manifest.js?v=20261201-3510"></script>
   <script>
   // 一個產線一個系列一份 config（config_01A.js／config_01B.js，window.H028_CONFIG_01A／01B）：manifest 每個版本的 configs 為「系列 → config 檔」。
   // 同步 <script> 載入（file:// 直接開也可用），系列內各押注層級一次載入；主程式以 base 疊上 tiers[層級] 展開（同 Simulator）。
   // 2026-11-20 使用者：Config 選單只選系列（A／B）；小／中／大 Bet 依押注自動切換層級（同 Simulator TIER_CONFIG／bet_tier_name）：
   // A＝97A_Bet1／97A_Bet2／97A_Bet300、B＝97B_Bet1／97B_Bet2／97B_Bet300（2026-11-26 改名；Versions 封存版仍為 94A／92A／92A_Bet100、90B／88B／88B_Bet100，照舊相容）。舊網址 ?config=92A／config_94A.js／88B_Bet100／config_01A.js 與 localStorage 舊值都對應到系列。
   (function(){
-    var manifest=window.H028_VERSION_MANIFEST||{current:'3.5.0.3',versions:[{version:'3.5.0.3',configs:{A:'config_01A.js',B:'config_01B.js'}}]};
+    var manifest=window.H028_VERSION_MANIFEST||{current:'3.5.1.0',versions:[{version:'3.5.1.0',configs:{A:'config_01A.js',B:'config_01B.js'}}]};
     var query=new URLSearchParams(location.search),version=query.get('version');
     if(!version){try{version=localStorage.getItem('slotDemoVersion')}catch(_){}}
     var entry=manifest.versions.find(function(item){return item.version===version})||manifest.versions.find(function(item){return item.version===manifest.current})||manifest.versions[0];
@@ -2747,7 +2752,7 @@
     window.CONFIG_CODE=series;
     window.CONFIG_FILE=want;
     window.CONFIG_LABEL=series;
-    document.write('<scr'+'ipt src="./'+want+'?v=20261201-jp"><\/scr'+'ipt>');   // 改 config 時換 ?v= 避免吃舊快取
+    document.write('<scr'+'ipt src="./'+want+'?v=20261201-bet300"><\/scr'+'ipt>');   // 改 config 時換 ?v= 避免吃舊快取
   })();
   </script>
   <script>
@@ -3016,9 +3021,9 @@
 })();
   </script>
   <script>window.DEMOGAME_REPORT_URL = "./report.html";</script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 13:50"; window.DEMOGAME_TUNING_CODE = "LNMAEM";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 16:28"; window.DEMOGAME_TUNING_CODE = "MQONOD";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
-  <script>window.DEMOGAME_OVERVIEW={"competitor": "PG Soft Lucky Neko", "expect": "雷神帶倍數出現，多顆相加把得分乘大。", "changes": ["雷神（M1）兼倍數符號：主盤面依尺寸給 x2～x5，Extra Reel 上固定 x2，多顆相加（競品的 M1 只是最高分符號）", "最高獎上限 3000x", "Buy Feature 為 75 倍押注", "加入 OP Jackpot（共用模板，同 H032 外觀）：盤面停定後畫面上（含 Extra Reel）有 Scatter 就判定一次，BG、購買進場盤、FG 每轉各判一次；中獎進 12 選 3 選幣小遊戲，獎金計入得分與 RTP"]};</script>
+  <script>window.DEMOGAME_OVERVIEW={"competitor": "PG Soft Lucky Neko", "expect": "雷神帶倍數出現，多顆相加把得分乘大。", "changes": ["6 輪可變高度盤面（2,025～32,400 Ways）＋R2～R5 上方 Extra Reel，中獎消除掉落", "雷神（M1）帶倍數：主盤面依尺寸 x2～x5、Extra Reel 固定 x2，多顆相加乘上當局得分", "R2～R5 金框符號中獎後原位轉 Wild", "4 個以上 Scatter 觸發 10 場免費遊戲（每多 1 顆 +2 場），倍數從 x2 起整場累積", "Buy Feature 為 75 倍押注"]};</script>
   <script src="../demogame_common.js?v=20261201-153906"></script>
 </body>
 </html>

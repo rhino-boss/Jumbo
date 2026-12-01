@@ -332,7 +332,7 @@
     </div>
   </dialog>
 
-  <script src="./config_99A.js?v=0.1.0.0&c=20261120"></script>
+  <script src="./config_99A.js?v=0.1.0.0&c=20261201jp"></script>
   <script>
     (() => {
       "use strict";
@@ -897,6 +897,10 @@
       // ── 回合流程 ──────────────────────────────────────────────────────────
       function finishSpin(spin, winBase = 0) { renderSpinResult(spin); captureFrames(spin, winBase); }
 
+      // OP Jackpot（2026-12-01 使用者：所有遊戲都要有；本作沒有觸發符號 → 每轉都判定 always:true；無卡片系統一律 A 系列，GRAND／MAJOR 不可中）
+      const jpOpts = (wager) => ({ jackpot: CFG.jackpot, mode: 0, wager, betUnit: bet(), unlocked: false, series: "A", cells: [], always: true, auto: !!st.auto, log: (m) => appendLog(m, "result") });
+      async function jpSettle(wager) { if (!window.demogameJackpot || !CFG.jackpot) return 0; const p = await window.demogameJackpot.settle(jpOpts(wager)); if (p > 0) { st.totalWin += p; st.balance += p; updateStats(); } return p; }
+
       async function playPaid() {
         const code = takeRngCode();
         const cost = bet();
@@ -907,6 +911,7 @@
         st.roundCode = window.demogameRng.format({ config: configLabel(), mode: "NB", card: false, opts: "", seed });
         st.winShown = 0;
         st.balance -= cost; st.totalBet += cost; st.rounds++;
+        window.demogameJackpot?.accrue({ jackpot: CFG.jackpot, series: "A", wager: cost, betUnit: cost, mode: 0, unlocked: false });
         appendLog(`#${st.rounds} Normal Bet | Bet ${fmt(cost)}${code ? " | Replay" : ""}`, "mode");
         appendLog(`RNG ${st.roundCode}`, "rng");
         if (round.total > 0) st.hitRounds++;
@@ -921,6 +926,7 @@
         say(() => (win > 0 ? `WIN ${fmt(win)}` : tr("noWin")));   // BG 結束（同 H032）
         st.totalWin += win; st.balance += win;
         appendLog(spinLogLine("BG", spin), win > 0 ? "result" : "info");
+        await jpSettle(cost);
         window.demogameHistory?.record({ bg: win / bet() });
         if (!round.fg.spins.length) window.demogameLineChart?.record(win / cost, "NB");
         else {
@@ -948,6 +954,7 @@
         setWinShown(st.fg.base + st.fg.win);
         { const i = st.fg.played, n = st.fg.total; say(() => `FG ${i}/${n} · ${spin.total > 0 ? `WIN ${fmt(spin.total)}` : tr("noWin")}`); }   // FG 每局結束（同 H032）
         appendLog(spinLogLine(`FG ${st.fg.played}/${st.fg.spins.length}`, spin), spin.total > 0 ? "cascade" : "info");
+        await jpSettle(bet());
         if (spin.total > 0) { window.slotFx?.totalWin(fxLayer, tr("spinWin"), fmt(spin.total)); await wait(900); }
         // 黏著方塊顯示在下一局開始前的盤面
         if (st.fg.remaining > 0) renderBoard(spin.board, spin.size, { sticky: spin.stickyAfter });
@@ -1130,7 +1137,7 @@ FG 中出現 70 顆以上的 Cluster，立即獲得 2,500 倍押注（每段 FG 
   </script>
   <script>window.DEMOGAME_HISTORY = true;</script>
   <script>window.DEMOGAME_LAST_TUNING = "2026-10-22 11:51"; window.DEMOGAME_TUNING_CODE = "ZWQ9TS";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
-  <script>window.DEMOGAME_OVERVIEW={"competitor": "Hacksaw Gaming Cubes", "expect": "盤面從 5×5 一路擴展到 11×11，中央乘數越疊越大。", "changes": []};</script>
+  <script>window.DEMOGAME_OVERVIEW={"competitor": "Hacksaw Gaming Cubes", "expect": "盤面從 5×5 一路擴展到 11×11，中央乘數越疊越大。", "changes": ["起始 5×5 盤面 Cluster，同色上下左右相連 5 個以上即中獎，不消除", "出現新 Cluster 或 Cluster 變大時盤面向外擴展一圈，最大 11×11", "主遊戲中央格帶乘數，等於中央所在同色區塊的顆數（最高 22x）", "最終盤面出現 5 種顏色的 Cluster 觸發免費遊戲，指定一種黏著顏色，盤面整場只擴不縮", "FG 中出現 70 顆以上的 Cluster 直接得 2,500 倍押注", "OP Jackpot 沒有觸發符號，每轉都判定"]};</script>
   <script src="../../../demogame_common.js?v=20261201-153906"></script>
   <script>window.cbBindCommonControls();</script>
 </body>

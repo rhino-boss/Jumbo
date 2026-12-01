@@ -1,5 +1,5 @@
 window.H028_VERSION_MANIFEST = {
-  "current": "3.5.0.3",
+  "current": "3.5.1.0",
   "version_rule": {
     "main_model": "H0281.xlsx 共用數學參數有變更：第一碼 +1，後三碼歸零。",
     "multiplier_weights": "只調整卡片／倍率權重：第二碼 +1，後兩碼歸零。",
@@ -7,11 +7,44 @@ window.H028_VERSION_MANIFEST = {
   },
   "versions": [
     {
-      "version": "3.5.0.3",
-      "date": "2026-09-22",
+      "version": "3.5.1.0",
+      "date": "2026-12-01",
       "configs": {
         "A": "config_01A.js",
         "B": "config_01B.js"
+      },
+      "tiers": {
+        "A": [
+          "97A_Bet1",
+          "97A_Bet2",
+          "97A_Bet300"
+        ],
+        "B": [
+          "97B_Bet1",
+          "97B_Bet2",
+          "97B_Bet300"
+        ]
+      },
+      "sources": {
+        "base": "Source/H0281.xlsx",
+        "97A_Bet1": "Source/H028197A_Bet1.xlsx",
+        "97A_Bet2": "Source/H028197A_Bet2.xlsx",
+        "97A_Bet300": "Source/H028197A_Bet300.xlsx",
+        "97B_Bet1": "Source/H028197B_Bet1.xlsx",
+        "97B_Bet2": "Source/H028197B_Bet2.xlsx",
+        "97B_Bet300": "Source/H028197B_Bet300.xlsx"
+      },
+      "changes": [
+        "大 Bet FG 上限放寬（新天花板 BG $5,000,000／FG $15,000,000，數學模型規範 §1.7.2／§1.7.3）：97A_Bet300／97B_Bet300 老手 NB FG 與 BF 卡組改與 97A_Bet2／97B_Bet2 逐格相同——97A NB／BF 上限 2000x → 3000x、97B BF 2000x → 3000x（97B NB 維持 2000x，同 97B_Bet2，使用者 12/01 確認）；Source 與 PARsheet 的 _Bet300 工作簿改為 _Bet2 複本（只差 Overview Model 名稱）。",
+        "版號依使用者 12/01 定案跳第 3 碼，A、B 六本全升 3.5.1.0（A 原 3.5.0.3、B 原 3.5.0.2）：Source／PARsheet 工作簿版本格、config tiers excel_version 同步；權重相同沿用 _Bet2 驗證，未另跑模擬；升版前封存 3.5.0.3（改動前的 config_01A／01B 與六本 97 命名工作簿）到 Versions/3.5.0.3/，舊版 Demo 改讀該處；新增 Source/version.txt（3.5.1.0）。"
+      ]
+    },
+    {
+      "version": "3.5.0.3",
+      "date": "2026-09-22",
+      "configs": {
+        "A": "Versions/3.5.0.3/config_01A.js",
+        "B": "Versions/3.5.0.3/config_01B.js"
       },
       "tiers": {
         "A": ["97A_Bet1", "97A_Bet2", "97A_Bet300"],
@@ -24,7 +57,13 @@ window.H028_VERSION_MANIFEST = {
         "90B": "Versions/3.5.0.3/Source/H02890B.xlsx",
         "92A": "Versions/3.5.0.3/Source/H02892A.xlsx",
         "92A_Bet100": "Versions/3.5.0.3/Source/H02892A_Bet100.xlsx",
-        "94A": "Versions/3.5.0.3/Source/H02894A.xlsx"
+        "94A": "Versions/3.5.0.3/Source/H02894A.xlsx",
+        "97A_Bet1": "Versions/3.5.0.3/Source/H028197A_Bet1.xlsx",
+        "97A_Bet2": "Versions/3.5.0.3/Source/H028197A_Bet2.xlsx",
+        "97A_Bet300": "Versions/3.5.0.3/Source/H028197A_Bet300.xlsx",
+        "97B_Bet1": "Versions/3.5.0.3/Source/H028197B_Bet1.xlsx",
+        "97B_Bet2": "Versions/3.5.0.3/Source/H028197B_Bet2.xlsx",
+        "97B_Bet300": "Versions/3.5.0.3/Source/H028197B_Bet300.xlsx"
       },
       "changes": [
         "老手天花板配平（92A／94A／92A_Bet100 三本）：Detail「Free Game」列觸發局 BG 平均倍率 8.814467（自然值）→ 7.7609（1e9 card-off 自然量測 E[X|X≤70]，Record H0281_03_2609221714_betmode0_109）；E15 平均倍率陣列縮至第 64 列（比照 Detail_Newbie 作法，E79 改靜態值）。",

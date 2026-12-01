@@ -2237,6 +2237,13 @@
       <div class="diagnostic-header">版本紀錄</div>
       <div id="changeLogBody">
       <article class="change-log-entry">
+        <h4>v7（7.0.2.0）</h4>
+        <ol>
+          <li>大 Bet（超過 $300，97A_Bet300／97B_Bet300）老手 FG 上限 1000x → 3000x（新天花板 FG $15,000,000 ÷ 最大押注 $5,000）：NB FG、EB FG、BF 開放 (1000, 2000]、(2000, 3000]，形狀取同系列 Bet2，平均倍數與 BF 贏錢率不變；BG 與其他層級不變。（12/01）</li>
+          <li>新手期內容只放中 Bet（2026-12-01 使用者，數學模型規範 §1.8.1／§2.2）：H045197A／B_Bet1、_Bet300 工作簿刪除 4 個 *_Newbie 欄與 OP Jackpot 的 NB_Newbie／EB_Newbie SCR，config 的 Bet1／Bet300 層級拿掉 newbie 卡組與新手 RTP／拆分／上限／SCR；新手不分押注一律用 97x_Bet2。BF 沒有新手表：config 不再有 newbie.buy_feature，新手購買 BF 照該押注層級 oldhand 的 BF（Simulator 新手 BF 改依押注選層級、Demo 同步）。權重與 RTP 不變。（12/01）</li>
+        </ol>
+      </article>
+      <article class="change-log-entry">
         <h4>v7（7.0.1.0）</h4>
         <ol>
           <li>菲律賓產線命名改 97（只改名稱與押注門檻，權重不變）：94A → 97A_Bet1、92A → 97A_Bet2、92A_Bet100 → 97A_Bet300（B 版同理），工作簿 H045197A／H045197B_Bet1／_Bet2／_Bet300；押注分級改 $1 以下／超過 $1 到 $300／超過 $300（原為未滿 $2／$2～$100／超過 $100）；120A_Demo 不變。（11/26）</li>
@@ -2648,7 +2655,7 @@
       window.H045_VERSION_ENTRY = entry;
       // 目前版本讀根目錄；舊版本讀 Versions/<版本>/ 的封存 config（2026-10-13：選舊版本時不再讀到目前版本的 config）
       const folder = window.H045_BASE_DIR + (entry.version === manifest.current ? "" : `Versions/${entry.version}/`);
-      const stamp = `${encodeURIComponent(entry.version)}-20261201-jp`;   // 權重或 config 更新時改尾碼避免快取
+      const stamp = `${encodeURIComponent(entry.version)}-20261201-b3k`;   // 權重或 config 更新時改尾碼避免快取
       // RTP／Variant config（卡片權重）：manifest entry.configs 列出的非 base 項目，由 query / localStorage 選擇
       const available = Object.keys(entry.configs || {}).filter(code => code !== "base");
       // 2026-10-22：有 94A／92A／92A_Bet100 三套時預設 AUTO＝依押注自動選（模擬程式規範 §1.2.3：小 Bet 94A、中 Bet 92A、大 Bet 92A_Bet100；新手共用 92A）
@@ -2788,7 +2795,7 @@
     const base = BET_LEVELS[state.betIndex];
     const actual = base * (mode === 1 ? Number(cfg.bet_modes?.extra_bet?.cost_multiplier || 2) : 1);
     const t = window.H045_TIER_CODES || {};
-    if (cardProfile() === "newbie") return t.mid;
+    if (cardProfile() === "newbie" && mode !== 2) return t.mid;   // 新手 NB／EB 一律中 Bet；BF 沒有新手表，照押注層級（2026-12-01 使用者）
     return actual <= 1 ? t.small : base <= 300 ? t.mid : t.big;
   }
   function applyTierConfig(mode = state.betMode || 0, forced = "") {
@@ -3312,7 +3319,7 @@
   const EB = cfg.bet_modes?.extra_bet || { cost_multiplier: 2 };
   const cardSection = name => (state.mode === 1 && (name === "base_game" || name === "free_game") ? `eb_${name}` : name);
   function pickCard(section, profile = cardProfile()) {
-    const cards = cfg.card_system?.profiles?.[profile]?.[cardSection(section)];
+    const cards = cfg.card_system?.profiles?.[section === "buy_feature" ? "oldhand" : profile]?.[cardSection(section)];   // 新手買 BF 用 oldhand 卡組（2026-12-01）
     if (!cards?.length) return null;
     return pick(cards, cards.map(card => card.weight));
   }
@@ -4327,10 +4334,10 @@
   window.DEMOGAME_VERSION_OVERRIDE = window.H045_CONFIG?.excel_version || window.H045_VERSION_ENTRY?.version;
   </script>
   <script>window.DEMOGAME_REPORT_URL = (window.H045_BASE_DIR || "./") + "report.html";</script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 13:47"; window.DEMOGAME_TUNING_CODE = "EA27B2";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
-  <script>window.DEMOGAME_LAST_CODE = "2026-12-01 13:47";   // 程式最後調整（index／Simulator／共用程式）
-  window.DEMOGAME_LAST_UPDATE = "2026-12-01 13:47";   // 任何東西最後調整（數學、程式、文件）</script>
-  <script>window.DEMOGAME_OVERVIEW={"competitor": "JILI Super Ace", "expect": "連消推高倍數階梯，金框翻出帶倍數的 Wild 接連得分。", "changes": ["連消倍數階梯多一階：主遊戲最高 ×10、免費遊戲最高 ×20", "翻出的 Wild 可帶 ×2／×3／×5 倍數（Super Ace 的 Wild 不帶倍數）", "免費遊戲也會翻出大鬼且不限次數（Super Ace 免費遊戲只有小鬼）", "Extra Bet 為 2 倍押注，免費遊戲出現率是一般押注的 5 倍", "Buy Feature 改為 50 倍押注（Super Ace 是 40.5 倍）", "加入 OP Jackpot：盤面出現 C1 的每一轉（BG、BF 進場盤、FG 每轉）都可能觸發，12 選 3 選幣（共用模板，同亡靈派對）"]};</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 16:30"; window.DEMOGAME_TUNING_CODE = "F8F89D";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_CODE = "2026-12-01 16:30";   // 程式最後調整（index／Simulator／共用程式）
+  window.DEMOGAME_LAST_UPDATE = "2026-12-01 16:30";   // 任何東西最後調整（數學、程式、文件）</script>
+  <script>window.DEMOGAME_OVERVIEW={"competitor": "JILI Super Ace", "expect": "連消推高倍數階梯，金框翻出帶倍數的 Wild 接連得分。", "changes": ["5×4 盤面、1,024 Ways，中獎消除後原地補牌", "連消倍數：主遊戲 x1→x2→x3→x5→x10，免費遊戲 x2→x4→x6→x10→x20", "R2～R4 金框符號中獎轉 Wild 或大鬼（再複製 2～4 顆 Wild），Wild 可帶 x2／x3／x5 倍數", "3 個以上 C1 觸發 10 場免費遊戲，FG 中 3 個以上 C1 加 5 場，免費遊戲也會出大鬼", "Extra Bet 為 2 倍押注（FG 出現率 5 倍）；Buy Feature 為 50 倍押注"]};</script>
   <script src="../demogame_common.js?v=20261201-153906"></script>
 </body>
 

@@ -8,7 +8,7 @@
 | --- | --- |
 | Game ID | 101016 |
 | Math files | `H0281.xlsx`（共用自然模型）；`H028188B.xlsx`（RTP 88%）、`H028190B.xlsx`（RTP 90%）、`H028192A.xlsx`（RTP 92%）、`H028194A.xlsx`（RTP 94%）；`H028192A_Bet100.xlsx`、`H028188B_Bet100.xlsx`（單注 > $100 的獨立模型） |
-| Version | 共用模型 `3`；RTP 模型 `3.5.0.3`（92A／94A／92A_Bet100）、`3.5.0.2`（88B／90B／88B_Bet100） |
+| Version | 共用模型 `3`；RTP 模型 `3.5.1.0`（2026-12-01 起六本統一，現名 97A／97B_Bet1／_Bet2／_Bet300）；前版 `3.5.0.3`（92A／94A／92A_Bet100）、`3.5.0.2`（88B／90B／88B_Bet100） |
 | 對應程式 | `simulator.py` + `config.js`（共用模型）+ `config_88B.js` / `config_90B.js` / `config_92A.js` / `config_94A.js` / `config_92A_Bet100.js` / `config_88B_Bet100.js`（各 RTP 版本） |
 | 盤面 | 6 輪 Megaways；主盤面每輪最高 5 列；第 2～5 輪上方各 1 格 Extra Reel（有效視窗 5-6-6-6-6-5） |
 | 得分方式 | Way Game（2,025–32,400 Ways），左起連續相鄰輪；中獎後 Cascade 消除補牌 |
@@ -177,9 +177,9 @@ Base Game 兩張、Free Game 三張，版面完全相同。每張表各自定義
 
 列由一連串「得分倍率區間」構成（得分 ÷ Coin In，**左開右閉**），最後一列 `Free Game` 是一張特殊卡：它不看金額，只要求「這一局必須觸發 Free Game」。每一欄的權重總和都校準到 1,000,000,000，因此權重值可直接理解為「該結果出現的機率 × 10⁹」。詳細機制見[第四章](#四卡片系統說明)。
 
-**`_Bet100` 模型（單注金額 > $100 的獨立模型）**：`H028192A_Bet100.xlsx`／`H028188B_Bet100.xlsx` 的工作表結構、欄位與對應的 92A／88B 完全相同，差異只在 Free Game 卡片權重——得分上限由 3,000 倍（88B 2,000 倍）降為 **2,000 倍**：最高有權重的區間為 `(1000, 2000]`，`(2000, 3000]` 權重為 0；20～200 倍主體區間與原模型形狀相同（等比），200～2,000 倍尾端等比放大配平，**FG 派彩率、觸發週期與平均倍數與原模型完全一致**。單注金額 > $100 的模擬以對應的 `config_92A_Bet100.js`／`config_88B_Bet100.js` 執行；90B／94A 對應小額投注，無 `_Bet100` 模型。
+**`_Bet100` 模型（單注金額大於門檻的大 Bet 模型；2026-11-26 起改名 `H028197A_Bet300`／`H028197B_Bet300`，門檻改 > $300）**：2026-12-01 起依新天花板配置（BG $5,000,000／FG $15,000,000，最大押注 $5,000 → FG 上限 3,000 倍），大 Bet 模型的工作表內容與對應的中 Bet 模型（92A／88B，現名 `_Bet2`）**逐格相同**，只有 Overview 的 Model 名稱不同：老手 FG 卡與 BF 卡上限回到與原模型相同（92A FG／BF 3,000 倍；88B FG 2,000 倍、BF 3,000 倍）。原 2,000 倍封頂卡組（`(2000, 3000]` 歸零、200～2,000 倍尾端等比放大）停用。單注金額大於門檻的模擬以對應的大 Bet config 層級執行；90B／94A 對應小額投注，無大 Bet 模型。
 
-**檔案間的差異**：`Weight_NB_BG` 與 `Weight_NB_FG` 依版本各自校準；`_Bet100` 模型除 FG 卡欄外與原模型逐格相同。
+**檔案間的差異**：`Weight_NB_BG` 與 `Weight_NB_FG` 依版本各自校準；`_Bet100`（`_Bet300`）模型與原模型逐格相同（2026-12-01 起）。
 
 ### 1-9 Detail
 
@@ -216,7 +216,7 @@ Phit     = Ptheory ÷ Pscatter
            （每個含 Scatter 的 spin 實際進行一次彩金判定的條件機率）
 ```
 
-彩金判定只發生在含 Scatter 的 spin 上，因此以 `Pscatter` 放大後的 `Phit` 進行判定，長期觸發率即等於 `Ptheory`。`_Bet100` 模型的 FG 卡組差異對 Scatter spin 率的影響小於 0.5%，其 `OP Jackpot` 工作表沿用原模型的 SCR 值。
+彩金判定只發生在含 Scatter 的 spin 上，因此以 `Pscatter` 放大後的 `Phit` 進行判定，長期觸發率即等於 `Ptheory`。`_Bet100`（`_Bet300`）模型與原模型卡組相同，其 `OP Jackpot` 工作表沿用原模型的 SCR 值。
 
 ---
 
@@ -426,7 +426,7 @@ M1 同時保有 Pay Table 上的連線賠率，倍數功能與連線計分並存
 | Base Game 卡 | `Weight_NB_BG` | 每一局開始 |
 | Free Game 卡 | `Weight_NB_FG` | 觸發 FG 後 |
 
-單注金額 > $100 時，改以 `_Bet100` 模型（`config_92A_Bet100.js`／`config_88B_Bet100.js`）執行，其 FG 卡即該模型的 `Weight_NB_FG`（上限 2,000 倍）；卡片組結構不變。
+單注金額大於門檻時，改以 `_Bet100`（`_Bet300`）模型的 config 層級執行，其 FG 卡與原模型相同（2026-12-01 起；92A 上限 3,000 倍、88B 2,000 倍）；卡片組結構不變。
 
 兩種卡片型別：
 
@@ -437,7 +437,7 @@ M1 同時保有 Pay Table 上的連線賠率，倍數功能與連線計分並存
 
 Free Game 卡組沒有 `free_game` 型別的卡片，因為進到 FG 判定時「已觸發 FG」已是既定事實，只需比對金額區間。
 
-**`_Bet100` 模型的 FG 卡組設計**：得分上限由 3,000 倍（88B 2,000 倍）降為 **2,000 倍**（`(2000, 3000]` 權重為 0，最高有權重區間 `(1000, 2000]`）。配平方式為 20～200 倍主體形狀不變、200～2,000 倍尾端等比放大，權重總和維持 10⁹、卡片加權平均 FG 倍數與原模型一致——因此 **FG 派彩率、觸發週期、平均倍數完全不變**，只有得分分布的尾端形狀不同。90B／94A 對應小額投注，無 `_Bet100` 模型。
+**`_Bet100`（`_Bet300`）模型的 FG 卡組設計**：原設計為 2,000 倍封頂（`(2000, 3000]` 權重 0、200～2,000 倍尾端等比放大）；2026-12-01 依新天花板配置（FG $15,000,000 ÷ 最大押注 $5,000 = 3,000 倍）放寬，老手 FG 卡與 BF 卡改為與原模型逐格相同，FG 派彩率、觸發週期、平均倍數與得分分布皆與原模型一致。90B／94A 對應小額投注，無大 Bet 模型。
 
 ### 4-3 單局的判定流程
 
@@ -477,7 +477,7 @@ Free Game 卡組沒有 `free_game` 型別的卡片，因為進到 FG 判定時�
 2. **重抽次數是健康度指標。** 若某張卡片的區間在自然機率下極難達成，重抽次數會顯著上升，甚至觸及上限。模擬報表會輸出重抽統計，應一併檢視。
 3. **BG 與 FG 的 RTP 分配由兩組卡片各自決定。** 四份 RTP 版本檔的差異只在卡片欄位。
 4. **FG 觸發率由 `Free Game` 卡的權重鎖定。** 要改變 FG 週期，應調整該卡權重，而非輪帶上的 Scatter 分布。
-5. **`_Bet100` 模型只改變 FG 得分分布的尾端形狀。** 派彩率與週期不變，SCR 沿用原模型值；驗證時以單注金額跨越 $100 的兩組模擬（原模型 vs `_Bet100` 模型）對照。
+5. **`_Bet100`（`_Bet300`）模型與原模型卡組相同（2026-12-01 起）。** 派彩率、週期與得分分布皆同原模型，SCR 沿用原模型值；權重相同，驗證沿用原模型結果。
 
 ---
 
@@ -491,7 +491,7 @@ Free Game 卡組沒有 `free_game` 型別的卡片，因為進到 FG 判定時�
 | --- | --- |
 | Game ID | 101016 |
 | Math files | `H0281.xlsx` (shared natural-probability model); `H028188B.xlsx` (RTP 88%), `H028190B.xlsx` (RTP 90%), `H028192A.xlsx` (RTP 92%), `H028194A.xlsx` (RTP 94%); `H028192A_Bet100.xlsx`, `H028188B_Bet100.xlsx` (standalone models for single bets above $100) |
-| Version | Shared model `3`; RTP models `3.5.0.3` (92A / 94A / 92A_Bet100), `3.5.0.2` (88B / 90B / 88B_Bet100) |
+| Version | Shared model `3`; RTP models `3.5.1.0` (all six files from 2026-12-01, now named 97A / 97B _Bet1 / _Bet2 / _Bet300); previously `3.5.0.3` (92A / 94A / 92A_Bet100), `3.5.0.2` (88B / 90B / 88B_Bet100) |
 | Companion programs | `simulator.py` + `config.js` (shared model) + `config_88B.js` / `config_90B.js` / `config_92A.js` / `config_94A.js` / `config_92A_Bet100.js` / `config_88B_Bet100.js` (per RTP version) |
 | Board | 6-reel Megaways; up to 5 rows per reel on the main board; 1 Extra Reel cell above each of reels 2–5 (effective window 5-6-6-6-6-5) |
 | Win evaluation | Way Game (2,025–32,400 ways), consecutive adjacent reels from the left; cascading removal and refill after each win |
@@ -660,9 +660,9 @@ Input of the card system. Layout:
 
 The rows are a sequence of win-multiple intervals (win ÷ Coin In, **open on the left, closed on the right**); the final `Free Game` row is a special card that ignores the amount and only requires "this round must trigger Free Game". Every column's weights are calibrated to a total of 1,000,000,000, so a weight can be read directly as "probability of that outcome × 10⁹". Full mechanics in [Chapter 4](#4-card-system).
 
-**The `_Bet100` models (standalone models for single bets above $100)**: `H028192A_Bet100.xlsx` / `H028188B_Bet100.xlsx` share the exact worksheet structure and columns of 92A / 88B; they differ only in the Free Game card weights — the win cap drops from 3,000× (2,000× for 88B) to **2,000×**: the highest weighted interval is `(1000, 2000]`, with `(2000, 3000]` at weight 0; the 20×–200× body keeps the original shape (uniform scale) and the 200×–2,000× tail is scaled up uniformly to rebalance, so the **FG pay back, trigger cycle and average multiple are identical to the original models**. Simulations with single bets above $100 run with the matching `config_92A_Bet100.js` / `config_88B_Bet100.js`; 90B / 94A serve small bets and have no `_Bet100` model.
+**The `_Bet100` models (big-bet models; renamed `H028197A_Bet300` / `H028197B_Bet300` on 2026-11-26 with the threshold moved to > $300)**: from 2026-12-01, under the new payout ceiling (BG $5,000,000 / FG $15,000,000; maximum bet $5,000 → FG cap 3,000×), each big-bet model is **cell-identical** to its medium-bet base model (92A / 88B, now `_Bet2`) except for the Overview Model name: the oldhand FG and BF cards return to the base model's caps (92A FG / BF 3,000×; 88B FG 2,000×, BF 3,000×). The former 2,000×-capped card group (`(2000, 3000]` at weight 0, 200×–2,000× tail scaled up) is retired. Simulations with single bets above the threshold run with the matching big-bet config tier; 90B / 94A serve small bets and have no big-bet model.
 
-**Differences across the files**: `Weight_NB_BG` and `Weight_NB_FG` are calibrated per version; a `_Bet100` model is cell-identical to its base model except for the FG card column.
+**Differences across the files**: `Weight_NB_BG` and `Weight_NB_FG` are calibrated per version; a `_Bet100` (`_Bet300`) model is cell-identical to its base model (from 2026-12-01).
 
 ### 1-9 Detail
 
@@ -701,7 +701,7 @@ Phit     = Ptheory ÷ Pscatter
             scatter-bearing spin)
 ```
 
-Jackpot decisions happen only on scatter-bearing spins, so running them at `Phit` (amplified by `Pscatter`) makes the long-run trigger rate equal `Ptheory`. The `_Bet100` models' FG card difference changes the scatter-spin rate by less than 0.5%, so their `OP Jackpot` worksheets carry the base models' SCR values.
+Jackpot decisions happen only on scatter-bearing spins, so running them at `Phit` (amplified by `Pscatter`) makes the long-run trigger rate equal `Ptheory`. The `_Bet100` (`_Bet300`) models share their base models' card groups, so their `OP Jackpot` worksheets carry the base models' SCR values.
 
 ---
 
@@ -918,7 +918,7 @@ Cards come from `Multiplier_Weight`, grouped by stage:
 | Base Game cards | `Weight_NB_BG` | At the start of every round |
 | Free Game cards | `Weight_NB_FG` | After an FG trigger |
 
-For single bets above $100 the simulation runs on the `_Bet100` model (`config_92A_Bet100.js` / `config_88B_Bet100.js`), whose FG cards are that model's `Weight_NB_FG` (2,000× cap); the card-group structure is unchanged.
+For single bets above the threshold the simulation runs on the `_Bet100` (`_Bet300`) model's config tier, whose FG cards equal the base model's (from 2026-12-01; 3,000× cap for 92A, 2,000× for 88B); the card-group structure is unchanged.
 
 Two card types:
 
@@ -929,7 +929,7 @@ Two card types:
 
 Free Game card groups contain no `free_game`-type card, because by the time the FG decision runs, "FG triggered" is already a fact — only the amount interval is checked.
 
-**Design of the `_Bet100` FG card group**: the win cap drops from 3,000× (2,000× for 88B) to **2,000×** (`(2000, 3000]` at weight 0; highest weighted interval `(1000, 2000]`). Rebalancing keeps the 20×–200× body shape unchanged and scales the 200×–2,000× tail up uniformly; the weight total stays at 10⁹ and the card-weighted average FG multiple matches the base model — so **FG pay back, trigger cycle and average multiple are unchanged**; only the tail shape of the win distribution differs. 90B / 94A serve small bets and have no `_Bet100` model.
+**Design of the `_Bet100` (`_Bet300`) FG card group**: originally capped at 2,000× (`(2000, 3000]` at weight 0, 200×–2,000× tail scaled up); on 2026-12-01 the cap was relaxed under the new payout ceiling (FG $15,000,000 ÷ maximum bet $5,000 = 3,000×), and the oldhand FG and BF cards are now cell-identical to the base model, so FG pay back, trigger cycle, average multiple and win distribution all match the base model. 90B / 94A serve small bets and have no big-bet model.
 
 ### 4-3 Per-round decision flow
 
@@ -971,4 +971,4 @@ Key points:
 2. **Redraw counts are a health indicator.** A card whose interval is very hard to reach naturally shows sharply higher redraw counts, possibly hitting the cap. Simulation reports output redraw statistics; review them together.
 3. **The BG/FG RTP split is set by the two card groups independently.** The four RTP version files differ only in the card columns.
 4. **The FG trigger rate is locked by the `Free Game` card weight.** To change the FG cycle, adjust that card's weight, not the Scatter distribution on the reels.
-5. **A `_Bet100` model changes only the tail shape of the FG win distribution.** Pay back and cycle are unchanged, and its SCR carries the base model's value; verification compares paired simulations with single bets on both sides of $100 (base model vs `_Bet100` model).
+5. **A `_Bet100` (`_Bet300`) model shares its base model's card groups (from 2026-12-01).** Pay back, cycle and win distribution match the base model and its SCR carries the base model's value; with identical weights, verification reuses the base model's results.
