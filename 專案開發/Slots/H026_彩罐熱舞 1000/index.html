@@ -2053,6 +2053,17 @@
       <div class="diagnostic-header">版本紀錄</div>
       <div id="changeLogBody">
       <article class="change-log-entry">
+        <h4>02 Reskin v6（6.0.0.0）</h4>
+        <ol>
+          <li>02 升 6.0.0.0（使用者 12/01 選定試調 x3＋P7）；5.0.0.0 的 config、Demo、規則、模擬程式、Source/02 封存在 Versions/5.0.0.0/。只改停輪權重、盤面表權重與 FG 掉落權重，符號、輪帶、賠率、倍數權重不變。</li>
+          <li>BG_Symbol（一般表）：R1～R3 從 01A 的權重起，與「拉長連消」權重（獎勵接到第 3 次消除、扣分高派彩）各半混合，權重 1～10；R4、R5 改成容易把 3 連延伸成 4、5 連的權重（1 或 10）。</li>
+          <li>BG_Symbol (2)（R3 特色表）：R1～R3 改成讓 R3 盤面最容易得分的權重，最大÷最小 20（超過規範的 10，使用者 12/01 選定破例），自然首轉中獎率 85.8%；R4、R5 沿用 01A（全 1）。</li>
+          <li>盤面表權重 BG_Symbol:BG_Symbol (2):BG_Symbol (3) 由 7000:1000:2000 改為 7500:500:2000（R3 特色出現減半）；BG_Symbol (3)（觸發表）不動，自然觸發率不變。</li>
+          <li>FG_Symbol／(2)／(3)：R1～R3 停輪權重重調，讓第 2、3 次連消更容易接上；FG 掉落（Eliminate Wheel A／B 三個 Combo 區塊）的 A、K 權重加到 3 倍。</li>
+          <li>試調結果（92A 老手 NB Card-On 10⁶，卡片沿用 5.0.0.0）：BG 有得分時 1～5+ 次消除 51.0／30.6／13.0／3.7／1.7%（競品 52.6／29.9／11.2／4.2／2.1%），BG 4／5 連線 12.1／2.3%；R3 特色 Hit Rate 76.4%、出現週期 1/32.7；FG Hit Rate 42.45%、FG 連消 45.2／34.6／12.4／5.7／2.1%；自然 NB 10⁷ RTP 903.82%、FG 觸發 1/181.1。卡片待依新自然機率（NB 10⁹、BF 10⁸）重解後正式驗證。（12/01）</li>
+        </ol>
+      </article>
+      <article class="change-log-entry">
         <h4>02 Reskin v5（5.0.0.0）</h4>
         <ol>
           <li>02 重新調整調性，版本由 4.1.0.0 分出後自成一線、只出 A 版（使用者 11/30，版本 5.0.0.0）；目標：BG 出現 R3 特色時 Hit Rate 70%、FG Hit Rate 44%、FG 累積到高倍數後仍會消除、4／5 連線比例盡量貼近競品。只改停輪權重（輪帶符號不動，同軸最大 ÷ 最小 ≤ 10；倍數權重、特殊池、掉落權重、選表權重、FG 換表門檻都沒動），Source/02 三份模型的 Symbol Weight 由規則公式改為逐格數值，三份相同。（11/30）</li>
@@ -2389,7 +2400,7 @@
       : { mid: `97${H026_ACTIVE_CONFIG}_Bet2`, small: `97${H026_ACTIVE_CONFIG}_Bet1`, big: `97${H026_ACTIVE_CONFIG}_Bet300` };
     window.DEMOGAME_PRODUCT_LINE = "01";   // 產線編號（說明書 ID 對照表：01＝菲律賓主流遊戲、02＝美國 Reskin，02 的選項帶 data-line）；Config 選單顯示 01-A-Base／01-A／01-B／02-A-Base／02-A
     window.DEMOGAME_SHARED_BASE = true;   // A、B 自然機率相同，只列 01-A-Base
-    document.write(`<script src="./config_${H026_CONFIG_KEY}.js?v=20261201g"><\/script>`);   // ?v=：2026-12-01 4.1.0.1（01B NB／EB BG 重抽失敗補償、EB FG 最低區間、新手 FG 五格、天花板參數；2026-11-30 02A 停輪權重、5.0.0.0；2026-11-27 B 版權重、4.1.0.0）
+    document.write(`<script src="./config_${H026_CONFIG_KEY}.js?v=20261201h"><\/script>`);   // ?v=：2026-12-01 4.1.0.1（01B NB／EB BG 重抽失敗補償、EB FG 最低區間、新手 FG 五格、天花板參數；2026-11-30 02A 停輪權重、5.0.0.0；2026-11-27 B 版權重、4.1.0.0）
     document.write(`<script>
       (() => {
         const file = "config_" + H026_CONFIG_KEY + ".js";
@@ -5276,10 +5287,10 @@
       appendLiveLog(`Config ${H026_LINE}-${H026_LINE === "02" ? H026_TIER_CODE.mid : H026_ACTIVE_CONFIG} loaded（${H026_LINE === "02" ? "Reskin 平台指定版本，不分押注" : `依押注自動：${H026_TIER_CODE[H026_ACTIVE_TIER]}`}） | Version ${Box.excel_version || "--"} | Card System ${CARD_SYSTEM_ENABLED ? "On" : "Off"}`, "result");
     });
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 14:11"; window.DEMOGAME_TUNING_CODE = "5GR7FC";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 16:45"; window.DEMOGAME_TUNING_CODE = "K8UCL8";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_REPORT_URL = "./report.html";   // 設定彈窗的「報告」按鈕（共用 demogame_common.js；2026-11-30 補上）</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
-  <script>window.DEMOGAME_OVERVIEW={"expect": "消除到帶倍數的金框，倍數一路累積，Spin 結束時一次乘上總得分。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 符號可帶金框，中獎後原位轉 Wild", "金框可帶 x2～x1000 倍數，消除時收集累積，Spin 結束乘上總得分", "提供 Extra Bet 與 Buy Feature（75 倍押注）", "產線 01（菲律賓）依押注用 97A_Bet1／Bet2／Bet300；產線 02（美國 Reskin）出 92A／94A／96A 三版，Demo 只放 RTP 最高的 96A（02-A）；5.0.0.0 起停輪權重與 01 不同：主遊戲出現 R3 整輪金框時約 70% 會中獎，免費遊戲每轉約 44% 中獎、累積到高倍數後仍會消除，4／5 連線比例拉近競品", "OP Jackpot（2026-12-01）：彩金列、寶箱、選幣小遊戲改用共用模板（外觀同 H032 亡靈派對）；每一轉盤面有 C1 就判一次彩金（主遊戲、購買進場盤、免費遊戲每轉），押注累進 GRAND／MAJOR；新手或關卡片不可中 GRAND／MAJOR，押注未滿 2.00 也不可中；彩金只是示意，Simulation 不含彩金；Debug 腳本可選「中 OP 彩金」"]};</script>
+  <script>window.DEMOGAME_OVERVIEW={"expect": "消除到帶倍數的金框，倍數一路累積，Spin 結束時一次乘上總得分。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 符號可帶金框，中獎後原位轉 Wild", "金框可帶 x2～x1000 倍數，消除時收集累積，Spin 結束乘上總得分", "提供 Extra Bet 與 Buy Feature（75 倍押注）", "產線 01（菲律賓）依押注用 97A_Bet1／Bet2／Bet300；產線 02（美國 Reskin）出 92A／94A／96A 三版，Demo 只放 RTP 最高的 96A（02-A）；6.0.0.0 起停輪權重與 01 不同：主遊戲連消與 4／5 連線貼近競品，R3 整輪金框約 33 場出現一次、出現時約 75% 會中獎；免費遊戲每轉約 42% 中獎、連消分布貼近競品（卡片待重解，RTP 可能略低於目標）", "OP Jackpot（2026-12-01）：彩金列、寶箱、選幣小遊戲改用共用模板（外觀同 H032 亡靈派對）；每一轉盤面有 C1 就判一次彩金（主遊戲、購買進場盤、免費遊戲每轉），押注累進 GRAND／MAJOR；新手或關卡片不可中 GRAND／MAJOR，押注未滿 2.00 也不可中；彩金只是示意，Simulation 不含彩金；Debug 腳本可選「中 OP 彩金」"]};</script>
   <script src="../demogame_common.js?v=20261201-153906"></script>
 </body>
 
