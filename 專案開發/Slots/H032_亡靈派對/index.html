@@ -2086,7 +2086,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../demogame_common.css?v=20261201-134552zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../demogame_common.css?v=20261201-135410zt" onload="document.documentElement.classList.add('dg-css-ok')">
   <style id="h032-no-border">
     /* 2026-11-12 區域拿掉外框：區塊底色不變，改用更深的背景＋陰影把區塊和背景分開（放在共用 css 之後，只影響本款） */
     body.slot-simulator, body.slot-simulator.fg-mode { background: #010409; }
@@ -2883,37 +2883,15 @@
   // ===== OP Jackpot（2026-11-17）：JP0100 第 28 組；A 新手／未開卡片、B 老手中大 Bet（92A／Bet100）、C 老手小 Bet（94A）
   // RTP 依押注模式的 Bet 欄（NB 1、EB 2、BF 75、SF 300）；GRAND／MAJOR 起始 $1,000／$200 並依 Increment 累積；MINOR／MINI 為底注倍數。
   // 2026-12-01：彩金列、四階寶箱、金幣飛行、選幣小遊戲改用共用模板（demogame_common.js「op-jackpot」段，window.demogameJackpot，彩金列 #m2-jp）；
-  // 這裡只留參數、系列判定，以及批次模擬用的判定（jpDraw／jpPrizes）
+  // 這裡只留參數與系列判定；批次模擬不含彩金（2026-12-01 使用者：Demo 彩金只是示意）
   // 彩金參數全部讀 config（Source/H0321xxA.xlsx 的 OP Jackpot 頁 → config_01A.js 各層級的 jackpot）
   const JPC = cfg.rtp_config?.jackpot || cfg.jackpot || null;
   const JP_ON = Boolean(JPC?.enabled);
-  const numKeys = obj => Object.fromEntries(Object.entries(obj || {}).map(([k, v]) => [Number(k), v]));
-  const JP_ZERO = { inc: [0, 0], rtp: { 1: [0, 0, 0, 0], 2: [0, 0, 0, 0], 75: [0, 0, 0, 0], 300: [0, 0, 0, 0] } };
-  const JP_SET = JP_ON ? Object.fromEntries(Object.entries(JPC.series).map(([s, v]) => [s, { inc: v.inc, rtp: numKeys(v.rtp) }])) : { A: JP_ZERO, B: JP_ZERO, C: JP_ZERO };
-  const JP_SEED = JP_ON ? JPC.seed : [0, 0], JP_X = JP_ON ? numKeys(JPC.fixed_x) : { 1: [0, 0], 2: [0, 0], 75: [0, 0], 300: [0, 0] };
   const JP_UNLOCK_BET = JP_ON ? Number(JPC.unlock_bet) : 2;
-  // 每局平均判定次數 ＝ SCR ÷ Threshold（遊戲 RTP 工作簿 OP Jackpot 頁）；每一轉出現 C1（BG／進場盤、FG 每轉）各判一次
-  const jpPerRound = mode => { if (!JP_ON) return 1; const name = ["NB", "EB", "BF", "SF"][mode] || "NB"; return Number((jpSeries(mode) === "A" && JPC.scr[name + "_Newbie"]) || JPC.scr[name]) / Number(JPC.threshold); };
-  const JP_BET_KEY = JP_ON ? JPC.bet_key : [1, 2, 75, 300];
   // 檔位同模擬程式規範 §1.2.3：NB／EB 用實際押注、BF／SF 用底注；< $2 → C（無 GRAND／MAJOR），≥ $2 → B；未開卡片系統 → A
   const jpTierAmount = mode => isBuyMode(mode) ? BET_LEVELS[state.betIndex] : BET_LEVELS[state.betIndex] * modeCost(mode);
   const jpSeries = (mode = state.extraBet ? 1 : 0) => !cardSystemActive() ? "A" : (jpTierAmount(mode) < JP_UNLOCK_BET ? "C" : "B");
   const jpUnlocked = (mode = state.extraBet ? 1 : 0) => jpSeries(mode) !== "A" && jpTierAmount(mode) >= JP_UNLOCK_BET;   // 新手／卡片關（A）不得中 GRAND／MAJOR（數學模型規範 §1.6.1）
-  const jpBetKey = mode => JP_BET_KEY[mode] ?? 1;
-  // 批次模擬用（獨立彩池）
-  function jpPrizes(mode, pool) {
-    const x = JP_X[jpBetKey(mode)], b = betUnit();
-    return [pool[0], pool[1], x[0] * b, x[1] * b];
-  }
-  function jpDraw(mode, wager, pool) {
-    if (!JP_ON) return -1;
-    const rtp = JP_SET[jpSeries(mode)].rtp[jpBetKey(mode)], prizes = jpPrizes(mode, pool);
-    const per = jpPerRound(mode);
-    const p = rtp.map((r, k) => (k < 2 && !jpUnlocked(mode)) ? 0 : r * wager / prizes[k] / per);
-    let u = Math.random();
-    for (let k = 0; k < 4; k++) { u -= p[k]; if (u < 0) return k; }
-    return -1;
-  }
   // 共用彩金列顯示：按下 BF／SF 起到該局（含 FG）結束顯示該模式的 MINOR／MINI，其餘時間跟著一般／額外押注與底注
   function renderJp() {
     const J = window.demogameJackpot; if (!J) return;
@@ -3367,21 +3345,8 @@
     const wager = betUnit() * modeCost(mode);
     const { base, feature, retryLimitExceeded } = drawRound(mode);
     const fgTriggered = Boolean(feature);
-    // 2026-11-17：批次模擬也算 OP 彩金（獨立彩池；GRAND／MAJOR 每局累進、中了回起始值）
-    let jpWin = 0;
-    if (JP_ON) {
-      const sim = window.__h032SimJp || (window.__h032SimJp = { pool: [JP_SEED[0] * BASE_BET, JP_SEED[1] * BASE_BET], hits: [0, 0, 0, 0], pay: [0, 0, 0, 0] });
-      const inc = JP_SET[jpSeries(mode)].inc;
-      sim.pool[0] += wager * inc[0]; sim.pool[1] += wager * inc[1];
-      const events = Number(boardHasC1(base.snapshots?.at(-1)?.board)) + (feature?.spins || []).filter(s => boardHasC1(s.snapshots?.at(-1)?.board)).length;
-      for (let e = 0; e < events; e++) {
-        const k = jpDraw(mode, wager, sim.pool);
-        if (k < 0) continue;
-        const prize = jpPrizes(mode, sim.pool)[k]; jpWin += prize; sim.hits[k]++; sim.pay[k] += prize;
-        if (k < 2) sim.pool[k] = JP_SEED[k] * BASE_BET;
-      }
-    }
-    const totalWin = base.pay + Number(feature?.pay || 0) + jpWin;
+    // 2026-12-01：批次模擬不含 OP 彩金（Demo 彩金只是示意，Demogame規範 §9）
+    const totalWin = base.pay + Number(feature?.pay || 0);
     return {
       multiplier: totalWin / wager, lineMultiplier: buy ? totalWin / betUnit() : totalWin / wager, fgTriggered,
       maxMultiplier: Math.max(base.peakFrame, Number(feature?.endFrame || 0), 1), retryLimitExceeded,
@@ -4023,14 +3988,14 @@
   window.DEMOGAME_CARD_SYSTEM_SUPPORTED = Boolean(window.H032_CONFIG?.card_system?.enabled);
   window.DEMOGAME_VERSION_OVERRIDE = (window.H032_VERSION_ENTRY || {}).version || "5.1.0.0";
   window.DEMOGAME_REPORT_URL = "./report.html";   // 標題列 Report 按鈕（共用 demogame_common.js）
-  window.DEMOGAME_LAST_TUNING = "2026-12-01 13:48";
-  window.DEMOGAME_TUNING_CODE = "LTTDJ3";
-  window.DEMOGAME_LAST_CODE = "2026-12-01 13:48";
-  window.DEMOGAME_LAST_UPDATE = "2026-12-01 13:48";
+  window.DEMOGAME_LAST_TUNING = "2026-12-01 14:03";
+  window.DEMOGAME_TUNING_CODE = "2NUM98";
+  window.DEMOGAME_LAST_CODE = "2026-12-01 14:03";
+  window.DEMOGAME_LAST_UPDATE = "2026-12-01 14:03";
   </script>
   <script>window.DEMOGAME_INFO_BAR = false;   // 本款盤面上方已有自己的「倍數總和」條，不用共用資訊條</script>
   <script>window.DEMOGAME_OVERVIEW={"competitor": "FC DJ Boom Boom", "expect": "金色符號留下倍數框，每次消除全盤框一起長大，FG 一路累積到結束。", "changes": ["1,024 Ways，5×4 盤面，中獎消除後原地補牌", "金色符號中獎後變 WW，沒有框的位置留下新框，倍數 1～100X 隨機（1X 約 94%）", "每次消除全盤框都 +1，得分 ×（1＋全盤框倍數總和）；FG 框累積到結束", "額外押注 2 倍（FG 出現率 5 倍）；購買特色 75 倍；超級特色 300 倍（新框必定有倍數，最少 5X）；有 OP 彩金"], "en": {"expect": "Golden symbols leave multiplier frames; every cascade grows all frames together, and in Free Game they keep building until the end.", "changes": ["1,024 Ways on a 5×4 grid; winning symbols are removed and new ones fill in place", "A winning golden symbol turns into WILD and leaves a new frame on an empty cell, with a random 1–100X multiplier (1X about 94%)", "Every cascade adds +1 to all frames; each win × (1 + sum of all frames); in Free Game frames keep building until the end", "Extra Bet 2x (Free Game 5 times as often); Buy Feature 75x; Super Feature 300x (every new frame has a multiplier, at least 5X); with OP Jackpot"]}};</script>
-  <script src="../demogame_common.js?v=20261201-134552"></script>
+  <script src="../demogame_common.js?v=20261201-135410"></script>
   <script>
     // 倍數總和數值有變化時，上方倍數條播跟訊息條一樣的動畫
     (function () {
