@@ -5201,7 +5201,7 @@
   #m2-mult { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; }
   html body.slot-simulator.m2 #m2-stage > #grid-panel { display: flex !important; flex-direction: column !important; justify-content: center !important; box-sizing: border-box !important; transform-origin: center center; }
   html body.slot-simulator.m2 #m2-stage > #grid-panel > * { flex: 0 0 auto !important; min-height: auto !important; }
-  html body.slot-simulator.m2 #m2 #board[style*="--m2-cell-h"] .cell { height: var(--m2-cell-h) !important; min-height: 0 !important; max-height: none !important; }
+  html body.slot-simulator.m2 #m2 #board[style*="--m2-cell-h"] .cell:not([style*="span 2"]):not([style*="span 3"]):not([style*="span 4"]):not([style*="span 5"]) { height: var(--m2-cell-h) !important; min-height: 0 !important; max-height: none !important; }
   html body.slot-simulator.m2 #m2 #bet-mode-panel { min-height: 64px; }
   @media (max-width: 760px) { html body.slot-simulator.m2 #m2 #bet-mode-panel { min-height: clamp(60px, 8.4dvh, 74px); } }
   /* 桌機手機框：不固定比例，高度跟內容（盤面填滿寬度），避免框太長留白（2026-11-27 使用者） */
@@ -5808,12 +5808,17 @@
       let avail = stage.clientHeight, w = stage.clientWidth, h = gp.offsetHeight, gw = gp.offsetWidth;
       const cell = board && board.querySelector(".cell");
       // 格子用絕對定位排版的遊戲（例 H015 賞金列車 3-4-5-5-4-3 盤面，top 依 --cell-size 算）不拉高，否則符號散開（2026-12-01）
-      if (cell && getComputedStyle(cell).position !== "absolute" && w / Math.max(1, gw) < avail / Math.max(1, h)) {
+      // 有大符號（跨多列，例 H028 雷神爆金 1x2～1x4）的盤面格子高度不一，拉高會把大符號壓成一格，也不拉（2026-12-01）
+      const cellHs = board ? [...board.querySelectorAll(".cell")].map((c) => c.offsetHeight).filter((v) => v > 0) : [];
+      const uniform = cellHs.length > 0 && Math.max(...cellHs) - Math.min(...cellHs) < 2;
+      if (cell && uniform && getComputedStyle(cell).position !== "absolute" && w / Math.max(1, gw) < avail / Math.max(1, h)) {
         const cw = cell.offsetWidth, ch = cell.offsetHeight;
         const sib = cell.parentElement.querySelectorAll(":scope > .cell").length;   // 輪帶式（每輪一個容器）用同輪格數；平鋪式用不同 top 的列數
         const rows = sib > 1 && cell.parentElement !== board ? sib : new Set([...board.querySelectorAll(".cell")].map((c) => c.offsetTop)).size;
         const spare = avail * gw / Math.max(1, w) - h;   // 以未縮放的尺寸計
-        if (cw > 20 && ch > 20 && ch < cw * 0.97 && rows > 0 && spare > 8) {
+        // 2026-12-01：拉高只用在 3 列以內的小盤面（例 H040）與超級寶石系列（--rowh）；列數多的遊戲（H015／H028／H039…）掉落與大符號動畫依原格高計算，拉高會錯位
+        const rowGame = !!getComputedStyle(board).getPropertyValue("--rowh").trim();
+        if ((rows <= 3 || rowGame) && cw > 20 && ch > 20 && ch < cw * 0.97 && rows > 0 && spare > 8) {
           const nh = Math.min(cw, ch + (spare - 4) / rows);
           if (nh > ch + 1) {
             // 列高由 --rowh 控制的遊戲（超級寶石系列）改 --rowh；其他改格子高度。改完盤面沒跟著長高（會被裁掉）就還原

@@ -8,9 +8,10 @@
 //   refill_weights：消除後原地補牌的符號權重（依 symbol_codes 0～7，補牌不出 C1）
 //   gold：金框（第 2～5 輪一般符號，停輪與補牌各格獨立 prob 機率）；金框中獎消除時原地變 WW
 //   super_wild：金框變百搭時改變 W2 的機率（BG／FG）；step_weights：每張 W2 推進特色框 1～3 階的權重
-//   base_ladder：第 1～5 次消除倍數；feature_ladder：特色框倍數 bg／fg 兩組（第 6 次消除起，或出現 W2 之後）；BG x10～x1000、FG x30～x1000（使用者指定 12/01）
+//   base_ladder：連消倍數 bg／fg 兩組（BG 第 1～5 次 x1 x2 x3 x5 x10；FG 第 1～4 次 x2 x4 x6 x10）；
+//   feature_ladder：特色框倍數 bg／fg 兩組（連消倍數走完後，或出現 W2 之後）；BG x10～x1000、FG x20～x1000（使用者指定 12/01）
 //   free_spins：C1 數 → FG 局數（5 顆以上算 5；FG 中不再觸發）
-//   free_game：開場特色框 fg[intro_frame]（x30）、整場累積；min_frame＝保證至少累積到 fg[2]（x50），frame_spare＝最後 2 局前達成；
+//   free_game：開場特色框 fg[intro_frame]（x20）、整場累積；min_frame＝保證至少累積到 fg[2]（x40），frame_spare＝最後 2 局前達成；
 //     min_win＝整場保底 25～30 倍押注（不足整場重跑，上限 max_tries）；big_win／big_keep＝超過 80 倍的場次只有 5% 採用、其餘重跑
 //   buy_feature：購買價 cost_multiplier × 押注（50x，同 H045；FG 保底＋大獎篩選讓平均約 60x，BF RTP 約 120%，待使用者決定）；進場盤 R1～R3 用 entry_strips（每輪剛好 1 顆 C1、三輪符號互不重複 → 不得分），R4～R6 用一般輪帶；
 //     進場盤 C1 顆數決定 FG 局數（同自然觸發），進場盤一樣打金幣
@@ -112,10 +113,13 @@ window.POKER_CASCADE_CONFIG_99A = {
         "3": 5
       }
     },
-    "base_ladder": [1, 2, 3, 5, 10],
+    "base_ladder": {
+      "bg": [1, 2, 3, 5, 10],
+      "fg": [2, 4, 6, 10]
+    },
     "feature_ladder": {
       "bg": [10, 20, 30, 40, 50, 100, 200, 300, 400, 500, 1000],
-      "fg": [30, 40, 50, 100, 200, 300, 400, 500, 1000]
+      "fg": [20, 30, 40, 50, 100, 200, 300, 400, 500, 1000]
     },
     "free_spins": {
       "3": 8,
@@ -244,7 +248,7 @@ window.POKER_CASCADE_CONFIG_99A = {
   },
   "tiers": {
     "base": {
-      "source": "0.1.0.0 第 2 項：6 輪 3600 Ways、符號同 H045、賠率 H015 × 0.4、加 BF 50x、特色框改 BG x10～x1000／FG x30～x1000、金框 11%、OP Jackpot 接共用模板（參數沿用 H032）、押注選項同 01（2026-12-01，本機粗估 NB 約 96%、BF 約 120%）",
+      "source": "0.1.0.0 第 2 項：6 輪 3600 Ways、符號同 H045、賠率 H015 × 0.4、加 BF 50x、特色框改 BG x10～x1000／FG x20～x1000、FG 連消倍數 x2 x4 x6 x10、金框 11%、OP Jackpot 接共用模板（參數沿用 H032）、押注選項同 01（2026-12-01，本機粗估 NB 約 96%、BF 約 120%）",
       "game_id": "",
       "excel_version": "0.1.0.0"
     }

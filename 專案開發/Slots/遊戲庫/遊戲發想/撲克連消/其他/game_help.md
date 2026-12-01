@@ -45,8 +45,8 @@
 | --- | --- | --- |
 | 主要標題 | 連消倍數 | CASCADE MULTIPLIER |
 | 規則說明 | ▪ 中獎的符號消除後原地補上新符號，再次判獎，直到沒有得獎為止。 | ▪ WINNING SYMBOLS ARE REMOVED AND REPLACED IN PLACE UNTIL THERE ARE NO MORE WINS. |
-| 規則說明 | ▪ 第 {1}～{5} 次中獎乘 x1、x2、x3、x5、x10，之後維持 x10。 | ▪ WINS 1-5 ARE MULTIPLIED BY x1, x2, x3, x5, x10, THEN STAY AT x10. |
-| 規則說明 | ▪ 特色框打開後，之後的中獎改乘特色框倍數；主遊戲 x10 → x20 → x30 → x40 → x50 → x100 → x200 → x300 → x400 → x500 → x1000，免費遊戲 x30 → x40 → x50 → x100 → x200 → x300 → x400 → x500 → x1000。 | ▪ ONCE THE FEATURE FRAME IS OPEN, LATER WINS USE ITS MULTIPLIER: BASE GAME x10 → x20 → x30 → x40 → x50 → x100 → x200 → x300 → x400 → x500 → x1000; FREE GAME x30 → x40 → x50 → x100 → x200 → x300 → x400 → x500 → x1000. |
+| 規則說明 | ▪ 主遊戲第 {1}～{5} 次中獎乘 x1、x2、x3、x5、x10；免費遊戲第 {1}～{4} 次中獎乘 x2、x4、x6、x10；之後維持 x10。 | ▪ BASE GAME WINS 1-5 ARE MULTIPLIED BY x1, x2, x3, x5, x10; FREE GAME WINS 1-4 ARE MULTIPLIED BY x2, x4, x6, x10; THEN STAY AT x10. |
+| 規則說明 | ▪ 特色框打開後，之後的中獎改乘特色框倍數；主遊戲 x10 → x20 → x20 → x30 → x40 → x50 → x100 → x200 → x300 → x400 → x500 → x1000，免費遊戲 x20 → x30 → x40 → x50 → x100 → x200 → x300 → x400 → x500 → x1000。 | ▪ ONCE THE FEATURE FRAME IS OPEN, LATER WINS USE ITS MULTIPLIER: BASE GAME x10 → x20 → x20 → x30 → x40 → x50 → x100 → x200 → x300 → x400 → x500 → x1000; FREE GAME x20 → x30 → x40 → x50 → x100 → x200 → x300 → x400 → x500 → x1000. |
 | 規則說明 | ▪ 主遊戲每一局從 x1 重新開始，特色框也重新關閉。 | ▪ IN THE BASE GAME, THE MULTIPLIER AND FEATURE FRAME RESET EVERY SPIN. |
 
 ## FREE GAME
@@ -54,8 +54,8 @@
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
 | 主要標題 | 免費遊戲 | FREE GAME |
-| 規則說明 | ▪ 免費遊戲開場直接打開特色框 x30，特色框倍數整場累積。 | ▪ THE FEATURE FRAME OPENS AT x30 AND ACCUMULATES FOR THE WHOLE FREE GAME. |
-| 規則說明 | ▪ 每一場至少累積到 x50，總贏分至少 {25}～{30} 倍押注。 | ▪ EACH FREE GAME REACHES AT LEAST x50 AND PAYS AT LEAST {25}-{30}x BET. |
+| 規則說明 | ▪ 免費遊戲開場直接打開特色框 x20，特色框倍數整場累積。 | ▪ THE FEATURE FRAME OPENS AT x20 AND ACCUMULATES FOR THE WHOLE FREE GAME. |
+| 規則說明 | ▪ 每一場至少累積到 x40，總贏分至少 {25}～{30} 倍押注。 | ▪ EACH FREE GAME REACHES AT LEAST x40 AND PAYS AT LEAST {25}-{30}x BET. |
 | 規則說明 | ▪ 免費遊戲中不會再觸發免費遊戲。 | ▪ FREE SPINS CANNOT BE RETRIGGERED. |
 
 ## BUY FEATURE
