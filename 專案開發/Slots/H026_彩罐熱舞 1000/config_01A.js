@@ -35262,7 +35262,12 @@ window.H026_CONFIG_01A = {
         10000,
         10000
       ]
-    ]
+    ],
+    "ceiling": {
+      "bg_pay_limit": 5000000,
+      "fg_pay_limit": 15000000,
+      "rule": "天花板說明第 1.1 節新配置：單把 BG 派彩／單場 FG 派彩超過上限就整把重骰（等於上限可接受）。驗算押注用各層級的 ceiling_bet（該層最大基礎押注），倍數以 NB 基準成本為分母。"
+    }
   },
   "tiers": {
     "97A_Bet1": {
@@ -35271,7 +35276,8 @@ window.H026_CONFIG_01A = {
       "parsheet_id": "H026197",
       "config_code": "97A_Bet1",
       "rtp_label": "97A_Bet1",
-      "excel_version": "4.1.0.0",
+      "excel_version": "4.1.0.1",
+      "ceiling_bet": 1,
       "generated_at": "2026-07-24T15:06:04",
       "card_system": {
         "enabled": true,
@@ -52608,7 +52614,8 @@ window.H026_CONFIG_01A = {
       "parsheet_id": "H026197",
       "config_code": "97A_Bet2",
       "rtp_label": "97A_Bet2",
-      "excel_version": "4.1.0.0",
+      "excel_version": "4.1.0.1",
+      "ceiling_bet": 300,
       "generated_at": "2026-07-24T14:58:39",
       "card_system": {
         "enabled": true,
@@ -56145,7 +56152,8 @@ window.H026_CONFIG_01A = {
       "parsheet_id": "H026197",
       "config_code": "97A_Bet300",
       "rtp_label": "97A_Bet300",
-      "excel_version": "4.1.0.0",
+      "excel_version": "4.1.0.1",
+      "ceiling_bet": 5000,
       "generated_at": "2026-10-02T10:30:08",
       "card_system": {
         "enabled": true,

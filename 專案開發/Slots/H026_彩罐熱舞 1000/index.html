@@ -2052,6 +2052,16 @@
         </ol>
       </article>
       <article class="change-log-entry">
+        <h4>v4（4.1.0.1）</h4>
+        <ol>
+          <li>老手 NB 的 BG 卡片補償重抽上限失敗（數學模型規範 2.4 節；使用者 12/01 決定重調）：11/27 延伸 BG 上限時沒有計入重抽上限（5,000 次）失敗，(140,160]、(200,250] 等自然機率偏低的區間約 4.2%、3.2% 抽不到，抽不到就用最後一次的自然結果，所以 4.1.0.0 實測 BG 偏低 0.09%。做法：Bet1、Bet2、Bet300 的 NB BG 中 11 個區間（(35,40]～(200,250]，不含 (50,60]）權重除以命中率 s＝1−(1−自然機率×(1−自然觸發率))^5000，再整體乘 0.99962 扣掉失敗時自然結果的貢獻，多出的權重由 (-1,0] 扣除；最大調整 (140,160] +4.4%、(200,250] +3.3%、(90,100] +2.5%、(120,140] +1.7%、(80,90] +1.2%。模型表上的 NB BG RTP 68.00% → 68.09%（Game RTP Bet1 94.09%、Bet2／Bet300 92.09%，高出的 0.09% 是刻意設計），計入失敗後預期實測 BG 68.00%；重抽超過上限預期每 10⁶ 局 7.85 → 8.02 次（4.1.0.0 實測 7.83～7.87）。不中獎權重 72.2094% → 72.2087%，FG 觸發權重、NB FG、BF、Newbie 不變；Bet2 與 Bet300 的 NB BG 是共用欄，仍逐格相同。（12/01）</li>
+          <li>老手 EB 的 BG 同樣補償（使用者 12/01 同意）：同樣 11 個區間、同一算法，最大調整 (140,160] +4.4%、(200,250] +3.3%；模型表上的 EB RTP Bet1 94.00% → 94.04%、Bet2／Bet300 92.00% → 92.04%，計入失敗後預期實測回到目標；重抽超過上限預期每 10⁶ 局 7.72 → 7.89 次。Bet2 與 Bet300 的 EB BG 仍逐格相同。（12/01）</li>
+          <li>老手 EB 的 FG 最低區間 (10,15] → (20,25]（數學模型規範 1.7.2 節：EB 的 FG 最低區間＝NB 最低區間 × EB 押注倍數；使用者 12/01「跟 01A 做法一樣」）：(10,15]、(15,20] 的權重（合計 Bet1 17.4%、Bet2 18.1%、Bet300 18.2%）移到 (20,25]～(90,100]，依倍數傾斜配回原平均倍數（Bet1 57.45x、Bet2／Bet300 55.55x，以 NB 基準成本計）；100x 以上各區間權重不動。Bet2：(20,25] 8.8% → 18.6%、(25,30] 9.6% → 17.0%、(30,50] 合計 18.4% → 24.2%、(50,60] 20.4% → 19.7%、(60,100] 合計 17.4% → 13.2%。（12/01）</li>
+          <li>天花板重骰（天花板說明第 1.1 節新配置；使用者 12/01 要求補做）：config_01A.js、config_01B.js 加 ceiling（單把 BG $5,000,000、單場 FG $15,000,000）與各層級的驗算押注 ceiling_bet（Bet1 $1、Bet2 $300、Bet300 $5,000）；simulator.py 與 Demo 在結果要被接受時判定，超過就重骰，報表多 ceiling_reroll_bg、ceiling_reroll_fg 兩欄。01A、01B 的卡片上限都在天花板內（Bet300 的 FG 3000x × $5,000 剛好等於上限），預期重骰 0 次、RTP 不受影響；config_02A.js 沒有設定，不啟用。（12/01）</li>
+          <li>版本 4.1.0.0 → 4.1.0.1（A、B 共用；A 的權重未改）。config_01B.js、PARsheet/01 的 B 三份重出。（12/01）</li>
+        </ol>
+      </article>
+      <article class="change-log-entry">
         <h4>v4（4.1.0.0）</h4>
         <ol>
           <li>B 版恢復調整（10/02 起凍結，使用者 11/27 指示），只改 Oldhand 倍率權重：Source/01/H026197B_Bet1／_Bet2／_Bet300.xlsx 的 Multiplier_Weight_Oldhand Fix Num，由 Excel 重算存檔。（11/27）</li>
@@ -2061,7 +2071,6 @@
           <li>結果：Game RTP Bet1 94.0000%、Bet2／Bet300 92.0000%，NB BG 68.0000%，FG 週期 238，EB／BF RTP 不變；Newbie 權重不變。版本 4.0.0.9 → 4.1.0.0（A、B 共用，A 權重未改）。（11/27）</li>
           <li>新增 config_01B.js（base 與 01A 相同，層級 97B_Bet1／97B_Bet2／97B_Bet300），Demo 加 01-B 系列；PARsheet/01 的 B 三份重出。（11/27）</li>
           <li>Card-On 正式驗證（老手，11/30）：Bet1 NB 10⁹ 93.89%（目標 94%，−2.73σ）、EB 10⁸ 94.11%（+1.18σ）、BF 10⁷ 92.57%（+0.43σ）；Bet2 NB 10⁹ 91.92%（目標 92%，−2.15σ）、EB 10⁸ 92.05%（+0.61σ）、BF 10⁷ 92.43%（−0.46σ）；Bet300 NB 10⁸ 91.97%（−0.43σ）、EB 10⁸ 92.00%（+0.04σ）、BF 10⁷ 92.52%（+0.42σ）。NB 5000x 以上週期實測 Bet1 1,841,621、Bet2 1,754,386 場。Bet1、Bet2 的 NB 在 10⁹ 場超出 1.96σ：BG RTP 67.90～67.93%（目標 68%）偏低約 0.09%，原因是 BG 延伸到 200～250x 後，自然率接近 0.05% 門檻的高倍區間重抽超過上限（NB 每 10⁶ 局約 7.8 次，規範 ≤ 10），待決定是否補償權重或降低 BG 上限。（11/30）</li>
-          <li>老手 NB 的 BG 卡片補償重抽上限失敗（數學模型規範 2.4 節；使用者 12/01 決定重調 Bet1、Bet2 的 NB，版本號暫不變、是否升版待使用者決定）：11/27 延伸 BG 上限時沒有計入重抽上限（5,000 次）失敗，(140,160]、(200,250] 等自然機率偏低的區間約 4.2%、3.2% 抽不到，抽不到就用最後一次的自然結果，所以實測 BG 偏低 0.09%。做法：NB BG 的 11 個區間（(35,40]～(200,250]，不含 (50,60]）權重除以命中率 s＝1−(1−自然機率×(1−自然觸發率))^5000，再整體乘 0.99962 扣掉失敗時自然結果的貢獻，多出的權重由 (-1,0] 扣除；最大調整 (140,160] +4.4%、(200,250] +3.3%、(90,100] +2.5%、(120,140] +1.7%、(80,90] +1.2%。模型表上的 NB BG RTP 68.00% → 68.09%（Game RTP Bet1 94.09%、Bet2／Bet300 92.09%，高出的 0.09% 是刻意設計），計入失敗後預期實測 BG 68.00%；重抽超過上限預期每 10⁶ 局 7.85 → 8.02 次（11/30 實測 7.83～7.87）。不中獎權重 72.2094% → 72.2087%，FG 觸發權重、NB FG、EB、BF、Newbie 不變；Bet2 與 Bet300 的 NB BG 是共用欄，Bet300 跟著改、仍逐格相同。config_01B.js、PARsheet/01 的 B 三份重出；Card-On 正式驗證待排。EB 的 BG 同樣偏低約 0.04%（10⁸ 局看不出來），尚未處理。（12/01）</li>
         </ol>
       </article>
       <article class="change-log-entry">
@@ -2364,7 +2373,7 @@
       : { mid: `97${H026_ACTIVE_CONFIG}_Bet2`, small: `97${H026_ACTIVE_CONFIG}_Bet1`, big: `97${H026_ACTIVE_CONFIG}_Bet300` };
     window.DEMOGAME_PRODUCT_LINE = "01";   // 產線編號（說明書 ID 對照表：01＝菲律賓主流遊戲、02＝美國 Reskin，02 的選項帶 data-line）；Config 選單顯示 01-A-Base／01-A／01-B／02-A-Base／02-A
     window.DEMOGAME_SHARED_BASE = true;   // A、B 自然機率相同，只列 01-A-Base
-    document.write(`<script src="./config_${H026_LINE}${H026_ACTIVE_CONFIG}.js?v=20261201a"><\/script>`);   // ?v=：2026-12-01 01B NB BG 重抽失敗補償（2026-11-30 02A 停輪權重、5.0.0.0；2026-11-27 B 版權重、4.1.0.0）
+    document.write(`<script src="./config_${H026_LINE}${H026_ACTIVE_CONFIG}.js?v=20261201b"><\/script>`);   // ?v=：2026-12-01 4.1.0.1（01B NB／EB BG 重抽失敗補償、EB FG 最低區間、天花板參數；2026-11-30 02A 停輪權重、5.0.0.0；2026-11-27 B 版權重、4.1.0.0）
     document.write(`<script>
       (() => {
         const file = "config_" + H026_LINE + H026_ACTIVE_CONFIG + ".js";
@@ -3930,6 +3939,13 @@
         : null;
       const roundCardSystemCoinIn = cardSystemCoinIn(betMode);
       const retryLimit = getCardSystemRetryLimit();
+      // 天花板（天花板說明第 1、3 節）：單把 BG 派彩／單場 FG 派彩超過金額上限就重骰，只在結果要被接受時判定（與 simulator.py 相同）。
+      // 金額上限讀 Box.ceiling，驗算押注用該押注層級的 Box.ceiling_bet（該層最大基礎押注）；倍數以 NB 基準成本為分母，等於上限可接受。
+      const ceilingBet = Number(Box.ceiling_bet || 0);
+      const ceilingOn = Boolean(Box.ceiling) && ceilingBet > 0;
+      const ceilingBgPay = ceilingOn ? Math.floor(Number(Box.ceiling.bg_pay_limit) / ceilingBet * roundCardSystemCoinIn) : Infinity;
+      const ceilingFgPay = ceilingOn ? Math.floor(Number(Box.ceiling.fg_pay_limit) / ceilingBet * roundCardSystemCoinIn) : Infinity;
+      let ceilingRerollCount = 0;
       const markRetryLimitExceeded = (reason, count) => {
         retryLimitExceeded = true;
         retryFailReason = reason;
@@ -3945,6 +3961,7 @@
             if (triggerSpin.scatter_count < FEATURE_TRIGGER_SCATTER_MIN) {
               bgRerollCount += 1;
               if (bgRerollCount >= retryLimit) {
+                if (triggerSpin.final_pay > ceilingBgPay) { ceilingRerollCount += 1; continue; }
                 markRetryLimitExceeded("bg_free_game", bgRerollCount);
                 baseSpin = triggerSpin;
                 baseSpin.spin_index = 1;
@@ -3959,6 +3976,7 @@
               continue;
             }
 
+            if (triggerSpin.final_pay > ceilingBgPay) { ceilingRerollCount += 1; continue; }
             baseSpin = triggerSpin;
             baseSpin.spin_index = 1;
             baseSpin.remaining_free_spins_before = 0;
@@ -3974,9 +3992,14 @@
             let fgRerollCount = 0;
             while (true) {
               fgResult = runFreeGameSequence(awarded, fgCardSystemInfo);
-              if (isCardSystemMatch(fgCardSystemInfo, fgResult.free_total_win, roundCardSystemCoinIn, true)) break;
+              const fgOverCeiling = fgResult.free_total_win > ceilingFgPay;
+              if (isCardSystemMatch(fgCardSystemInfo, fgResult.free_total_win, roundCardSystemCoinIn, true)) {
+                if (fgOverCeiling) { ceilingRerollCount += 1; continue; }
+                break;
+              }
               fgRerollCount += 1;
               if (fgRerollCount >= retryLimit) {
+                if (fgOverCeiling) { ceilingRerollCount += 1; continue; }
                 markRetryLimitExceeded("fg", bgRerollCount + fgRerollCount);
                 break;
               }
@@ -3999,6 +4022,7 @@
           }
         } else {
           let rerollCount = 0;
+          wholeRound: while (true) {   // FG 超過天花板時整把（BG＋FG）重骰，回到這裡
           while (true) {
             const normalSpin = runSpin(Box.scene_bg, 0, getBetMulti(), runSpinCardSystemInfo);
             const triggered = normalSpin.scatter_count >= FEATURE_TRIGGER_SCATTER_MIN;
@@ -4021,6 +4045,7 @@
               if (triggered || !isCardSystemMatch(bgCardSystemInfo, normalSpin.final_pay, roundCardSystemCoinIn, false)) {
                 rerollCount += 1;
                 if (rerollCount >= retryLimit) {
+                  if (normalSpin.final_pay > ceilingBgPay) { ceilingRerollCount += 1; continue; }
                   markRetryLimitExceeded("bg_range", rerollCount);
                 } else {
                   continue;
@@ -4028,6 +4053,7 @@
               }
             }
 
+            if (normalSpin.final_pay > ceilingBgPay) { ceilingRerollCount += 1; continue; }
             baseSpin = normalSpin;
             baseSpin.spin_index = 1;
             baseSpin.remaining_free_spins_before = 0;
@@ -4051,6 +4077,14 @@
                 if (fgResult.free_total_win > best.free_total_win) best = fgResult;
               }
             }
+            if (fgResult.free_total_win > ceilingFgPay) {
+              ceilingRerollCount += 1;
+              spins.length = 0;
+              baseSpin = null;
+              baseTotalWin = 0;
+              totalWin = 0;
+              continue wholeRound;
+            }
             freeSpinsAwarded = awarded;
             freeSpinsPlayed = fgResult.free_spins_played;
             fgMultiplierSum = fgResult.final_fg_multiplier_sum;
@@ -4070,6 +4104,8 @@
             else state.normalTriggerCount += 1;
             state.freegameTriggerCount += 1;
           }
+          break;
+          }
         }
       } else {
         let roundRetryCount = 0;
@@ -4087,14 +4123,17 @@
           const awarded = FG_TRIGGER_BASE_SPINS + (triggerSpin.scatter_count - FEATURE_TRIGGER_SCATTER_MIN) * FG_EXTRA_SPINS_PER_SCATTER;
           const fgResult = runFreeGameSequence(awarded, null);
           const roundTotalWin = triggerSpin.final_pay + fgResult.free_total_win;
+          const bfOverCeiling = triggerSpin.final_pay > ceilingBgPay || fgResult.free_total_win > ceilingFgPay;
           if (CARD_SYSTEM_ENABLED && bfCardSystemInfo && !isCardSystemMatch(bfCardSystemInfo, roundTotalWin, roundCardSystemCoinIn, true)) {
             roundRetryCount += 1;
             if (roundRetryCount >= retryLimit) {
+              if (bfOverCeiling) { ceilingRerollCount += 1; continue; }
               markRetryLimitExceeded("fg", roundRetryCount);
             } else {
               continue;
             }
           }
+          if (bfOverCeiling) { ceilingRerollCount += 1; continue; }
 
           baseSpin = triggerSpin;
           baseSpin.spin_index = 1;
@@ -4149,6 +4188,7 @@
         retry_count: retryCount,
         retry_limit_exceeded: retryLimitExceeded,
         retry_fail_reason: retryFailReason,
+        ceiling_reroll_count: ceilingRerollCount,
         script_missed: scriptMissed,
         display_spin: spins[spins.length - 1]
       };
@@ -4829,7 +4869,7 @@
           const { round, rngText } = runSeededRound(betMode, forceFgThisSpin, cardIndex, rngCode, scriptThisSpin);   // 先算好整局結果（含 FG），滾輪才能逐輪停在最終符號
           window.demogameLineChart?.setMode(betMode === Box.mode_featurebuy ? "BF" : null);   // Buy Feature 不是 is-active 切換，買的局顯示 BF（不記錄）；NB／EB 依按鈕
           const rangeSet = cardIndex !== null && !scriptThisSpin && (rngCode ? rngCode.card : CARD_SYSTEM_ENABLED) && betMode !== Box.mode_featurebuy;
-          appendLiveLog(`#${state.roundCount} ${roundModeLabel(round)} | Bet ${formatMoney(round.coin_in)}${rangeSet ? " | Card Range set" : ""}${forceFgThisSpin ? " | Force FG" : ""}${scriptThisSpin ? ` | Script ${scriptThisSpin}` : ""}${round.script_missed ? " | Script 未抽到，用最後一把" : ""}${round.retry_count ? ` | Card retry ${round.retry_count}` : ""}${round.retry_limit_exceeded ? " | Retry limit" : ""}${rngCode ? " | Replay" : ""}`, "mode");
+          appendLiveLog(`#${state.roundCount} ${roundModeLabel(round)} | Bet ${formatMoney(round.coin_in)}${rangeSet ? " | Card Range set" : ""}${forceFgThisSpin ? " | Force FG" : ""}${scriptThisSpin ? ` | Script ${scriptThisSpin}` : ""}${round.script_missed ? " | Script 未抽到，用最後一把" : ""}${round.retry_count ? ` | Card retry ${round.retry_count}` : ""}${round.ceiling_reroll_count ? ` | Ceiling reroll ${round.ceiling_reroll_count}` : ""}${round.retry_limit_exceeded ? " | Retry limit" : ""}${rngCode ? " | Replay" : ""}`, "mode");
           appendLiveLog(`RNG ${rngText}`, "rng");   // 共用模組讓這行可點：複製並填入 #rngInput
           await animateReels(round.spins[0].board_init, { r3Feature: isR3FeatureSpin(round.spins[0]) });
           syncDisplayForRoundStart(round);
@@ -5098,7 +5138,7 @@
       appendLiveLog(`Config ${H026_LINE}-${H026_LINE === "02" ? H026_TIER_CODE.mid : H026_ACTIVE_CONFIG} loaded（${H026_LINE === "02" ? "Reskin 平台指定版本，不分押注" : `依押注自動：${H026_TIER_CODE[H026_ACTIVE_TIER]}`}） | Version ${Box.excel_version || "--"} | Card System ${CARD_SYSTEM_ENABLED ? "On" : "Off"}`, "result");
     });
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 09:43"; window.DEMOGAME_TUNING_CODE = "QVMSL4";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 10:08"; window.DEMOGAME_TUNING_CODE = "CS6RFE";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_REPORT_URL = "./report.html";   // 設定彈窗的「報告」按鈕（共用 demogame_common.js；2026-11-30 補上）</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"expect": "消除到帶倍數的金框，倍數一路累積，Spin 結束時一次乘上總得分。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 符號可帶金框，中獎後原位轉 Wild", "金框可帶 x2～x1000 倍數，消除時收集累積，Spin 結束乘上總得分", "提供 Extra Bet 與 Buy Feature（75 倍押注）", "產線 01（菲律賓）依押注用 97A_Bet1／Bet2／Bet300；產線 02（美國 Reskin）出 92A／94A／96A 三版，Demo 只放 RTP 最高的 96A（02-A）；5.0.0.0 起停輪權重與 01 不同：主遊戲出現 R3 整輪金框時約 70% 會中獎，免費遊戲每轉約 44% 中獎、累積到高倍數後仍會消除，4／5 連線比例拉近競品"]};</script>

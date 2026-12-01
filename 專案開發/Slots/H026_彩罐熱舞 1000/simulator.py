@@ -466,10 +466,20 @@ CARD_RETRY_LIMIT = int(CARD_SYSTEM_RAW.get("retry_limit", 0))
 CARD_TYPES, CARD_MIN, CARD_MAX, CARD_WEIGHT_CUM, CARD_COUNTS = _build_card_profile_tables(CARD_SYSTEM_RAW)
 CASCADE_BLOCK_C1_WHEN_BOARD_HAS_C1 = 0 if ALLOW_C1_DROP_WHEN_BOARD_HAS_C1 else 1
 
+# 天花板（天花板說明第 1、3 節）：單把 BG 派彩／單場 FG 派彩超過金額上限就重骰。只在結果要被接受時判定
+# （卡片命中，或重抽到上限要用最後一次結果時），所以卡片重抽次數的算法不變，重骰次數只算「本來會派出去」的結果。
+# 金額上限在 config base 的 ceiling；驗算押注取該押注層級的最大基礎押注（tier 的 ceiling_bet，H026_CEILING_BET 可覆寫）。
+# 倍數以 NB 基準成本為分母，等於上限可接受。config 沒有 ceiling 或 ceiling_bet 時不啟用。
+CEILING_RAW = CFG_RAW.get("ceiling") or {}
+CEILING_BET = float(os.environ.get("H026_CEILING_BET", CFG_RAW.get("ceiling_bet", 0)) or 0)
+CEILING_ENABLED = bool(CEILING_RAW) and CEILING_BET > 0
+CEILING_BG_X = float(CEILING_RAW.get("bg_pay_limit", 0)) / CEILING_BET if CEILING_ENABLED else 0.0
+CEILING_FG_X = float(CEILING_RAW.get("fg_pay_limit", 0)) / CEILING_BET if CEILING_ENABLED else 0.0
+
 SYMBOLS_COUNT = int(len(SYMBOL_ID))
 LINE_NUM = int(PAYLINES.shape[0])
 VALUE_MULTIPLIER_COUNT = int(len(VALUE_MULTIPLIER_RANGE))
-RECORD_COLS = max(len(THRESHOLD_RECORD), SYMBOLS_COUNT * 2, VALUE_MULTIPLIER_COUNT, 140)
+RECORD_COLS = max(len(THRESHOLD_RECORD), SYMBOLS_COUNT * 2, VALUE_MULTIPLIER_COUNT, 142)
 R_FG_FINAL_MULTI_BUCKET = 19
 R_FG_SPIN_MULTI_HIT = 20
 R_BG_SPIN_MULTI_HIT = 21
@@ -564,6 +574,9 @@ RA_FG_TABLE1_SPINS = 135
 RA_FG_TABLE1_HITS = 136
 RA_FG_TABLE2_SPINS = 137
 RA_FG_TABLE2_HITS = 138
+# 天花板重骰次數（BG 單把超過上限／FG 單場超過上限）
+RA_CEILING_REROLL_BG = 139
+RA_CEILING_REROLL_FG = 140
 
 FG_FINAL_MULTI_BUCKET_LABELS = [
     "0",
@@ -1566,9 +1579,13 @@ def simulator_chunk(record_data, total_round, bet_mode, bet_multi, coin_in, card
     scatter_history = np.zeros(CARD_RETRY_LIMIT, np.int64)
     board_history = np.zeros((CARD_RETRY_LIMIT, DISPLAY_WINDOW_SIZE, REEL_NUM), np.int64)
     bf_bg_win_trace_count = 0
+    ceiling_bg_pay = int(CEILING_BG_X * card_system_coin_in)
+    ceiling_fg_pay = int(CEILING_FG_X * card_system_coin_in)
 
     for _ in range(total_round):
         retry_count = 0
+        ceiling_reroll_bg = 0
+        ceiling_reroll_fg = 0
         normal_card_idx = -1
         fg_card_idx = -2
         buy_feature_card_idx = -1
@@ -1650,6 +1667,9 @@ def simulator_chunk(record_data, total_round, bet_mode, bet_multi, coin_in, card
                     copy_board_snapshot(board_history, retry_count, board_initial)
 
                 if triggered_bg_fg == 1:
+                    if CEILING_ENABLED and pay_bg > ceiling_bg_pay:
+                        ceiling_reroll_bg += 1
+                        continue
                     bg_freegame_triggered_once = 1
                     bg_round_record[R_ALL, RA_TRIGGER_FREEGAME] += 1
                     bg_round_record[R_ALL, RA_TRIGGER_FG_PAY_BG] += pay_bg
@@ -1658,6 +1678,9 @@ def simulator_chunk(record_data, total_round, bet_mode, bet_multi, coin_in, card
                 retry_count += 1
                 retry_fail_reason = RETRY_FAIL_BG_FREEGAME
                 if retry_count >= CARD_RETRY_LIMIT:
+                    if CEILING_ENABLED and pay_bg > ceiling_bg_pay:
+                        ceiling_reroll_bg += 1
+                        continue
                     if TRACE_RETRY_FAILURE:
                         print_retry_failure_trace(retry_count, scatter_history, board_history, retry_fail_reason)
                     bg_round_record[R_ALL, RA_RETRY_LIMIT_EXCEEDED] += 1
@@ -1696,11 +1719,17 @@ def simulator_chunk(record_data, total_round, bet_mode, bet_multi, coin_in, card
                         spin_multiplier_seen,
                     )
                     if is_card_match(fg_profile_idx, fg_card_idx, pay_fg, card_system_coin_in, 1):
+                        if CEILING_ENABLED and pay_fg > ceiling_fg_pay:
+                            ceiling_reroll_fg += 1
+                            continue
                         break
 
                     fg_retry_count += 1
                     retry_fail_reason = RETRY_FAIL_FG
                     if fg_retry_count >= CARD_RETRY_LIMIT:
+                        if CEILING_ENABLED and pay_fg > ceiling_fg_pay:
+                            ceiling_reroll_fg += 1
+                            continue
                         fg_round_record[R_ALL, RA_RETRY_LIMIT_EXCEEDED] += 1
                         fg_round_record[R_ALL, RA_RETRY_LIMIT_FG] += 1
                         break
@@ -1710,6 +1739,8 @@ def simulator_chunk(record_data, total_round, bet_mode, bet_multi, coin_in, card
 
             pay_total = pay_bg + pay_fg
             round_record[R_ALL, RA_RETRY_TOTAL] += retry_count
+            round_record[R_ALL, RA_CEILING_REROLL_BG] += ceiling_reroll_bg
+            round_record[R_ALL, RA_CEILING_REROLL_FG] += ceiling_reroll_fg
 
             # One paid Spin is one sample.  If it triggers FG, pay_total is
             # BG + the complete FG session before the multiplier is recorded.
@@ -1951,10 +1982,22 @@ def simulator_chunk(record_data, total_round, bet_mode, bet_multi, coin_in, card
                 pay_total = pay_bg + pay_fg
 
             if accepted == 1:
+                if CEILING_ENABLED and (pay_bg > ceiling_bg_pay or pay_fg > ceiling_fg_pay):
+                    if pay_bg > ceiling_bg_pay:
+                        ceiling_reroll_bg += 1
+                    else:
+                        ceiling_reroll_fg += 1
+                    continue
                 break
 
             retry_count += 1
             if retry_count >= CARD_RETRY_LIMIT:
+                if CEILING_ENABLED and (pay_bg > ceiling_bg_pay or pay_fg > ceiling_fg_pay):
+                    if pay_bg > ceiling_bg_pay:
+                        ceiling_reroll_bg += 1
+                    else:
+                        ceiling_reroll_fg += 1
+                    continue
                 if TRACE_RETRY_FAILURE:
                     print_retry_failure_trace(retry_count, scatter_history, board_history, retry_fail_reason)
                 round_record[R_ALL, RA_RETRY_LIMIT_EXCEEDED] += 1
@@ -1969,6 +2012,8 @@ def simulator_chunk(record_data, total_round, bet_mode, bet_multi, coin_in, card
                 break
 
         round_record[R_ALL, RA_RETRY_TOTAL] += retry_count
+        round_record[R_ALL, RA_CEILING_REROLL_BG] += ceiling_reroll_bg
+        round_record[R_ALL, RA_CEILING_REROLL_FG] += ceiling_reroll_fg
 
         # One paid Spin is one sample.  If it triggers FG, pay_total is
         # BG + the complete FG session before the multiplier is recorded.
@@ -2253,6 +2298,8 @@ def build_result_frames(record_data, total_round, duration, coin_in, bet_mode, b
     retry_limit_fg = record_data_float[R_ALL, RA_RETRY_LIMIT_FG]
     retry_limit_bg_freegame_never_trigger = record_data_float[R_ALL, RA_RETRY_LIMIT_BG_FREEGAME_NEVER_TRIGGER]
     avg_retry = retry_total / total_round if total_round > 0 else 0.0
+    ceiling_reroll_bg = int(record_data[R_ALL, RA_CEILING_REROLL_BG])
+    ceiling_reroll_fg = int(record_data[R_ALL, RA_CEILING_REROLL_FG])
 
     std = math.sqrt(max(0.0, x_square / total_round - (x_sum / total_round) ** 2)) if total_round > 0 else 0.0
     gold_usage_rate_bg = record_data_float[R_ALL, RA_GOLD_USED_SPINS_BG] / record_data_float[R_ALL, RA_GOLD_APPEAR_SPINS_BG] if record_data_float[R_ALL, RA_GOLD_APPEAR_SPINS_BG] > 0 else 0.0
@@ -2310,6 +2357,12 @@ def build_result_frames(record_data, total_round, duration, coin_in, bet_mode, b
         ("retry_limit_bg_freegame", int(retry_limit_bg_freegame), ""),
         ("retry_limit_bg_freegame_never_trigger", int(retry_limit_bg_freegame_never_trigger), ""),
         ("retry_limit_fg", int(retry_limit_fg), ""),
+        ("", "", ""),
+        ("ceiling", (f"BG ${float(CEILING_RAW.get('bg_pay_limit', 0)):,.0f} / FG ${float(CEILING_RAW.get('fg_pay_limit', 0)):,.0f} @ bet ${CEILING_BET:g}" if CEILING_ENABLED else "off"), ""),
+        ("ceiling_bg_x", f"{CEILING_BG_X:.2f}", ""),
+        ("ceiling_fg_x", f"{CEILING_FG_X:.2f}", ""),
+        ("ceiling_reroll_bg", ceiling_reroll_bg, ""),
+        ("ceiling_reroll_fg", ceiling_reroll_fg, ""),
         ("", "", ""),
         ("volatility_std", f"{std:.6f}", ""),
         ("max_win_hits", int(record_data[R_ALL, RA_MAX_WIN_HITS]), ""),
@@ -2381,6 +2434,8 @@ def build_result_frames(record_data, total_round, duration, coin_in, bet_mode, b
         "retry_limit_bg_freegame": retry_limit_bg_freegame,
         "retry_limit_bg_freegame_never_trigger": retry_limit_bg_freegame_never_trigger,
         "retry_limit_fg": retry_limit_fg,
+        "ceiling_reroll_bg": ceiling_reroll_bg,
+        "ceiling_reroll_fg": ceiling_reroll_fg,
         "max_win_x": record_data[R_ALL, RA_MAX_SINGLE_WIN] / coin_in,
         "gold_usage_rate_bg": gold_usage_rate_bg,
         "gold_usage_rate_fg": gold_usage_rate_fg,
