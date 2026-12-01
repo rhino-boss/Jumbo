@@ -20,3 +20,6 @@
 # Python 快取：用完要刪，不進 repo（2026-11-18）
 __pycache__/
 *.pyc
+
+# Claude Code 工作樹（不可進 git：被當成子模組會讓 GitHub Pages 的 Checkout 失敗，2026-12-01）
+**/.claude/worktrees/
