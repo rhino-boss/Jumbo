@@ -66,7 +66,8 @@ SHOW_CONSOLE_SUMMARY = True
 RUN_SINGLE_SPIN_DEBUG = False
 DEBUG_ROUNDS = 1
 CARD_RETRY_LIMIT = 10_000
-JACKPOT_ENABLED = True                 # OP 彩金（config 有 jackpot 區塊才生效）；False＝只算 Game RTP
+JACKPOT_ENABLED = True                 # OP 彩金總開關（config 有 jackpot 區塊才生效）；False＝全部只算 Game RTP
+JACKPOT_ACTIVE = JACKPOT_ENABLED       # 本批是否模擬彩金（規範 §1.2.4）：預設 Card-On 正式模擬開、Card-Off 自然機率／SCR 關；BATCH_RUNS 的 "jackpot" 或 --jackpot 可覆寫
 RNG_SEED = 45_045
 
 COIN_BASE = 100.0                      # Credit 基準，與 Overview!A7 一致
@@ -329,7 +330,7 @@ class CalaveraParty:
         self.card_enabled = bool(card_enabled and (self.rtp_config.get("card_system") or {}).get("enabled"))
         self.profile = "newbie" if newbie else "oldhand"
         # OP 彩金（2026-11-17）：參數讀 config_01A.js 各層級的 jackpot（數學模型 OP Jackpot 頁，JP0100 第 28 組）
-        self.jp = (self.rtp_config.get("jackpot") or config.get("jackpot") or {}) if JACKPOT_ENABLED else {}
+        self.jp = (self.rtp_config.get("jackpot") or config.get("jackpot") or {}) if JACKPOT_ACTIVE else {}
         self.jp_on = bool(self.jp.get("enabled"))
         if self.jp_on:
             self.jp_pool = [float(v) for v in self.jp["seed"]]
@@ -964,10 +965,10 @@ def _simulate_chunk(rounds: int, bet_mode: int, base_bet: float, seed: int,
     return stats
 
 
-def _init_worker(cfg: dict[str, Any], cfg_rtp: dict[str, Any]) -> None:
+def _init_worker(cfg: dict[str, Any], cfg_rtp: dict[str, Any], jackpot_active: bool = True) -> None:
     """多程序 worker 初始化：Windows 以 spawn 啟動，需把主程序載入的 config 傳進來。"""
-    global CFG, CFG_RTP
-    CFG, CFG_RTP = cfg, cfg_rtp
+    global CFG, CFG_RTP, JACKPOT_ACTIVE
+    CFG, CFG_RTP, JACKPOT_ACTIVE = cfg, cfg_rtp, jackpot_active
     bind_symbols(cfg)
 
 
@@ -988,7 +989,7 @@ def run_simulation(total_rounds: int, bet_mode: int, base_bet: float, threads: i
         merged = _simulate_chunk(total_rounds, bet_mode, base_bet, RNG_SEED, card_enabled, newbie)
     else:
         # 2026-10-06：ThreadPool 受 GIL 限制實際只用 1 核（1e8 跑 3.5 小時）；改多程序，worker 以 initializer 接收 config
-        with ProcessPoolExecutor(max_workers=threads, initializer=_init_worker, initargs=(CFG, CFG_RTP)) as pool:
+        with ProcessPoolExecutor(max_workers=threads, initializer=_init_worker, initargs=(CFG, CFG_RTP, JACKPOT_ACTIVE)) as pool:
             futures = [
                 pool.submit(_simulate_chunk, count, bet_mode, base_bet,
                             RNG_SEED + index * 7919, card_enabled, newbie)
@@ -1416,7 +1417,7 @@ def build_result(stats_bundle: dict[str, Any], combo: dict[str, Any]) -> dict[st
     else:
         bet_tier_amount = bet_amount
         feature_price = "n/a"
-    jackpot_on = JACKPOT_ENABLED and bool(((CFG_RTP or {}).get("jackpot") or CFG.get("jackpot") or {}).get("enabled"))
+    jackpot_on = JACKPOT_ACTIVE and bool(((CFG_RTP or {}).get("jackpot") or CFG.get("jackpot") or {}).get("enabled"))
     return {
         "stats": stats_bundle["stats"],
         "duration": stats_bundle["duration"],
@@ -1516,6 +1517,8 @@ def run_batch(combo: dict[str, Any], index: int, total: int) -> None:
     load_batch_configs(combo)
     print(f"=== Batch {index}/{total}: {combo} ===")
     card_enabled = bool(combo["card_system_enabled"]) and bool(CFG_RTP)
+    global JACKPOT_ACTIVE
+    JACKPOT_ACTIVE = JACKPOT_ENABLED and bool(combo.get("jackpot", card_enabled))   # 自然機率（Card-Off）預設不模擬彩金
     bundle = run_simulation(int(combo["total_rounds"]), int(combo["bet_mode"]),
                             float(combo["base_bet"]), THREADS,
                             card_enabled, bool(combo["card_system_is_newbie"]))
@@ -1538,6 +1541,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--card-on", action="store_true", help="Card System On（需 config 有該層級）")
     parser.add_argument("--card-off", action="store_true", help="Card System Off")
     parser.add_argument("--newbie", action="store_true", help="Profile 改為 Newbie")
+    parser.add_argument("--jackpot", choices=["on", "off"], default=None, help="覆寫本批是否模擬彩金（預設 Card-On 開、Card-Off 關）")
     parser.add_argument("--tier", default=None, help="覆寫層級，例如 97A_Bet1／97A_Bet2／97A_Bet300（預設 AUTO 依押注選）")
     parser.add_argument("--config", default=None, help="覆寫 config_file（調參試驗用）")
     parser.add_argument("--seed", type=int, default=None, help="覆寫 RNG_SEED（複驗用不同種子）")
@@ -1578,6 +1582,8 @@ def main() -> None:
             run["card_system_enabled"] = False
         if args.newbie:
             run["card_system_is_newbie"] = True
+        if args.jackpot:
+            run["jackpot"] = args.jackpot == "on"
         if RTP_SERIES:
             run["config_file"] = f"config_01{RTP_SERIES.upper()}.js"
         if args.tier:
