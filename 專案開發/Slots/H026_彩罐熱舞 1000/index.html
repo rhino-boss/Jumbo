@@ -528,13 +528,18 @@
     #board .cell.peek-row .symbol-wrap { top: auto; bottom: calc(var(--full-cell-ph, 72px) * 0.03); height: calc(var(--full-cell-ph, 72px) * 0.94); }
     #board .cell.peek-row .multi-badge { min-width: 28px; padding: 2px 5px; font-size: 11px; }
     /* 倍數標籤樣式（2026-12-01 使用者「倍數用這樣的樣式」，同 H045 幸運鑽石）：格子右上角的小圓角金色標籤、深色字、寫 ×N */
+    /* 2026-12-01 使用者：位置改在格子下方正中間 */
     #board .cell .multi-badge, #board .cell.peek-row .multi-badge {
-      top: 2px; right: 3px; bottom: auto; left: auto; min-width: 0; z-index: 3;
+      top: auto; bottom: 2px; left: 0; right: 0; margin: 0 auto; width: max-content; min-width: 0; z-index: 3;
       padding: 0 4px; border-radius: 5px;
       font: 700 11px/15px system-ui, sans-serif; color: #0b1020;
       background: linear-gradient(180deg, #ffe89a, #ffb347);
       box-shadow: 0 1px 3px rgba(0, 0, 0, .55);
     }
+    /* 倍數被用到時飛到上方 Mult 累積（2026-12-01 使用者） */
+    .mult-collect-fly { position: fixed; z-index: 9999; pointer-events: none; transform: translate(-50%, -50%); white-space: nowrap;
+      padding: 0 5px; border-radius: 6px; font: 800 14px/20px system-ui, sans-serif; color: #0b1020;
+      background: linear-gradient(180deg, #ffe89a, #ffb347); box-shadow: 0 0 12px rgba(255, 200, 80, .75), 0 1px 3px rgba(0, 0, 0, .55); }
     /* 最上排半格（2026-10-21）：不留上框線與上方圓角，裁切線就是盤面上緣，跟滾輪畫面一樣，停輪後不會被多蓋一點 */
     #board .cell.peek-row { border-top-width: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
     /* 盤面只裁上緣：掉落中的符號不會超出盤面（左右下保留光暈） */
@@ -598,7 +603,7 @@
     html body #board .cell.r3-reveal { z-index: 5; animation: h026-r3-cell var(--r3-dur, 520ms) ease-out var(--r3-delay, 0ms) both !important; }
     #board .cell.r3-reveal .frame-top { animation: h026-r3-frame calc(var(--r3-dur, 520ms) * .55) cubic-bezier(.2,.8,.3,1) var(--r3-delay, 0ms) both; }
     #board .cell.r3-reveal .symbol-wrap::before { animation: h026-r3-fade calc(var(--r3-dur, 520ms) * .5) ease-out var(--r3-delay, 0ms) both; }
-    #board .cell.r3-reveal .multi-badge { transform-origin: 80% 20%; animation: h026-r3-badge calc(var(--r3-dur, 520ms) * .8) cubic-bezier(.3,1.4,.5,1) calc(var(--r3-delay, 0ms) + var(--r3-dur, 520ms) * .3) both; }
+    #board .cell.r3-reveal .multi-badge { transform-origin: 50% 80%; animation: h026-r3-badge calc(var(--r3-dur, 520ms) * .8) cubic-bezier(.3,1.4,.5,1) calc(var(--r3-delay, 0ms) + var(--r3-dur, 520ms) * .3) both; }
     #board .r3-beam {
       position: absolute; z-index: 7; pointer-events: none; border-radius: 12px; mix-blend-mode: screen;
       background: linear-gradient(180deg, rgba(255, 240, 170, .25) 0%, rgba(255, 220, 100, .8) 22%, rgba(255, 248, 210, .95) 50%, rgba(255, 220, 100, .8) 78%, rgba(255, 240, 170, .25) 100%);
@@ -4754,6 +4759,44 @@
     }
 
     // 轉末倍數作用到得分區（2026-11-30 使用者）：有倍數且有得分時，上方 Mult 的倍數飛到盤面下方的贏分列，到了才把得分乘上去
+    // 倍數被用到（金框中獎轉 Wild）時：倍數標籤從格子飛到上方 Mult，每到一顆 Mult 加上去並跳一下（2026-12-01 使用者）
+    async function animateMultCollect(step, beforeMultiplier) {
+      const items = (step.converted_gold_positions || []).filter((item) => Number(item.multiplier) > 0);
+      const pill = window.demogameFxTarget?.("multPill") || document.getElementById("multPill");
+      if (!items.length || !pill || state.debugSkipPlayback) return;
+      const columns = step.board_before[0]?.length || Box.reel_num;
+      const center = (el) => { const rect = el.getBoundingClientRect(); return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }; };
+      const to = center(pill);
+      const gap = getPlaybackDelay(110), dur = getPlaybackDelay(560);
+      let running = Number(beforeMultiplier) || 0;
+      await Promise.all(items.map((item, index) => new Promise((resolve) => {
+        const cell = boardEl.children[item.row * columns + item.col];   // converted_gold_positions 的列號就是含頂端半格的整盤列號（同 hitPositions）
+        const badge = cell?.querySelector(".multi-badge");
+        const source = badge || cell;
+        if (!source) { running += Number(item.multiplier); resolve(); return; }
+        const from = center(source);
+        const fly = document.createElement("div");
+        fly.className = "mult-collect-fly";
+        fly.textContent = `×${item.multiplier}`;
+        fly.style.left = `${from.x}px`;
+        fly.style.top = `${from.y}px`;
+        document.body.appendChild(fly);
+        if (badge) badge.style.visibility = "hidden";
+        fly.animate([
+          { transform: "translate(-50%, -50%) scale(1)", opacity: 1 },
+          { transform: "translate(-50%, -50%) scale(1.45)", opacity: 1, offset: 0.22 },
+          { transform: `translate(calc(-50% + ${to.x - from.x}px), calc(-50% + ${to.y - from.y}px)) scale(.8)`, opacity: .9 }
+        ], { duration: dur, delay: index * gap, easing: "cubic-bezier(.45,0,.55,1)", fill: "forwards" }).finished.catch(() => {}).then(() => {
+          fly.remove();
+          running += Number(item.multiplier);
+          setText(spinMultiValueEl, `x${running}`);
+          pill.animate([{ transform: "scale(1)", filter: "brightness(1)" }, { transform: "scale(1.3)", filter: "brightness(1.6)" }, { transform: "scale(1)", filter: "brightness(1)" }],
+            { duration: getPlaybackDelay(300), easing: "ease-out" });
+          resolve();
+        });
+      })));
+    }
+
     async function animateMultApply(spin) {
       const multPill = window.demogameFxTarget?.("multPill") || document.getElementById("multPill");   // 狀態列隱藏時對準上方資訊條的 Mult
       const winBar = messageBarEl?.getClientRects().length ? messageBarEl : winValueEl;
@@ -4832,6 +4875,7 @@
         setText(winValueEl, formatDisplayMoney(state.displayWin));
         flashBar(payMessage);
         await waitPlaybackStep(`Cascade ${step.cascade_index} pay`, 360, renderPay, CASCADE_MIN_MS.pay);
+        await animateMultCollect(step, beforeMultiplier);   // 用到的倍數飛到上方 Mult 累積
         const multiplierMessage = `Cascade ${step.cascade_index} | +Multiplier x${step.added_multiplier}`;
         const renderMultiplier = () => {
           renderBoard(clone(step.board_after_eliminate), { hitPositions: step.hit_positions, convertPositions: step.converted_gold_positions });
