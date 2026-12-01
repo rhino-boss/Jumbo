@@ -183,7 +183,7 @@
     body.h027 .message-bar.error { color: #ff5f8a; }
     body.h027 .message-bar.win { color: #33ff99; }
   </style>
-  <link rel="stylesheet" href="../demogame_common.css?v=20261201-153906">
+  <link rel="stylesheet" href="../demogame_common.css?v=20261201-172116">
 </head>
 
 <body class="slot-simulator h027">
@@ -319,7 +319,7 @@
             <li>消除分布轉置成「消除次數 × BG／FG」，與倍率線型一樣框成一區並有標題。（10/13）</li>
             <li>最高倍數改為單局總得分倍數（BF ÷ 底注）；FG 觸發顯示「比例 (N 場)」。（10/13）</li>
             <li>Start 執行中顯示「進行中」（English：Running），不再跳局數。（10/13）</li>
-            <li>Spin Result 面板拿掉（共用）；共用區標籤（Credit、Setting、Simulation 等）隨語言切換中英（共用）；共用 JS 參數 <code>demogame_common.js?v=20261201-153906</code>。（10/13）</li>
+            <li>Spin Result 面板拿掉（共用）；共用區標籤（Credit、Setting、Simulation 等）隨語言切換中英（共用）；共用 JS 參數 <code>demogame_common.js?v=20261201-172116</code>。（10/13）</li>
             <li>驗證：Debug Mode 下三種模式各跑 2 萬局，選單切換正常、畫面押注模式不變、Console 無例外；語言 en→zh→en 可正確切回。未修改 XLSX／Config 數學參數。（10/13）</li>
           <li>Force FG 拿掉（共用，勾選框隱藏並固定不勾）。（10/13）</li>
           <li>押注選項加入 2000／3000／5000（Bet Currency 最大押注）。（10/13）</li>
@@ -351,7 +351,7 @@
         <article class="change-log-entry">
           <h4>v5（5.0.0.0）</h4>
           <ol>
-            <li>符號顯示規則統一：本作無符號美術，不顯示 Image 開關，維持符號框＋代號；代號改一般字重（共用 CSS <code>demogame_common.css?v=20261201-153906</code>）。驗證字重 400、Console 無例外；未修改 XLSX／Config 數學參數。（09/24）</li>
+            <li>符號顯示規則統一：本作無符號美術，不顯示 Image 開關，維持符號框＋代號；代號改一般字重（共用 CSS <code>demogame_common.css?v=20261201-172116</code>）。驗證字重 400、Console 無例外；未修改 XLSX／Config 數學參數。（09/24）</li>
           </ol>
         </article>
         <article class="change-log-entry">
@@ -2067,7 +2067,7 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
   <script>window.DEMOGAME_REPORT_URL = "./其他/數值報告_宙斯 2500.html";</script>
   <script>window.DEMOGAME_LAST_TUNING = "2026-10-12 14:43";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
-  <script src="../demogame_common.js?v=20261201-153906i"></script>
+  <script src="../demogame_common.js?v=20261201-172116i"></script>
   <script>window.h027BindCommonControls();</script>
 </body>
 

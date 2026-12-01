@@ -2051,7 +2051,7 @@
       }
     }
   </style>
-  <link rel="stylesheet" href="../demogame_common.css?v=20261201-153906">
+  <link rel="stylesheet" href="../demogame_common.css?v=20261201-172116">
 </head>
 
 <body>
@@ -2264,7 +2264,7 @@
         <ul>
           <li>以 H016 的 <code>index.html</code> 為底改寫，沿用其殼層、CSS、盤面 render、掉落動畫、
             snapshot 單步（Previous／Next）、Help Markdown renderer、Bet Menu、版本／Config 選單與共用資源載入方式；
-            共用區域仍全部使用 <code>../demogame_common.css?v=20261201-153906</code> 與 <code>../demogame_common.js?v=20261201-153906</code>。</li>
+            共用區域仍全部使用 <code>../demogame_common.css?v=20261201-172116</code> 與 <code>../demogame_common.js?v=20261201-172116</code>。</li>
           <li>移除 H016 原檔中從未被賦值的 <code>H016_BOX_DATA</code> 死碼區塊（該 IIFE 開頭即 return，約 640 行）。</li>
           <li>數學改為 H045：讀 <code>./config.js</code>（<code>window.H045_CONFIG</code>），
             初始停輪用 <code>symbol_weight</code> 逐格加權、Cascade 補牌用 <code>drop_weight</code>、
@@ -3958,7 +3958,7 @@ BG 階梯、BG 金框與 BG 倍數權重不變。92A Card-On 試驗（NB 自然 
   window.DEMOGAME_CARD_SYSTEM_SUPPORTED = Boolean(window.H045_CONFIG?.card_system?.enabled);
   window.DEMOGAME_VERSION_OVERRIDE = window.H045_CONFIG?.excel_version || window.H045_VERSION_ENTRY?.version;
   </script>
-  <script src="../demogame_common.js?v=20261201-153906"></script>
+  <script src="../demogame_common.js?v=20261201-172116"></script>
 </body>
 
 </html>

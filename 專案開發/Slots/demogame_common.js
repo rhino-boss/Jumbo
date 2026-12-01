@@ -5654,7 +5654,7 @@
       const rows = [...document.querySelectorAll("#lineList .line-row, #lineList > *")].filter((r, i, a) => a.indexOf(r.closest(".line-row") || r) === i);
       winRows = rows.map((r) => {
         const parts = [...r.children].map((c) => c.textContent.trim()), all = r.textContent.trim();
-        if (/沒有|no .*win|^—?$/i.test(all)) return null;
+        if (/沒有|無得分|未中獎|no .*win|no ?pay|^—?$/i.test(all)) return null;   // 沒得分的列不顯示（2026-12-01 使用者：H028「無得分 Pay 0.00」）
         const m = (parts.length > 1 ? parts.slice(0, -1).join(" ") : all).match(/([A-Z][A-Z0-9]{0,3})\s*[×x]\s*(\d+)/);
         const v = (parts[parts.length - 1] || "").match(/[0-9][0-9,]*(?:\.[0-9]+)?/);
         return m ? { n: m[2], sym: m[1].toUpperCase(), v: v ? v[0] : "" } : { text: esc(all) };
@@ -6167,6 +6167,30 @@
   html body.slot-simulator.m2.fg-mode #m2.dv { background: var(--dv-fgBg) center top / auto calc(var(--dv-split, 50%) + 2px) no-repeat,
     var(--dv-fgBgDown) center bottom / auto calc(100% - var(--dv-split, 50%) + 2px) no-repeat, #1b1736 !important; }
   ${P} > #feature-bar { background: rgba(4, 14, 26, .55) !important; }
+  /* 彩金列：GRAND／MAJOR 上排、MINOR／MINI 下排，中間 OP JACKPOT */
+  ${P} #m2-jp { height: auto !important; grid-template-columns: 1fr 78px 1fr !important; grid-template-rows: 38px 38px; gap: 14px 4px !important; padding: 12px 0 0 !important;
+    background: none !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; }
+  /* 彩金牌：九宮格（兩端圓角維持比例，只拉中間） */
+  ${P} #m2-jp .jp-box { height: 34px !important; box-sizing: border-box !important; justify-content: center; background: none !important; border-style: solid !important; border-width: 0 17px !important; border-color: transparent; border-radius: 0 !important; box-shadow: none !important;
+    border-image-source: var(--dv-jpArt) !important; border-image-slice: 0 50 fill !important; border-image-width: 0 17px !important; border-image-repeat: stretch !important; }
+  ${P} #m2-jp .jp-box::before { display: none !important; }
+  ${P} #m2-jp .jp-grand { grid-area: 1 / 1 !important; --dv-jpArt: var(--dv-grand); }
+  ${P} #m2-jp .jp-major { grid-area: 1 / 3 !important; --dv-jpArt: var(--dv-major); }
+  ${P} #m2-jp .jp-minor { grid-area: 2 / 1 !important; --dv-jpArt: var(--dv-minor); }
+  ${P} #m2-jp .jp-mini { grid-area: 2 / 3 !important; --dv-jpArt: var(--dv-mini); }
+  ${P} #m2-jp .jp-k { position: absolute; top: -13px; left: -11px; width: 64%; height: 18px; font-size: 0 !important; background: left center / contain no-repeat; }
+  ${P} #m2-jp .jp-major .jp-k, ${P} #m2-jp .jp-mini .jp-k { left: auto; right: -11px; background-position: right center; }
+  ${P} #m2-jp .jp-grand .jp-k { background-image: var(--dv-tGrand); }
+  ${P} #m2-jp .jp-major .jp-k { background-image: var(--dv-tMajor); }
+  ${P} #m2-jp .jp-minor .jp-k { background-image: var(--dv-tMinor); }
+  ${P} #m2-jp .jp-mini .jp-k { background-image: var(--dv-tMini); }
+  ${P} #m2-jp .jp-v { margin-top: 4px; color: #ffe27a !important; font: 900 18px/1 "Segoe UI", sans-serif !important; text-shadow: 0 1px 0 #6b3a00, 0 0 6px rgba(0, 0, 0, .8) !important; }
+  ${P} #m2-jp .jp-op { grid-area: 1 / 2 / 3 / 3 !important; width: 78px !important; height: 70px !important; align-self: start; padding-top: 0; margin-top: -12px;
+    background: var(--dv-opTop) center top / 82% auto no-repeat, var(--dv-opBoard) center 30px / 100% 26px no-repeat; }
+  ${P} #m2-jp .jp-op > * { display: none !important; }
+  ${P} #m2-jp .jp-op::before { display: none !important; }
+  ${P} #m2-jp .jp-op::after { content: "JACKPOT"; position: absolute; left: 0; right: 0; top: 34px; width: auto; height: auto; transform: none; animation: none; background: none;
+    -webkit-mask: none; mask: none; border-radius: 0; text-align: center; color: #ffe27a; font: 900 13px/1 "Segoe UI", sans-serif; letter-spacing: .5px; text-shadow: 0 1px 0 #6b3a00; }
   /* Mult：金框紫底膠囊 */
   ${P} #m2-mult::before, ${P} #m2-mult::after { background: linear-gradient(90deg, transparent, rgba(201, 154, 46, .7)) !important; }
   ${P} #m2-mult::after { background: linear-gradient(90deg, rgba(201, 154, 46, .7), transparent) !important; }
@@ -6231,6 +6255,9 @@
   html body.slot-simulator.m2 #m2.dv:not(.m2-fixed) { position: relative; }
   #m2-zeus { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; display: block; max-width: none; user-select: none; }
   #m2:not(.dv) #m2-zeus { display: none; }
+  ${P} #m2-jp { flex: 1 1 auto !important; min-height: auto; align-content: start; }
+  html body.slot-simulator.m2 #m2.dv.m2-fixed #m2-jp { min-height: 196px; }   /* 桌機遊玩區高度跟著內容，給意象區固定高度 */
+  ${P}:has(> #feature-bar) #m2-jp { padding-top: 54px !important; }
   /* 觸控手機：標題列疊在意象區上、不另佔一排；意象區可縮，確保下面操作列（SPIN）在畫面內（2026-11-27 使用者） */
   ${P} > #feature-bar { position: absolute !important; left: 8px !important; right: 8px !important; top: 6px !important; z-index: 30; min-height: 32px !important; padding: 2px 10px !important;
     background: rgba(4, 14, 26, .45) !important; }
