@@ -39,7 +39,8 @@ window.H032_CONFIG_01A = {
     "free_spins_retrigger": 5,
     "min_scatter": 3,
     "bet_modes": {"normal":{"id":0,"cost_multiplier":1,"name":"Normal Bet"},"extra_bet":{"id":1,"cost_multiplier":2,"name":"Extra Bet"},"buy_feature":{"id":2,"cost_multiplier":75,"name":"Buy Feature","entry_table":"bf_1","min_scatter":3},"super_feature":{"id":3,"cost_multiplier":300,"name":"Super Feature","entry_table":"bf_1","min_scatter":3,"fg_tables":"sf_*（FG 隱性控制選 fg_N，實際轉 sf_N）"}},
-    "card_system": {"enabled":false,"note":"卡片權重與倍率上限（含 Max Win）由各層級 tiers.<層級>.card_system 等提供"}
+    "card_system": {"enabled":false,"note":"卡片權重與倍率上限（含 Max Win）由各層級 tiers.<層級>.card_system 等提供"},
+    "ceiling": {"bg_pay_limit":5000000,"fg_pay_limit":15000000,"rule":"天花板說明第 1.1 節新配置（PHP 01 產線）：單把 BG 派彩／單場 FG 派彩超過上限就整把重骰（等於上限可接受）。驗算押注用各層級的 ceiling_bet（該層最大底注），倍數以底注為分母。"}
   },
   "tiers": {
     "97A_Bet1": {
@@ -48,6 +49,7 @@ window.H032_CONFIG_01A = {
       "parsheet_id": "H032197",
       "config_type": "rtp_variant",
       "config_code": "97A_Bet1",
+      "ceiling_bet": 1,
       "excel_version": "5.1.0.0",
       "base_excel_version": "5",
       "rtp_label": "97A_Bet1",
@@ -68,6 +70,7 @@ window.H032_CONFIG_01A = {
       "parsheet_id": "H032197",
       "config_type": "rtp_variant",
       "config_code": "97A_Bet2",
+      "ceiling_bet": 300,
       "excel_version": "5.1.0.0",
       "base_excel_version": "5",
       "rtp_label": "97A_Bet2",
@@ -88,6 +91,7 @@ window.H032_CONFIG_01A = {
       "parsheet_id": "H032197",
       "config_type": "rtp_variant",
       "config_code": "97A_Bet300",
+      "ceiling_bet": 5000,
       "excel_version": "5.1.0.0",
       "base_excel_version": "5",
       "rtp_label": "97A_Bet300",

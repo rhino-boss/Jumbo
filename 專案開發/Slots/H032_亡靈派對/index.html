@@ -2735,7 +2735,7 @@
 | 規則說明 | ▪ 遊戲出現故障時，所有賠付與遊戲結果均視為無效。 | ▪ MALFUNCTION VOIDS ALL PAYS AND PLAYS. |
 | 規則說明 | ▪ 若玩家在免費遊戲期間中斷連線，系統將自動完成該局結算，並將中獎金額加入餘額。 | ▪ IF THE PLAYER LOSES CONNECTION DURING THE FREE GAME FEATURE, THE SYSTEM WILL COMPLETE THE RESULT AUTOMATICALLY AND ADD ANY WINNINGS TO THE BALANCE. |
   </script>
-  <script src="./Versions/version_manifest.js?v=20261202a"></script>
+  <script src="./Versions/version_manifest.js?v=20261202b"></script>
   <script>
     // 數學版本：依 ?version= 從 Versions/version_manifest.js 選版本（預設 current）；切換版本時重新載入頁面
     // 2026-11-20 起一個市場一份 config（config_01A.js：base＋tiers，模擬程式規範 §2.1）；manifest 的 configs 為「系列 → config 檔」
@@ -2745,7 +2745,7 @@
       const entry = manifest.versions.find(v => v.version === asked || v.math_key === asked)
         || manifest.versions.find(v => v.version === manifest.current) || manifest.versions[0];
       window.H032_VERSION_ENTRY = entry;
-      const stamp = `20261202a-${encodeURIComponent(entry.version)}`;   // 權重或 config 更新時改日期碼避免快取
+      const stamp = `20261202b-${encodeURIComponent(entry.version)}`;   // 權重或 config 更新時改日期碼避免快取
       // 2026-11-20 使用者：Config 選單只讓操作者選 A／B 版；小／中／大 Bet（97x_Bet1／97x_Bet2／97x_Bet300；5.0 以前 94x／92x／92x_Bet100）依玩家押注自動切換。
       // 所以選定系列後，把該系列 config 的全部層級展開（base 疊上 tiers[層級]，window.H032_RTP_SET = { small, mid, big }），執行時再依押注換卡片權重。
       const seriesOf = code => (String(code).match(/^\d+([A-Za-z])/) || ["", ""])[1].toUpperCase();
@@ -3272,6 +3272,14 @@
     return cards?.length ? pick(cards, cards.map(card => card.weight)) : null;
   }
   function cardMatches(card, pay) { const ratio = pay / betUnit(); return Number(card.min) < ratio && ratio <= Number(card.max); }
+  // 天花板（天花板說明 §1.1 新配置，2026-12-02，同 simulator.py）：單把 BG／單場 FG 派彩超過金額上限就重骰（等於上限可接受）。
+  // 金額上限讀 config base 的 ceiling，驗算押注用該層級的 ceiling_bet（該層最大底注），倍數以底注為分母；只在 Card-On、結果要被接受時判定。
+  function ceilingX(kind) {
+    const ceiling = cfg.rtp_config?.ceiling || cfg.ceiling, bet = Number(cfg.rtp_config?.ceiling_bet || 0);
+    return ceiling && bet > 0 ? Number(ceiling[kind === "bg" ? "bg_pay_limit" : "fg_pay_limit"]) / bet : Infinity;
+  }
+  let ceilingRerolls = 0;
+  const overCeiling = (kind, pay) => { const over = pay / betUnit() > ceilingX(kind); if (over) ceilingRerolls += 1; return over; };
   function cardSpin(card, eb = false) {
     let last = null;
     if (!card) return { result: naturalBaseSpin(), ok: true };
@@ -3279,8 +3287,9 @@
     for (let retry = 0; retry < MAX_RETRY; retry++) {
       last = naturalBaseSpin();
       if (card.type === "free_game" ? (last.scatter >= MIN_SCATTER && last.pay / betUnit() <= trigCap)
-        : (last.scatter < MIN_SCATTER && cardMatches(card, last.pay))) return { result: last, ok: true };
+        : (last.scatter < MIN_SCATTER && cardMatches(card, last.pay))) { if (!overCeiling("bg", last.pay)) return { result: last, ok: true }; }
     }
+    while (overCeiling("bg", last.pay)) last = naturalBaseSpin();   // 重抽到上限用最後一把時，超過天花板仍重骰
     return { result: last, ok: false };
   }
   function cardFeature(section, buy, sup = false) {
@@ -3289,8 +3298,9 @@
     if (!card) return { result: freeSession(FG_INITIAL, buy, sup), ok: true };
     for (let retry = 0; retry < MAX_RETRY; retry++) {
       last = freeSession(FG_INITIAL, buy, sup);
-      if (cardMatches(card, last.pay)) return { result: last, ok: true };
+      if (cardMatches(card, last.pay) && !overCeiling("fg", last.pay)) return { result: last, ok: true };
     }
+    while (overCeiling("fg", last.pay)) last = freeSession(FG_INITIAL, buy, sup);
     return { result: last, ok: false };
   }
   // 一局的 BG／FG 結果（Card System On／Off 共用）；回傳 retry 超限次數
@@ -3316,6 +3326,7 @@
     const buy = isBuyMode(mode), sup = mode === 3, eb = mode === 1;
     const cardOn = cardSystemActive() && !script;
     let retryLimitExceeded = 0, base, feature = null;
+    ceilingRerolls = 0;
     if (buy) base = buyEntry();
     else if (script) base = scriptedSpin(script);
     else if (cardOn) { const r = cardSpin(pickCard(eb ? "eb_base_game" : "base_game"), eb); base = r.result; retryLimitExceeded += r.ok ? 0 : 1; }
@@ -3325,7 +3336,7 @@
       else if (cardOn) { const r = cardFeature(sup ? "super_feature" : buy ? "buy_feature" : eb ? "eb_free_game" : "free_game", buy, sup); feature = r.result; retryLimitExceeded += r.ok ? 0 : 1; }
       else feature = freeSession(FG_INITIAL, buy, sup);
     }
-    return { base, feature, retryLimitExceeded, cardOn };
+    return { base, feature, retryLimitExceeded, cardOn, ceilingRerolls };
   }
 
   // 共用 Simulation 面板（批次模擬，不動畫面）
@@ -3809,6 +3820,7 @@
           const drawn = drawRound(mode, script);
           base = drawn.base; feature = drawn.feature;
           if (drawn.retryLimitExceeded) appendLog(`Card System | Retry 超過 ${MAX_RETRY} 次，採用最後一把`, "error");
+          if (drawn.ceilingRerolls) appendLog(`天花板 | 派彩超過上限，重骰 ${drawn.ceilingRerolls} 次`, "info");
         } finally { rngNext = Math.random; }
         await animateSnapshots(base.snapshots, 0);
         state.lastWin = base.pay; state.totalWin += base.pay; state.balance += base.pay;
@@ -3991,14 +4003,14 @@
   window.DEMOGAME_CARD_SYSTEM_SUPPORTED = Boolean(window.H032_CONFIG?.card_system?.enabled);
   window.DEMOGAME_VERSION_OVERRIDE = (window.H032_VERSION_ENTRY || {}).version || "5.1.0.0";
   window.DEMOGAME_REPORT_URL = "./report.html";   // 標題列 Report 按鈕（共用 demogame_common.js）
-  window.DEMOGAME_LAST_TUNING = "2026-12-02 11:27";
-  window.DEMOGAME_TUNING_CODE = "FAYK7J";
-  window.DEMOGAME_LAST_CODE = "2026-12-02 11:27";
-  window.DEMOGAME_LAST_UPDATE = "2026-12-02 11:27";
+  window.DEMOGAME_LAST_TUNING = "2026-12-02 11:47";
+  window.DEMOGAME_TUNING_CODE = "M3Q923";
+  window.DEMOGAME_LAST_CODE = "2026-12-02 11:47";
+  window.DEMOGAME_LAST_UPDATE = "2026-12-02 11:47";
   </script>
   <script>window.DEMOGAME_INFO_BAR = false;   // 本款盤面上方已有自己的「倍數總和」條，不用共用資訊條</script>
   <script>window.DEMOGAME_OVERVIEW={"competitor": "FC DJ Boom Boom", "expect": "金色符號留下倍數框，每次消除全盤框一起長大，FG 一路累積到結束。", "changes": ["1,024 Ways，5×4 盤面，中獎消除後原地補牌", "R2～R5 金色符號中獎後變 WW，沒有框的位置留下倍數框（1X～100X）", "每次中獎得分 ×（1＋全盤框倍數總和），計分後全盤框各 +1", "3 個以上 C1 觸發 10 場免費遊戲，框整場不清除、倍數累積到結束", "額外押注 2 倍（FG 出現率 5 倍）；購買特色 75 倍；超級特色 300 倍（新框最少 5X）"], "en": {"expect": "Golden symbols leave multiplier frames; every cascade grows all frames together, and in Free Game they keep building until the end.", "changes": ["1,024 Ways on a 5×4 grid; winning symbols are removed and new ones fill in place", "Winning golden symbols on reels 2-5 turn into WILD and leave a multiplier frame (1X–100X) on cells without one", "Each win × (1 + sum of all frames); after each win every frame gains +1", "3 or more C1 trigger 10 Free Games; frames are never cleared and keep building until the end", "Extra Bet 2x (Free Game 5 times as often); Buy Feature 75x; Super Feature 300x (new frames at least 5X)"]}};</script>
-  <script src="../demogame_common.js?v=20261202-112354"></script>
+  <script src="../demogame_common.js?v=20261202-113322"></script>
   <script>
     // 倍數總和數值有變化時，上方倍數條播跟訊息條一樣的動畫
     (function () {

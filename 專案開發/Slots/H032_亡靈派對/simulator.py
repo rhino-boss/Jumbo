@@ -366,6 +366,28 @@ class CalaveraParty:
         self.retry_limit_bg_freegame = 0
         self.retry_limit_fg = 0
         self.card_draws: Counter = Counter()
+        # 天花板（天花板說明 §1.1 新配置，2026-12-02）：單把 BG 派彩／單場 FG 派彩超過金額上限就重骰，等於上限可接受。
+        # 金額上限在 config base 的 ceiling；驗算押注用該層級的 ceiling_bet（該層最大底注），倍數以底注為分母。
+        # 只在 Card-On、結果要被接受時判定（卡片命中，或重抽到上限要用最後一次結果時），卡片重抽次數的算法不變。
+        ceiling = self.rtp_config.get("ceiling") or {}
+        ceiling_bet = float(self.rtp_config.get("ceiling_bet") or 0)
+        self.ceiling_on = self.card_enabled and bool(ceiling) and ceiling_bet > 0
+        self.ceiling_bg_x = float(ceiling.get("bg_pay_limit", 0)) / ceiling_bet if self.ceiling_on else math.inf
+        self.ceiling_fg_x = float(ceiling.get("fg_pay_limit", 0)) / ceiling_bet if self.ceiling_on else math.inf
+        self.ceiling_reroll_bg = 0
+        self.ceiling_reroll_fg = 0
+
+    def over_ceiling_bg(self, pay: float) -> bool:
+        if pay / self.bet > self.ceiling_bg_x:
+            self.ceiling_reroll_bg += 1
+            return True
+        return False
+
+    def over_ceiling_fg(self, pay: float) -> bool:
+        if pay / self.bet > self.ceiling_fg_x:
+            self.ceiling_reroll_fg += 1
+            return True
+        return False
 
     def _card_section_cap(self, section: str) -> float:
         """該 Profile 某卡組「最高有權重 range 卡」的上限；Card System Off 回傳無限大。"""
@@ -549,15 +571,21 @@ class CalaveraParty:
             if want_fg:
                 # 數學模型規範 §2.3：free_game 卡須同時滿足「觸發 FG」且 BG 得分 ≤ BG Trigger Cap，否則整把重骰
                 if spin.scatter_count >= self.min_scatter and spin.pay / self.bet <= self.trigger_cap:
-                    return spin
+                    if not self.over_ceiling_bg(spin.pay):
+                        return spin
+                    continue
             elif spin.scatter_count < self.min_scatter and self.card_matches(card, spin.pay):
-                return spin
+                if not self.over_ceiling_bg(spin.pay):
+                    return spin
+                continue
             self.retry_total += 1
         self.retry_limit_exceeded += 1
         if want_fg:
             self.retry_limit_bg_freegame += 1
         else:
             self.retry_limit_bg_range += 1
+        while self.over_ceiling_bg(spin.pay):   # 重抽到上限用最後一次結果時，超過天花板仍要重骰
+            spin = self.natural_base_spin()
         return spin
 
     def _draw_slot(self, slot: dict[str, Any], total: int, after: int = 0) -> set[int]:
@@ -678,10 +706,14 @@ class CalaveraParty:
         for _ in range(CARD_RETRY_LIMIT):
             result = self.free_session(initial_spins, budget, buy, super_)
             if self.card_matches(card, result.pay_fg):
-                return result
+                if not self.over_ceiling_fg(result.pay_fg):
+                    return result
+                continue
             self.retry_total += 1
         self.retry_limit_exceeded += 1
         self.retry_limit_fg += 1
+        while self.over_ceiling_fg(result.pay_fg):   # 重抽到上限用最後一次結果時，超過天花板仍要重骰
+            result = self.free_session(initial_spins, budget, buy, super_)
         return result
 
     @staticmethod
@@ -855,6 +887,7 @@ def _empty_stats() -> dict[str, Any]:
         "fg_initial_symbols": Counter(), "fg_drop_symbols": Counter(),
         "retry_total": 0, "retry_limit_exceeded": 0, "retry_limit_bg_range": 0,
         "retry_limit_bg_freegame": 0, "retry_limit_fg": 0,
+        "ceiling_reroll_bg": 0, "ceiling_reroll_fg": 0,
         "card_draws": Counter(),
         # Multiplier Line 分桶
         "bucket_bg_cnt": [0] * buckets, "bucket_bg_pay": [0.0] * buckets,
@@ -961,6 +994,8 @@ def _simulate_chunk(rounds: int, bet_mode: int, base_bet: float, seed: int,
     stats["retry_limit_bg_range"] = engine.retry_limit_bg_range
     stats["retry_limit_bg_freegame"] = engine.retry_limit_bg_freegame
     stats["retry_limit_fg"] = engine.retry_limit_fg
+    stats["ceiling_reroll_bg"] = engine.ceiling_reroll_bg
+    stats["ceiling_reroll_fg"] = engine.ceiling_reroll_fg
     stats["card_draws"].update(engine.card_draws)
     return stats
 
@@ -1042,6 +1077,15 @@ def calculated_metrics(result: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _ceiling_text() -> str:
+    """天花板設定（config base 的 ceiling＋層級 ceiling_bet）；沒有設定時 off。"""
+    ceiling, bet = (CFG_RTP or {}).get("ceiling") or {}, float((CFG_RTP or {}).get("ceiling_bet") or 0)
+    if not ceiling or bet <= 0:
+        return "off"
+    bg, fg = float(ceiling["bg_pay_limit"]), float(ceiling["fg_pay_limit"])
+    return f"BG ${bg:,.0f}／FG ${fg:,.0f} @ 底注 ${bet:g}（BG {bg / bet:,.2f}x／FG {fg / bet:,.2f}x）"
+
+
 def _trigger_within_cap(s: dict[str, Any], profile: str, section: str) -> tuple[int, float]:
     """自然機率（Card Off）下，BG 觸發 FG 那把得分 ≤ 該 Profile BG Trigger Cap（base_game 卡組最高有權重區間上限）的次數與得分。"""
     cards = (CFG_RTP or {}).get("card_system", {}).get("profiles", {}).get(profile, {}).get(section) or []
@@ -1103,6 +1147,9 @@ def common_summary_sections(result: dict[str, Any]) -> list[list[tuple[str, Any]
              ("retry_limit_bg_range", s["retry_limit_bg_range"]),
              ("retry_limit_bg_freegame", s["retry_limit_bg_freegame"]),
              ("retry_limit_fg", s["retry_limit_fg"])],
+            [("ceiling", _ceiling_text()),
+             ("ceiling_reroll_bg", s.get("ceiling_reroll_bg", 0)),
+             ("ceiling_reroll_fg", s.get("ceiling_reroll_fg", 0))],
         ])
     return sections
 
@@ -1145,7 +1192,7 @@ def game_info_rows(result: dict[str, Any]) -> list[tuple[str, Any]]:
 COUNT_KEYS = {
     "total_rounds", "bg_trigger_fg_cnt", "bg_trigger_fg_cnt_newbie", "special_symbol_cnt", "SCR", "retry_total",
     "retry_limit_exceeded", "retry_limit_bg_range", "retry_limit_bg_freegame",
-    "retry_limit_fg", "capped_rounds", "max_peak_frame_bg", "max_end_frame_fg", "max_frame_multiplier",
+    "retry_limit_fg", "ceiling_reroll_bg", "ceiling_reroll_fg", "capped_rounds", "max_peak_frame_bg", "max_end_frame_fg", "max_frame_multiplier",
 }
 
 
