@@ -26,7 +26,7 @@ SPEC_DIR = "開發規範"  # 各產線（Omniplay／Landbase／Reskin／Mexico�
 OMNI_FILE = "omniplay_specification.html"
 HUB_NAME = "igaming_specification.html"     # 最外層入口：各產線＋Mine＋開發流程切換
 # 不同步出去的站：(key, 按鈕名稱, tab_id, 輸出檔名, 頁首名稱, 分組)；分組見下方 MINE_GROUPS／FLOW_GROUPS／ERRORS_GROUPS
-MINE_TAB_IDS = ["overview", "outputs", "gamerule", "sim", "demo", "proposal", "report", "demoreport"]
+MINE_TAB_IDS = ["overview", "outputs", "gamerule", "sim", "demo", "proposal", "report", "demoreport", "progress"]
 FLOW_TAB_IDS = ["flow"]
 ERRORS_TAB_IDS = ["errors"]
 SPS_TAB_IDS = ["sps_oldhand"]   # 對外規格（給 SPS 實作）：獨立網頁，不併入 Omniplay 站
@@ -41,6 +41,7 @@ TABS = [
     ("knowhow", "Knowhow", "開發規範/Omniplay/Knowhow.md"),
     ("flow", "開發流程", "開發流程/開發流程.md"),
     ("outputs", "產出與紀錄規範", "開發規範/產出與紀錄規範.md"),
+    ("progress", "進度追蹤規範", "開發規範/進度追蹤規範.md"),
     ("errors", "錯誤清單", "開發規範/錯誤清單.md"),
     ("math", "數學模型規範", "開發規範/Omniplay/數學模型規範.md"),
     ("docs", "數學文件規範", "開發規範/Omniplay/數學文件規範.md"),
@@ -69,7 +70,7 @@ GROUPS = [
 # Mine 網頁的頁籤分組
 MINE_GROUPS = [
     ("總覽", ["overview"]),
-    ("產出與紀錄", ["outputs"]),
+    ("產出與紀錄", ["outputs", "progress"]),
     ("遊戲製作", ["gamerule", "sim", "demo"]),
     ("報告", ["proposal", "report", "demoreport"]),
 ]
