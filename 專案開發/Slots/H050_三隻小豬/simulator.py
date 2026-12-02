@@ -1,4 +1,4 @@
-"""H050 三隻小豬 (Three Little Pigs) simulator.
+"""H050 三隻小豬 (Piggy Wins 2500) simulator.
 
 盤面 5×3（頂端另有 1 列 peek，不判獎）、固定 20 線由左至右、Cascade（重力掉落補牌）。
 R2～R4 的金色符號中獎時在原位轉 Wild，該格框升一階（茅草 → 木頭 → 磚頭，最多 3 階；框跟格子、不隨符號移動）；
@@ -7,26 +7,32 @@ config frame_rule.{bg,fg}.upgrade＝"any_clear" 時，有框的格子只要有�
 FG：3／4／5 Scatter → 10／15／20 局，框整場保留；FG 中 3+ Scatter 加 fg_retrigger_spins 局、剩餘上限 50；
 隱性控制：金色好局（fg_good_slots）、框上金色加權（frame_gold_boost.fg.by_frame_count，磚頭出現後停止）、
 豪宅局（frame_gold_boost.fg.mansion，整場轉 mansion.table_id、依階數加權停輪、不停止）。
-押注模式 NB（0）／EB（1，2x，數學同 NB）／BF（2，75x，進場盤表 6 重抽到 3+ Scatter；config bf_entry_scatter_exact 有設時重抽到剛好該顆數）。
+押注模式 NB（0）／EB（1，2x，數學同 NB）／BF（3，75x，進場盤表 6 重抽到 3+ Scatter；config bf_entry_scatter_exact 有設時重抽到剛好該顆數）。
 OP Jackpot（模擬程式規範 §1.2.4）：參數讀 config 層級的 jackpot 區塊；每局押注累進 GRAND／MAJOR，每一轉出現 C1（BG／BF 進場盤、FG 每轉）各判一次；
 新手或 Card Off＝A、老手 bet_tier_amount < unlock_bet＝C（都不可中 GRAND／MAJOR）、其餘＝B；GRAND／MAJOR 計 rtp_link、MINOR／MINI 計 rtp_bonus。
 
 遊戲邏輯逐函式對照 Demo 的瀏覽器 JS 引擎（index.html：generateBoard、chooseTable、chooseEliminateMode、
 evaluateBoard、applyHitAndTransform、cascadeDrop、pickDropSymbol、revealFrames、pickFrameValue、runSpin、
 runFreeGameSequence、runRound）；亂數順序與 JS 不同，但機率分布相同。
-玩法定義見 ``game_rule.md``；執行參數一律來自 Config（``config_01A.js``，base 疊上 tiers["92A"]，等同 JS 的
+玩法定義見 ``game_rule.md``；執行參數一律來自 Config（``config_01A.js``，base 疊上 tiers[層級]，等同 JS 的
 H026_BOX_DATA），不在本程式內重複維護輪帶、權重、Paytable 或 Feature 參數（JS 寫死的 FG 局數常數除外，見 User Settings）。
 
+config 用規範通用欄位（模擬程式規範 §2.2.2：symbol_names、pays、tables、table_weight、free_spins、bet_modes…），
+載入時由 engine_box() 轉成引擎沿用的欄位（arr_reels、pay_table、drop_weight_a…）；舊格式 config 原樣使用。
 Runner、BATCH_RUNS、Console 欄位與 Excel 報表版面依 ``專案需知/開發規範/模擬程式規範.md``。
 核心以 Numba 編譯（沒有 Numba 時自動退回純 Python，結果分布相同但很慢）；多程序 ProcessPoolExecutor 平行。
 
 2026-11-27 初版（由 Demo JS 引擎移植；Config 變數前綴 H026 與 game_id H026192A 沿用彩罐熱舞，未改）。
 2026-12-01 補上 frame_rule（any_clear／max）、bf_entry_scatter_exact、OP Jackpot（對齊 Demo 1.0.0.0）。
+2026-12-02 押注分級 97A_Bet1／Bet2／Bet300＋天花板重骰；規範對齊：config 改新格式（window.H050_CONFIG_01A、game_id H050、
+card_system.profiles.<oldhand|newbie>.<base_game…>）、BF 代號 2 → 3、新手只在 97A_Bet2 且沒有 BF 表（新手買 BF 用該層老手 BF）、
+天花板加單把總派彩 $20,000,000、報表檔名用 parsheet_id（H050197）。
 """
 
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import math
 import multiprocessing as mp
@@ -64,14 +70,15 @@ except ImportError:
 
 # ===== User Settings =====
 
-MATH_ID = "H050"                       # 本作 Math ID（config 的 game_id 沿用彩罐熱舞 H026192A，報表檔名改用本作代號）
+MATH_ID = "H050"                       # 本作 Math ID（＝config 的 game_id，載入時驗證）
 GAME_NAME_FALLBACK = "三隻小豬"
 CONFIG_FILE = "config_01A.js"          # 一個產線一個系列一份 config（產線 01、系列 A）
 CONFIG_TIER = "AUTO"                   # AUTO＝依押注檔位選層級；明寫層級代號即 override
-EXPECTED_CONFIG_NAME = "01A"           # 驗證 config_name（game_id 沿用 H026192A，不拿來驗證）
-# 檔位對應表：本作發想階段只有一層 92A，小／中／大 Bet、Newbie 全用 92{s}
-TIER_CONFIG = {"small_bet": "92{s}", "medium_bet": "92{s}", "big_bet": "92{s}"}
-NEWBIE_TIER = "92{s}"
+EXPECTED_CONFIG_NAME = "01A"           # 驗證 config_name
+# 檔位對應表（2026-12-02 由單一層級 92A 拆成 97 三層，同 H026）：小 Bet 97A_Bet1、中 Bet 97A_Bet2（＝原 92A）、大 Bet 97A_Bet300；
+# 新手三層權重相同，固定用 97{s}_Bet2
+TIER_CONFIG = {"small_bet": "97{s}_Bet1", "medium_bet": "97{s}_Bet2", "big_bet": "97{s}_Bet300"}
+NEWBIE_TIER = "97{s}_Bet2"            # 新手 NB／EB 一律用中 Bet 的 newbie；新手 BF 照押注層級用 oldhand 的 buy_feature
 TOTAL_ROUNDS = 100_000
 BASE_BET_SETTING = 1.0
 BET_MODE = 0                           # 0 = Normal Bet, 1 = Extra Bet, 2 = Buy Feature（沿用彩罐熱舞代號，同 config mode_*）
@@ -89,7 +96,7 @@ BATCH_RUNS = [
     # --- 區塊 2：自然機率（Card Off、彩金關；要跑哪些 Bet Mode 先跟使用者確認）---
     # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0, "jackpot": False,
     #  "total_rounds": 10**9, "card_system_enabled": False, "card_system_is_newbie": False, "base_bet": 1.0},
-    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 2, "jackpot": False,
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 3, "jackpot": False,
     #  "total_rounds": 10**8, "card_system_enabled": False, "card_system_is_newbie": False, "base_bet": 1.0},
     # --- 區塊 3：SCR（Card On、彩金關；SCR＝每局出現 C1 的轉數 × 10^10，NB_Newbie／NB／EB／BF 各一筆）---
     # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0, "jackpot": False,
@@ -98,20 +105,34 @@ BATCH_RUNS = [
     #  "total_rounds": 10**8, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 1.0},
     # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 1, "jackpot": False,
     #  "total_rounds": 10**8, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 1.0},
-    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 2, "jackpot": False,
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 3, "jackpot": False,
     #  "total_rounds": 10**7, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 1.0},
-    # --- 區塊 4：正式模擬（Card On、彩金開；只有一層 92A，遊戲數學不分押注：NB 用 $2（B 可中 Link）、EB $1（實際押注 $2＝B）、
-    #     BF 用 $1（C，Bonus 4%）與 $2（B）、Newbie＝A；NB 小 Bet 只差彩金檔位（C 不可中 Link，程式保證），不另跑）---
+    # --- 區塊 4：正式模擬（Card On、彩金開；AUTO 依押注選層級：小 Bet ≤$1＝97A_Bet1、中 Bet＝97A_Bet2、大 Bet 底注 >$300＝97A_Bet300；
+    #     新手 NB／EB 用 97A_Bet2 的 newbie，新手 BF 照押注層級用老手 BF；EB 小 Bet 只有底注 $0.5 才到得了（實際押注 $1），照 H026 以 $0.5 驗證）---
     # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0, "jackpot": True,
-    #  "total_rounds": 10**8, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 2.0},
+    #  "total_rounds": 10**8, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 1.0},
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 1, "jackpot": True,
+    #  "total_rounds": 10**8, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 0.5},
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 3, "jackpot": True,
+    #  "total_rounds": 10**7, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 1.0},
     # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 1, "jackpot": True,
     #  "total_rounds": 10**8, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 1.0},
-    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 2, "jackpot": True,
-    #  "total_rounds": 10**7, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 1.0},
-    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 2, "jackpot": True,
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 3, "jackpot": True,
     #  "total_rounds": 10**7, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 2.0},
     # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0, "jackpot": True,
+    #  "total_rounds": 10**8, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 2.0},
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0, "jackpot": True,
+    #  "total_rounds": 10**8, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 600.0},
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 1, "jackpot": True,
+    #  "total_rounds": 10**8, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 600.0},
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 3, "jackpot": True,
+    #  "total_rounds": 10**7, "card_system_enabled": True, "card_system_is_newbie": False, "base_bet": 600.0},
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0, "jackpot": True,
     #  "total_rounds": 10**8, "card_system_enabled": True, "card_system_is_newbie": True, "base_bet": 1.0},
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 1, "jackpot": True,
+    #  "total_rounds": 10**8, "card_system_enabled": True, "card_system_is_newbie": True, "base_bet": 1.0},
+    # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 3, "jackpot": True,
+    #  "total_rounds": 10**7, "card_system_enabled": True, "card_system_is_newbie": True, "base_bet": 1.0},
 ]
 THREADS = max(1, min(24, os.cpu_count() or 1))   # 多程序（模擬機 24 核）
 OUTPUT_REPORT = True
@@ -125,12 +146,11 @@ RNG_SEED = 99_099
 COIN_BASE = 100.0                      # Credit 基準：NB 押注＝default_coin_in × normalbet ＝ 100 coin（Paytable 單位）
 MODE_NORMALBET = 0
 MODE_EXTRABET = 1
-MODE_FEATUREBUY = 2
+MODE_FEATUREBUY = 3                    # 新遊戲代號：NB 0、EB 1、EB2 2（本作沒有）、BF 3、SF 4（模擬程式規範 §1.2.1）
 SUPPORTED_BET_MODES = (MODE_NORMALBET, MODE_EXTRABET, MODE_FEATUREBUY)
 BUY_MODES = (MODE_FEATUREBUY,)
 
-# Demo JS 寫死、config 沒有的 FG 常數（index.html：FEATURE_TRIGGER_SCATTER_MIN、FG_TRIGGER_BASE_SPINS、
-# FG_EXTRA_SPINS_PER_SCATTER、FG_SPIN_CAP）；BF 進場表 JS 寫死表 6（＝strip_name_map 的 "BF"）
+# FG 常數：1.2.0.0 起改讀 config（min_scatter、free_spins、max_free_spins，見 fg_params）；下面只給舊格式 config 備用
 FG_TRIGGER_SCATTER_MIN = 3
 FG_TRIGGER_BASE_SPINS = 10
 FG_EXTRA_SPINS_PER_SCATTER = 5
@@ -170,6 +190,7 @@ S_FG_HIT, S_FG_SPINS, S_TRIG, S_RETRIG, S_CASC_BG, S_CASC_FG, S_SPECIAL = 8, 9, 
 S_FGY, S_FGY2, S_FGN, S_RETRY, S_EXC, S_EXC_BGR, S_EXC_BGF, S_EXC_FG = 15, 16, 17, 18, 19, 20, 21, 22
 S_MAXMULT, S_MAX_FG_X, S_MAX_BG_X, S_FG_PLAYED = 23, 24, 25, 26
 S_JP_EVENTS, S_JP_PAY, S_JP_HIT = 27, 28, 32   # OP 彩金：判定次數；各彩金得分 28～31、中獎次數 32～35（0 GRAND、1 MAJOR、2 MINOR、3 MINI）
+S_CEIL_BG, S_CEIL_FG, S_CEIL_SYS = 36, 37, 38  # 天花板重骰次數（BG 單把／FG 單場／單把總派彩；BF 進場盤算 BG）
 NS = 40
 S_MAX_KEYS = (S_MAXWX, S_MAXMULT, S_MAX_FG_X, S_MAX_BG_X)
 
@@ -210,14 +231,120 @@ def load_config_set(path: Path) -> dict[str, Any]:
         raise ValueError(f"{path.name} 不是 base＋tiers 格式（模擬程式規範 §2.1）")
     if str(data.get("config_name")) != EXPECTED_CONFIG_NAME:
         raise ValueError(f"{path.name} 的 config_name 必須為 {EXPECTED_CONFIG_NAME}，目前為 {data.get('config_name')!r}")
+    if str(data.get("game_id")) != MATH_ID or str(data["base"].get("game_id")) != MATH_ID:
+        raise ValueError(f"{path.name} 的 game_id 必須為 {MATH_ID}（模擬程式規範 §1.2.1：不一致立即停止）")
+    for name, tier in data["tiers"].items():
+        if not str(tier.get("game_id", "")).startswith(MATH_ID):
+            raise ValueError(f"{path.name} 層級 {name} 的 game_id {tier.get('game_id')!r} 不是 {MATH_ID} 開頭")
     return data
+
+
+def _cum(seq):
+    out, s = [], 0
+    for v in seq:
+        s += v
+        out.append(s)
+    return out
+
+
+def engine_box(box: dict) -> dict:
+    """config 規範欄位（模擬程式規範 §2.2.2：symbol_names、pays、tables、table_weight、free_spins、bet_modes…）
+    → 引擎用的舊欄位（沿用 Demo JS 引擎命名：arr_reels、pay_table、drop_weight_a…）。舊格式（沒有 tables）原樣傳回。"""
+    if "tables" not in box:
+        return box
+    out = dict(box)
+    keys = list(box["tables"])                                # 表順序＝引擎 tableId（bg_1… → 0…）
+    tid = {k: i for i, k in enumerate(keys)}
+    short = [("BF" if k.startswith("bf") else k[0].upper() + k.split("_")[1]) for k in keys]
+    names = {int(k): v for k, v in box["symbol_names"].items()}
+    nsym = max(names) + 1
+    R = int(box["reel_num"])
+    cb = box["base_bet"]
+    gold = {int(k): int(v) for k, v in (box.get("gold_symbols") or {}).items()}
+    score = [int(k) for k in box["pays"]]
+    modes = box["bet_modes"]
+    out.update({
+        "game_name": box.get("name_zh"), "default_coin_in": cb,
+        "mode_normalbet": modes["normal"]["id"], "mode_extrabet": modes["extra_bet"]["id"], "mode_featurebuy": modes["buy_feature"]["id"],
+        "normalbet": modes["normal"]["cost_multiplier"], "extrabet": modes["extra_bet"]["cost_multiplier"],
+        "featurebuy": modes["buy_feature"]["cost_multiplier"],
+        "scene_bg": 0, "scene_fg": 1, "scene_bf": 2,
+        "symbol_id": list(range(nsym)), "symbol_str": {str(i): names[i] for i in range(nsym)},
+        "base_symbol_of": [gold.get(i, i) for i in range(nsym)],
+        "is_gold_symbol": [1 if i in gold else 0 for i in range(nsym)],
+        "is_score_symbol": [1 if i in score else 0 for i in range(nsym)],
+        "symbols_score": score,
+        "pay_table": [[_num(v * cb) for v in box["pays"][str(gold.get(i, i))]] if str(gold.get(i, i)) in box["pays"] else [0, 0, 0]
+                      for i in range(nsym)],   # 金色符號賠率同原符號
+        "strip_name_map": short,
+    })
+    reels, rw, rwc, rlen, da, db, dac, dbc = [], [], [], [], [], [], [], []
+    for k in keys:
+        t = box["tables"][k]
+        n = len(t["reels"][0])
+        reels.append([[t["reels"][c][p] for c in range(R)] for p in range(n)])
+        rw.append([[t["symbol_weight"][c][p] for c in range(R)] for p in range(n)])
+        cums = [_cum(t["symbol_weight"][c]) for c in range(R)]
+        rwc.append([[cums[c][p] for c in range(R)] for p in range(n)])
+        rlen.append([len(t["reels"][c]) for c in range(R)])
+        for src, dst, dstc in (("drop_weight", da, dac), ("drop_weight_b", db, dbc)):
+            dw = t.get(src) or {}
+            mat = [list(dw.get(str(s), [0] * R)) for s in range(nsym)]
+            dst.append(mat)
+            cols = [_cum([mat[s][c] for s in range(nsym)]) for c in range(R)]
+            dstc.append([[cols[c][s] for c in range(R)] for s in range(nsym)])
+    out.update({"arr_reels": reels, "arr_reels_weight": rw, "arr_reels_weight_cum": rwc, "reels_len": rlen,
+                "drop_weight_a": da, "drop_weight_b": db, "drop_weight_a_cum": dac, "drop_weight_b_cum": dbc})
+    bgw = [int((box["table_weight"]["bg"]).get(k, 0)) for k in keys if k.startswith("bg")]
+    out["weight_table_bg"] = bgw
+    out["weight_cum_table_bg"] = _cum(bgw)
+    rule = box.get("fg_table_rule") or {}
+    if rule:
+        rules = [{"min_multiplier": r["min_multiplier"], "max_exclusive": r["max_exclusive"], "table_id": tid[r["table"]], "table_name": short[tid[r["table"]]]}
+                 for r in rule["rules"]]
+        out["fg_table_rule"] = {"type": rule["type"], "thresholds": [r["min_multiplier"] for r in rules[1:]],
+                                "table_ids": [r["table_id"] for r in rules], "table_names": [r["table_name"] for r in rules], "rules": rules}
+    for scene in ("bg", "fg", "bf"):
+        w = list((box.get("drop_mode_weight") or {}).get(scene) or [1, 0])
+        out[f"eliminate_table_weight_{scene}"] = w
+        out[f"eliminate_table_weight_cum_{scene}"] = _cum(w)
+    out["fg_retrigger_spins"] = box.get("free_spins_retrigger")
+    if box.get("fg_good_slots"):
+        g = dict(box["fg_good_slots"]); g = {"table_id": tid[g.pop("table")], **g}
+        out["fg_good_slots"] = g
+    if box.get("frame_gold_boost"):
+        fb = copy.deepcopy(box["frame_gold_boost"])
+        m = (fb.get("fg") or {}).get("mansion")
+        if m and "table" in m:
+            t = m.pop("table")
+            fb["fg"]["mansion"] = {"prob": m["prob"], "table_id": tid[t], **{k: v for k, v in m.items() if k != "prob"}}
+        out["frame_gold_boost"] = fb
+    out.update(box.get("demo_assets") or {})
+    return out
+
+
+def _num(v):
+    r = round(v, 9)
+    return int(r) if float(r).is_integer() else r
+
+
+def fg_params(box: dict[str, Any]) -> tuple[int, int, int, int]:
+    """FG 觸發顆數下限、初始局數、每多 1 顆加局、總局數上限：讀 config min_scatter／free_spins／max_free_spins（舊 config 沒有時用 User Settings 常數）。"""
+    fs = box.get("free_spins") or {}
+    lo = int(box.get("min_scatter") or FG_TRIGGER_SCATTER_MIN)
+    if str(lo) in fs:
+        base = int(fs[str(lo)]["initial"])
+        extra = int(fs[str(lo + 1)]["initial"]) - base if str(lo + 1) in fs else 0
+    else:
+        base, extra = FG_TRIGGER_BASE_SPINS, FG_EXTRA_SPINS_PER_SCATTER
+    return lo, base, extra, int(box.get("max_free_spins") or FG_SPIN_CAP)
 
 
 def expand_tier(data: dict[str, Any], tier: str) -> dict[str, Any]:
     """base 疊上 tiers[層級]（淺層覆蓋，source 不疊入）＝ JS 的 H026_BOX_DATA。"""
     if tier not in data["tiers"]:
         raise ValueError(f"層級 {tier} 不存在；可用層級：{', '.join(data['tiers'])}")
-    box = {**data["base"], **{k: v for k, v in data["tiers"][tier].items() if k != "source"}}
+    box = engine_box({**data["base"], **{k: v for k, v in data["tiers"][tier].items() if k != "source"}})
     version = str(box.get("excel_version", ""))
     parts = version.split(".")
     if len(parts) != 4 or not all(p.isdigit() for p in parts):
@@ -231,6 +358,10 @@ def expand_tier(data: dict[str, Any], tier: str) -> dict[str, Any]:
 def cost_multiplier(mode: int, box: dict[str, Any] | None = None) -> float:
     """模式成本倍數（JS coinIn：NB normalbet、EB extrabet、BF normalbet × featurebuy；皆以 normalbet 為 1）。"""
     box = box or CFG
+    modes = box.get("bet_modes") or {}   # 規範欄位優先（未轉接的 base 也讀得到），舊格式退回 normalbet／extrabet／featurebuy
+    key = {MODE_EXTRABET: "extra_bet", MODE_FEATUREBUY: "buy_feature"}.get(mode, "normal")
+    if key in modes:
+        return float(modes[key]["cost_multiplier"]) / float((modes.get("normal") or {}).get("cost_multiplier", 1) or 1)
     normal = float(box.get("normalbet", 1) or 1)
     if mode == MODE_EXTRABET:
         return float(box.get("extrabet", normal)) / normal
@@ -245,10 +376,10 @@ def wager_for_mode(mode: int, base_bet: float) -> float:
 
 
 def bet_tier_name(bet_tier_amount: float, base_bet: float) -> str:
-    """模擬程式規範 §1.2.3：small < $2 ≤ medium ≤ $100 < big（$2 看 bet_tier_amount、$100 看基礎押注）。"""
-    if bet_tier_amount < 2.0:
+    """數學模型規範 §1.7.1 產線 01 新分級（2026-11-26）：small ≤ $1 < medium ≤ $300 < big（$1 看 bet_tier_amount、$300 看基礎押注）。"""
+    if bet_tier_amount <= 1.0:
         return "small_bet"
-    if base_bet <= 100.0:
+    if base_bet <= 300.0:
         return "medium_bet"
     return "big_bet"
 
@@ -260,7 +391,8 @@ def load_batch_configs(combo: dict[str, Any]) -> None:
     if str(combo.get("tier", "AUTO")).upper() == "AUTO":
         mode, base_bet = int(combo["bet_mode"]), float(combo["base_bet"])
         amount = base_bet if mode in BUY_MODES else base_bet * cost_multiplier(mode, data["base"])
-        tpl = NEWBIE_TIER if combo.get("card_system_is_newbie") else TIER_CONFIG[bet_tier_name(amount, base_bet)]
+        newbie_nb_eb = combo.get("card_system_is_newbie") and mode not in BUY_MODES
+        tpl = NEWBIE_TIER if newbie_nb_eb else TIER_CONFIG[bet_tier_name(amount, base_bet)]
         combo["tier"] = tpl.format(s=data["series"])
         print(f"[auto] bet_mode {mode}、base_bet {base_bet:g}（檔位金額 ${amount:g}）→ {combo['config_file']} 層級 {combo['tier']}")
     CFG = expand_tier(data, combo["tier"])
@@ -279,7 +411,7 @@ def validate_batch_run(combo: dict[str, Any]) -> dict[str, Any]:
     if missing:
         raise ValueError(f"BATCH_RUNS 缺少必要欄位：{sorted(missing)}")
     if int(combo["bet_mode"]) not in SUPPORTED_BET_MODES:
-        raise ValueError(f"不支援的 bet_mode {combo['bet_mode']}；本作只有 0 / 1 / 2")
+        raise ValueError(f"不支援的 bet_mode {combo['bet_mode']}；本作只有 0（NB）/ 1（EB）/ 3（BF）")
     if int(combo["total_rounds"]) <= 0:
         raise ValueError("total_rounds 必須為正整數")
     if float(combo["base_bet"]) <= 0:
@@ -288,22 +420,32 @@ def validate_batch_run(combo: dict[str, Any]) -> dict[str, Any]:
 
 
 def profile_cards(box: dict[str, Any], profile: str, bet_mode: int, deck: str) -> list[dict[str, Any]]:
-    """JS getCardSystemProfileCards：Profile → 押注（normal_bet／extra_bet／buy_feature）→ weight_bg／weight_fg；本 Profile 沒有時用另一個 Profile。"""
-    cs = box.get("card_system") or {}
-    other = "oldhand" if profile == "newbie" else "newbie"
+    """模擬程式規範 §1.2.5／§2.2.4：card_system.profiles.<newbie|oldhand>.<base_game|free_game|eb_base_game|eb_free_game|buy_feature>。
+    BF（deck "bf"）不分新老手，一律用本層級 oldhand 的 buy_feature；新手 NB／EB 卡組只在 NEWBIE_TIER（中 Bet），
+    本層級沒有 newbie 時改讀 NEWBIE_TIER 那一層（例：Card Off 報表算新手 BG Trigger Cap）。不 fallback 到另一個 Profile。"""
+    profiles = (box.get("card_system") or {}).get("profiles") or {}
     if deck == "bf":
-        for key in (profile, other):
-            cards = ((cs.get(key) or {}).get("buy_feature") or {}).get("weight_fg") or []
-            if cards:
-                return cards
-        return []
-    bet_key = "extra_bet" if bet_mode == MODE_EXTRABET else "normal_bet"
-    field = "weight_bg" if deck == "bg" else "weight_fg"
-    for key in (profile, other):
-        cards = ((cs.get(key) or {}).get(bet_key) or {}).get(field) or []
-        if cards:
-            return cards
-    return []
+        return list((profiles.get("oldhand") or {}).get("buy_feature") or [])
+    key = ("eb_" if bet_mode == MODE_EXTRABET else "") + ("base_game" if deck == "bg" else "free_game")
+    seg = profiles.get(profile)
+    if seg is None and profile == "newbie" and CFG_SET:
+        tier = NEWBIE_TIER.format(s=CFG_SET.get("series", "A"))
+        seg = ((CFG_SET["tiers"].get(tier) or {}).get("card_system") or {}).get("profiles", {}).get("newbie")
+    if seg is None:
+        raise ValueError(f"層級 {box.get('config_code')} 沒有 {profile} 卡組")
+    return list(seg.get(key) or [])
+
+
+def ceiling_x(box: dict[str, Any]) -> tuple[float, float, float]:
+    """天花板（天花板說明 §1.1 新配置，同 H026）：base.ceiling 的金額上限 ÷ 層級 ceiling_bet（該層最大基礎押注）＝ NB 底注倍數上限；
+    單把 BG／單場 FG／單把總派彩超過就重骰（等於可接受）。沒有 ceiling 或 ceiling_bet 回傳 (-1, -1, -1)＝不啟用。"""
+    ceil = box.get("ceiling") or {}
+    bet = float(box.get("ceiling_bet") or 0)
+    if not ceil or bet <= 0:
+        return -1.0, -1.0, -1.0
+    sys_limit = float(ceil.get("system_pay_limit") or 0)
+    return (float(ceil.get("bg_pay_limit", 0)) / bet, float(ceil.get("fg_pay_limit", 0)) / bet,
+            sys_limit / bet if sys_limit > 0 else -1.0)
 
 
 def bg_trigger_cap(box: dict[str, Any], profile: str, bet_mode: int) -> float | None:
@@ -337,7 +479,7 @@ def jackpot_params(box: dict[str, Any], profile: str, bet_mode: int, card_on: bo
     series, unlocked = jackpot_series(box, profile, bet_mode, card_on, base_bet)
     cfg = jp["series"][series]
     key = str(jp["bet_key"][bet_mode])
-    name = ["NB", "EB", "BF", "SF"][bet_mode]
+    name = {MODE_NORMALBET: "NB", MODE_EXTRABET: "EB", MODE_FEATUREBUY: "BF"}[bet_mode]
     scr = jp.get("scr") or {}
     scr_value = (scr.get(f"{name}_Newbie") if profile == "newbie" else None) or scr.get(name)
     if not scr_value:
@@ -370,7 +512,7 @@ Core = namedtuple("Core", [
     "fg_default_table", "fg_pre_brick_table", "bf_table", "good_table", "good_slots", "n_good_slots",
     "mansion_prob", "mansion_table", "retrigger_spins", "fg_cap", "trig_min", "trig_base", "trig_extra",
     "card_type", "card_min", "card_max", "card_cum", "card_n", "bg_cap", "retry_limit", "thresholds",
-    "up_any", "mult_max", "bf_exact",
+    "up_any", "mult_max", "bf_exact", "ceil_bg", "ceil_fg", "ceil_sys",
     "jp_on", "jp_unlocked", "jp_inc", "jp_rtp", "jp_fixed", "jp_seed", "jp_per_round",
 ])
 
@@ -434,7 +576,7 @@ def build_core(box: dict[str, Any], profile: str, bet_mode: int, card_on: bool =
                 grp_cum[t, col, k, n] = (grp_cum[t, col, k, n - 1] if n else 0) + w
                 grp_n[t, col, k] = n + 1
                 weights[t, col, k] += w
-    combos = [c for c in np.ndindex(*([kmax] * nreel)) if sum(c) >= FG_TRIGGER_SCATTER_MIN]
+    combos = [c for c in np.ndindex(*([kmax] * nreel)) if sum(c) >= fg_params(box)[0]]
     cond_k = np.zeros((nt, max(1, len(combos)), nreel), dtype=np.int64)
     cond_cum = np.zeros((nt, max(1, len(combos))), dtype=np.float64)
     cond_n = np.zeros(nt, dtype=np.int64)
@@ -562,7 +704,8 @@ def build_core(box: dict[str, Any], profile: str, bet_mode: int, card_on: bool =
     bf_table = names.index("BF") if "BF" in names else 6
 
     # Card System 卡組：deck 0＝BG、1＝FG、2＝BF
-    decks = [profile_cards(box, profile, bet_mode, d) for d in ("bg", "fg", "bf")]
+    buy = bet_mode in BUY_MODES   # 只載本模式用得到的卡組：BF 只用 bf（老手 buy_feature），NB／EB 只用 bg／fg
+    decks = [profile_cards(box, profile, bet_mode, d) if (d == "bf") == buy else [] for d in ("bg", "fg", "bf")]
     nc = max(1, max(len(d) for d in decks))
     card_type = np.zeros((3, nc), dtype=np.int64)
     card_min = np.zeros((3, nc), dtype=np.float64)
@@ -578,7 +721,8 @@ def build_core(box: dict[str, Any], profile: str, bet_mode: int, card_on: bool =
             running += int(card.get("weight") or 0)
             card_cum[d, i] = running
         card_n[d] = len(cards)
-    cap = bg_trigger_cap(box, profile, bet_mode)
+    cap = None if buy else bg_trigger_cap(box, profile, bet_mode)
+    ceil_bg, ceil_fg, ceil_sys = ceiling_x(box)
 
     # 框規則（JS frameRuleFor）：場景 0 BG、1 FG、2 BF；沒設定＝金色中獎才升級、Mult 相加
     up_any = np.zeros(3, dtype=np.int64)
@@ -607,12 +751,13 @@ def build_core(box: dict[str, Any], profile: str, bet_mode: int, card_on: bool =
         mansion_prob=float(mansion.get("prob") or 0) if mansion else 0.0,
         mansion_table=int(mansion["table_id"]) if mansion and mansion.get("table_id") is not None else -1,
         retrigger_spins=int(box["fg_retrigger_spins"]) if box.get("fg_retrigger_spins") is not None else -1,
-        fg_cap=FG_SPIN_CAP, trig_min=FG_TRIGGER_SCATTER_MIN, trig_base=FG_TRIGGER_BASE_SPINS,
-        trig_extra=FG_EXTRA_SPINS_PER_SCATTER,
+        fg_cap=fg_params(box)[3], trig_min=fg_params(box)[0], trig_base=fg_params(box)[1],
+        trig_extra=fg_params(box)[2],
         card_type=card_type, card_min=card_min, card_max=card_max, card_cum=card_cum, card_n=card_n,
         bg_cap=float(cap) if cap is not None else -1.0, retry_limit=int(CARD_RETRY_LIMIT),
         thresholds=np.array(MULTIPLIER_THRESHOLDS, dtype=np.float64),
         up_any=up_any, mult_max=mult_max, bf_exact=int(box.get("bf_entry_scatter_exact") or 0),
+        ceil_bg=ceil_bg, ceil_fg=ceil_fg, ceil_sys=ceil_sys,
         jp_on=jp["on"], jp_unlocked=jp["unlocked"], jp_inc=jp["inc"], jp_rtp=jp["rtp"], jp_fixed=jp["fixed"],
         jp_seed=jp["seed"], jp_per_round=jp["per_round"],
     )
@@ -1106,7 +1251,10 @@ def _simulate_chunk(C, n_rounds, mode_kind, card_on, cost, seed, S, B, G, jp_poo
                     if not ok:
                         reroll += 1
                         continue
-                    if sc < tmin or (C.bg_cap >= 0.0 and fp / coin > C.bg_cap):
+                    over_ceil = C.ceil_bg >= 0.0 and fp / coin > C.ceil_bg
+                    if over_ceil and sc >= tmin:
+                        S[S_CEIL_BG] += 1.0
+                    if sc < tmin or (C.bg_cap >= 0.0 and fp / coin > C.bg_cap) or over_ceil:
                         reroll += 1
                         if reroll >= limit:
                             S[S_EXC] += 1.0
@@ -1123,6 +1271,12 @@ def _simulate_chunk(C, n_rounds, mode_kind, card_on, cost, seed, S, B, G, jp_poo
                     while True:   # FG 卡：重跑整包 FG（BG 盤面與得分不變）到落在區間
                         scr_fg[:] = 0.0
                         fres = _run_fg(C, awarded, scr_fg)
+                        if C.ceil_fg >= 0.0 and fres[0] / coin > C.ceil_fg:
+                            S[S_CEIL_FG] += 1.0   # 天花板：整場 FG 重跑（不計入卡片 Retry）
+                            continue
+                        if C.ceil_sys >= 0.0 and (fp + fres[0]) / coin > C.ceil_sys:
+                            S[S_CEIL_SYS] += 1.0   # 天花板：單把總派彩（BG＋FG）超過也重跑 FG
+                            continue
                         if _range_match(C, 1, fcard, fres[0] / coin):
                             break
                         fr += 1
@@ -1133,13 +1287,16 @@ def _simulate_chunk(C, n_rounds, mode_kind, card_on, cost, seed, S, B, G, jp_poo
                     retry += fr
                     fg_played = True
             else:
-                # range 卡（或 Card Off）：重抽到「未觸發 FG 且 min < BG 倍數 <= max」
+                # range 卡（或 Card Off）：重抽到「未觸發 FG 且 min < BG 倍數 <= max」；BG 超過天花板也重抽
                 reroll = 0
                 exc_range = False
                 while True:
                     scr_bg[:] = 0.0
                     frames0[:, :] = 0
                     ok, fp, raw, nc, sc, ft, mlv, nfr, t = _run_spin(C, 0, -1, frames0, False, 0, 0, scr_bg, False)
+                    if C.ceil_bg >= 0.0 and fp / coin > C.ceil_bg:
+                        S[S_CEIL_BG] += 1.0
+                        continue
                     if card >= 0:
                         x = fp / coin
                         if sc >= tmin or not (x > C.card_min[0, card] and x <= C.card_max[0, card]):
@@ -1156,7 +1313,16 @@ def _simulate_chunk(C, n_rounds, mode_kind, card_on, cost, seed, S, B, G, jp_poo
                     trig = True
                     if not exc_range:   # JS：BG range 卡 Retry 上限被迫接受的觸發盤不進 FG
                         awarded = C.trig_base + (sc - tmin) * C.trig_extra
-                        fres = _run_fg(C, awarded, scr_fg)
+                        while True:   # 天花板：自然觸發的 FG 超過上限就重跑 FG（BG 盤面不變）
+                            scr_fg[:] = 0.0
+                            fres = _run_fg(C, awarded, scr_fg)
+                            if C.ceil_fg >= 0.0 and fres[0] / coin > C.ceil_fg:
+                                S[S_CEIL_FG] += 1.0
+                                continue
+                            if C.ceil_sys >= 0.0 and (fp + fres[0]) / coin > C.ceil_sys:
+                                S[S_CEIL_SYS] += 1.0
+                                continue
+                            break
                         fg_played = True
             pay_bg = fp
             if fg_played:
@@ -1176,6 +1342,15 @@ def _simulate_chunk(C, n_rounds, mode_kind, card_on, cost, seed, S, B, G, jp_poo
                 awarded = C.trig_base + (sc - tmin) * C.trig_extra
                 scr_fg[:] = 0.0
                 fres = _run_fg(C, awarded, scr_fg)
+                if C.ceil_bg >= 0.0 and fp / coin > C.ceil_bg:
+                    S[S_CEIL_BG] += 1.0   # 天花板：BF 進場盤算單把 BG、FG 算單場 FG，超過整把重來
+                    continue
+                if C.ceil_fg >= 0.0 and fres[0] / coin > C.ceil_fg:
+                    S[S_CEIL_FG] += 1.0
+                    continue
+                if C.ceil_sys >= 0.0 and (fp + fres[0]) / coin > C.ceil_sys:
+                    S[S_CEIL_SYS] += 1.0
+                    continue
                 if not _range_match(C, 2, card, (fp + fres[0]) / coin):
                     rr += 1
                     if rr >= limit:
@@ -1459,6 +1634,9 @@ def common_summary_sections(result: dict[str, Any]) -> list[list[tuple[str, Any]
         [("max_win_x", m["max_win_x"]), ("capped_rounds", m["capped_rounds"]),
          ("volatility_std", m["volatility_std"]), ("volatility_std_fg", m["volatility_std_fg"]),
          ("standard_error", m["standard_error"])],
+        [("ceiling", ceiling_label()), ("ceiling_bg_x", f"{ceiling_x(CFG)[0]:.2f}"), ("ceiling_fg_x", f"{ceiling_x(CFG)[1]:.2f}"),
+         ("ceiling_sys_x", f"{ceiling_x(CFG)[2]:.2f}"),
+         ("ceiling_reroll_bg", S[S_CEIL_BG]), ("ceiling_reroll_fg", S[S_CEIL_FG]), ("ceiling_reroll_sys", S[S_CEIL_SYS])],
     ]
     if result["card_system_enabled"]:
         sections.extend([
@@ -1470,6 +1648,15 @@ def common_summary_sections(result: dict[str, Any]) -> list[list[tuple[str, Any]
              ("retry_limit_bg_freegame", S[S_EXC_BGF]), ("retry_limit_fg", S[S_EXC_FG])],
         ])
     return sections
+
+
+def ceiling_label() -> str:
+    ceil = CFG.get("ceiling") or {}
+    bet = float(CFG.get("ceiling_bet") or 0)
+    if not ceil or bet <= 0:
+        return "off"
+    return (f"BG ${float(ceil.get('bg_pay_limit', 0)):,.0f} / FG ${float(ceil.get('fg_pay_limit', 0)):,.0f}"
+            f" / Total ${float(ceil.get('system_pay_limit') or 0):,.0f} @ bet ${bet:g}")
 
 
 def game_info_rows(result: dict[str, Any]) -> list[tuple[str, Any]]:
@@ -1531,7 +1718,7 @@ def game_info_rows(result: dict[str, Any]) -> list[tuple[str, Any]]:
 
 COUNT_KEYS = {
     "total_rounds", "bg_trigger_fg_cnt", "bg_trigger_fg_cnt_newbie", "special_symbol_cnt", "SCR", "retry_total",
-    "retry_limit_exceeded", "retry_limit_bg_range", "retry_limit_bg_freegame", "retry_limit_fg", "capped_rounds",
+    "retry_limit_exceeded", "retry_limit_bg_range", "retry_limit_bg_freegame", "retry_limit_fg", "capped_rounds", "ceiling_reroll_bg", "ceiling_reroll_fg", "ceiling_reroll_sys",
     "max_final_multiplier",
 }
 
@@ -1732,17 +1919,17 @@ def format_rtp_tag(rtp_ratio: float) -> str:
 
 
 def report_filename(result: dict[str, Any], timestamp: datetime | None = None) -> str:
-    """Card Off：H0501_<基礎版本 2 碼>_…；Card On：H0501<RTP><Variant>_<四段版本>_…_card。
-    config 的 game_id 沿用彩罐熱舞（H026192A），檔名改用本作 MATH_ID；base 沒有 excel_version 時取層級版本第 1 碼。"""
+    """模擬程式規範 §1.1.4／§1.4：Card Off＝base parsheet_id（H0501）＋2 碼基礎版本；Card On＝層級 parsheet_id（H050197，不含 Variant／_Bet）＋四段版本＋…＋_card。"""
     stamp = (timestamp or datetime.now()).strftime("%y%m%d%H%M")
     rounds_tag = format_rounds_tag(result["stats_rounds"])
     bet_mode = result["bet_mode"]
     version = str(CFG["excel_version"])
     if not result["card_system_enabled"]:
         base_version = str(CFG_SET["base"].get("excel_version") or version.split(".")[0])
-        return f"{MATH_ID}1_{format_base_version_tag(base_version)}_{stamp}_betmode{bet_mode}_{rounds_tag}.xlsx"
-    tier_code = result["tier"].split("_")[0]   # 例 92A（_Bet100 不進 ID）
-    parts = [f"{MATH_ID}1{tier_code}", format_rtp_version_tag(version), stamp, f"betmode{bet_mode}", rounds_tag,
+        base_pid = str(CFG_SET["base"].get("parsheet_id") or f"{MATH_ID}1")
+        return f"{base_pid}_{format_base_version_tag(base_version)}_{stamp}_betmode{bet_mode}_{rounds_tag}.xlsx"
+    pid = str(CFG.get("parsheet_id") or f"{MATH_ID}1{result['tier'][:2]}")   # 例 H050197（Variant、_Bet 不進 ID）
+    parts = [pid, format_rtp_version_tag(version), stamp, f"betmode{bet_mode}", rounds_tag,
              format_rtp_tag(calculated_metrics(result)["rtp_total"]), result["card_system_profile"]]
     if result["card_system_profile"] == "oldhand":
         parts.append(result["bet_tier"])
@@ -1783,8 +1970,8 @@ def build_result(bundle: dict[str, Any], combo: dict[str, Any]) -> dict[str, Any
         "stats": bundle["stats"],
         "stats_rounds": int(bundle["stats"]["S"][S_ROUNDS]),
         "duration": bundle["duration"],
-        "game_name": CFG.get("game_name_zh") or GAME_NAME_FALLBACK,
-        "game_id": CFG.get("online_game_id") or "N/A（發想，未指定）",
+        "game_name": CFG.get("name_zh") or GAME_NAME_FALLBACK,
+        "game_id": CFG.get("online_game_id") or "N/A",
         "config_file": combo["config_file"],
         "tier": combo["tier"],
         "math_version": CFG.get("excel_version"),
@@ -1895,7 +2082,7 @@ def main() -> None:
         if args.jackpot_off:
             run["jackpot"] = False
         if args.series:
-            run["config_file"] = f"config_99{args.series}.js"
+            run["config_file"] = f"config_01{args.series}.js"
         if args.tier:
             run["tier"] = args.tier
         if args.config:

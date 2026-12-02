@@ -1,5 +1,5 @@
 {
-  "current": "7.0.2.1",
+  "current": "7.0.3.0",
   "version_rule": {
     "main_model": "H0451.xlsx 基礎數學（1 碼）：輪帶、Paytable、Feature、判獎變更時 +1。",
     "rtp_variant": "H0451<RTP><Variant>.xlsx 四碼：遊戲參數.卡片權重.SCR.其他文件。",
@@ -200,6 +200,35 @@
       "version": "7.0.2.1",
       "math_key": "7",
       "date": "2026-12-02",
+      "base_config": "Versions/7.0.2.1/config_01A.js",
+      "sources": {
+        "base": "Versions/7.0.2.1/Source/H0451.xlsx",
+        "97A_Bet1": "Versions/7.0.2.1/Source/H045197A_Bet1.xlsx",
+        "97A_Bet2": "Versions/7.0.2.1/Source/H045197A_Bet2.xlsx",
+        "97A_Bet300": "Versions/7.0.2.1/Source/H045197A_Bet300.xlsx",
+        "97B_Bet1": "Versions/7.0.2.1/Source/H045197B_Bet1.xlsx",
+        "97B_Bet2": "Versions/7.0.2.1/Source/H045197B_Bet2.xlsx",
+        "97B_Bet300": "Versions/7.0.2.1/Source/H045197B_Bet300.xlsx",
+        "120A_Demo": "Versions/7.0.2.1/Source/H0451120_Demo.xlsx"
+      },
+      "configs": {
+        "base": "config_01A.js",
+        "97A_Bet2": "config_01A.js",
+        "97A_Bet1": "config_01A.js",
+        "97A_Bet300": "config_01A.js",
+        "97B_Bet2": "config_01B.js",
+        "97B_Bet1": "config_01B.js",
+        "97B_Bet300": "config_01B.js",
+        "120A_Demo": "config_01A_demo.js"
+      },
+      "changes": [
+        "天花板重骰（天花板說明 §1.1，照 H026 4.1.0.1）：config_01A／01B 的 base 加 ceiling（單把 BG $5,000,000、單場 FG $15,000,000），各層級加驗算押注 ceiling_bet（Bet1 $1、Bet2 $300、Bet300 $5,000）；Simulator 與 Demo 在結果要被接受時判定，超過就重骰，報表加 ceiling_reroll_bg／ceiling_reroll_fg。卡片上限都在天花板內，重骰 0 次、權重與 RTP 不變。"
+      ]
+    },
+    {
+      "version": "7.0.3.0",
+      "math_key": "7",
+      "date": "2026-12-02",
       "base_config": "config_01A.js",
       "sources": {
         "base": "Source/H0451.xlsx",
@@ -222,7 +251,7 @@
         "120A_Demo": "config_01A_demo.js"
       },
       "changes": [
-        "天花板重骰（天花板說明 §1.1，照 H026 4.1.0.1）：config_01A／01B 的 base 加 ceiling（單把 BG $5,000,000、單場 FG $15,000,000），各層級加驗算押注 ceiling_bet（Bet1 $1、Bet2 $300、Bet300 $5,000）；Simulator 與 Demo 在結果要被接受時判定，超過就重骰，報表加 ceiling_reroll_bg／ceiling_reroll_fg。卡片上限都在天花板內，重骰 0 次、權重與 RTP 不變。"
+        "老手 BG 上限開到 950x（天花板改了，老手小／中／大 Bet 都跟著改，新手不動；自然機率門檻 0.05%，(950, 1000] 0.047% 不配）：97A／97B 的 Bet1、Bet2 老手 NB BG、EB BG 400x → 950x，Bet300 200x → 950x；新區間依自然機率形狀接續，再以單參數傾斜回原 BG RTP，Hit Rate 不變；觸發 FG 那轉的 BG 上限（老手 free_game 卡 max）同步 950，Free Game 列平均倍數 5.4352／5.4936 → 5.4976（同一份自然報表），多出的期望值由區間權重扣回。Card-On 驗證待跑。"
       ]
     }
   ]

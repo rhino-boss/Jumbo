@@ -15,7 +15,7 @@ window.H032_CONFIG_01A = {
     "config_type": "base",
     "excel_version": "6",
     "name_zh": "亡靈派對",
-    "name_en": "Calavera Party",
+    "name_en": "Panalo Taco",
     "online_game_id": "101019",
     "reel_num": 5,
     "window_size": 4,

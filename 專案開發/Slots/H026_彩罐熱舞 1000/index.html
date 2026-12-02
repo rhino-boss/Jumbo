@@ -2061,6 +2061,7 @@
           <li>盤面表權重 BG_Symbol:BG_Symbol (2):BG_Symbol (3) 由 7000:1000:2000 改為 7500:500:2000（R3 特色出現減半）；BG_Symbol (3)（觸發表）不動，自然觸發率不變。</li>
           <li>FG_Symbol／(2)／(3)：R1～R3 停輪權重重調，讓第 2、3 次連消更容易接上；FG 掉落（Eliminate Wheel A／B 三個 Combo 區塊）的 A、K 權重加到 3 倍。</li>
           <li>試調結果（92A 老手 NB Card-On 10⁶，卡片沿用 5.0.0.0）：BG 有得分時 1～5+ 次消除 51.0／30.6／13.0／3.7／1.7%（競品 52.6／29.9／11.2／4.2／2.1%），BG 4／5 連線 12.1／2.3%；R3 特色 Hit Rate 76.4%、出現週期 1/32.7；FG Hit Rate 42.45%、FG 連消 45.2／34.6／12.4／5.7／2.1%；自然 NB 10⁷ RTP 903.82%、FG 觸發 1/181.1。卡片待依新自然機率（NB 10⁹、BF 10⁸）重解後正式驗證。（12/01）</li>
+          <li>卡片依 6.0.0.0 自然機率重解（模擬機 NB 10⁹＋BF 10⁸：自然 FG 觸發 1/180.7、BG 觸發 FG 平均 546.5x、BF 平均 7.15x）：92A／94A／96A 新手、老手各區塊目標 RTP 不變，權重最大相對變動 1.8%，沒有區間增減；三層共用的 BG 欄逐格相同；本機 92A 老手 NB Card-On 10⁶ 抽查 RTP 87.81%（目標 87%）。正式驗證待模擬機排程。（12/01）</li>
         </ol>
       </article>
       <article class="change-log-entry">
@@ -2073,6 +2074,25 @@
           <li>試調結果（92A 老手 NB Card-On 10⁶）：R3 特色 Hit Rate 36.0% → 70.2%；FG Hit Rate 33.5% → 43.7%；FG 依累積倍數 0／1～9／10～19／20～29／30～39 的 Hit Rate 36.8／38.5／28.0／24.5／25.0% → 43.5／45.0／41.9／45.2／42.7%；4 連／5 連的中獎線占比 BG 7.0%／0.6% → 11.9%／1.6%、FG 8.6%／0.5% → 14.0%／1.9%（Piñata 1000：BG 13.5%／1.9%、FG 13.8%／2.0%）；BG Hit Rate 27.9% 不變（BG_Symbol 29.4% → 23.9%、BG_Symbol (3) 19.1% → 26.8%）；重抽超限 0。EB：R3 特色 68.6%、FG 45.8%；BF：FG 46.3%；94A／96A 的 FG 44.9%／45.1%。（11/30）</li>
           <li>卡片：依這組停輪權重的自然機率（NB 10⁹、BF 10⁸：自然 RTP NB 1,263.22%、BF 802.85%，FG 觸發率 0.5536%）更新三份模型的 Cnt／Pay；Fix Num 依新舊自然率等比換算以維持卡片最終權重，再用原係數（G17／G89／G159／G230／G300）對回 RTP：各區間權重相對 4.0.0.9 變動約 2% 以內、有權重的區間不增減、FG 週期 238.34 不變、沒有自然率 &lt; 0.05% 的區間；老手 NB／EB 87／89／91%、BF 88／90／92%，新手 NB／EB 88／90／92%，檔內差 ≤ 4×10⁻⁷；92／94／96 的 BG 欄逐格相同。config_02A.js 卡片與 PARsheet/02 三份重出；抽查 92A NB 2×10⁶ Game RTP 86.87%、R3 特色 70.2%、FG 43.8%、4／5 連 FG 14.0%／2.0%，重抽超限每 10⁶ 局 1 次（規範 ≤ 10）。Card-On 正式驗證待排。（11/30）</li>
           <li>Card-On 正式驗證（12/01，NB／EB 各 10⁸、BF 10⁷）：老手 NB 92A 87.11%（目標 87%，+2.24σ；換種子補跑 87.06%，+1.17σ）、94A 89.02%（+0.35σ）、96A 91.00%（+0.04σ）；老手 EB 87.04%（+0.71σ）、88.98%（−0.48σ）、91.04%（+0.72σ）；新手 NB 88.00%（目標 88%，−0.12σ）、90.07%（+1.70σ）、92.00%（+0.08σ）；新手 EB 88.05%（+1.14σ）、89.94%（−1.31σ）、92.02%（+0.46σ）；BF 88.06%（目標 88%，+0.87σ）、90.03%（+0.50σ）、92.02%（+0.23σ）。重抽超過上限每 10⁶ 局：老手 NB 0.5～0.6、老手 EB 0.8～1.0、新手 0.1～0.2、BF 0～0.1。92A 老手 NB 實測：R3 特色 Hit Rate 70.2%、FG Hit Rate 43.7%（FG 三張表 44.4／42.2／44.8%）、4／5 連線 BG 11.9%／1.5%、FG 14.1%／2.0%，FG 週期 1/238.0。（12/01）</li>
+        </ol>
+      </article>
+      <article class="change-log-entry">
+        <h4>v4（4.1.2.0）</h4>
+        <ol>
+          <li>【已撤回，見第 5 條】01A 老手 NB／EB 的 BG 上限 (100,120] → (200,250]（使用者 12/02：上限改了，老手大、中、小 Bet 都跟著改，新手不動）：補上自然發生率 ≥ 0.05% 的 (80,90]、(90,100]、(120,140]、(140,160]、(200,250]，跳過 < 0.05% 的 (160,180]、(180,200]（同 B 版 4.1.0.0）。新區間 Fix Num 沿線型：80～100 依平均倍數對數內插，120 以上照 B 版的遞減比例；整條得分線型再以平均倍數的冪次傾斜，中獎率、FG 觸發權重與 BG RTP 不變（NB 68.0000%、EB 32.0210%）；Bet1／Bet2／Bet300 三份逐格相同。（12/02）</li>
+          <li>新手權重、FG、BF 與 B 版都不變。版本 4.1.1.0 → 4.1.2.0（A、B 共用），4.1.1.0 封存在 Versions/4.1.1.0/；config_01A.js、PARsheet/01 的 A 三份重出。Card-On 驗證待模擬機放行。（12/02）</li>
+          <li>補做 BG Trigger Cap（數學模型規範 2.3 節；使用者 12/02）：抽到 free_game 卡時，觸發 FG 那一轉的 BG 倍數不得超過同卡組正權重 range 卡的最大上限（以 NB 基準成本計；01A／01B 老手大、中、小 Bet 都是 250x，新手照新手卡組 NB 30x、EB 45x），超過就整把重骰、與觸發重試合併判定；simulator.py 與 Demo 同步，報表 Base Info 加觸發轉得分分布（沒得分、1x 以下、超過 5x、超過 20x、超過上限、平均、最大）與上限重骰次數。之前 simulator.py 與 Demo 都沒有做這個上限（只有天花板）。（12/02）</li>
+          <li>新手內容只放中 Bet（使用者 12/02，數學模型規範 1.8.1／2.2 節，做法同 H045 7.0.2.0）：01A／01B 的 Bet1、Bet300 工作簿刪除 Multiplier_Weight 的 4 個新手欄、Multiplier_Weight_Newbie 工作表與 OP Jackpot 的新手 NB／EB 列（刪前確認與 Bet2 逐格相同；其他數值逐格不變）；config_01A／01B 的 Bet1、Bet300 層級拿掉 newbie 卡組與 NB_Newbie／EB_Newbie SCR，新增 newbie_tier（97A_Bet2／97B_Bet2）。simulator.py 與 Demo 的新手一律讀中 Bet 的卡組與 SCR（新手 BF 照本層級老手 BF），新手實際使用的數值不變；PARsheet/01 的 Bet1、Bet300 四份重出。（12/02）</li>
+          <li>01A 權重還原為 SVN（使用者 12/02：01A 維持 SVN 狀態；撤回 4.1.1.0 大 Bet FG 3000x 與本版第 1 條 BG 250x）：Bet1／Bet2／Bet300 老手權重逐格等於 SVN 的 H026194A／H026192A／H026192A_Bet100（＝線上 config）；老手 BG 上限回到 (100,120]、大 Bet FG 上限回到 (950,1000]。SVN 的 192A_Bet100 存檔時 FG 三區塊（NB／EB／BF）Fix Num 的快取值與公式重算結果不一致（線上 config 用的是快取值），所以這三區塊改成快取值的固定值；格式以 4.1.1.0 封存檔為底（SVN 原檔有 1 萬多格空白底色殘留）。天花板、觸發轉上限、新手只放中 Bet、97 命名保留；config_01A.js 老手卡組同步還原，PARsheet/01 的 A 三份重出。01B 不動。（12/02）</li>
+          <li>觸發轉上限只在產線 01 啟用（使用者 12/02：產線 02 一律不動）：config_01A／01B 的 base 加 bg_trigger_cap: true，simulator.py 與 Demo 只在 config 有這個設定時才擋；02 沒有這個設定，行為與改前相同（新舊 simulator.py 同種子、單執行緒跑 02 的 92A 老手 NB／EB／BF 與新手 NB 各 10 萬局，報表數值逐格相同，只多了觸發轉統計欄）。simulator.py 另加 H026_SEED 環境變數供回歸測試用（不設時不影響）。（12/02）</li>
+          <li>Overview 的 Pay Back 與 Total RTP 改填有效均倍（數學模型規範 2.4 節，計入重抽上限失敗）算出的數值、顯示 0.0000%（使用者 12/02），A／B 小中大 Bet 六份與 PARsheet 同步；A 版未補償、B 版只補 BG，所以理論值略低於目標（A NB 93.9873%／91.9873%、EB 93.9934%／91.9934%；B NB 93.9937%／91.9937%／91.9995%、EB 93.9993%／91.9993%／91.9997%，各格差值見注意事項），權重不改；B 版不重跑驗證（權重自 4.1.0.1 起未變）。A、B 共用版號 4.1.2.0（使用者 12/02）。（12/02）</li>
+        </ol>
+      </article>
+      <article class="change-log-entry">
+        <h4>v4（4.1.1.0）</h4>
+        <ol>
+          <li>【4.1.2.0 第 5 條撤回，A 版回到 SVN】大 Bet（97A_Bet300）老手 NB／EB／BF 的 FG 上限 (950,1000] → (2000,3000]（天花板 FG $15,000,000 ÷ 最大押注 $5,000；使用者 12/01）：(1000,2000]、(2000,3000] 依自然線型延伸，整段以平均倍數的冪次傾斜，FG 平均倍數與 RTP 不變；B 版的大 Bet 在 4.1.0.0 已開到 3000x，不變。（12/01）</li>
+          <li>Card-On 驗證（模擬機）：老手 NB 10⁸ 92.02%（+0.36σ）、EB 10⁸ 91.97%（−0.63σ）、BF 10⁷ 92.53%（+0.65σ），全數符合；重抽超上限 NB 226、EB 258、BF 0 次。（12/02）</li>
         </ol>
       </article>
       <article class="change-log-entry">
@@ -2400,7 +2420,7 @@
       : { mid: `97${H026_ACTIVE_CONFIG}_Bet2`, small: `97${H026_ACTIVE_CONFIG}_Bet1`, big: `97${H026_ACTIVE_CONFIG}_Bet300` };
     window.DEMOGAME_PRODUCT_LINE = "01";   // 產線編號（說明書 ID 對照表：01＝菲律賓主流遊戲、02＝美國 Reskin，02 的選項帶 data-line）；Config 選單顯示 01-A-Base／01-A／01-B／02-A-Base／02-A
     window.DEMOGAME_SHARED_BASE = true;   // A、B 自然機率相同，只列 01-A-Base
-    document.write(`<script src="./config_${H026_CONFIG_KEY}.js?v=20261201h"><\/script>`);   // ?v=：2026-12-01 4.1.0.1（01B NB／EB BG 重抽失敗補償、EB FG 最低區間、新手 FG 五格、天花板參數；2026-11-30 02A 停輪權重、5.0.0.0；2026-11-27 B 版權重、4.1.0.0）
+    document.write(`<script src="./config_${H026_CONFIG_KEY}.js?v=20261202c"><\/script>`);   // ?v=：2026-12-02 01A 權重還原 SVN、觸發轉上限只在 01 啟用；01A／01B Bet1、Bet300 拿掉新手卡組；01A 4.1.2.0 老手 BG 上限 250x；2026-12-01 02-A 6.0.0.0 卡片依新自然機率重解；4.1.0.1（01B NB／EB BG 重抽失敗補償、EB FG 最低區間、新手 FG 五格、天花板參數；2026-11-30 02A 停輪權重、5.0.0.0；2026-11-27 B 版權重、4.1.0.0）
     document.write(`<script>
       (() => {
         const file = "config_" + H026_CONFIG_KEY + ".js";
@@ -3229,7 +3249,12 @@
     window.DEMOGAME_SYMBOL_ART = new Proxy({}, { get: (_, code) => getAsset(String(code)) });   // Help 賠率表符號圖（共用 demogame_common.js）
 
     function getCardSystemProfileCards(profileKey, betMode = Box.mode_normalbet) {
-      const cardSystem = Box.card_system || {};
+      // 新手卡組只放中 Bet（newbie_tier＝97x_Bet2，2026-12-02）：小 Bet／大 Bet 沒有 newbie 時，新手的 BG／FG 卡讀中 Bet；新手 BF 照本層級老手 BF
+      const ownCardSystem = Box.card_system || {};
+      const midCardSystem = window.H026_BOX_SET?.mid?.card_system || {};
+      const cardSystem = state.cardProfile === "newbie" && !ownCardSystem.newbie && midCardSystem.newbie && profileKey !== "weight_bf"
+        ? midCardSystem
+        : ownCardSystem;
       if (cardSystem.profiles) {
         const legacyKeyMap = {
           weight_bg: "normal_bet",
@@ -3975,6 +4000,17 @@
       const ceilingBgPay = ceilingOn ? Math.floor(Number(Box.ceiling.bg_pay_limit) / ceilingBet * roundCardSystemCoinIn) : Infinity;
       const ceilingFgPay = ceilingOn ? Math.floor(Number(Box.ceiling.fg_pay_limit) / ceilingBet * roundCardSystemCoinIn) : Infinity;
       let ceilingRerollCount = 0;
+      // BG Trigger Cap（數學模型規範 §2.3，2026-12-02 補做，同 simulator.py）：觸發 FG 那一轉的 BG 倍數不得超過同卡組正權重 range 卡的最大 max，
+      // 以 NB 基準成本計算，超過就整把重骰（與 free_game 觸發重試合併判定）。
+      const bgTriggerCapX = (() => {
+        if (!Box.bg_trigger_cap || !CARD_SYSTEM_ENABLED || betMode === Box.mode_featurebuy) return Infinity;   // 只有 config 啟用（產線 01）
+        const caps = getCardSystemProfileCards("weight_bg", betMode)
+          .filter((card) => (card.type || "range") === "range" && Number(card.weight || 0) > 0)
+          .map((card) => Number(card.max));
+        return caps.length ? Math.max(...caps) : Infinity;
+      })();
+      const bgTriggerCapPay = bgTriggerCapX * roundCardSystemCoinIn;
+      let triggerCapRerollCount = 0;
       const markRetryLimitExceeded = (reason, count) => {
         retryLimitExceeded = true;
         retryFailReason = reason;
@@ -4005,6 +4041,7 @@
               continue;
             }
 
+            if (triggerSpin.final_pay > bgTriggerCapPay) { triggerCapRerollCount += 1; continue; }
             if (triggerSpin.final_pay > ceilingBgPay) { ceilingRerollCount += 1; continue; }
             baseSpin = triggerSpin;
             baseSpin.spin_index = 1;
@@ -4218,6 +4255,7 @@
         retry_limit_exceeded: retryLimitExceeded,
         retry_fail_reason: retryFailReason,
         ceiling_reroll_count: ceilingRerollCount,
+        trigger_cap_reroll_count: triggerCapRerollCount,
         script_missed: scriptMissed,
         display_spin: spins[spins.length - 1]
       };
@@ -4231,7 +4269,10 @@
     function jpContext(betMode, betMoney = getBetMoney()) {
       const mode = betMode === Box.mode_featurebuy ? 2 : betMode === Box.mode_extrabet ? 1 : 0;
       const set = window.H026_BOX_SET || {};
-      const box = set[autoBoxTier(betMode, betMoney)] || set.mid || Box;
+      const tierBox = set[autoBoxTier(betMode, betMoney)] || set.mid || Box;
+      // 新手 SCR 只放中 Bet（2026-12-02）：新手（或卡片關＝A 系列）在小 Bet／大 Bet 時，彩金參數讀中 Bet
+      const newbieSide = !(CARD_SYSTEM_ENABLED && state.cardProfile !== "newbie");
+      const box = newbieSide && tierBox.jackpot && !(tierBox.jackpot.scr || {}).NB_Newbie && set.mid ? set.mid : tierBox;
       const J = box.jackpot && box.jackpot.enabled ? box.jackpot : null;
       const wager = betMoney * (mode === 2 ? Number(Box.featurebuy) / Number(Box.normalbet || 1) : mode === 1 ? getExtraBetMultiplier() : 1);
       const tierAmount = mode === 2 ? betMoney : wager;
@@ -5287,11 +5328,11 @@
       appendLiveLog(`Config ${H026_LINE}-${H026_LINE === "02" ? H026_TIER_CODE.mid : H026_ACTIVE_CONFIG} loaded（${H026_LINE === "02" ? "Reskin 平台指定版本，不分押注" : `依押注自動：${H026_TIER_CODE[H026_ACTIVE_TIER]}`}） | Version ${Box.excel_version || "--"} | Card System ${CARD_SYSTEM_ENABLED ? "On" : "Off"}`, "result");
     });
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 16:45"; window.DEMOGAME_TUNING_CODE = "K8UCL8";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-02 16:19"; window.DEMOGAME_TUNING_CODE = "GGRCOQ";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_REPORT_URL = "./report.html";   // 設定彈窗的「報告」按鈕（共用 demogame_common.js；2026-11-30 補上）</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"expect": "消除到帶倍數的金框，倍數一路累積，Spin 結束時一次乘上總得分。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 符號可帶金框，中獎後原位轉 Wild", "金框可帶 x2～x1000 倍數，消除時收集累積，Spin 結束乘上總得分", "主遊戲 R3 有機會整輪金框；免費遊戲 R3 必定整輪金框", "3／4／5 個 Scatter 觸發 12／14／16 場免費遊戲，FG 倍數不重置", "提供 Extra Bet（2 倍）與 Buy Feature（75 倍）"]};</script>
-  <script src="../demogame_common.js?v=20261202-105059"></script>
+  <script src="../demogame_common.js?v=20261202-113322"></script>
 </body>
 
 </html>

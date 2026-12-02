@@ -1,11 +1,11 @@
-# 亡靈派對（Calavera Party）遊戲規則說明
+# 亡靈派對（Panalo Taco）遊戲規則說明
 
 ## §1. 遊戲基本資訊
 
 | 項目 | 說明 |
 | --- | --- |
-| 遊戲名稱（內部代號） | 亡靈派對 Calavera Party（H032） |
-| 遊戲英文名 | Calavera Party |
+| 遊戲名稱（內部代號） | 亡靈派對 Panalo Taco（H032） |
+| 遊戲英文名 | Panalo Taco |
 | Game ID | 101019 |
 | PARsheet ID | H0321（`Source/01/H0321.xlsx`；v2 輪帶與賠率暫用 Super Ace） |
 | 致敬遊戲 | FC - DJ Boom Boom |

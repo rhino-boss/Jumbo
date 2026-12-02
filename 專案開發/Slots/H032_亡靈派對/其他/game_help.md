@@ -12,7 +12,7 @@
 | game_id | 101019 |
 | parsheet_id | H0321 |
 | name_zh | 亡靈派對 |
-| name_en | Calavera Party |
+| name_en | Panalo Taco |
 | game_type | Video Slot - 1,024 Ways / Cascade（原地補牌） / 倍數框 |
 
 ---

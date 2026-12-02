@@ -245,6 +245,12 @@ def _load_config(path):
     tier = data["tiers"].get(CONFIG_TIER)
     if tier is None:
         raise ValueError(f"{os.path.basename(path)} 沒有押注層級 {CONFIG_TIER}（可用：{', '.join(data['tiers'])}）")
+    # 新手卡組只放 newbie_tier（97x_Bet2）：小 Bet／大 Bet 層級沒有 newbie 時，新手一律讀 newbie_tier 的卡組（2026-12-02，數學模型規範 1.8.1／2.2 節）；
+    # 其他欄位（輪帶、老手 BF 等）仍用本層級，新手 BF 沒有新手表時照本層級的老手 BF。
+    newbie_tier = data.get("newbie_tier")
+    card_system = tier.get("card_system") or {}
+    if newbie_tier and newbie_tier != CONFIG_TIER and card_system and "newbie" not in card_system:
+        tier = {**tier, "card_system": {**card_system, "newbie": data["tiers"][newbie_tier]["card_system"]["newbie"]}}
     return {**data["base"], **{k: v for k, v in tier.items() if k != "source"}}
 
 
@@ -464,6 +470,18 @@ CARD_SYSTEM_RAW = CFG_RAW.get("card_system", {})
 CARD_SYSTEM_ENABLED = bool(CARD_SYSTEM_ENABLED and CARD_SYSTEM_RAW.get("enabled"))
 CARD_RETRY_LIMIT = int(CARD_SYSTEM_RAW.get("retry_limit", 0))
 CARD_TYPES, CARD_MIN, CARD_MAX, CARD_WEIGHT_CUM, CARD_COUNTS = _build_card_profile_tables(CARD_SYSTEM_RAW)
+# BG Trigger Cap（數學模型規範 §2.3，2026-12-02 補做）：觸發 FG 那一轉的 BG 倍數上限＝同一卡組正權重 range 卡的最大 max；
+# 以 Normal Bet 基準成本計算（pay_bg / card_system_coin_in <= cap），超過就整把重骰（與 free_game 觸發重試合併判定）。-1＝沒有上限。
+CARD_BG_TRIGGER_CAP = np.full(CARD_TYPES.shape[0], -1.0, dtype=np.float64)
+for _p in range(CARD_TYPES.shape[0]):
+    for _c in range(int(CARD_COUNTS[_p])):
+        _w = CARD_WEIGHT_CUM[_p, _c] - (CARD_WEIGHT_CUM[_p, _c - 1] if _c > 0 else 0)
+        if CARD_TYPES[_p, _c] == 0 and _w > 0 and CARD_MAX[_p, _c] > CARD_BG_TRIGGER_CAP[_p]:
+            CARD_BG_TRIGGER_CAP[_p] = CARD_MAX[_p, _c]
+# 只有 config 寫 "bg_trigger_cap": true 才啟用（產線 01；產線 02 維持原行為，2026-12-02 使用者）
+BG_TRIGGER_CAP_ENABLED = bool(CFG_RAW.get("bg_trigger_cap", False))
+if not BG_TRIGGER_CAP_ENABLED:
+    CARD_BG_TRIGGER_CAP[:] = -1.0
 CASCADE_BLOCK_C1_WHEN_BOARD_HAS_C1 = 0 if ALLOW_C1_DROP_WHEN_BOARD_HAS_C1 else 1
 
 # 天花板（天花板說明第 1、3 節）：單把 BG 派彩／單場 FG 派彩超過金額上限就重骰。只在結果要被接受時判定
@@ -479,7 +497,7 @@ CEILING_FG_X = float(CEILING_RAW.get("fg_pay_limit", 0)) / CEILING_BET if CEILIN
 SYMBOLS_COUNT = int(len(SYMBOL_ID))
 LINE_NUM = int(PAYLINES.shape[0])
 VALUE_MULTIPLIER_COUNT = int(len(VALUE_MULTIPLIER_RANGE))
-RECORD_COLS = max(len(THRESHOLD_RECORD), SYMBOLS_COUNT * 2, VALUE_MULTIPLIER_COUNT, 142)
+RECORD_COLS = max(len(THRESHOLD_RECORD), SYMBOLS_COUNT * 2, VALUE_MULTIPLIER_COUNT, 148)
 R_FG_FINAL_MULTI_BUCKET = 19
 R_FG_SPIN_MULTI_HIT = 20
 R_BG_SPIN_MULTI_HIT = 21
@@ -577,6 +595,14 @@ RA_FG_TABLE2_HITS = 138
 # 天花板重骰次數（BG 單把超過上限／FG 單場超過上限）
 RA_CEILING_REROLL_BG = 139
 RA_CEILING_REROLL_FG = 140
+# 觸發轉 BG 得分分布（數學模型規範：觸發轉要列沒得分、1x 以下、超過 5x、超過 20x、平均、最大；倍數以 Normal Bet 基準成本計）
+RA_TRIG_ZERO = 141
+RA_TRIG_LE1 = 142
+RA_TRIG_GT5 = 143
+RA_TRIG_GT20 = 144
+RA_TRIG_GT_CAP = 145
+RA_TRIG_MAX_PAY = 146
+RA_TRIGGER_CAP_REROLL = 147
 
 FG_FINAL_MULTI_BUCKET_LABELS = [
     "0",
@@ -695,6 +721,8 @@ def merge_round_record(record_data, round_record):
     round_max_multi = round_record[R_ALL, RA_MAX_MULTIPLIER]
     round_max_multi_bg = round_record[R_ALL, RA_MAX_MULTIPLIER_BG]
     round_max_multi_fg = round_record[R_ALL, RA_MAX_MULTIPLIER_FG]
+    current_trig_max = record_data[R_ALL, RA_TRIG_MAX_PAY]
+    round_trig_max = round_record[R_ALL, RA_TRIG_MAX_PAY]
 
     for i in range(record_data.shape[0]):
         for j in range(record_data.shape[1]):
@@ -704,6 +732,24 @@ def merge_round_record(record_data, round_record):
     record_data[R_ALL, RA_MAX_MULTIPLIER] = current_max_multi if current_max_multi > round_max_multi else round_max_multi
     record_data[R_ALL, RA_MAX_MULTIPLIER_BG] = current_max_multi_bg if current_max_multi_bg > round_max_multi_bg else round_max_multi_bg
     record_data[R_ALL, RA_MAX_MULTIPLIER_FG] = current_max_multi_fg if current_max_multi_fg > round_max_multi_fg else round_max_multi_fg
+    record_data[R_ALL, RA_TRIG_MAX_PAY] = current_trig_max if current_trig_max > round_trig_max else round_trig_max
+
+
+@njit(nogil=True)
+def log_trigger_spin(record, pay_bg, card_coin_in, cap):
+    x = pay_bg / card_coin_in
+    if pay_bg <= 0:
+        record[R_ALL, RA_TRIG_ZERO] += 1
+    if x <= 1.0:
+        record[R_ALL, RA_TRIG_LE1] += 1
+    if x > 5.0:
+        record[R_ALL, RA_TRIG_GT5] += 1
+    if x > 20.0:
+        record[R_ALL, RA_TRIG_GT20] += 1
+    if cap >= 0 and x > cap:
+        record[R_ALL, RA_TRIG_GT_CAP] += 1
+    if pay_bg > record[R_ALL, RA_TRIG_MAX_PAY]:
+        record[R_ALL, RA_TRIG_MAX_PAY] = pay_bg
 
 
 @njit(nogil=True)
@@ -1585,6 +1631,7 @@ def simulator_chunk(record_data, total_round, bet_mode, bet_multi, coin_in, card
     for _ in range(total_round):
         retry_count = 0
         ceiling_reroll_bg = 0
+        trigger_cap_reroll = 0
         ceiling_reroll_fg = 0
         normal_card_idx = -1
         fg_card_idx = -2
@@ -1667,12 +1714,16 @@ def simulator_chunk(record_data, total_round, bet_mode, bet_multi, coin_in, card
                     copy_board_snapshot(board_history, retry_count, board_initial)
 
                 if triggered_bg_fg == 1:
+                    if CARD_BG_TRIGGER_CAP[bg_profile_idx] >= 0 and pay_bg > CARD_BG_TRIGGER_CAP[bg_profile_idx] * card_system_coin_in:
+                        trigger_cap_reroll += 1
+                        continue
                     if CEILING_ENABLED and pay_bg > ceiling_bg_pay:
                         ceiling_reroll_bg += 1
                         continue
                     bg_freegame_triggered_once = 1
                     bg_round_record[R_ALL, RA_TRIGGER_FREEGAME] += 1
                     bg_round_record[R_ALL, RA_TRIGGER_FG_PAY_BG] += pay_bg
+                    log_trigger_spin(bg_round_record, pay_bg, card_system_coin_in, CARD_BG_TRIGGER_CAP[bg_profile_idx])
                     break
 
                 retry_count += 1
@@ -1740,6 +1791,7 @@ def simulator_chunk(record_data, total_round, bet_mode, bet_multi, coin_in, card
             pay_total = pay_bg + pay_fg
             round_record[R_ALL, RA_RETRY_TOTAL] += retry_count
             round_record[R_ALL, RA_CEILING_REROLL_BG] += ceiling_reroll_bg
+            round_record[R_ALL, RA_TRIGGER_CAP_REROLL] += trigger_cap_reroll
             round_record[R_ALL, RA_CEILING_REROLL_FG] += ceiling_reroll_fg
 
             # One paid Spin is one sample.  If it triggers FG, pay_total is
@@ -1820,12 +1872,17 @@ def simulator_chunk(record_data, total_round, bet_mode, bet_multi, coin_in, card
                 if triggered_bg_fg == 1:
                     round_record[R_ALL, RA_TRIGGER_FREEGAME] += 1
                     round_record[R_ALL, RA_TRIGGER_FG_PAY_BG] += pay_bg
+                    log_trigger_spin(round_record, pay_bg, card_system_coin_in, CARD_BG_TRIGGER_CAP[bg_profile_idx])
 
                 if CARD_SYSTEM_ENABLED and normal_card_idx >= 0:
                     if CARD_TYPES[bg_profile_idx, normal_card_idx] == CARD_TYPE_FREE_GAME:
                         if triggered_bg_fg == 0:
                             accepted = 0
                             retry_fail_reason = RETRY_FAIL_BG_FREEGAME
+                        elif CARD_BG_TRIGGER_CAP[bg_profile_idx] >= 0 and pay_bg > CARD_BG_TRIGGER_CAP[bg_profile_idx] * card_system_coin_in:
+                            accepted = 0
+                            retry_fail_reason = RETRY_FAIL_BG_FREEGAME
+                            trigger_cap_reroll += 1
                         else:
                             bg_freegame_triggered_once = 1
                             if fg_card_idx == -2:
@@ -2013,6 +2070,7 @@ def simulator_chunk(record_data, total_round, bet_mode, bet_multi, coin_in, card
 
         round_record[R_ALL, RA_RETRY_TOTAL] += retry_count
         round_record[R_ALL, RA_CEILING_REROLL_BG] += ceiling_reroll_bg
+        round_record[R_ALL, RA_TRIGGER_CAP_REROLL] += trigger_cap_reroll
         round_record[R_ALL, RA_CEILING_REROLL_FG] += ceiling_reroll_fg
 
         # One paid Spin is one sample.  If it triggers FG, pay_total is
@@ -2055,6 +2113,7 @@ def merge_record_data(chunks):
     merged[R_ALL, RA_MAX_MULTIPLIER] = max(int(chunk[R_ALL, RA_MAX_MULTIPLIER]) for chunk in chunks)
     merged[R_ALL, RA_MAX_MULTIPLIER_BG] = max(int(chunk[R_ALL, RA_MAX_MULTIPLIER_BG]) for chunk in chunks)
     merged[R_ALL, RA_MAX_MULTIPLIER_FG] = max(int(chunk[R_ALL, RA_MAX_MULTIPLIER_FG]) for chunk in chunks)
+    merged[R_ALL, RA_TRIG_MAX_PAY] = max(int(chunk[R_ALL, RA_TRIG_MAX_PAY]) for chunk in chunks)
     return merged
 
 
@@ -2068,7 +2127,15 @@ def build_chunk_rounds(total_round, threads):
     return [value for value in rounds if value > 0]
 
 
+@njit
+def _seed_numba(seed):
+    np.random.seed(seed)
+
+
 def run_simulation(total_round=TOTAL_ROUNDS, bet_mode=BET_MODE, bet_multi=BET_MULTI, threads=THREADS):
+    if os.environ.get("H026_SEED"):
+        # 回歸測試用（只在 threads=1 有意義）：固定 numba 亂數種子，比對新舊程式同種子結果
+        _seed_numba(int(os.environ["H026_SEED"]))
     total_round = int(total_round)
     bet_mode = int(bet_mode)
     bet_multi = int(bet_multi)
@@ -2300,6 +2367,13 @@ def build_result_frames(record_data, total_round, duration, coin_in, bet_mode, b
     avg_retry = retry_total / total_round if total_round > 0 else 0.0
     ceiling_reroll_bg = int(record_data[R_ALL, RA_CEILING_REROLL_BG])
     ceiling_reroll_fg = int(record_data[R_ALL, RA_CEILING_REROLL_FG])
+    _trig_cnt = record_data_float[R_ALL, RA_TRIGGER_FREEGAME]
+    _trig_coin = float(calc_card_system_coin_in(bet_mode, bet_multi))
+    _trig_rate = lambda idx: record_data_float[R_ALL, idx] / _trig_cnt if _trig_cnt > 0 else 0.0
+    bg_trigger_cap = float(CARD_BG_TRIGGER_CAP[get_bg_profile_idx(bet_mode)]) if is_base_bet_mode(bet_mode) else -1.0
+    trigger_cap_reroll = int(record_data[R_ALL, RA_TRIGGER_CAP_REROLL])
+    trigger_bg_avg_x = record_data_float[R_ALL, RA_TRIGGER_FG_PAY_BG] / _trig_cnt / _trig_coin if _trig_cnt > 0 else 0.0
+    trigger_bg_max_x = record_data_float[R_ALL, RA_TRIG_MAX_PAY] / _trig_coin
 
     std = math.sqrt(max(0.0, x_square / total_round - (x_sum / total_round) ** 2)) if total_round > 0 else 0.0
     gold_usage_rate_bg = record_data_float[R_ALL, RA_GOLD_USED_SPINS_BG] / record_data_float[R_ALL, RA_GOLD_APPEAR_SPINS_BG] if record_data_float[R_ALL, RA_GOLD_APPEAR_SPINS_BG] > 0 else 0.0
@@ -2346,6 +2420,15 @@ def build_result_frames(record_data, total_round, duration, coin_in, bet_mode, b
         ("avg_fg_spins", f"{avg_fg_spins:.6f}", ""),
         ("trigger_fg_bg_pay", int(trigger_fg_bg_pay), ""),
         ("trigger_fg_bg_count", trigger_fg_bg_count, ""),
+        ("bg_trigger_cap_x", (f"{bg_trigger_cap:g}" if bg_trigger_cap >= 0 else ("none" if BG_TRIGGER_CAP_ENABLED else "off (config 未啟用)")) + (" (enforced)" if CARD_SYSTEM_ENABLED and bg_trigger_cap >= 0 else " (card off: not enforced)"), ""),
+        ("trigger_cap_reroll", trigger_cap_reroll, ""),
+        ("trigger_bg_zero_rate", f"{_trig_rate(RA_TRIG_ZERO):.6f}", ""),
+        ("trigger_bg_le1x_rate", f"{_trig_rate(RA_TRIG_LE1):.6f}", ""),
+        ("trigger_bg_gt5x_rate", f"{_trig_rate(RA_TRIG_GT5):.6f}", ""),
+        ("trigger_bg_gt20x_rate", f"{_trig_rate(RA_TRIG_GT20):.6f}", ""),
+        ("trigger_bg_gt_cap_rate", f"{_trig_rate(RA_TRIG_GT_CAP):.8f}", ""),
+        ("trigger_bg_avg_x", f"{trigger_bg_avg_x:.6f}", ""),
+        ("trigger_bg_max_x", f"{trigger_bg_max_x:.2f}", ""),
         ("", "", ""),
         ("card_system", "on" if CARD_SYSTEM_ENABLED else "off", ""),
         ("card_system_profile", "extra_bet" if bet_mode == MODE_EXTRABET else ("newbie" if CARD_SYSTEM_IS_NEWBIE else "oldhand"), ""),
@@ -2427,6 +2510,9 @@ def build_result_frames(record_data, total_round, duration, coin_in, bet_mode, b
         "avg_fg_spins": avg_fg_spins,
         "trigger_fg_bg_pay": trigger_fg_bg_pay,
         "trigger_fg_bg_count": trigger_fg_bg_count,
+        "trigger_cap_reroll": trigger_cap_reroll,
+        "trigger_bg_avg_x": trigger_bg_avg_x,
+        "trigger_bg_max_x": trigger_bg_max_x,
         "retry_total": retry_total,
         "avg_retry": avg_retry,
         "retry_limit_exceeded": retry_limit_exceeded,

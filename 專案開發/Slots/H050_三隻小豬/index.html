@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Three Little Pigs — Demo Game</title>
+  <title>Piggy Wins 2500 — Demo Game</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='32' y='54' font-size='56' text-anchor='middle'%3E%F0%9F%90%B7%3C/text%3E%3C/svg%3E">   <!-- 分頁圖示（依遊戲主題） -->
   <style>
     :root {
@@ -1902,7 +1902,7 @@
 </head>
 
 <body class="slot-simulator">
-  <div id="dgBootMsg">Demo 載入中…<br>若一直停在這個畫面，請用瀏覽器開啟網頁版：https://rhino-boss.github.io/Jumbo/專案開發/Slots/遊戲庫/遊戲發想/三隻小豬/</div>
+  <div id="dgBootMsg">Demo 載入中…<br>若一直停在這個畫面，請用瀏覽器開啟網頁版：https://rhino-boss.github.io/Jumbo/專案開發/Slots/H050_三隻小豬/</div>
   <main class="phone">
     <div id="feature-bar">
       <span id="game-title"><span id="gameId" hidden></span><span id="gameName">三隻小豬</span></span>
@@ -2067,6 +2067,23 @@
       <div class="diagnostic-header">版本紀錄</div>
       <div id="changeLogBody">
         <article class="change-log-entry">
+          <h4>v1（1.2.0.0）</h4>
+          <ol start="42">
+            <li>新手 BG 上限開放（數學模型規範 §1.7.2，2026-12-02 使用者）：一般押注 30x → 100x、額外押注 60x → 200x（觸發把 BG Trigger Cap 跟著變）。新手 NB／EB BG 卡片改用自然機率形狀（Card Off 3×10⁷ 局）× exp(t × 區間平均倍數 ÷ 最大區間平均倍數) 傾斜配平，自然機率 < 0.05% 的區間不配權重；觸發把 BG 平均用截斷平均（NB ≤ 100x 0.967x；EB 140～200x 自然機率 < 0.05% 不配，最高有權重 140x，≤ 140x 1.036x）。Hit Rate 25%、FG 週期與 FG 卡片不變。精算：新手一般押注 BG 72.0000%（原 71.9146%，23 格）、額外押注 BG 40.5000%（原 40.1632%，25 格）；有得分 BG 局 ≥ 30x 占比 NB 0% → 1.67%、EB 0.41% → 2.29%。正式驗證待跑。（12/2）</li>
+            <li>新手 FG 卡片改只開五格（數學模型規範 §1.7.2，2026-12-02 使用者）：FG 平均倍數 56.7x（一般押注 21% ÷ 觸發率 1/270、額外押注 52.5% × 2 ÷ 1/54，NB 基準成本）所在區間 (50, 60] ＋上下各兩格＝(40, 45]～(70, 80]；自然機率形狀（Card Off 3×10⁷ 局、FG 7.1 萬場）× exp(t × 區間平均倍數 ÷ 最大區間平均倍數) 配平，占比 18.3%／16.8%／28.2%／20.8%／15.9%（原一般押注 14 格 10～120x、額外押注 16 格 20～200x）。精算：新手一般押注 FG 21.0000%（原 20.9983%）、額外押注 FG 52.5000%（原 52.5108%）。新手 BG 上限開放併入本版（第 42 條，原記在 v1.1）。正式驗證待跑。（12/2）</li>
+            <li>押注分級與天花板（數學模型規範 §1.5／§1.7，2026-12-02 使用者）：單一層級 92A 拆成 97A_Bet1（小 Bet，NB／EB 實際押注 ≤ $1、BF 底注 ≤ $1）、97A_Bet2（中 Bet，＝原 92A）、97A_Bet300（大 Bet，底注 > $300），模型檔 Source/01/H050197A_Bet1／Bet2／Bet300.xlsx（原 H050192A.xlsx）。Bet1 老手 Game 94%：只動 FG 卡片（BG 與 FG 週期不變），一般押注 FG 20% → 22%、額外押注 FG 50% → 52%，以 Card-On 實測逐區間平均倍數做倍數傾斜（Δλ −0.066／−0.044，單格最大 13.7%／15.0%）；BF 同 Bet2。Bet300 老手 FG／BF 上限 3000x（天花板 $15,000,000 ÷ 最大押注 $5,000）：砍掉 3000x 以上權重（NB 0.14%、EB 0.07%、BF 0.15%）後傾斜補回，RTP 不變。新手三層相同。天花板重骰（同 H026）：config base.ceiling 單把 BG $5,000,000、單場 FG $15,000,000，各層 ceiling_bet $1／$300／$5,000；Simulator 與 Demo 超過就重骰，報表加 ceiling_reroll_bg／ceiling_reroll_fg。（12/2）</li>
+            <li>規範對齊（2026-12-02 使用者，專案總覽檢查清單）：新手卡組只放 97A_Bet2、拿掉新手 BF 表（新手買 BF 改用該押注層級老手的 BF，原本用上限 120x 的新手 BF 表）；天花板加單把總派彩（BG＋FG）$20,000,000，超過重骰；BF 只開放購買金額 ≤ Major 彩金 $100,000 的押注（底注 ≤ $1,000）；BF 押注模式代號 2 → 3；config base 改規範通用欄位（symbol_names／pays／tables／table_weight／free_spins／bet_modes），Simulator 與 Demo 載入時轉回引擎欄位，逐欄與原本相同、同種子模擬結果相同。（12/2）</li>
+            <li>自然機率報表重跑（Card Off、彩金關；NB／EB 10⁹ 局、BF 10⁸ 局，Record/H0501_01_2612020118_betmode0_109、H0501_01_2612020128_betmode1_109、H0501_01_2612020139_betmode3_108），三份工作簿 Avg_Multi／Nature_Prob 依此重填（Bet1／Bet300 拿掉新手欄、全部拿掉 BF_Newbie 欄）。各層卡片保留形狀、以倍數傾斜 w × exp(t × 平均倍數 ÷ 最大平均倍數) 重解到目標（精確到 0.0000%）：自然機率 < 0.05% 的區間歸零 → 老手額外押注 BG (140, 300] 五格歸零、最高區間 300x → 140x；BG 自然機率 ≥ 0.05% 的最高區間是 (120, 140]（一般押注、額外押注相同），大 Bet BG 上限維持 140x（規範可開到 1000x，自然機率開不到）；老手一般押注 BG 解析 RTP 71.65% → 72%（以前驗證一直約 71.7% 的原因）；Bet2 額外押注 FG 單格截頂 15%；其餘 FG／BF 欄微調 ≤ 0.06pp；新手 FG 五格不變 (40, 45]～(70, 80]。（12/2）</li>
+          </ol>
+        </article>
+        <article class="change-log-entry">
+          <h4>v1（1.1.0.0）</h4>
+          <ol start="40">
+            <li>SCR 改用 simulator.py 模擬機實測（Card On、彩金關；NB／EB 10⁸ 局、BF 10⁷ 局）：NB_Newbie 2,990,310,000、NB 2,983,370,000、EB 3,197,220,000、BF 16,787,770,000（原 Demo 引擎小樣本暫定值）；Simulator 正式驗證加入彩金（Link 只確認新手、小 Bet、卡片關為 0，Bonus 對目標 ±0.5pp）；Source/01/H050192A.xlsx 新增 OP Jackpot 頁。（12/1）</li>
+            <li>卡片重解老手 Extra Bet BG 與 BF：1.0.0.0 正式驗證（Card On）EB 91.37%（BG 41.28%，目標 42%）、BF 92.77%（目標 92.5%）超出 1.96σ（v38 只重解了一般押注 BG）。用正式報表逐區間實測平均倍數，在原權重上做倍數傾斜 w×E^(−Δλ)（EB BG Δλ −0.011：120～300x 權重約 +5%；BF Δλ +0.001：1000x 以上約 −0.5%），區間與形狀不變，精算 EB BG 42.0000%、BF 92.5000%；其他欄不動。H050192A.xlsx 權重 10 欄同步成 config（原檔落後）。正式驗證待跑。（12/2）</li>
+          </ol>
+        </article>
+        <article class="change-log-entry">
           <h4>v1（1.0.0.0）</h4>
           <ol start="38">
             <li>BG 輪帶重排＋權重、卡片重調：BG 表 0～2 第 2 輪把低分金色符號換到同符號正上方（符號種類與數量不變），金色變成的 WW 會跟著往下掉，原本的框不會馬上被消成木頭；BG 停輪權重重算、掉落金色減半、選表只用表 0；Oldhand 一般押注 BG 卡片重解。開卡片 6 萬局（未驗證）：RTP 90.85 ± 7.52%、BG 2 次以上連消 15.1%（前版 14.1%）、3 次以上 3.3%（前版 2.4%）、磚頭每 214 轉（前版 214）、蓋框後同一轉升到木頭以上 43.4%（前版 56.2%）。FG、BF 沒動。</li>
@@ -2172,7 +2189,7 @@
   <script id="embeddedGameHelpMarkdown" type="text/plain">
 # 三隻小豬 Game Help Draft
 
-這份 md 是三隻小豬（發想，以彩罐熱舞改）Help 的前置確認稿。
+這份 md 是三隻小豬（Game ID 101032）Help 的前置確認稿。
 之後若要重產 xlsx，應先確認並修改這份 md，再轉成結構化 spec / xlsx。
 
 ## Game Meta
@@ -2182,7 +2199,7 @@
 | game_id | 101032 |
 | parsheet_id | H0501 |
 | name_zh | 三隻小豬 |
-| name_en | Three Little Pigs |
+| name_en | Piggy Wins 2500 |
 | game_type | Video Slot - 20 Lines / Cascade |
 
 ---
@@ -2334,12 +2351,15 @@
 | 規則說明 | ▪ 若玩家在免費遊戲特色期間中斷遊戲，系統將會自動計算遊戲結果，並將獲獎金額加入至餘額中。 | ▪ IF THE PLAYER LOSES CONNECTION DURING THE FREE GAME FEATURE, THE SYSTEM WILL CALCULATE THE GAME RESULTS AUTOMATICALLY AND THE WINNING PRIZES WILL BE ADDED INTO THE BALANCE. |
   </script>
 
-  <script src="./Versions/version_manifest.js?v=20261130b"></script>
+  <script src="./Versions/version_manifest.js?v=20261202a"></script>
   <script>
-    const H026_CONFIG_FILES = ["config_01A.js"];   // 三隻小豬 發想：只有一套（Card System 關）
+    const H026_CONFIG_FILES = ["config_01A.js"];   // 三隻小豬：產線 01 系列 A 一份（層級 97A_Bet1／Bet2／Bet300 依押注自動切換）
     const configFromQuery = new URLSearchParams(window.location.search).get("config");
     const H026_ACTIVE_CONFIG = H026_CONFIG_FILES.includes(configFromQuery) ? configFromQuery : H026_CONFIG_FILES[0];
-    const H026_ACTIVE_TIER = "92A";   // config_01A.js 的層級（只有一層）；RNG 碼的 Config 欄位與載入行沿用此代號
+    // 2026-12-02：層級拆成 97A_Bet1（小 Bet）／97A_Bet2（中 Bet，＝原 92A）／97A_Bet300（大 Bet），依押注自動切換（同 H026）；
+    // 舊版本（Versions/ 封存的 config 只有一層 92A）只有 mid。H026_ACTIVE_TIER＝實際套用的層級代號（RNG 碼 Config 欄、載入行）
+    let H026_TIER_CODE = { small: "97A_Bet1", mid: "97A_Bet2", big: "97A_Bet300" };
+    let H026_ACTIVE_TIER = "";
     window.DEMOGAME_PRODUCT_LINE = "01";   // 產線編號（01）；Config 選單顯示 01-A-Base／01-A
     // 一個產線一個系列一份 config（config_01A.js）：base 疊上 tiers[層級]（source 不疊入）展開成 H026_BOX_DATA
     // 版本選單（2026-11-30）：目前版本讀根目錄的 config；舊版本讀 Versions/<版本>/ 的封存 config（?version=0.1.0.0）
@@ -2347,19 +2367,106 @@
     const H050_VERSION_ENTRY = (H050_MANIFEST.versions || []).find((item) => item.version === new URLSearchParams(window.location.search).get("version"))
       || (H050_MANIFEST.versions || []).find((item) => item.version === H050_MANIFEST.current) || null;
     const H050_CONFIG_DIR = H050_VERSION_ENTRY && H050_VERSION_ENTRY.version !== H050_MANIFEST.current ? `./Versions/${H050_VERSION_ENTRY.version}/` : "./";
-    document.write(`<script src="${H050_CONFIG_DIR}${H026_ACTIVE_CONFIG}?v=${encodeURIComponent(H050_VERSION_ENTRY ? H050_VERSION_ENTRY.version : "")}-20261201a"><\/script>`);
+    document.write(`<script src="${H050_CONFIG_DIR}${H026_ACTIVE_CONFIG}?v=${encodeURIComponent(H050_VERSION_ENTRY ? H050_VERSION_ENTRY.version : "")}-20261202g"><\/script>`);
+    // config 規範欄位（模擬程式規範 §2.2.2：symbol_names、pays、tables、table_weight、free_spins、bet_modes…）→ 引擎沿用的舊欄位
+    // （arr_reels、pay_table、drop_weight_a…）；與 simulator.py 的 engine_box() 同一套對照。舊格式（沒有 tables）原樣傳回。
+    function toEngineBox(box) {
+      if (!box || !box.tables) return box;
+      const cum = (arr) => { let s = 0; return arr.map((v) => (s += Number(v))); };
+      const num = (v) => { const r = Math.round(v * 1e9) / 1e9; return r; };
+      const out = { ...box };
+      const keys = Object.keys(box.tables);
+      const tid = Object.fromEntries(keys.map((k, i) => [k, i]));
+      const short = keys.map((k) => (k.startsWith("bf") ? "BF" : k[0].toUpperCase() + k.split("_")[1]));
+      const ids = Object.keys(box.symbol_names).map(Number);
+      const nsym = Math.max(...ids) + 1;
+      const R = Number(box.reel_num);
+      const cb = Number(box.base_bet);
+      const gold = Object.fromEntries(Object.entries(box.gold_symbols || {}).map(([k, v]) => [Number(k), Number(v)]));
+      const score = Object.keys(box.pays).map(Number);
+      const range = (n) => Array.from({ length: n }, (_, i) => i);
+      const baseOf = (i) => (i in gold ? gold[i] : i);
+      const m = box.bet_modes;
+      Object.assign(out, {
+        game_name: box.name_zh, default_coin_in: cb,
+        mode_normalbet: m.normal.id, mode_extrabet: m.extra_bet.id, mode_featurebuy: m.buy_feature.id,
+        normalbet: m.normal.cost_multiplier, extrabet: m.extra_bet.cost_multiplier, featurebuy: m.buy_feature.cost_multiplier,
+        scene_bg: 0, scene_fg: 1, scene_bf: 2,
+        symbol_id: range(nsym), symbol_str: Object.fromEntries(range(nsym).map((i) => [String(i), box.symbol_names[String(i)]])),
+        base_symbol_of: range(nsym).map(baseOf),
+        is_gold_symbol: range(nsym).map((i) => (i in gold ? 1 : 0)),
+        is_score_symbol: range(nsym).map((i) => (score.includes(i) ? 1 : 0)),
+        symbols_score: score,
+        pay_table: range(nsym).map((i) => (box.pays[String(baseOf(i))] ? box.pays[String(baseOf(i))].map((v) => num(v * cb)) : [0, 0, 0])),
+        strip_name_map: short
+      });
+      const reels = [], rw = [], rwc = [], rlen = [], da = [], db = [], dac = [], dbc = [];
+      keys.forEach((k) => {
+        const t = box.tables[k];
+        const n = t.reels[0].length;
+        reels.push(range(n).map((p) => range(R).map((c) => t.reels[c][p])));
+        rw.push(range(n).map((p) => range(R).map((c) => t.symbol_weight[c][p])));
+        const cums = range(R).map((c) => cum(t.symbol_weight[c]));
+        rwc.push(range(n).map((p) => range(R).map((c) => cums[c][p])));
+        rlen.push(range(R).map((c) => t.reels[c].length));
+        [["drop_weight", da, dac], ["drop_weight_b", db, dbc]].forEach(([src, dst, dstc]) => {
+          const dw = t[src] || {};
+          const mat = range(nsym).map((s) => (dw[String(s)] ? dw[String(s)].slice() : Array(R).fill(0)));
+          dst.push(mat);
+          const cols = range(R).map((c) => cum(mat.map((row) => row[c])));
+          dstc.push(range(nsym).map((s) => range(R).map((c) => cols[c][s])));
+        });
+      });
+      Object.assign(out, { arr_reels: reels, arr_reels_weight: rw, arr_reels_weight_cum: rwc, reels_len: rlen,
+        drop_weight_a: da, drop_weight_b: db, drop_weight_a_cum: dac, drop_weight_b_cum: dbc });
+      const bgw = keys.filter((k) => k.startsWith("bg")).map((k) => Number(box.table_weight.bg[k] || 0));
+      out.weight_table_bg = bgw;
+      out.weight_cum_table_bg = cum(bgw);
+      if (box.fg_table_rule) {
+        const rules = box.fg_table_rule.rules.map((r) => ({ min_multiplier: r.min_multiplier, max_exclusive: r.max_exclusive, table_id: tid[r.table], table_name: short[tid[r.table]] }));
+        out.fg_table_rule = { type: box.fg_table_rule.type, thresholds: rules.slice(1).map((r) => r.min_multiplier),
+          table_ids: rules.map((r) => r.table_id), table_names: rules.map((r) => r.table_name), rules };
+      }
+      ["bg", "fg", "bf"].forEach((s) => {
+        const w = ((box.drop_mode_weight || {})[s] || [1, 0]).slice();
+        out[`eliminate_table_weight_${s}`] = w;
+        out[`eliminate_table_weight_cum_${s}`] = cum(w);
+      });
+      out.fg_retrigger_spins = box.free_spins_retrigger;
+      if (box.fg_good_slots) {
+        const { table, ...rest } = box.fg_good_slots;
+        out.fg_good_slots = { table_id: tid[table], ...rest };
+      }
+      if (box.frame_gold_boost) {
+        const fb = JSON.parse(JSON.stringify(box.frame_gold_boost));
+        const mm = fb.fg && fb.fg.mansion;
+        if (mm && "table" in mm) {
+          const { table, prob, ...rest } = mm;
+          fb.fg.mansion = { prob, table_id: tid[table], ...rest };
+        }
+        out.frame_gold_boost = fb;
+      }
+      Object.assign(out, box.demo_assets || {});
+      return out;
+    }
     document.write(`<script>
       (() => {
-        const set = window.H026_CONFIG_01A;
+        const set = window.H050_CONFIG_01A || window.H026_CONFIG_01A;   // 1.2.0.0 起 H050_CONFIG_01A；封存舊版沿用 H026_CONFIG_01A
         if (!set || !set.tiers) throw new Error("config_01A.js 未載入");
-        if (!set.tiers[H026_ACTIVE_TIER]) throw new Error("config_01A.js 缺少層級 " + H026_ACTIVE_TIER);
-        const { source, ...override } = set.tiers[H026_ACTIVE_TIER];
-        window.H026_BOX_DATA = { ...set.base, ...override };
+        if (!set.tiers[H026_TIER_CODE.mid]) H026_TIER_CODE = { mid: Object.keys(set.tiers)[0] };
+        window.H026_BOX_SET = {};
+        for (const [key, code] of Object.entries(H026_TIER_CODE)) {
+          if (!set.tiers[code]) continue;
+          const { source, ...override } = set.tiers[code];
+          window.H026_BOX_SET[key] = toEngineBox({ ...set.base, ...override });
+        }
+        window.H026_BOX_DATA = window.H026_BOX_SET.mid;
+        H026_ACTIVE_TIER = H026_TIER_CODE.mid;
       })();
     <\/script>`);
   </script>
   <script>
-    const Box = window.H026_BOX_DATA;
+    let Box = window.H026_BOX_DATA;   // 依押注自動換成小／中／大 Bet 那份（applyBoxTier）；三層 base 相同，只差卡片、ceiling_bet
     const DENOM = 0.002;
 
     // ===== OP Jackpot（2026-12-01）：共用模板（demogame_common.js「op-jackpot」，外觀同 H032 亡靈派對），觸發符號 C1 =====
@@ -2376,10 +2483,10 @@
       { key: "jp3", zh: "OP 彩金 MINI", en: "OP Jackpot MINI" }
     ];
     function jpContext(round) {
-      const mode = round.bet_mode === Box.mode_featurebuy ? 2 : round.bet_mode === Box.mode_extrabet ? 1 : 0;
+      const mode = round.bet_mode;   // jackpot.bet_key 依 bet_mode 索引（本作 NB 0、EB 1、BF 3）
       const betUnit = toMoney(roundBaseBet(round));
       const wager = toMoney(round.coin_in);
-      const tierAmount = mode === 2 ? betUnit : wager;
+      const tierAmount = round.bet_mode === Box.mode_featurebuy ? betUnit : wager;
       const newbie = CARD_SYSTEM_ENABLED && state.cardProfile === "newbie";
       const series = !CARD_SYSTEM_ENABLED || newbie ? "A" : tierAmount < Number(JPC?.unlock_bet ?? 2) ? "C" : "B";
       return { jackpot: JPC, mode, wager, betUnit, series, newbie, unlocked: series === "B" };
@@ -2441,7 +2548,7 @@
     // ===== /OP Jackpot =====
     const INITIAL_BALANCE_MONEY = 10000;
     const INITIAL_BALANCE = INITIAL_BALANCE_MONEY / DENOM;
-    const FEATURE_TRIGGER_SCATTER_MIN = 3;
+    const FEATURE_TRIGGER_SCATTER_MIN = Number(Box.min_scatter || 3);   // 1.2.0.0 起讀 config（min_scatter／free_spins／max_free_spins），舊版 config 用原本常數
     let CARD_SYSTEM_ENABLED = (Box.card_system?.enabled ?? true) && (() => {
       try { return localStorage.getItem("slotDemoCardSystem") !== "off"; } catch (_) { return true; }
     })();
@@ -2501,9 +2608,10 @@
       A: "🌻", K: "🍄", Q: "🥕", J: "🍀",                    // 向日葵、蘑菇、紅蘿蔔、幸運草
       WW: "🏠", C1: "🌕"                                      // Wild：房子；Scatter：滿月
     };
-    const FG_SPIN_CAP = 50;
-    const FG_TRIGGER_BASE_SPINS = 10;   // 三隻小豬：3／4／5 Scatter → 10／15／20 局（彩罐熱舞為 12／14／16）
-    const FG_EXTRA_SPINS_PER_SCATTER = 5;
+    const FG_SPIN_CAP = Number(Box.max_free_spins || 50);
+    const FG_TRIGGER_BASE_SPINS = Number(Box.free_spins?.[String(FEATURE_TRIGGER_SCATTER_MIN)]?.initial ?? 10);   // 三隻小豬：3／4／5 Scatter → 10／15／20 局
+    const FG_EXTRA_SPINS_PER_SCATTER = Box.free_spins?.[String(FEATURE_TRIGGER_SCATTER_MIN + 1)]
+      ? Number(Box.free_spins[String(FEATURE_TRIGGER_SCATTER_MIN + 1)].initial) - FG_TRIGGER_BASE_SPINS : 5;
     const BET_OPTIONS_MONEY = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 30, 40, 60, 100, 200, 300, 600, 1000, 1500, 2000, 3000, 5000];
     const SAVED_LANGUAGE = (() => {
       try {
@@ -2678,6 +2786,25 @@
     function getBetMoney() { return BET_OPTIONS_MONEY[state.betIndex] || BET_OPTIONS_MONEY[0]; }
     function getBetMulti() { return getBetMoney() / (Box.default_coin_in * DENOM * Box.normalbet); }
     function getExtraBetMultiplier() { return Number(Box.extrabet || Box.normalbet) / Number(Box.normalbet || 1); }
+    // 小／中／大 Bet（數學模型規範 §1.7.1 產線 01 新分級，同 H026）：NB／EB 看實際押注（EB＝底注 × 倍數）≤ $1 → 小 Bet；底注 > $300 → 大 Bet；其餘中 Bet；BF 看底注
+    function autoBoxTier(betMode, betMoney = getBetMoney()) {
+      if (CARD_SYSTEM_ENABLED && state.cardProfile === "newbie" && betMode !== Box.mode_featurebuy) return "mid";   // 新手 NB／EB 只有中 Bet 的 newbie
+      const actual = betMode === Box.mode_extrabet ? betMoney * getExtraBetMultiplier() : betMoney;
+      if (Math.round(actual * 100) <= 100) return "small";
+      return Math.round(betMoney * 100) > 30000 ? "big" : "mid";
+    }
+    function applyBoxTier(tier) {
+      const set = window.H026_BOX_SET || {};
+      const use = set[tier] ? tier : "mid";
+      const next = set[use] || Box;
+      const code = H026_TIER_CODE[use] || H026_ACTIVE_TIER;
+      if (next === Box && code === H026_ACTIVE_TIER) return;
+      Box = next;
+      window.H026_BOX_DATA = next;
+      const changed = code !== H026_ACTIVE_TIER;
+      H026_ACTIVE_TIER = code;
+      if (changed) appendLiveLog(`Config 自動切換：${code}（押注 ${formatMoney(getBetMoney())}）`, "info");
+    }
     function getSelectedBetCostMoney() { return getBetMoney() * (state.extraBetEnabled ? getExtraBetMultiplier() : 1); }
     function setText(el, text) { if (el) el.textContent = text; }
 
@@ -2930,7 +3057,7 @@
       document.documentElement.lang = state.language === "zh" ? "zh-Hant" : "en";
       languageSelectEl.value = state.language;
       cardProfileSelectEl.value = state.cardProfile;
-      setText(gameNameEl, state.language === "zh" ? "三隻小豬" : "Three Little Pigs");
+      setText(gameNameEl, state.language === "zh" ? "三隻小豬" : "Piggy Wins 2500");
       document.querySelectorAll("[data-i18n]").forEach((element) => {
         element.textContent = tr(element.dataset.i18n);
       });
@@ -3222,6 +3349,16 @@
 
     function getCardSystemProfileCards(profileKey, betMode = Box.mode_normalbet) {
       const cardSystem = Box.card_system || {};
+      if (cardSystem.profiles && (cardSystem.profiles.oldhand || cardSystem.profiles.newbie)) {
+        // 模擬程式規範 §2.2.4（2026-12-02 起）：新手卡組只在中 Bet 層級、沒有 BF；新手買 BF 用該層 oldhand.buy_feature
+        const profiles = cardSystem.profiles;
+        const eb = betMode === Box.mode_extrabet;
+        if (profileKey === "weight_bf") return Array.isArray(profiles.oldhand?.buy_feature) ? profiles.oldhand.buy_feature : [];
+        const deckKey = (eb ? "eb_" : "") + (profileKey === "weight_bg" ? "base_game" : profileKey === "weight_fg" ? "free_game" : "");
+        if (deckKey.endsWith("_")) return [];
+        const seg = state.cardProfile === "newbie" ? (profiles.newbie || window.H026_BOX_SET?.mid?.card_system?.profiles?.newbie) : profiles.oldhand;
+        return Array.isArray(seg?.[deckKey]) ? seg[deckKey] : [];
+      }
       if (cardSystem.profiles) {
         const legacyKeyMap = {
           weight_bg: "normal_bet",
@@ -4083,6 +4220,7 @@
     }
 
     function runRound(betMode, forceFg = false, debugOverrides = null) {
+      applyBoxTier(autoBoxTier(betMode));
       const currentCoinIn = coinIn(betMode);
       if (state.balance < currentCoinIn) throw new Error(`餘額不足，需 ${formatMoney(currentCoinIn)}`);
 
@@ -4114,6 +4252,14 @@
         : null;
       const roundCardSystemCoinIn = cardSystemCoinIn(betMode);
       const retryLimit = getCardSystemRetryLimit();
+      // 天花板重骰（天花板說明 §1.1 新配置，同 H026／Simulator）：金額上限讀 Box.ceiling，驗算押注用該層級 Box.ceiling_bet（該層最大基礎押注）；
+      // 倍數以 NB 基準成本為分母，等於上限可接受；單把 BG（含 BF 進場盤）／單場 FG 超過就重骰
+      const ceilingBet = Number(Box.ceiling_bet || 0);
+      const ceilingOn = Boolean(Box.ceiling) && ceilingBet > 0;
+      const ceilingBgPay = ceilingOn ? Number(Box.ceiling.bg_pay_limit) / ceilingBet * roundCardSystemCoinIn : Infinity;
+      const ceilingFgPay = ceilingOn ? Number(Box.ceiling.fg_pay_limit) / ceilingBet * roundCardSystemCoinIn : Infinity;
+      const ceilingSysPay = ceilingOn && Number(Box.ceiling.system_pay_limit) > 0 ? Number(Box.ceiling.system_pay_limit) / ceilingBet * roundCardSystemCoinIn : Infinity;   // 單把總派彩（BG＋FG）
+      let ceilingRerollCount = 0;
       // 規範 §2.3 BG Trigger Cap：free_game 卡的觸發轉 BG 倍率不得超過 weight_bg 正權重 range 卡的最大 max（2026-11-19）
       const bgTriggerCapList = bgCardSystemInfo?.card_type === "free_game" ? getCardSystemProfileCards("weight_bg", betMode).filter((c) => (c.type || "range") === "range" && Number(c.weight) > 0).map((c) => Number(c.max)) : [];
       const bgTriggerCap = bgTriggerCapList.length ? Math.max(...bgTriggerCapList) : null;
@@ -4134,7 +4280,9 @@
               bgRerollCount += 1;
               continue;
             }
-            if (triggerSpin.scatter_count < FEATURE_TRIGGER_SCATTER_MIN || (bgTriggerCap !== null && triggerSpin.final_pay / roundCardSystemCoinIn > bgTriggerCap)) {
+            const overCeiling = triggerSpin.final_pay > ceilingBgPay;
+            if (overCeiling && triggerSpin.scatter_count >= FEATURE_TRIGGER_SCATTER_MIN) ceilingRerollCount += 1;
+            if (triggerSpin.scatter_count < FEATURE_TRIGGER_SCATTER_MIN || (bgTriggerCap !== null && triggerSpin.final_pay / roundCardSystemCoinIn > bgTriggerCap) || overCeiling) {
               bgRerollCount += 1;
               if (bgRerollCount >= retryLimit) {
                 markRetryLimitExceeded("bg_free_game", bgRerollCount);
@@ -4166,6 +4314,7 @@
             let fgRerollCount = 0;
             while (true) {
               fgResult = runFreeGameSequence(awarded, fgCardSystemInfo);
+              if (fgResult.free_total_win > ceilingFgPay || baseSpin.final_pay + fgResult.free_total_win > ceilingSysPay) { ceilingRerollCount += 1; continue; }   // 天花板：整場 FG／單把總派彩超過，FG 重跑（不計入卡片 Retry）
               if (isCardSystemMatch(fgCardSystemInfo, fgResult.free_total_win, roundCardSystemCoinIn, true)) break;
               fgRerollCount += 1;
               if (fgRerollCount >= retryLimit) {
@@ -4193,6 +4342,7 @@
           let rerollCount = 0;
           while (true) {
             const normalSpin = runSpin(Box.scene_bg, 0, getBetMulti(), runSpinCardSystemInfo);
+            if (normalSpin.final_pay > ceilingBgPay) { ceilingRerollCount += 1; continue; }   // 天花板：單把 BG 超過上限重抽
             const triggered = normalSpin.scatter_count >= FEATURE_TRIGGER_SCATTER_MIN;
 
             if (script && !scriptMatchesBase(script, normalSpin)) {
@@ -4234,6 +4384,10 @@
           if (baseSpin.scatter_count >= FEATURE_TRIGGER_SCATTER_MIN && !(retryLimitExceeded && retryFailReason === "bg_range")) {
             const awarded = FG_TRIGGER_BASE_SPINS + (baseSpin.scatter_count - FEATURE_TRIGGER_SCATTER_MIN) * FG_EXTRA_SPINS_PER_SCATTER;
             let fgResult = runFreeGameSequence(awarded, null);
+            while (fgResult.free_total_win > ceilingFgPay || baseSpin.final_pay + fgResult.free_total_win > ceilingSysPay) {   // 天花板：自然觸發的 FG／單把總派彩超過上限就重跑 FG（BG 盤面不變）
+              ceilingRerollCount += 1;
+              fgResult = runFreeGameSequence(awarded, null);
+            }
             if (script?.fg) {   // FG 腳本：FG 得分重抽到達標
               const baseBet = getBetMulti() * Box.default_coin_in * Box.normalbet;
               let best = fgResult;
@@ -4280,6 +4434,7 @@
 
           const awarded = FG_TRIGGER_BASE_SPINS + (triggerSpin.scatter_count - FEATURE_TRIGGER_SCATTER_MIN) * FG_EXTRA_SPINS_PER_SCATTER;
           const fgResult = runFreeGameSequence(awarded, null);
+          if (triggerSpin.final_pay > ceilingBgPay || fgResult.free_total_win > ceilingFgPay || triggerSpin.final_pay + fgResult.free_total_win > ceilingSysPay) { ceilingRerollCount += 1; continue; }   // 天花板：BF 進場盤算單把 BG、FG 算單場 FG、合計算單把總派彩
           const roundTotalWin = triggerSpin.final_pay + fgResult.free_total_win;
           if (CARD_SYSTEM_ENABLED && bfCardSystemInfo && !isCardSystemMatch(bfCardSystemInfo, roundTotalWin, roundCardSystemCoinIn, true)) {
             roundRetryCount += 1;
@@ -4343,6 +4498,7 @@
         trigger_source: triggerSource,
         retry_count: retryCount,
         retry_limit_exceeded: retryLimitExceeded,
+        ceiling_reroll_count: ceilingRerollCount,
         retry_fail_reason: retryFailReason,
         display_spin: spins[spins.length - 1]
       };
@@ -4531,7 +4687,7 @@
       extraBetBtn.disabled = wagerLocked;
       normalBetBtn.classList.toggle("is-active", !state.extraBetEnabled);
       extraBetBtn.classList.toggle("is-active", state.extraBetEnabled);
-      buyFeatureBtn.disabled = wagerLocked;
+      buyFeatureBtn.disabled = wagerLocked || !bfBetAllowed();
       betBtn.disabled = wagerLocked;
       betMinusBtn.disabled = wagerLocked || state.betIndex === 0;
       betPlusBtn.disabled = wagerLocked || state.betIndex === BET_OPTIONS_MONEY.length - 1;
@@ -5017,6 +5173,7 @@
           cardIndex = opts.rangeIndex;
           forceFgThisSpin = opts.forceFg && betMode !== Box.mode_featurebuy;
           scriptThisSpin = betMode !== Box.mode_featurebuy ? opts.script : "";
+          applyBoxTier(autoBoxTier(betMode));
           if (rngCode.config !== rngConfigLabel()) appendLiveLog(`RNG Config ${rngCode.config} ≠ ${rngConfigLabel()}`, "error");
         } else {
           cardIndex = selectedCardRangeIndex();
@@ -5326,7 +5483,15 @@
       updateDebugControls();
       writeMessage(`Extra Bet (${getExtraBetMultiplier()}x) selected | Bet ${formatCompactNumber(getSelectedBetCostMoney())}`);
     });
-    buyFeatureBtn.addEventListener("click", () => doSpin(Box.mode_featurebuy));
+    // 數學模型規範 §1.4：BF 只開放單次購買金額 ≤ Major 彩金起始值（jackpot.seed[1]）的押注檔位；本作 75x × $1,000 ＝ $75,000 為最高可買
+    function bfBetAllowed() {
+      const major = Number((Box.jackpot?.seed || [])[1] || 0);
+      return !(major > 0) || toMoney(coinIn(Box.mode_featurebuy)) <= major + 1e-9;   // coinIn 是 coin，toMoney 換成金額
+    }
+    buyFeatureBtn.addEventListener("click", () => {
+      if (!bfBetAllowed()) { appendLiveLog(`Buy Feature 不開放：購買金額 ${formatMoney(coinIn(Box.mode_featurebuy))} 超過 Major 彩金`, "info"); return; }
+      doSpin(Box.mode_featurebuy);
+    });
     clearLogBtn.addEventListener("click", clearLiveLog);
     helpBtn.addEventListener("click", () => {
       helpDialogEl.showModal();
@@ -5346,7 +5511,7 @@
     setText(gameNameEl, Box.game_name);
     setText(buyFeatureBtn, `Buy Feature (${Box.featurebuy}x)`);
     setText(extraBetBtn, `Extra Bet (${getExtraBetMultiplier()}x)`);
-    document.title = "Three Little Pigs — Demo Game";
+    document.title = "Piggy Wins 2500 — Demo Game";
     resetDisplayState();
     renderBoard(sampleBoard());
     renderAll(null, null);
@@ -5357,10 +5522,10 @@
       appendLiveLog(`Config ${H026_ACTIVE_CONFIG.replace(/^config_|\.js$/g, "")} loaded（層級 ${H026_ACTIVE_TIER}） | Version ${Box.excel_version || "--"} | Card System ${CARD_SYSTEM_ENABLED ? "On" : "Off"}`, "result");
     });
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 14:05"; window.DEMOGAME_TUNING_CODE = "3CJ8SJ";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-02 14:45"; window.DEMOGAME_TUNING_CODE = "BW3JA8";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "彩罐熱舞", "expect": "金色符號在同一格反覆中獎，框從茅草一路蓋成木頭、磚頭屋，框越堅固倍數越大。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 金色符號中獎後原位轉 Wild，並在該格加茅草框", "有框的格子有符號被消除就升級（茅草 → 木頭 → 磚頭）；BG 每局重置框，FG 框整場保留", "連消結束框開出倍數（茅草 1～2x、木頭 3～14x、磚頭 15～2500x），1＋框倍數總和乘該局得分", "3／4／5 個 Scatter 觸發 10／15／20 場免費遊戲，FG 中可再加局", "提供 Extra Bet（2 倍）與 Buy Feature（75 倍，固定 10 場）"]};</script>
-  <script src="../demogame_common.js?v=20261202-105059"></script>
+  <script src="../demogame_common.js?v=20261202-113322"></script>
 </body>
 
 </html>

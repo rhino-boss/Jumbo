@@ -5799,7 +5799,7 @@
     // 手機：盤面面板放不下時等比縮小（不同遊戲盤面比例不同，量實際高度）
     const stage = $("m2-stage");
     const fitBoard = () => {
-      gp.style.transform = ""; gp.style.minHeight = ""; stage.style.flex = "";
+      gp.style.transform = ""; gp.style.minHeight = ""; ["width", "max-width", "margin-left", "margin-right"].forEach((k) => gp.style.removeProperty(k)); stage.style.flex = "";
       [$("m2-mult"), $("m2-top"), stage].forEach((n) => { if (n) n.style.marginTop = ""; });
       // 桌機的手機框也用同一套（2026-11-27 使用者「手機的大小沒有一樣」）：外框固定手機比例，盤面一樣縮放填滿
       // 2026-11-27 使用者：下方 SPIN 區每款位置固定，上方空的地方用盤面填滿。
@@ -5809,6 +5809,20 @@
       if (board) { board.style.removeProperty("--m2-cell-h"); board.style.removeProperty("--rowh"); }
       let avail = stage.clientHeight, w = stage.clientWidth, h = gp.offsetHeight, gw = gp.offsetWidth;
       const cell = board && board.querySelector(".cell");
+      // 2026-12-02 使用者：手機版寬螢幕（例 646px）盤面框被拉滿寬，但格子有上限（--cell-size）只占中間一小塊 → 縮放比用寬度判斷時永遠是 1，盤面不會放大。
+      // 改成量格子實際占的寬度：框比內容寬很多時，先把框縮到「內容＋左右內距」再等比放大
+      if (board) {
+        const cs = [...board.querySelectorAll(".cell")].map((c) => c.getBoundingClientRect()).filter((r) => r.width > 0);
+        if (cs.length) {
+          const cw0 = Math.max(...cs.map((r) => r.right)) - Math.min(...cs.map((r) => r.left));
+          const pad = parseFloat(getComputedStyle(gp).paddingLeft) + parseFloat(getComputedStyle(gp).paddingRight);
+          const fitW = Math.ceil(cw0 + pad + 8);
+          if (gw - fitW > 40) {
+            gp.style.setProperty("width", fitW + "px", "important"); gp.style.setProperty("max-width", fitW + "px", "important"); gp.style.setProperty("margin-left", "auto", "important"); gp.style.setProperty("margin-right", "auto", "important");
+            h = gp.offsetHeight; gw = gp.offsetWidth;
+          }
+        }
+      }
       // 格子用絕對定位排版的遊戲（例 H015 賞金列車 3-4-5-5-4-3 盤面，top 依 --cell-size 算）不拉高，否則符號散開（2026-12-01）
       // 有大符號（跨多列，例 H028 雷神爆金 1x2～1x4）的盤面格子高度不一，拉高會把大符號壓成一格，也不拉（2026-12-01）
       const cellHs = board ? [...board.querySelectorAll(".cell")].map((c) => c.offsetHeight).filter((v) => v > 0) : [];
@@ -6432,10 +6446,25 @@
       fireNext();
     }, true);
     // 2026-12-01 使用者：連買時前一把 FG 結束後不自動開下一把，要玩家自己按 Spin（空白鍵／長按）才出下一把的 3 SC 進場盤
+    // 2026-12-02 使用者：連買中開了自動，第一把 FG 結束後自動會直接轉一般局、剩下的 BF 不見 →
+    // 自動開著時，FG 一結束（body 移除 fg-mode）立刻先關自動（遊戲在算完分後還會停 250ms 才排下一轉，來得及擋），
+    // 畫面空下來後自動買下一把，等那把開始了再把自動打開
+    const autoBtnEl = () => $("autoBtn");
+    const autoOn = () => { const a = autoBtnEl(); return !!a && (a.classList.contains("is-active") || a.classList.contains("m2-on")); };
+    let resumeAuto = false, wasFg = document.body.classList.contains("fg-mode");
+    new MutationObserver(() => {
+      const fg = document.body.classList.contains("fg-mode");
+      if (wasFg && !fg && watch && watch.busy && autoOn()) { autoBtnEl().click(); resumeAuto = true; }
+      wasFg = fg;
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
     setInterval(() => {
+      if (resumeAuto) {
+        if (watch && watch.busy && !gameBusy() && screenFree()) { fireNext(); return; }
+        if ((!watch || !watch.busy) && gameBusy()) { if (!autoOn()) autoBtnEl()?.click(); resumeAuto = false; }   // 下一把已開始 → 把自動打開
+      }
       if (!watch) return;
       if (gameBusy()) { watch.busy = true; watch.since = 0; }
-    }, 150);
+    }, 100);
 
     const D = "html body #m2.dv #m2-buy", N = "html body #m2-buy";
     const st = document.createElement("style");
