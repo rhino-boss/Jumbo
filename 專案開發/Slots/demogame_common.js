@@ -5151,6 +5151,8 @@
   html body.slot-simulator.m2 #app-shell #m2-col { grid-column: 1; grid-row: 1 / span 2; min-width: 0; align-self: start; }
   html body.slot-simulator.m2 #demogame-under-board:empty { display: none !important; }
   @media (min-width: 761px) {
+    /* 手機框與右側資訊區的間距加倍（原 10px＋手機框外距 6px ≈ 16px → 約 32px，2026-12-02 使用者） */
+    html body.slot-simulator.m2 #app-shell { column-gap: 26px !important; }
     html body.slot-simulator.m2 #right-panel > * { margin-top: 0 !important; }
     html body.slot-simulator.m2 #m2.m2-fixed { position: fixed !important; z-index: 20; margin: 0 !important; transform-origin: top left; }
   }
