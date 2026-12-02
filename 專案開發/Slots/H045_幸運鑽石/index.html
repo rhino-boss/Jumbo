@@ -2237,6 +2237,12 @@
       <div class="diagnostic-header">版本紀錄</div>
       <div id="changeLogBody">
       <article class="change-log-entry">
+        <h4>v7（7.0.2.1）</h4>
+        <ol>
+          <li>天花板重骰（天花板說明 §1.1）：config 加 ceiling（單把 BG $5,000,000、單場 FG $15,000,000）與各層級驗算押注 ceiling_bet（Bet1 $1、Bet2 $300、Bet300 $5,000）；Simulator 與 Demo 在結果要被接受時判定，超過就重骰，報表加 ceiling_reroll_bg、ceiling_reroll_fg。卡片上限都在天花板內，重骰 0 次、RTP 不變。（12/02）</li>
+        </ol>
+      </article>
+      <article class="change-log-entry">
         <h4>v7（7.0.2.0）</h4>
         <ol>
           <li>大 Bet（超過 $300，97A_Bet300／97B_Bet300）老手 FG 上限 1000x → 3000x（新天花板 FG $15,000,000 ÷ 最大押注 $5,000）：NB FG、EB FG、BF 開放 (1000, 2000]、(2000, 3000]，形狀取同系列 Bet2，平均倍數與 BF 贏錢率不變；BG 與其他層級不變。（12/01）</li>
@@ -2655,7 +2661,7 @@
       window.H045_VERSION_ENTRY = entry;
       // 目前版本讀根目錄；舊版本讀 Versions/<版本>/ 的封存 config（2026-10-13：選舊版本時不再讀到目前版本的 config）
       const folder = window.H045_BASE_DIR + (entry.version === manifest.current ? "" : `Versions/${entry.version}/`);
-      const stamp = `${encodeURIComponent(entry.version)}-20261201-b3k`;   // 權重或 config 更新時改尾碼避免快取
+      const stamp = `${encodeURIComponent(entry.version)}-20261202-ceil`;   // 權重或 config 更新時改尾碼避免快取
       // RTP／Variant config（卡片權重）：manifest entry.configs 列出的非 base 項目，由 query / localStorage 選擇
       const available = Object.keys(entry.configs || {}).filter(code => code !== "base");
       // 2026-10-22：有 94A／92A／92A_Bet100 三套時預設 AUTO＝依押注自動選（模擬程式規範 §1.2.3：小 Bet 94A、中 Bet 92A、大 Bet 92A_Bet100；新手共用 92A）
@@ -3333,15 +3339,30 @@
     if (ratio <= Number(card.min)) return Math.max(Number.EPSILON, Number(card.min) - ratio);
     return ratio - Number(card.max);
   }
+  // 天花板重骰（天花板說明 §1.1，2026-12-02 照 H026 4.1.0.1）：金額上限讀 ceiling（base），驗算押注用該押注層級的 ceiling_bet（該層最大基礎押注）；
+  // 倍數以 NB 基準成本（底注）為分母，等於上限可接受。結果要被接受時超過上限就重骰（BG 整把、FG 整場）；沒有 ceiling 或 ceiling_bet 時不啟用。
+  let ceilingRerolls = 0;
+  function ceilingX() {
+    const r = cfg.rtp_config || cfg, c = r.ceiling || cfg.ceiling, b = Number(r.ceiling_bet || 0);
+    return c && b > 0 ? { bg: Number(c.bg_pay_limit) / b, fg: Number(c.fg_pay_limit) / b } : { bg: Infinity, fg: Infinity };
+  }
+  function overCeiling(result, scene) {
+    if (result.pay / betUnit() <= ceilingX()[scene]) return false;
+    ceilingRerolls += 1;
+    return true;
+  }
+  function ceilingBaseSpin() { for (;;) { const r = naturalBaseSpin(); if (!overCeiling(r, "bg")) return r; } }
+  function ceilingFreeSession(initialSpins, budget) { for (;;) { const r = freeSession(initialSpins, budget); if (!overCeiling(r, "fg")) return r; } }
   function cardSpin(card) {
-    if (!card) return naturalBaseSpin();
+    if (!card) return ceilingBaseSpin();
     if (card.type === "free_game") {
       // 數學模型規範 §2.3：須同時「觸發 FG」且 BG 得分 ≤ BG Trigger Cap（base_game 卡組最高有權重區間上限）
       const trigCap = cardSectionCap(cardSection("base_game"), cardProfile());
       let last = null;
       for (let retry = 0; retry < MAX_RETRY; retry++) {
-        last = naturalBaseSpin();
-        if (last.scatter >= 3 && last.pay / betUnit() <= trigCap) return last;
+        const result = naturalBaseSpin();
+        if (result.scatter >= 3 && result.pay / betUnit() <= trigCap) { if (overCeiling(result, "bg")) { retry--; continue; } return result; }
+        if (result.pay / betUnit() <= ceilingX().bg) last = result;
       }
       if (last) return last;
     } else {
@@ -3349,13 +3370,14 @@
       for (let retry = 0; retry < MAX_RETRY; retry++) {
         const result = naturalBaseSpin();
         if (result.scatter >= 3) continue;
+        if (overCeiling(result, "bg")) continue;
         if (cardMatches(card, result.pay)) return result;
         const distance = cardDistance(card, result.pay);
         if (distance < nearestDistance) { nearest = result; nearestDistance = distance; }
       }
       if (nearest) return nearest;
     }
-    return naturalBaseSpin();
+    return ceilingBaseSpin();
   }
   // 腳本：用自然機率反覆重抽，直到結果符合指定條件（只改「抽到哪一把」，不改任何權重）
   const SCRIPT_RULES = {
@@ -3385,7 +3407,7 @@
   function scriptedSpin(key) {
     const rule = SCRIPT_RULES[key];
     let last = null;
-    for (let tries = 0; tries < SCRIPT_TRIES; tries++) { last = naturalBaseSpin(); if (rule(last)) return last; }
+    for (let tries = 0; tries < SCRIPT_TRIES; tries++) { last = naturalBaseSpin(); if (rule(last) && !overCeiling(last, "bg")) return last; }
     console.warn(`腳本 ${key} 超過 ${SCRIPT_TRIES} 次未抽到，改用最後一把`);
     return last;
   }
@@ -3399,15 +3421,16 @@
     return best;
   }
   function cardFeature(section, initialSpins, budget, card = pickCard(section)) {
-    if (!card) return freeSession(initialSpins, budget);
+    if (!card) return ceilingFreeSession(initialSpins, budget);
     let nearest = null, nearestDistance = Infinity;
     for (let retry = 0; retry < MAX_RETRY; retry++) {
       const result = freeSession(initialSpins, budget);
+      if (overCeiling(result, "fg")) continue;
       if (cardMatches(card, result.pay)) return result;
       const distance = cardDistance(card, result.pay);
       if (distance < nearestDistance) { nearest = result; nearestDistance = distance; }
     }
-    return nearest || freeSession(initialSpins, budget);
+    return nearest || ceilingFreeSession(initialSpins, budget);
   }
 
   // 共用 Simulation 面板：押注模式選單（2026-10-15 加 Extra Bet）
@@ -3472,7 +3495,7 @@
         if (card?.type === "free_game") {
           if (!(base.scatter >= 3 && base.pay / betUnit() <= cardSectionCap(cardSection("base_game"), cardProfile()))) retryLimitExceeded = 1;
         } else if (card && (base.scatter >= 3 || !cardMatches(card, base.pay))) retryLimitExceeded = 1;
-      } else base = naturalBaseSpin();
+      } else base = ceilingBaseSpin();
       const fgTriggered = buy || base.scatter >= 3;
       let feature = null;
       if (fgTriggered) {
@@ -3481,8 +3504,9 @@
           const card = pickCard(buy ? "buy_feature" : "free_game");
           feature = cardFeature(buy ? "buy_feature" : "free_game", spins, base.pay, card);
           if (card && !cardMatches(card, feature.pay)) retryLimitExceeded = 1;
-        } else feature = freeSession(spins, base.pay);
+        } else feature = ceilingFreeSession(spins, base.pay);
       }
+      ceilingRerolls = 0;
       const totalWin = Math.min(base.pay + Number(feature?.pay || 0), MAX_WIN * betUnit());   // 批次模擬不含彩金（2026-12-01 使用者：Demo 彩金只是示意）
       return {
         multiplier: totalWin / wager,                                  // RTP 口徑：÷ 實際押注
@@ -4097,15 +4121,17 @@
         rngNext = window.demogameRng.seeded(seed);
         try {
           base = mode !== 2
-            ? (script ? scriptedSpin(script) : selectedCardRange() ? cardSpin(selectedCardRange()) : cardSystemActive() ? cardSpin(pickCard("base_game")) : naturalBaseSpin())
+            ? (script ? scriptedSpin(script) : selectedCardRange() ? cardSpin(selectedCardRange()) : cardSystemActive() ? cardSpin(pickCard("base_game")) : ceilingBaseSpin())
             : buyEntry();
           if (base.scatter >= 3 || mode === 2) {
             const spins = initialFreeSpins(base.scatter);   // BF 進場盤的 C1 顆數決定局數，同自然觸發
             const section = mode === 2 ? "buy_feature" : "free_game";
             feature = script === "fgbig" ? scriptedFeature(spins, base.pay, 100)
-              : cardSystemActive() ? cardFeature(section, spins, base.pay) : freeSession(spins, base.pay);
+              : cardSystemActive() ? cardFeature(section, spins, base.pay) : ceilingFreeSession(spins, base.pay);
           }
+          if (ceilingRerolls) appendLog(`Ceiling reroll ${ceilingRerolls}`, "mode");
         } finally {
+          ceilingRerolls = 0;
           rngNext = Math.random;   // 整局（BG＋FG）結果已定，之後的模擬／表演不吃這組種子
           replay = null;
           refreshMaxWin();
@@ -4335,8 +4361,8 @@
   </script>
   <script>window.DEMOGAME_REPORT_URL = (window.H045_BASE_DIR || "./") + "report.html";</script>
   <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 16:30"; window.DEMOGAME_TUNING_CODE = "F8F89D";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
-  <script>window.DEMOGAME_LAST_CODE = "2026-12-01 16:30";   // 程式最後調整（index／Simulator／共用程式）
-  window.DEMOGAME_LAST_UPDATE = "2026-12-01 16:30";   // 任何東西最後調整（數學、程式、文件）</script>
+  <script>window.DEMOGAME_LAST_CODE = "2026-12-02 12:01";   // 程式最後調整（index／Simulator／共用程式）
+  window.DEMOGAME_LAST_UPDATE = "2026-12-02 12:01";   // 任何東西最後調整（數學、程式、文件）</script>
   <script>window.DEMOGAME_OVERVIEW={"competitor": "JILI Super Ace", "expect": "連消推高倍數階梯，金框翻出帶倍數的 Wild 接連得分。", "changes": ["5×4 盤面、1,024 Ways，中獎消除後原地補牌", "連消倍數：主遊戲 x1→x2→x3→x5→x10，免費遊戲 x2→x4→x6→x10→x20", "R2～R4 金框符號中獎轉 Wild 或大鬼（再複製 2～4 顆 Wild），Wild 可帶 x2／x3／x5 倍數", "3 個以上 C1 觸發 10 場免費遊戲，FG 中 3 個以上 C1 加 5 場，免費遊戲也會出大鬼", "Extra Bet 為 2 倍押注（FG 出現率 5 倍）；Buy Feature 為 50 倍押注"]};</script>
   <script src="../demogame_common.js?v=20261202-105059"></script>
 </body>
