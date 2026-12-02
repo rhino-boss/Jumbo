@@ -212,8 +212,8 @@ O_LENPAY = O_SYMPAY + NSYM          # [NSYM*6]
 SESS_F_LEN = O_LENPAY + NSYM * 6
 
 # 全域（局層級）計數
-G_ROUNDS, G_CAPPED, G_FGTRIG, G_TRIGCNT, G_RETRY, G_RLE, G_RLBGR, G_RLBGFG, G_RLFG = range(9)
-GI_LEN = 9
+G_ROUNDS, G_CAPPED, G_FGTRIG, G_TRIGCNT, G_RETRY, G_RLE, G_RLBGR, G_RLBGFG, G_RLFG, G_CEILBG, G_CEILFG = range(11)
+GI_LEN = 11
 H_COIN, H_PBG, H_PFG, H_WX, H_WX2, H_MAXWX, H_TRIGPAY = range(7)
 GF_LEN = 7
 # Multiplier Line 分桶
@@ -926,19 +926,41 @@ def _pick_card(D, sec, card_draws):
 
 
 @njit(nogil=True, cache=True)
-def _card_feature(D, W, sec, initial, budget, bet, cap, gi, card_draws):
-    """FG 卡：整場重跑直到 FG 得分落在卡片區間（min < x <= max），上限 CARD_RETRY_LIMIT。"""
+def _card_feature(D, W, sec, initial, budget, bet, cap, gi, card_draws, ceil_fg):
+    """FG 卡：整場重跑直到 FG 得分落在卡片區間（min < x <= max），上限 CARD_RETRY_LIMIT。
+    天花板（天花板說明 §1.1）：要被接受的 FG 一場得分 > ceil_fg × bet 就整場重骰（不計卡片重試）。"""
     idx = _pick_card(D, sec, card_draws)
     lo = D[_D_CARD_MIN][sec, idx]
     hi = D[_D_CARD_MAX][sec, idx]
-    for _ in range(CARD_RETRY_LIMIT):
+    tries = 0
+    while True:
         _free_session(D, W, initial, budget, bet, cap)
         ratio = W[_W_SESS_F][F_PAY] / bet
         if lo < ratio and ratio <= hi:
+            if ratio > ceil_fg:
+                gi[G_CEILFG] += 1
+                continue
             return
+        tries += 1
         gi[G_RETRY] += 1
-    gi[G_RLE] += 1
-    gi[G_RLFG] += 1
+        if tries >= CARD_RETRY_LIMIT:
+            if ratio > ceil_fg:
+                gi[G_CEILFG] += 1
+                continue
+            gi[G_RLE] += 1
+            gi[G_RLFG] += 1
+            return
+
+
+@njit(nogil=True, cache=True)
+def _natural_feature(D, W, initial, budget, bet, cap, gi, ceil_fg):
+    """自然機率 FG 一場；超過天花板就整場重骰。"""
+    while True:
+        _free_session(D, W, initial, budget, bet, cap)
+        if W[_W_SESS_F][F_PAY] / bet > ceil_fg:
+            gi[G_CEILFG] += 1
+            continue
+        return
 
 
 @njit(nogil=True, cache=True)
@@ -948,26 +970,39 @@ def _natural_base_spin(D, W, bet, cap):
 
 
 @njit(nogil=True, cache=True)
-def _card_spin(D, W, sec, bet, cap, trig_cap, gi, card_draws):
-    """BG 卡：整把重骰直到符合。free_game 卡須同時「觸發 FG」且 BG 得分 ≤ BG Trigger Cap（數學模型規範 §2.3）。"""
+def _card_spin(D, W, sec, bet, cap, trig_cap, gi, card_draws, ceil_bg):
+    """BG 卡：整把重骰直到符合。free_game 卡須同時「觸發 FG」且 BG 得分 ≤ BG Trigger Cap（數學模型規範 §2.3）。
+    天花板（天花板說明 §1.1）：要被接受的 BG 得分 > ceil_bg × bet 就整把重骰（不計卡片重試）。"""
     idx = _pick_card(D, sec, card_draws)
     want_fg = D[_D_CARD_TYPE][sec, idx] == 1
     lo = D[_D_CARD_MIN][sec, idx]
     hi = D[_D_CARD_MAX][sec, idx]
-    for _ in range(CARD_RETRY_LIMIT):
+    tries = 0
+    while True:
         _natural_base_spin(D, W, bet, cap)
         ratio = W[_W_SF][F_PAY] / bet
+        ok = False
         if want_fg:
-            if W[_W_SI][I_SCAT] >= 3 and ratio <= trig_cap:
-                return
-        elif W[_W_SI][I_SCAT] < 3 and lo < ratio and ratio <= hi:
+            ok = W[_W_SI][I_SCAT] >= 3 and ratio <= trig_cap
+        else:
+            ok = W[_W_SI][I_SCAT] < 3 and lo < ratio and ratio <= hi
+        if ok:
+            if ratio > ceil_bg:
+                gi[G_CEILBG] += 1
+                continue
             return
+        tries += 1
         gi[G_RETRY] += 1
-    gi[G_RLE] += 1
-    if want_fg:
-        gi[G_RLBGFG] += 1
-    else:
-        gi[G_RLBGR] += 1
+        if tries >= CARD_RETRY_LIMIT:
+            if ratio > ceil_bg:
+                gi[G_CEILBG] += 1
+                continue
+            gi[G_RLE] += 1
+            if want_fg:
+                gi[G_RLBGFG] += 1
+            else:
+                gi[G_RLBGR] += 1
+            return
 
 
 @njit(nogil=True, cache=True)
@@ -979,7 +1014,7 @@ def _threshold_index(thresholds, x):
 
 
 @njit(nogil=True, cache=True)
-def simulate_chunk(D, rounds, bet_mode, bet, wager, card_on, max_win, trig_cap, seed):
+def simulate_chunk(D, rounds, bet_mode, bet, wager, card_on, max_win, trig_cap, seed, ceil_bg, ceil_fg):
     """跑 rounds 局，回傳統計陣列。bet＝基礎押注（得分與卡片倍率分母），wager＝實際扣款。"""
     np.random.seed(seed)
     W = (
@@ -1043,18 +1078,23 @@ def simulate_chunk(D, rounds, bet_mode, bet, wager, card_on, max_win, trig_cap, 
                 raise RuntimeError("BF_Symbol 權重必須保證進場盤至少 3 顆 C1")
             spins = D[_D_FS_INIT][min(scatter, 31)]
             if card_on:
-                _card_feature(D, W, SEC_BF, spins, 0.0, bet, cap, gi, card_draws)
+                _card_feature(D, W, SEC_BF, spins, 0.0, bet, cap, gi, card_draws, ceil_fg)
             else:
-                _free_session(D, W, spins, 0.0, bet, cap)
+                _natural_feature(D, W, spins, 0.0, bet, cap, gi, ceil_fg)
             sess_i[E_SPECIAL] += 1   # 進場盤本身含 SC
             fg_on = True
             capped = sess_i[E_CAPPED] == 1
             pay_fg = min(sess_f[F_PAY], cap)
         else:
             if card_on:
-                _card_spin(D, W, sec_base, bet, cap, trig_cap, gi, card_draws)
+                _card_spin(D, W, sec_base, bet, cap, trig_cap, gi, card_draws, ceil_bg)
             else:
-                _natural_base_spin(D, W, bet, cap)
+                while True:
+                    _natural_base_spin(D, W, bet, cap)
+                    if W[_W_SF][F_PAY] / bet > ceil_bg:
+                        gi[G_CEILBG] += 1
+                        continue
+                    break
             bg_i[:] = 0
             bg_f[:] = 0.0
             _add_spin(bg_i, bg_f, W[_W_SI], W[_W_SF])
@@ -1065,9 +1105,9 @@ def simulate_chunk(D, rounds, bet_mode, bet, wager, card_on, max_win, trig_cap, 
                 trig_pay = pay_bg
                 initial = D[_D_FS_INIT][min(scatter, 31)]
                 if card_on:
-                    _card_feature(D, W, sec_free, initial, pay_bg, bet, cap, gi, card_draws)
+                    _card_feature(D, W, sec_free, initial, pay_bg, bet, cap, gi, card_draws, ceil_fg)
                 else:
-                    _free_session(D, W, initial, pay_bg, bet, cap)
+                    _natural_feature(D, W, initial, pay_bg, bet, cap, gi, ceil_fg)
                 fg_on = True
                 pay_fg = sess_f[F_PAY]
                 capped = sess_i[E_CAPPED] == 1
@@ -1244,6 +1284,8 @@ def arrays_to_stats(arrays, mvals: list[int]) -> dict[str, Any]:
     s["retry_limit_bg_range"] = int(gi[G_RLBGR])
     s["retry_limit_bg_freegame"] = int(gi[G_RLBGFG])
     s["retry_limit_fg"] = int(gi[G_RLFG])
+    s["ceiling_reroll_bg"] = int(gi[G_CEILBG])
+    s["ceiling_reroll_fg"] = int(gi[G_CEILFG])
     s["fg_spins"] = int(gs_i[1, E_SPINS])
     s["retriggers"] = int(gs_i[1, E_RETRIG])
     s["special_symbol_cnt"] = int(gs_i[0, E_SPECIAL] + gs_i[1, E_SPECIAL])
@@ -1322,12 +1364,32 @@ def merge_arrays(results):
 CARD_PROFILE_NEWBIE = False
 
 
+def ceiling_x() -> tuple[float, float]:
+    """天花板說明 §1.1：金額上限在 config base 的 ceiling；驗算押注取該押注層級的最大基礎押注（tier 的 ceiling_bet）。
+    倍數以 NB 基準成本（基礎押注）為分母，等於上限可接受。config 沒有 ceiling 或 ceiling_bet 時不啟用（inf）。"""
+    ceiling = (CFG_RTP or CFG).get("ceiling") or {}
+    bet = float((CFG_RTP or {}).get("ceiling_bet", 0) or 0)
+    if not ceiling or bet <= 0:
+        return math.inf, math.inf
+    return float(ceiling["bg_pay_limit"]) / bet, float(ceiling["fg_pay_limit"]) / bet
+
+
+def ceiling_text() -> str:
+    ceiling = (CFG_RTP or CFG).get("ceiling") or {}
+    bet = float((CFG_RTP or {}).get("ceiling_bet", 0) or 0)
+    if not ceiling or bet <= 0:
+        return "off"
+    bg_x, fg_x = ceiling_x()
+    return (f"BG ${float(ceiling['bg_pay_limit']):,.0f}（{bg_x:,.2f}x）／FG ${float(ceiling['fg_pay_limit']):,.0f}"
+            f"（{fg_x:,.2f}x）@ bet ${bet:g}")
+
+
 def _chunk_args(bet_mode: int, base_bet: float, card_enabled: bool, newbie: bool):
     card_on = bool(card_enabled and (CFG_RTP.get("card_system") or {}).get("enabled"))
     data, mvals, _ = build_game_data(CFG, CFG_RTP or None, newbie, card_on)
     max_win, trig_cap = mode_caps(CFG_RTP or None, newbie, card_on, bet_mode)
     wager = wager_for_mode(bet_mode, base_bet)
-    return tuple(data), mvals, card_on, max_win, trig_cap, wager
+    return tuple(data), mvals, card_on, max_win, trig_cap, wager, *ceiling_x()
 
 
 def run_simulation(total_rounds: int, bet_mode: int, base_bet: float, threads: int,
@@ -1339,20 +1401,21 @@ def run_simulation(total_rounds: int, bet_mode: int, base_bet: float, threads: i
     for index in range(total_rounds % threads):
         per_thread[index] += 1
     assert sum(per_thread) == total_rounds
-    data, mvals, card_on, max_win, trig_cap, wager = _chunk_args(bet_mode, base_bet, card_enabled, newbie)
+    data, mvals, card_on, max_win, trig_cap, wager, ceil_bg, ceil_fg = _chunk_args(bet_mode, base_bet, card_enabled, newbie)
 
     # Warm-up（編譯／載入快取，不計時）
-    simulate_chunk(data, 50, bet_mode, base_bet, wager, card_on, max_win, trig_cap, RNG_SEED - 1)
+    simulate_chunk(data, 50, bet_mode, base_bet, wager, card_on, max_win, trig_cap, RNG_SEED - 1, ceil_bg, ceil_fg)
 
     started = time.perf_counter()
     if threads == 1:
-        arrays = simulate_chunk(data, total_rounds, bet_mode, base_bet, wager, card_on, max_win, trig_cap, RNG_SEED)
+        arrays = simulate_chunk(data, total_rounds, bet_mode, base_bet, wager, card_on, max_win, trig_cap, RNG_SEED,
+                                ceil_bg, ceil_fg)
     else:
         # Numba nogil：多執行緒真平行（同 H026／H027）；各執行緒的 np.random 為獨立串流
         with ThreadPoolExecutor(max_workers=threads) as pool:
             futures = [
                 pool.submit(simulate_chunk, data, count, bet_mode, base_bet, wager, card_on,
-                            max_win, trig_cap, RNG_SEED + index * 7919)
+                            max_win, trig_cap, RNG_SEED + index * 7919, ceil_bg, ceil_fg)
                 for index, count in enumerate(per_thread) if count > 0
             ]
             arrays = merge_arrays([future.result() for future in futures])
@@ -1451,6 +1514,9 @@ def common_summary_sections(result: dict[str, Any]) -> list[list[tuple[str, Any]
          ("SCR", m["SCR"])],
         [("max_win_x", m["max_win_x"]), ("capped_rounds", m["capped_rounds"]),
          ("volatility_std", m["volatility_std"]), ("standard_error", m["standard_error"])],
+        [("ceiling", ceiling_text()),
+         ("ceiling_reroll_bg", s["ceiling_reroll_bg"]),
+         ("ceiling_reroll_fg", s["ceiling_reroll_fg"])],
     ]
     if result["card_system_enabled"]:
         sections.extend([
@@ -1516,6 +1582,7 @@ COUNT_KEYS = {
     "total_rounds", "bg_trigger_fg_cnt", "bg_trigger_fg_cnt_newbie", "special_symbol_cnt", "SCR", "retry_total",
     "retry_limit_exceeded", "retry_limit_bg_range", "retry_limit_bg_freegame",
     "retry_limit_fg", "golden_converted", "capped_rounds", "max_line_multiplier",
+    "ceiling_reroll_bg", "ceiling_reroll_fg",
 }
 
 
@@ -1862,9 +1929,10 @@ def format_board(symbols: list[list[int]], mults: list[list[int]] | None = None)
 
 def run_single_spin_debug() -> None:
     """逐局除錯：每局以獨立種子跑 1 局並印出主要結果（Numba 版不保留盤面物件）。"""
-    data, mvals, card_on, max_win, trig_cap, wager = _chunk_args(MODE_NORMALBET, 1.0, False, False)
+    data, mvals, card_on, max_win, trig_cap, wager, ceil_bg, ceil_fg = _chunk_args(MODE_NORMALBET, 1.0, False, False)
     for index in range(DEBUG_ROUNDS):
-        arrays = simulate_chunk(data, 1, MODE_NORMALBET, 1.0, wager, False, max_win, trig_cap, RNG_SEED + index)
+        arrays = simulate_chunk(data, 1, MODE_NORMALBET, 1.0, wager, False, max_win, trig_cap, RNG_SEED + index,
+                                ceil_bg, ceil_fg)
         s = arrays_to_stats(arrays, mvals)
         print(f"--- debug round {index + 1} ---")
         print(f"pay_bg={s['pay_bg']:.4f} pay_fg={s['pay_fg']:.4f} "
