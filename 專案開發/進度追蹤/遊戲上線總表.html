@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>遊戲上線總表</title>
+<style>
+:root{
+  --bg:#f7f7f5;--surface:#fff;--surface-2:#efefec;--border:#e8e8e4;
+  --text:#1a1a1a;--text-2:#6b6b6b;--text-3:#9a9a96;
+  --navy:#2a3d5c;--navy-2:#3e6394;
+  --zb:#4a7fd0;--bb:#2a8a74;--lb:#c2557f;
+  --live:#3a8a50;--live-bg:#e7f3ea;--soon:#c47f12;--soon-bg:#fbf1de;--none:#8a8a86;--none-bg:#efefec;
+  --radius:14px;--shadow:0 2px 12px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121417;--surface:#1b1e23;--surface-2:#252a31;--border:#2d323a;
+  --text:#e8eaed;--text-2:#a4aab3;--text-3:#737a84;--navy:#1d2a40;--navy-2:#2c4770;
+  --live:#6cc38a;--live-bg:#1d3326;--soon:#e2a54a;--soon-bg:#3a2d16;--none:#9aa0a8;--none-bg:#262a30;
+  --shadow:0 2px 12px rgba(0,0,0,.35);}}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue','PingFang TC','Microsoft JhengHei',sans-serif;font-size:14px;line-height:1.55}
+nav{background:var(--navy);height:52px;padding:0 48px;display:flex;align-items:center;gap:8px;font-size:.85rem}
+nav a{color:rgba(255,255,255,.65);text-decoration:none}nav a:hover{color:#fff}
+nav .sep{color:rgba(255,255,255,.3)}nav .cur{color:#fff;font-weight:600}
+.hero{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;padding:34px 48px 30px}
+.hero-in,.container{max-width:1200px;margin:0 auto}
+.hero h1{font-size:1.75rem;font-weight:700;letter-spacing:-.5px}
+.hero p{margin-top:6px;font-size:.9rem;opacity:.75}
+.container{padding:28px 48px 72px}
+.status{display:flex;align-items:center;gap:10px;font-size:.82rem;color:var(--text-2);margin-bottom:20px}
+.status .dot{width:8px;height:8px;border-radius:50%;background:var(--live)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+.stat{background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--c);border-radius:var(--radius);padding:16px 20px;box-shadow:var(--shadow);text-align:left;font:inherit;color:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.stat:hover{transform:translateY(-2px)}
+.stat.on{box-shadow:0 0 0 2px var(--c),var(--shadow)}
+.stat b{display:block;font-size:1.8rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15}
+.stat span{font-size:.82rem;color:var(--text-2)}
+.stat{min-width:0}
+.stat .split{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:8px;font-size:.75rem;color:var(--text-2)}
+.stat .split i{font-style:normal;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.seg button{white-space:nowrap}
+.stat .split i::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--d)}
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:22px}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--text-2);font:inherit;font-size:.85rem;font-weight:600;padding:6px 14px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.seg .n{font-size:.72rem;color:var(--text-3);font-weight:600}
+.seg .dot{width:7px;height:7px;border-radius:50%;background:var(--d)}
+#q{flex:1 1 220px;min-width:0;padding:9px 14px;font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:10px;outline:none}
+#q:focus{border-color:var(--navy-2);box-shadow:0 0 0 3px rgba(62,99,148,.15)}
+.section{margin-bottom:34px}
+.sec-head{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.sec-head h2{font-size:1.05rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.sec-head h2::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}
+.sec-head .cnt{font-size:.8rem;color:var(--text-3);font-weight:600}
+.month{font-size:.78rem;font-weight:700;color:var(--text-3);letter-spacing:.04em;margin:16px 0 8px 2px}
+.list{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:64px minmax(0,1.6fr) minmax(0,1.3fr) 110px;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--oc);border-radius:12px;padding:12px 16px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.row:hover{box-shadow:var(--shadow)}
+.date{text-align:center;line-height:1.1}
+.date .d{font-size:1.35rem;font-weight:800;font-variant-numeric:tabular-nums}
+.date .m{font-size:.7rem;color:var(--text-3);font-weight:600;margin-top:3px}
+.date.none .d{font-size:1rem;color:var(--text-3)}
+.name{min-width:0}
+.name .zh{font-size:.98rem;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.name .en{font-size:.78rem;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.code{font-size:.72rem;font-weight:700;color:#fff;background:var(--navy-2);border-radius:5px;padding:1px 6px}
+.tag{font-size:.7rem;font-weight:600;border-radius:5px;padding:1px 6px;background:var(--surface-2);color:var(--text-2)}
+.tag.tent{border:1px dashed var(--text-3);background:transparent}
+.meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;color:var(--text-2);min-width:0}
+.meta span b{color:var(--text-3);font-weight:600;margin-right:4px}
+.meta .ex{color:var(--lb);font-weight:600}
+.meta .trib{flex-basis:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{justify-self:end;font-size:.75rem;font-weight:700;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.pill.live{color:var(--live);background:var(--live-bg)}
+.pill.soon{color:var(--soon);background:var(--soon-bg)}
+.pill.none{color:var(--none);background:var(--none-bg)}
+.empty{padding:28px;text-align:center;color:var(--text-3);background:var(--surface);border:1px dashed var(--border);border-radius:12px}
+.foot{font-size:.75rem;color:var(--text-3);margin-top:8px}
+@media (max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.row{grid-template-columns:56px minmax(0,1fr) auto}.meta{grid-column:2/4;grid-row:2}}
+@media (max-width:640px){nav,.hero,.container{padding-left:16px;padding-right:16px}
+  .seg button{padding:6px 9px;font-size:.8rem}.date .m{font-size:.62rem;white-space:nowrap}
+  .stats{gap:10px}.stat{padding:12px 14px}.stat b{font-size:1.5rem}.stat .split{font-size:.7rem}.controls .seg{overflow-x:auto;max-width:100%}
+  .row{grid-template-columns:48px minmax(0,1fr);gap:10px 12px}.pill{grid-column:2;justify-self:start;grid-row:3}.meta{grid-column:2;grid-row:2}}
+</style>
+</head>
+<body>
+<nav><a href="https://rhino-boss.github.io/Jumbo_Release/">Omniplay</a><span class="sep">›</span><span class="cur">遊戲上線總表</span></nav>
+<header class="hero"><div class="hero-in"><h1>遊戲上線總表</h1><p>中辦／北辦／Landbase 全部遊戲的上線日程，資料來自 Notion 遊戲管理</p></div></header>
+<main class="container">
+  <div class="status"><span class="dot"></span><span>資料更新：2026-12-02 10:55 ・ 每天 09:00 自動更新 ・ 今天 <span id="today"></span></span></div>
+  <div class="stats" id="stats"></div>
+  <div class="controls">
+    <div class="seg" id="offices"></div>
+    <input id="q" type="search" placeholder="搜尋遊戲名稱、Game ID、ParSheet ID、致敬對象…">
+  </div>
+  <div id="out"></div>
+  <p class="foot">來源：Notion 遊戲管理（上線日(菲)、Game ID）、iGaming 遊戲代號一覽（ParSheet ID）；中辦遊戲有本機專案時中文名用專案名，名稱加虛線框＝暫定名稱。原始資料：notion_views_2026-12-02.md、sheet_2026-12-02.md</p>
+</main>
+<script>
+const GAMES = [{"office": "中辦", "outsourced": false, "date": "2025-10-15", "zh": "糖果狂歡 1000", "en": "Sugar Bonanza 1000", "tentative": false, "gid": "101001", "ps": "H0131", "code": "H013", "type": "Way Game", "tribute": "PP - Sweet Bonana 1000", "excl": []}, {"office": "中辦", "outsourced": false, "date": "2025-10-15", "zh": "錢來襲", "en": "Money Boost", "tentative": false, "gid": "101002", "ps": "H0141", "code": "H014", "type": "", "tribute": "JILI - Money Coming", "excl": []}, {"office": "中辦", "outsourced": false, "date": "2025-10-15", "zh": "幸運王牌", "en": "Lucky Ace", "tentative": false, "gid": "101003", "ps": "H0161", "code": "H016", "type": "Way Game", "tribute": "JILI - Super Ace", "excl": []}, {"office": "中辦", "outsourced": false, "date": "2025-11-14", "zh": "黃金寶藏", "en": "Golden Treasure", "tentative": false, "gid": "101004", "ps": "H0171", "code": "", "type": "Way Game", "tribute": "JILI - Golden Empire", "excl": []}, {"office": "中辦", "outsourced": false, "date": "2025-11-14", "zh": "歐貝拳霸", "en": "Obet Knockout", "tentative": false, "gid": "101005", "ps": "H0181", "code": "", "type": "Way Game", "tribute": "包你發-爆爆金鼠", "excl": ["Okbet獨家"]}, {"office": "中辦", "outsourced": false, "date": "2025-12-15", "zh": "超級寶石", "en": "Super Gems", "tentative": false, "gid": "101007", "ps": "H0201", "code": "H020", "type": "Line Game", "tribute": "JILI - Fortune Gems 500", "excl": []}, {"office": "中辦", "outsourced": false, "date": "2025-12-15", "zh": "財神麻將", "en": "Fortune Mahjong", "tentative": false, "gid": "101009", "ps": "H0231", "code": "", "type": "Way Game", "tribute": "PG - Mahjong 2", "excl": []}, {"office": "中辦", "outsourced": false, "date": "2025-12-31", "zh": "埃及秘寶", "en": "Egypt's Treasure", "tentative": false, "gid": "101006", "ps": "H0191", "code": "H019", "type": "Way Game", "tribute": "PP - Gated of Olympus", "excl": []}, {"office": "中辦", "outsourced": false, "date": "2026-01-30", "zh": "超級寶石 輪盤版", "en": "Super Gems - Wheel", "tentative": false, "gid": "101012", "ps": "H0241", "code": "H024", "type": "Line Game", "tribute": "YB - Dragon Gems", "excl": ["Okbet獨家"]}, {"office": "中辦", "outsourced": false, "date": "2026-02-06", "zh": "糖果轟炸 1000", "en": "Candy Blast 1000", "tentative": false, "gid": "101008", "ps": "H0221", "code": "", "type": "Way Game", "tribute": "PP - Sugar Rush 1000", "excl": []}, {"office": "中辦", "outsourced": false, "date": "2026-03-20", "zh": "賞金列車", "en": "Wild Train", "tentative": false, "gid": "101010", "ps": "H0151", "code": "H015", "type": "Way Game", "tribute": "PG - Wild Bounty Showdown", "excl": ["Playtime獨家", "Nustar獨家"]}, {"office": "中辦", "outsourced": false, "date": "2026-04-15", "zh": "糖爆宇宙", "en": "Sugar Kaboom", "tentative": false, "gid": "101011", "ps": "H0211", "code": "", "type": "Way Game", "tribute": "FC - Sugar Bang Bang", "excl": []}, {"office": "中辦", "outsourced": false, "date": "2026-05-14", "zh": "決勝灌籃", "en": "Champion Dunk", "tentative": false, "gid": "101022", "ps": "H0181", "code": "", "type": "Way Game", "tribute": "", "excl": []}, {"office": "中辦", "outsourced": false, "date": "2026-05-29", "zh": "黃金射門", "en": "Goal Rush", "tentative": false, "gid": "101023", "ps": "H0401", "code": "H040", "type": "Line Game", "tribute": "", "excl": []}, {"office": "中辦", "outsourced": false, "date": "2026-06-15", "zh": "超級寶石 1000", "en": "Super Gems 1000", "tentative": false, "gid": "101024", "ps": "H0411", "code": "H041", "type": "Line Game", "tribute": "", "excl": []}, {"office": "中辦", "outsourced": false, "date": "2026-07-17", "zh": "多採多汁", "en": "Juicy Bee", "tentative": false, "gid": "101013", "ps": "H0251", "code": "", "type": "Way Game", "tribute": "BBIN - 瘋狂果醬罐", "excl": ["Playtime獨家", "Nustar獨家"]}, {"office": "中辦", "outsourced": false, "date": "2026-07-31", "zh": "彩罐熱舞 1000", "en": "Piñata Beat 1000", "tentative": false, "gid": "101014", "ps": "H0261", "code": "H026", "type": "Line Game", "tribute": "PG - 墨西哥狂歡", "excl": []}, {"office": "中辦", "outsourced": false, "date": "2026-08-13", "zh": "奪寶魔怪", "en": "Shake Rattle & Roll: Triple Terror", "tentative": false, "gid": "101025", "ps": "H0441", "code": "", "type": "Way Game", "tribute": "賞金大對決 & Super ace 三特色", "excl": ["Bingo Plus客製獨家", "Casino Plus客製獨家"]}, {"office": "中辦", "outsourced": false, "date": "2026-09-30", "zh": "雷神爆金", "en": "Thunder Boost", "tentative": false, "gid": "101016", "ps": "H0281", "code": "H028", "type": "Way Game", "tribute": "PG - Lucky Neko", "excl": []}, {"office": "中辦", "outsourced": false, "date": "2026-10-15", "zh": "招財貓 爆爆連線", "en": "Super Neko", "tentative": false, "gid": "101026", "ps": "H0471", "code": "", "type": "Way Game", "tribute": "JILI - Super ace OP - Super Gems", "excl": ["Playtime客製獨家"]}, {"office": "中辦", "outsourced": false, "date": "2026-10-29", "zh": "宙斯 2500", "en": "Zeus 2500", "tentative": false, "gid": "101027", "ps": "H0271", "code": "H027", "type": "Way Game", "tribute": "Gate of Olympus 1000", "excl": []}, {"office": "中辦", "outsourced": false, "date": "2026-11-12", "zh": "幸運鑽石", "en": "Lucky Diamond", "tentative": false, "gid": "101015", "ps": "H0451", "code": "H045", "type": "Way Game", "tribute": "", "excl": []}, {"office": "中辦", "outsourced": false, "date": "2026-12-07", "zh": "超級寶石1000 黃金版", "en": "Super gems 1000 Gold", "tentative": false, "gid": "101020", "ps": "H0331", "code": "", "type": "Line Game", "tribute": "", "excl": []}, {"office": "中辦", "outsourced": false, "date": "2027-01-28", "zh": "亡靈派對", "en": "Panalo Taco", "tentative": false, "gid": "101019", "ps": "H0321", "code": "H032", "type": "Way Game", "tribute": "FC-DJ Boom Boom", "excl": []}, {"office": "中辦", "outsourced": false, "date": "2027-02-25", "zh": "賞金列車2", "en": "Wild Train 2", "tentative": false, "gid": "101028", "ps": "H0311", "code": "", "type": "Way Game", "tribute": "Wild Bounty Showdown", "excl": []}, {"office": "中辦", "outsourced": false, "date": "2027-03-31", "zh": "急速糖果 2", "en": "CANDY RUSH 2", "tentative": false, "gid": "101029", "ps": "H0391", "code": "H039", "type": "Way Game", "tribute": "PP-Candy rush FC-DJ Boom Boom", "excl": []}, {"office": "中辦", "outsourced": false, "date": "2027-04-15", "zh": "BP 英雄客製化遊戲", "en": "", "tentative": true, "gid": "101030", "ps": "H0461", "code": "", "type": "", "tribute": "", "excl": ["Bingo Plus客製獨家"]}, {"office": "中辦", "outsourced": false, "date": "2027-05-27", "zh": "三隻小豬", "en": "Wild Burst", "tentative": false, "gid": "101032", "ps": "H0501", "code": "H050", "type": "", "tribute": "PG-Pinata Wins 5G-Piñata 1000", "excl": []}, {"office": "中辦", "outsourced": false, "date": "2027-06-30", "zh": "", "en": "GoldenGears", "tentative": true, "gid": "101031", "ps": "H0491", "code": "", "type": "", "tribute": "Money train", "excl": []}, {"office": "中辦", "outsourced": false, "date": "2027-07-29", "zh": "彩罐熱舞 2", "en": "", "tentative": false, "gid": "101033", "ps": "H0511", "code": "H051", "type": "Way Game", "tribute": "", "excl": []}, {"office": "中辦", "outsourced": true, "date": "", "zh": "咚咚金剛", "en": "Dong Dong Kong", "tentative": false, "gid": "101017", "ps": "H0291", "code": "", "type": "", "tribute": "", "excl": []}, {"office": "中辦", "outsourced": true, "date": "", "zh": "金齒乾坤", "en": "Golden Gears", "tentative": false, "gid": "101018", "ps": "H0301", "code": "", "type": "", "tribute": "", "excl": []}, {"office": "中辦", "outsourced": false, "date": "", "zh": "冠軍兔兔", "en": "Champion Rabbit", "tentative": false, "gid": "101021", "ps": "H0341", "code": "", "type": "Way Game", "tribute": "包你發-爆爆金鼠", "excl": []}, {"office": "北辦", "outsourced": false, "date": "2026-02-10", "zh": "好運財神", "en": "Hao Yun Cai Shen", "tentative": false, "gid": "105001", "ps": "", "code": "", "type": "Line Game", "tribute": "", "excl": ["Playtime獨家"]}, {"office": "北辦", "outsourced": false, "date": "2025-12-15", "zh": "金龍迎財", "en": "Jin Long Ying Cai", "tentative": false, "gid": "105002", "ps": "", "code": "", "type": "Line Game", "tribute": "", "excl": []}, {"office": "北辦", "outsourced": false, "date": "2026-02-10", "zh": "榮華富貴", "en": "Rong Hua Fu Gui", "tentative": false, "gid": "105003", "ps": "", "code": "", "type": "Line Game", "tribute": "", "excl": ["Playtime獨家"]}, {"office": "北辦", "outsourced": false, "date": "2025-12-15", "zh": "金獅納福", "en": "Jin Shi Na Fu", "tentative": false, "gid": "105004", "ps": "", "code": "", "type": "Line Game", "tribute": "", "excl": []}, {"office": "北辦", "outsourced": false, "date": "2026-06-30", "zh": "金鳳飛舞", "en": "Jin Feng Fei Wu", "tentative": false, "gid": "105005", "ps": "", "code": "", "type": "Way Game", "tribute": "", "excl": []}, {"office": "北辦", "outsourced": false, "date": "2026-08-13", "zh": "花好月圓", "en": "Hua Hao Yue Yuan", "tentative": false, "gid": "105006", "ps": "", "code": "", "type": "Way Game", "tribute": "", "excl": []}, {"office": "北辦", "outsourced": false, "date": "2027-07-15", "zh": "好運發", "en": "", "tentative": true, "gid": "105007", "ps": "", "code": "", "type": "", "tribute": "", "excl": []}, {"office": "北辦", "outsourced": false, "date": "2026-03-20", "zh": "皇朝盛世", "en": "Huang Chao Sheng Shi", "tentative": false, "gid": "105009", "ps": "", "code": "", "type": "Way Game", "tribute": "", "excl": []}, {"office": "北辦", "outsourced": false, "date": "2026-05-14", "zh": "皇朝美人", "en": "Huang Chao Mei Ren", "tentative": false, "gid": "105010", "ps": "", "code": "", "type": "Way Game", "tribute": "", "excl": []}, {"office": "北辦", "outsourced": false, "date": "2027-09-30", "zh": "轉轉發", "en": "", "tentative": true, "gid": "105013", "ps": "", "code": "", "type": "", "tribute": "", "excl": []}, {"office": "北辦", "outsourced": false, "date": "2027-05-13", "zh": "金龍發", "en": "", "tentative": true, "gid": "105014", "ps": "", "code": "", "type": "", "tribute": "", "excl": []}, {"office": "北辦", "outsourced": false, "date": "2027-02-25", "zh": "財源滾滾", "en": "Cai Yuan Gun Gun", "tentative": false, "gid": "105015", "ps": "", "code": "", "type": "Way Game", "tribute": "", "excl": []}, {"office": "北辦", "outsourced": false, "date": "2027-12-15", "zh": "雙龍發", "en": "", "tentative": true, "gid": "105016", "ps": "", "code": "", "type": "", "tribute": "", "excl": []}, {"office": "北辦", "outsourced": false, "date": "2026-02-13", "zh": "王牌棋士", "en": "Super Chess", "tentative": false, "gid": "106001", "ps": "", "code": "", "type": "Way Game", "tribute": "JILI - Super Ace", "excl": []}, {"office": "北辦", "outsourced": false, "date": "2026-04-30", "zh": "甜心派對", "en": "Sugar Pop", "tentative": false, "gid": "106002", "ps": "", "code": "", "type": "Way Game", "tribute": "JILI - Fortune Gems 2", "excl": ["Bingo Plus獨家"]}, {"office": "北辦", "outsourced": false, "date": "2026-06-15", "zh": "小魔女", "en": "Witch's Magic", "tentative": false, "gid": "106003", "ps": "", "code": "", "type": "Way Game", "tribute": "PG - Wild Bounty Showdown", "excl": []}, {"office": "北辦", "outsourced": false, "date": "2026-08-31", "zh": "放克猿", "en": "Funky APE", "tentative": false, "gid": "106004", "ps": "", "code": "", "type": "Way Game", "tribute": "PG - Wild Ape", "excl": []}, {"office": "北辦", "outsourced": false, "date": "2027-02-15", "zh": "", "en": "DJ Boom Boom", "tentative": true, "gid": "106005", "ps": "", "code": "", "type": "", "tribute": "DJ Boom Boom", "excl": []}, {"office": "北辦", "outsourced": false, "date": "2027-03-15", "zh": "", "en": "BP_Pedro Penduko", "tentative": true, "gid": "106006", "ps": "", "code": "", "type": "", "tribute": "FC - Lucky Fortunes", "excl": ["Bingo Plus客製獨家"]}, {"office": "北辦", "outsourced": false, "date": "2026-07-14", "zh": "巴塔拉 1000", "en": "Bathala 1000", "tentative": false, "gid": "106007", "ps": "", "code": "", "type": "Way Game", "tribute": "Galuda500", "excl": ["Bingo Plus客製獨家"]}, {"office": "北辦", "outsourced": false, "date": "2026-11-30", "zh": "超級錢幣", "en": "Super Coins", "tentative": false, "gid": "106008", "ps": "", "code": "", "type": "Line Game", "tribute": "JILI - Fortune Coins", "excl": []}, {"office": "北辦", "outsourced": false, "date": "2026-09-15", "zh": "性感炸彈: 艾法", "en": "Sexbomb AIFHA", "tentative": false, "gid": "106009", "ps": "", "code": "", "type": "Line Game", "tribute": "Split", "excl": ["Okbet客製獨家"]}, {"office": "北辦", "outsourced": false, "date": "2026-10-15", "zh": "性感炸彈: 麥卡", "en": "Sexbomb MHYCA", "tentative": false, "gid": "106010", "ps": "", "code": "", "type": "Line Game", "tribute": "WILD", "excl": ["Okbet客製獨家"]}, {"office": "北辦", "outsourced": false, "date": "2026-11-12", "zh": "性感炸彈: 夏恩", "en": "Sexbomb SHANE", "tentative": false, "gid": "106011", "ps": "", "code": "", "type": "Line Game", "tribute": "Multi", "excl": ["Okbet客製獨家"]}, {"office": "北辦", "outsourced": false, "date": "2027-01-28", "zh": "性感炸彈 1000", "en": "Sexbomb 1000", "tentative": false, "gid": "106012", "ps": "", "code": "", "type": "Line Game", "tribute": "Mix", "excl": ["Okbet客製獨家"]}, {"office": "北辦", "outsourced": false, "date": "2026-12-21", "zh": "狂野寶藏傳說", "en": "Wild Bounty Legends", "tentative": false, "gid": "106013", "ps": "", "code": "", "type": "Way Game", "tribute": "PG-Wild Bounty", "excl": ["Playtime客製獨家"]}, {"office": "北辦", "outsourced": false, "date": "2027-04-15", "zh": "", "en": "Game01 - PH", "tentative": true, "gid": "106014", "ps": "", "code": "", "type": "", "tribute": "", "excl": []}, {"office": "北辦", "outsourced": false, "date": "2027-06-15", "zh": "", "en": "Game02 - MX", "tentative": true, "gid": "106015", "ps": "", "code": "", "type": "", "tribute": "", "excl": []}, {"office": "北辦", "outsourced": false, "date": "2027-06-30", "zh": "", "en": "Game03 - PH", "tentative": true, "gid": "106016", "ps": "", "code": "", "type": "", "tribute": "", "excl": []}, {"office": "北辦", "outsourced": false, "date": "2027-08-12", "zh": "", "en": "Game04 - MX", "tentative": true, "gid": "106017", "ps": "", "code": "", "type": "", "tribute": "", "excl": []}, {"office": "北辦", "outsourced": false, "date": "2027-09-15", "zh": "", "en": "Game05 - PH", "tentative": true, "gid": "106018", "ps": "", "code": "", "type": "", "tribute": "", "excl": []}, {"office": "北辦", "outsourced": false, "date": "2027-10-28", "zh": "", "en": "Game06 - MX", "tentative": true, "gid": "106019", "ps": "", "code": "", "type": "", "tribute": "", "excl": []}, {"office": "北辦", "outsourced": false, "date": "2027-11-15", "zh": "", "en": "Game07 - PH", "tentative": true, "gid": "106020", "ps": "", "code": "", "type": "", "tribute": "", "excl": []}, {"office": "Landbase", "outsourced": false, "date": "", "zh": "福運", "en": "Blessed Fortune", "tentative": false, "gid": "102001", "ps": "H0111", "code": "", "type": "", "tribute": "", "excl": []}, {"office": "Landbase", "outsourced": false, "date": "2026-05-28", "zh": "節慶", "en": "Lucky Festival", "tentative": false, "gid": "102002", "ps": "H0111", "code": "", "type": "Way Game", "tribute": "", "excl": []}, {"office": "Landbase", "outsourced": false, "date": "2026-02-26", "zh": "寶飾", "en": "Luxury Jewelry", "tentative": false, "gid": "102003", "ps": "H0121", "code": "", "type": "Way Game", "tribute": "", "excl": []}, {"office": "Landbase", "outsourced": false, "date": "", "zh": "皇權", "en": "Imperial Power", "tentative": false, "gid": "102004", "ps": "H0121", "code": "", "type": "", "tribute": "", "excl": []}, {"office": "Landbase", "outsourced": false, "date": "", "zh": "財神賜福", "en": "Fortune Cai Shen", "tentative": false, "gid": "102005", "ps": "H0351", "code": "", "type": "", "tribute": "", "excl": []}, {"office": "Landbase", "outsourced": false, "date": "2026-10-29", "zh": "孔雀迎福", "en": "Lucky Peacock", "tentative": false, "gid": "102006", "ps": "H0361", "code": "", "type": "Line Game", "tribute": "", "excl": []}, {"office": "Landbase", "outsourced": false, "date": "2026-09-30", "zh": "春節盛典", "en": "Spring Celebration", "tentative": false, "gid": "102007", "ps": "H0371", "code": "", "type": "Way Game", "tribute": "", "excl": []}, {"office": "Landbase", "outsourced": false, "date": "", "zh": "元宵佳節", "en": "Lantern Festival", "tentative": false, "gid": "102008", "ps": "H0381", "code": "", "type": "", "tribute": "", "excl": []}, {"office": "Landbase", "outsourced": false, "date": "2026-09-15", "zh": "糖果火箭", "en": "Sugar Rockets", "tentative": false, "gid": "102009", "ps": "H0111", "code": "", "type": "Way Game", "tribute": "", "excl": []}, {"office": "Landbase", "outsourced": false, "date": "2027-01-14", "zh": "四福神獸", "en": "4 Fortune Totems", "tentative": false, "gid": "102010", "ps": "", "code": "", "type": "", "tribute": "", "excl": []}, {"office": "Landbase", "outsourced": false, "date": "", "zh": "火車", "en": "", "tentative": true, "gid": "102011", "ps": "", "code": "", "type": "", "tribute": "", "excl": []}];
+const OFFICES = ["中辦", "北辦", "Landbase"];
+const OC = {"中辦":"var(--zb)","北辦":"var(--bb)","Landbase":"var(--lb)"};
+const STATUS = [["soon","即將上線","var(--soon)"],["live","已上線","var(--live)"],["none","未排定","var(--none)"]];
+const WD = "日一二三四五六";
+const pad = n => String(n).padStart(2, "0");
+const now = new Date(), TODAY = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+document.getElementById("today").textContent = TODAY;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+GAMES.forEach(g => g.status = !g.date ? "none" : g.date <= TODAY ? "live" : "soon");
+let office = "全部", status = "全部";
+try { office = localStorage.getItem("golive-office") || office; status = localStorage.getItem("golive-status") || status; } catch (e) {}
+const days = d => Math.round((new Date(d + "T00:00:00") - new Date(TODAY + "T00:00:00")) / 864e5);
+
+function stats() {
+  const pool = GAMES.filter(g => office === "全部" || g.office === office);
+  const card = (key, label, color, list) => {
+    const split = OFFICES.map(o => `<i style="--d:${OC[o]}">${o} ${list.filter(g => g.office === o).length}</i>`).join("");
+    return `<button class="stat${status === key ? " on" : ""}" data-s="${key}" style="--c:${color}"><b>${list.length}</b><span>${label}</span>` +
+      (office === "全部" ? `<div class="split">${split}</div>` : "") + `</button>`;
+  };
+  document.getElementById("stats").innerHTML = card("全部", "全部遊戲", "var(--navy-2)", pool) +
+    STATUS.map(([k, n, c]) => card(k, n, c, pool.filter(g => g.status === k))).join("");
+  document.getElementById("offices").innerHTML = ["全部", ...OFFICES].map(o =>
+    `<button class="${o === office ? "on" : ""}" data-o="${o}">${o !== "全部" ? `<span class="dot" style="--d:${OC[o]}"></span>` : ""}${o}<span class="n">${o === "全部" ? GAMES.length : GAMES.filter(g => g.office === o).length}</span></button>`).join("");
+}
+
+function row(g) {
+  let date;
+  if (g.date) {
+    const dt = new Date(g.date + "T00:00:00");
+    date = `<div class="date"><div class="d">${pad(dt.getDate())}</div><div class="m">${dt.getMonth()+1}月・週${WD[dt.getDay()]}</div></div>`;
+  } else date = `<div class="date none"><div class="d">—</div><div class="m">未排定</div></div>`;
+  const title = esc(g.zh || g.en);
+  const zh = `<div class="zh">${g.code ? `<span class="code">${esc(g.code)}</span>` : ""}` +
+    `<span${g.tentative ? ' class="tag tent" title="暫定名稱"' : ""}>${title}</span>` +
+    (g.outsourced ? `<span class="tag">外包</span>` : "") + `</div>`;
+  const en = g.zh && g.en ? `<div class="en">${esc(g.en)}</div>` : "";
+  const meta = [`<span><b>ID</b>${esc(g.gid)}</span>`];
+  if (g.ps) meta.push(`<span><b>ParSheet</b>${esc(g.ps)}</span>`);
+  if (g.type) meta.push(`<span>${esc(g.type)}</span>`);
+  if (g.excl.length) meta.push(`<span class="ex">${g.excl.map(esc).join("・")}</span>`);
+  if (g.tribute) meta.push(`<span class="trib" title="${esc(g.tribute)}"><b>致敬</b>${esc(g.tribute)}</span>`);
+  let pill;
+  if (g.status === "live") pill = `<span class="pill live">已上線</span>`;
+  else if (g.status === "soon") { const n = days(g.date); pill = `<span class="pill soon">${n === 0 ? "今天" : "D-" + n}</span>`; }
+  else pill = `<span class="pill none">未排定</span>`;
+  return `<div class="row" style="--oc:${OC[g.office]}">${date}<div class="name">${zh}${en}</div><div class="meta">${meta.join("")}</div>${pill}</div>`;
+}
+
+function section(key, label, color, list) {
+  if (!list.length) return "";
+  let html = `<section class="section"><div class="sec-head" style="--c:${color}"><h2>${label}</h2><span class="cnt">${list.length} 款</span></div><div class="list">`;
+  let last = "";
+  for (const g of list) {
+    const m = g.date ? `${g.date.slice(0, 4)} 年 ${+g.date.slice(5, 7)} 月` : "";
+    if (m && m !== last) { html += `</div><div class="month">${m}</div><div class="list">`; last = m; }
+    html += row(g);
+  }
+  return html + `</div></section>`;
+}
+
+function render() {
+  stats();
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const pool = GAMES.filter(g => (office === "全部" || g.office === office) &&
+    (!q || [g.zh, g.en, g.gid, g.ps, g.code, g.tribute, g.type, g.office, ...g.excl].join(" ").toLowerCase().includes(q)));
+  const by = k => pool.filter(g => g.status === k);
+  const soon = by("soon").sort((a, b) => a.date.localeCompare(b.date) || a.gid.localeCompare(b.gid));
+  const live = by("live").sort((a, b) => b.date.localeCompare(a.date) || a.gid.localeCompare(b.gid));
+  const none = by("none").sort((a, b) => a.gid.localeCompare(b.gid));
+  const parts = {soon: section("soon", "即將上線", "var(--soon)", soon), live: section("live", "已上線", "var(--live)", live), none: section("none", "未排定", "var(--none)", none)};
+  const html = status === "全部" ? parts.soon + parts.live + parts.none : parts[status];
+  document.getElementById("out").innerHTML = html || `<div class="empty">沒有符合的遊戲</div>`;
+}
+const save = () => { try { localStorage.setItem("golive-office", office); localStorage.setItem("golive-status", status); } catch (e) {} };
+document.getElementById("offices").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; office = b.dataset.o; save(); render(); });
+document.getElementById("stats").addEventListener("click", e => { const b = e.target.closest(".stat"); if (!b) return; status = status === b.dataset.s ? "全部" : b.dataset.s; save(); render(); });
+document.getElementById("q").addEventListener("input", render);
+render();
+</script>
+</body>
+</html>
