@@ -28,7 +28,25 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
+
+# 2026-12-02 熱迴圈改 numba（使用者要求，同 H026／H050）；不開編譯快取（多程序／對拍時模組名不同，快取會對不上），每個程序各自編譯約 20～30 秒。
+# H032_ENGINE=python 改用純 Python 版（CalaveraParty，對拍用，結果逐局相同）；沒有 numba 時自動退回純 Python。
+os.environ.setdefault("NUMBA_CACHE_DIR", os.path.join(os.environ.get("TEMP") or os.environ.get("TMPDIR") or "/tmp", "h032_numba_cache"))
+ENGINE = os.environ.get("H032_ENGINE", "numba").strip().lower()
+try:
+    if ENGINE == "python":
+        raise ImportError
+    from numba import njit
+    HAS_NUMBA = True
+except ImportError:
+    HAS_NUMBA = False
+
+    def njit(*args, **kwargs):   # 退回純 Python 的替身裝飾器
+        if args and callable(args[0]):
+            return args[0]
+        return lambda func: func
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
@@ -54,7 +72,7 @@ BATCH_RUNS = [
     {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0,
      "total_rounds": 10**5, "card_system_enabled": False, "card_system_is_newbie": False, "base_bet": 1.0},
     # --- 階段 8：自然機率正式報表（卡片權重校準用）---
-    # 2026-10-06 使用者決議：純 Python 無 Numba（1e6≈76 秒），本機改跑 NB 1e8／BF 1e7（規範預設 1e9／1e8）
+    # 2026-12-02 起熱迴圈改 numba（見檔頭 ENGINE）；場次依模擬程式規範 §1.2.2（NB／EB 1e9、BF／SF 1e8）
     # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 0,
     #  "total_rounds": 10**8, "card_system_enabled": False, "card_system_is_newbie": False, "base_bet": 1.0},
     # {"config_file": "config_01A.js", "tier": "AUTO", "bet_mode": 2,
@@ -850,6 +868,880 @@ class CalaveraParty:
                     break
 
 
+# ===== Numba 核心（2026-12-02）=====
+# 熱迴圈（盤面、判獎、連消補牌、金色符號、FG 隱性控制、卡片重抽、天花板、彩金、統計）以 numba njit 編譯；
+# 亂數用與 CPython random.Random 同序列的 MT19937（_mt_*），浮點加總的巢狀順序也照純 Python 版（CalaveraParty），
+# 同種子、同局數時兩版逐局結果與統計完全一致（H032_ENGINE=python 可切回純 Python 版對拍）。
+
+_MASK32 = 0xFFFFFFFF
+RULE_NAMES = ("good_slot", "retrigger_boost", "dead_streak", "frame_tier", "normal")
+NB_SYM = 10          # 符號 ID 0～9
+NB_VAL = 101         # 新框倍數 0～100
+NB_GROUP_FIXED = ("bg", "fg_normal", "fg_good", "fg_retrigger_boost")
+
+
+def _mt_key(seed: int):
+    n = abs(int(seed)); key = []
+    while n:
+        key.append(n & _MASK32); n >>= 32
+    return np.array(key or [0], dtype=np.int64)
+
+
+@njit(cache=False)
+def _mt_seed(key):
+    mt = np.zeros(625, dtype=np.int64)   # mt[624]＝index
+    mt[0] = 19650218
+    for i in range(1, 624):
+        x = mt[i - 1]
+        mt[i] = (1812433253 * (x ^ (x >> 30)) + i) & 0xFFFFFFFF
+    i = 1; j = 0; klen = key.shape[0]
+    k = 624 if 624 > klen else klen
+    while k > 0:
+        x = mt[i - 1]
+        mt[i] = ((mt[i] ^ ((x ^ (x >> 30)) * 1664525)) + key[j] + j) & 0xFFFFFFFF
+        i += 1; j += 1
+        if i >= 624:
+            mt[0] = mt[623]; i = 1
+        if j >= klen:
+            j = 0
+        k -= 1
+    k = 623
+    while k > 0:
+        x = mt[i - 1]
+        mt[i] = ((mt[i] ^ ((x ^ (x >> 30)) * 1566083941)) - i) & 0xFFFFFFFF
+        i += 1
+        if i >= 624:
+            mt[0] = mt[623]; i = 1
+        k -= 1
+    mt[0] = 0x80000000
+    mt[624] = 624
+    return mt
+
+
+@njit(cache=False)
+def _mt_u32(mt):
+    if mt[624] >= 624:
+        for kk in range(624):
+            y = (mt[kk] & 0x80000000) | (mt[(kk + 1) % 624] & 0x7FFFFFFF)
+            v = mt[(kk + 397) % 624] ^ (y >> 1)
+            if y & 1:
+                v ^= 0x9908B0DF
+            mt[kk] = v
+        mt[624] = 0
+    y = mt[mt[624]]
+    mt[624] += 1
+    y ^= (y >> 11)
+    y ^= (y << 7) & 0x9D2C5680
+    y ^= (y << 15) & 0xEFC60000
+    y ^= (y >> 18)
+    return y & 0xFFFFFFFF
+
+
+@njit(cache=False)
+def _mt_random(mt):
+    a = _mt_u32(mt) >> 5
+    b = _mt_u32(mt) >> 6
+    return (a * 67108864.0 + b) * (1.0 / 9007199254740992.0)
+
+
+@njit(cache=False)
+def _mt_shuffle(mt, arr, n):
+    for i in range(n - 1, 0, -1):
+        m = i + 1; k = 0; t = m
+        while t > 0:
+            k += 1; t >>= 1
+        r = _mt_u32(mt) >> (32 - k)
+        while r >= m:
+            r = _mt_u32(mt) >> (32 - k)
+        tmp = arr[i]; arr[i] = arr[r]; arr[r] = tmp
+
+
+@njit(cache=False)
+def _nb_pick(mt, cum, n, total):
+    """同 _pick：random()×total 後 bisect_right，取 min(index, n−1)。"""
+    x = _mt_random(mt) * total
+    lo = 0; hi = n
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if x < cum[mid]:
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo if lo < n - 1 else n - 1
+
+
+@njit(cache=False)
+def _nb_frame_sum(frames):
+    s = 0
+    for r in range(5):
+        for w in range(4):
+            s += frames[r, w]
+    return s
+
+
+@njit(cache=False)
+def _nb_roll_yellow(mt, G, tab, reel, symbol, refill, vset):
+    (R_sym, R_len, R_cum, R_tot, D_val, D_cum, D_n, D_tot, Y_rate, Y_drop, Y_fac, trig_tab, sf_of, is_sf,
+     V_val, V_cum, V_n, V_tot, V_last, pays, score, WW, C1) = G
+    if symbol == WW or symbol == C1:
+        return 0
+    rate = (Y_drop[tab, reel] if refill else Y_rate[tab, reel]) * Y_fac[tab, symbol]
+    if rate <= 0.0 or _mt_random(mt) >= rate:
+        return 0
+    return V_val[vset, _nb_pick(mt, V_cum[vset], V_n[vset], V_tot[vset])]
+
+
+@njit(cache=False)
+def _nb_evaluate(G, sym, hits, det):
+    """1024 Ways；hits[5,4] 標記中獎格，det[i]＝(symbol, length, ways)，回傳 (raw_pay, 明細筆數)；det_raw 另存。"""
+    pays = G[19]; score = G[20]; WW = G[21]
+    total = 0.0; nd = 0
+    for r in range(5):
+        for w in range(4):
+            hits[r, w] = 0
+    for si in range(score.shape[0]):
+        target = score[si]
+        ways = 1; length = 0
+        for r in range(5):
+            c = 0
+            for w in range(4):
+                if sym[r, w] == WW or sym[r, w] == target:
+                    c += 1
+            if c == 0:
+                break
+            ways *= c; length += 1
+        if length < 3:
+            continue
+        raw = pays[target, length - 3] * ways
+        if raw <= 0.0:
+            continue
+        for r in range(length):
+            for w in range(4):
+                if sym[r, w] == WW or sym[r, w] == target:
+                    hits[r, w] = 1
+        total += raw
+        det[nd, 0] = target; det[nd, 1] = length; det[nd, 2] = ways
+        nd += 1
+    return total, nd
+
+
+@njit(cache=False)
+def _nb_spin(mt, G, W, tab, free_game, fg_left, frames, cap, bet):
+    """同 CalaveraParty.spin；結果寫進 W 的 sp_* 暫存。回傳 pay。"""
+    (R_sym, R_len, R_cum, R_tot, D_val, D_cum, D_n, D_tot, Y_rate, Y_drop, Y_fac, trig_tab, sf_of, is_sf,
+     V_val, V_cum, V_n, V_tot, V_last, pays, score, WW, C1) = G
+    (sym, yel, hits, det, sp_i, sp_f, sp_yv, sp_sh, sp_spay, sp_lh, sp_lp, sp_init, sp_drop) = W[0:13]
+    # 這一轉的新框倍數權重（_value_for）
+    if not free_game:
+        vset = 1 if trig_tab[tab] else 0
+    else:
+        base = 3 if is_sf[tab] else 2
+        vset = base
+        if 1 <= fg_left <= 5 and V_last[base - 2, fg_left] >= 0:
+            vset = V_last[base - 2, fg_left]
+    sp_yv[:] = 0; sp_sh[:] = 0; sp_spay[:] = 0.0; sp_lh[:, :] = 0; sp_lp[:, :] = 0.0; sp_init[:, :] = 0; sp_drop[:, :] = 0
+    for r in range(5):
+        n = R_len[tab, r]
+        start = _nb_pick(mt, R_cum[tab, r], n, R_tot[tab, r])
+        for w in range(4):
+            sym[r, w] = R_sym[tab, r, (start + w) % n]
+    for r in range(5):
+        for w in range(4):
+            yel[r, w] = _nb_roll_yellow(mt, G, tab, r, sym[r, w], False, vset)
+    yseen = 0
+    for r in range(5):
+        for w in range(4):
+            sp_init[r, sym[r, w]] += 1
+            if yel[r, w] > 0:
+                yseen = 1
+    pay = 0.0; cascades = 0; yused = 0; max_mult = 1
+    peak = _nb_frame_sum(frames)
+    while True:
+        raw_pay, nd = _nb_evaluate(G, sym, hits, det)
+        if raw_pay <= 0.0:
+            break
+        mult = 1 + _nb_frame_sum(frames)
+        for r in range(5):
+            for w in range(4):
+                if frames[r, w] > 0:
+                    frames[r, w] += 1
+        for r in range(5):
+            for w in range(4):
+                if hits[r, w] and yel[r, w] > 0 and frames[r, w] == 0:
+                    frames[r, w] = yel[r, w]
+        total_frame = _nb_frame_sum(frames)
+        gained = raw_pay * mult * bet
+        pay += gained
+        if mult > max_mult:
+            max_mult = mult
+        cascades += 1
+        for i in range(nd):
+            s = det[i, 0]; ln = det[i, 1]; ways = det[i, 2]
+            symbol_raw = pays[s, ln - 3] * ways
+            sp_sh[s] += ways
+            sp_spay[s] += symbol_raw * mult * bet
+            sp_lh[s, ln] += 1
+            sp_lp[s, ln] += symbol_raw * mult * bet
+        for r in range(5):
+            for w in range(4):
+                if hits[r, w]:
+                    if yel[r, w] > 0:
+                        yused += 1
+                        sp_yv[yel[r, w]] += 1
+                        yel[r, w] = 0
+                        sym[r, w] = WW
+                    else:
+                        sym[r, w] = -1
+        if total_frame > peak:
+            peak = total_frame
+        for r in range(5):
+            empty = False; has_c1 = False
+            for w in range(4):
+                if sym[r, w] == -1:
+                    empty = True
+                elif sym[r, w] == C1:
+                    has_c1 = True
+            if not empty:
+                continue
+            for w in range(4):
+                if sym[r, w] != -1:
+                    continue
+                s = D_val[tab, r, _nb_pick(mt, D_cum[tab, r], D_n[tab, r], D_tot[tab, r])]
+                while has_c1 and s == C1:
+                    s = D_val[tab, r, _nb_pick(mt, D_cum[tab, r], D_n[tab, r], D_tot[tab, r])]
+                if s == C1:
+                    has_c1 = True
+                sym[r, w] = s
+                yel[r, w] = _nb_roll_yellow(mt, G, tab, r, s, True, vset)
+                if yel[r, w] > 0:
+                    yseen = 1
+                sp_drop[r, s] += 1
+        if pay >= cap:
+            break
+    scat = 0
+    for r in range(5):
+        for w in range(4):
+            if sym[r, w] == C1:
+                scat += 1
+    sp_i[0] = scat; sp_i[1] = cascades; sp_i[2] = yseen; sp_i[3] = yused; sp_i[4] = peak
+    sp_i[5] = _nb_frame_sum(frames); sp_i[6] = max_mult
+    sp_f[0] = pay
+    return pay
+
+
+@njit(cache=False)
+def _nb_pick_group(mt, F, g):
+    grp_tab, grp_cum, grp_n, grp_tot = F[0], F[1], F[2], F[3]
+    return grp_tab[g, _nb_pick(mt, grp_cum[g], grp_n[g], grp_tot[g])]
+
+
+@njit(cache=False)
+def _nb_draw_slot(mt, F, s, total, after, good, cand):
+    slots = F[4]
+    lo = slots[s, 1]; hi = slots[s, 2]
+    if slots[s, 0] == 1:
+        lo, hi = total - hi + 1, total - lo + 1
+    a = 1
+    if lo > a:
+        a = lo
+    if after + 1 > a:
+        a = after + 1
+    b = hi if hi < total else total
+    n = 0
+    for i in range(a, b + 1):
+        cand[n] = i; n += 1
+    _mt_shuffle(mt, cand, n)
+    c = slots[s, 3] if slots[s, 3] < n else n
+    for i in range(c):
+        good[cand[i]] = 1
+
+
+@njit(cache=False)
+def _nb_free_session(mt, G, W, F, initial, budget, buy, super_, cap, bet):
+    """同 CalaveraParty.free_session；結果寫進 W 的 fs_* 暫存。回傳 pay_fg。"""
+    (sp_i, sp_f, sp_yv, sp_sh, sp_spay, sp_lh, sp_lp, sp_init, sp_drop) = W[4:13]
+    (fs_i, fs_f, fs_yv, fs_combo, fs_idx_s, fs_idx_h, fs_idx_p, fs_rule_s, fs_rule_h, fs_rule_p, fs_tab,
+     fs_dead, fs_sh, fs_spay, fs_lh, fs_lp, fs_init, fs_drop, frames, good, cand) = W[13:34]
+    (grp_tab, grp_cum, grp_n, grp_tot, slots, prio, dead_t, frame_t, fs_par, sf_of) = F
+    max_fs = fs_par[0]; fs_retrig = fs_par[1]; boost_spins = fs_par[2]; min_scat = fs_par[3]
+    fs_i[:] = 0; fs_f[:] = 0.0; fs_yv[:] = 0; fs_combo[:] = 0; fs_idx_s[:] = 0; fs_idx_h[:] = 0; fs_idx_p[:] = 0.0
+    fs_rule_s[:] = 0; fs_rule_h[:] = 0; fs_rule_p[:] = 0.0; fs_tab[:] = 0; fs_dead[:] = 0
+    fs_sh[:] = 0; fs_spay[:] = 0.0; fs_lh[:, :] = 0; fs_lp[:, :] = 0.0; fs_init[:, :] = 0; fs_drop[:, :] = 0
+    frames[:, :] = 0; good[:] = 0
+    fs_i[6] = 1   # max_mult
+    total = initial if initial < max_fs else max_fs
+    for s in range(slots.shape[0]):
+        _nb_draw_slot(mt, F, s, total, 0, good, cand)
+    boost_left = 0; dead = 0; watch_left = 0; index = 0
+    pay_fg = 0.0; post_pay = 0.0; retriggers = 0
+    while index < total:
+        index += 1
+        frame_total = _nb_frame_sum(frames)
+        rule = 4; g = 1
+        for p in range(prio.shape[0]):
+            rr = prio[p]
+            if rr == 0 and good[index]:
+                rule = 0; g = 2; break
+            if rr == 1 and boost_left > 0:
+                rule = 1; g = 3; break
+            if rr == 2:
+                found = -1
+                for t in range(dead_t.shape[0]):
+                    if dead_t[t, 0] <= dead <= dead_t[t, 1]:
+                        found = dead_t[t, 2]; break
+                if found >= 0:
+                    rule = 2; g = found; break
+            if rr == 3:
+                found = -1
+                for t in range(frame_t.shape[0]):
+                    if frame_t[t, 0] <= frame_total <= frame_t[t, 1]:
+                        found = frame_t[t, 2]; break
+                if found >= 0:
+                    rule = 3; g = found; break
+            if rr == 4:
+                rule = 4; g = 1; break
+        tab = _nb_pick_group(mt, F, g)
+        if super_:
+            tab = sf_of[tab]
+        boost_left = boost_left - 1 if boost_left > 1 else 0
+        fg_left = 1 if retriggers else total - index + 1
+        spay = _nb_spin(mt, G, W, tab, True, fg_left, frames, cap, bet)
+        hit = spay > 0.0
+        pay_fg += spay
+        fs_i[0] += 1                 # fg_spins
+        fs_i[2] += sp_i[1]           # cascades
+        fs_i[3] += 1 if hit else 0   # fg_hit_spins
+        fs_i[4] += sp_i[2]           # yellow_seen
+        fs_i[5] += sp_i[3]           # yellow_used
+        for v in range(NB_VAL):
+            fs_yv[v] += sp_yv[v]
+        if sp_i[6] > fs_i[6]:
+            fs_i[6] = sp_i[6]
+        fs_i[7] += 1 if sp_i[0] > 0 else 0   # special_symbol_cnt
+        fs_combo[sp_i[1] if sp_i[1] < 5 else 5] += 1
+        fs_idx_s[index] += 1; fs_idx_h[index] += 1 if hit else 0; fs_idx_p[index] += spay
+        fs_rule_s[rule] += 1; fs_rule_h[rule] += 1 if hit else 0; fs_rule_p[rule] += spay
+        fs_tab[tab] += 1
+        if frame_total >= 10:
+            fs_i[8] += 1; fs_i[9] += 0 if hit else 1
+        if watch_left > 0:
+            watch_left -= 1
+            fs_i[10] += 1; fs_i[11] += 1 if hit else 0; post_pay += spay
+        if hit:
+            if dead:
+                fs_dead[dead] += 1
+            dead = 0
+        else:
+            dead += 1
+        for s in range(NB_SYM):
+            fs_sh[s] += sp_sh[s]; fs_spay[s] += sp_spay[s]
+            for ln in range(6):
+                fs_lh[s, ln] += sp_lh[s, ln]; fs_lp[s, ln] += sp_lp[s, ln]
+            for r in range(5):
+                fs_init[r, s] += sp_init[r, s]; fs_drop[r, s] += sp_drop[r, s]
+        if budget + pay_fg >= cap:
+            fs_i[12] = 1   # capped
+            break
+        if sp_i[0] >= min_scat and total < max_fs:
+            add = fs_retrig if fs_retrig < max_fs - total else max_fs - total
+            total += add
+            retriggers += 1
+            boost_left = boost_spins
+            watch_left = 2
+            for s in range(slots.shape[0]):
+                if slots[s, 0] == 1:
+                    _nb_draw_slot(mt, F, s, total, index, good, cand)
+    if dead:
+        fs_dead[dead] += 1
+    fs_i[1] = retriggers
+    fs_i[13] = _nb_frame_sum(frames)
+    fs_f[0] = pay_fg; fs_f[1] = post_pay
+    return pay_fg
+
+
+@njit(cache=False)
+def _nb_card_pick(mt, C, sec, draws):
+    cmin, cmax, cfg_, ccum, cn, ctot = C
+    i = _nb_pick(mt, ccum[sec], cn[sec], ctot[sec])
+    draws[sec, i] += 1
+    return i
+
+
+@njit(cache=False)
+def _nb_chunk(rounds, mode, seed_key, G, F, C, K, J, W, ST):
+    """一個 worker 的局數。mode 0 NB／1 EB／2 BF／3 SF；K＝(card_on, bet, wager, max_win, trigger_cap, ceil_bg_x, ceil_fg_x,
+    sec_bg, sec_fg, entry_tab, fs_init_tab, base_bet, retry_limit)；J＝彩金參數；ST＝統計陣列。"""
+    mt = _mt_seed(seed_key)
+    (card_on, bet, wager, max_win, trigger_cap, ceil_bg_x, ceil_fg_x, sec_bg, sec_fg, entry_tab, fs_init_tab,
+     base_bet, retry_limit, thresholds) = K
+    (jp_on, jp_inc, jp_rtp, jp_fixed, jp_per_round, jp_unlocked, jp_seed, jp_pool) = J
+    cmin, cmax, cisfg, ccum, cn, ctot = C
+    (R_sym, R_len, R_cum, R_tot, D_val, D_cum, D_n, D_tot, Y_rate, Y_drop, Y_fac, trig_tab, sf_of, is_sf,
+     V_val, V_cum, V_n, V_tot, V_last, pays, score, WW, C1) = G
+    (sym, yel, hits, det, sp_i, sp_f, sp_yv, sp_sh, sp_spay, sp_lh, sp_lp, sp_init, sp_drop) = W[0:13]
+    (fs_i, fs_f, fs_yv, fs_combo, fs_idx_s, fs_idx_h, fs_idx_p, fs_rule_s, fs_rule_h, fs_rule_p, fs_tab,
+     fs_dead, fs_sh, fs_spay, fs_lh, fs_lp, fs_init, fs_drop, frames, good, cand) = W[13:34]
+    (r_yv, r_sh, r_spay) = W[34:37]
+    (st_i, st_f, st_yv, st_cbg, st_cfg, st_idx_s, st_idx_h, st_idx_p, st_rule_s, st_rule_h, st_rule_p, st_tab,
+     st_dead, st_sh, st_spay, st_bg_lh, st_fg_lh, st_bg_lp, st_fg_lp, st_bg_init, st_bg_drop, st_fg_init, st_fg_drop,
+     st_jp_hits, st_jp_pay, b_i, b_f, b_cbg, b_cfg, draws) = ST
+    min_scat = F[8][3]
+    buy = mode >= 2; sup = mode == 3
+    cap = max_win * bet
+    bgframes = np.zeros((5, 4), dtype=np.int64)
+    nb = thresholds.shape[0]
+    for _ in range(rounds):
+        pay_bg = 0.0; pay_fg = 0.0; capped = False; fg_trig = False; special = 0
+        bg_casc = 0; bg_hit = 0; bg_yseen = 0; bg_yused = 0; bg_peak = 0; max_mult = 1
+        trig_cnt = 0; trig_pay = 0.0
+        r_yv[:] = 0; r_sh[:] = 0; r_spay[:] = 0.0
+        have_fs = False
+        if buy:
+            scat = 0
+            for r in range(5):
+                n = R_len[entry_tab, r]
+                start = _nb_pick(mt, R_cum[entry_tab, r], n, R_tot[entry_tab, r])
+                for w in range(4):
+                    sym[r, w] = R_sym[entry_tab, r, (start + w) % n]
+                    if sym[r, w] == C1:
+                        scat += 1
+            entry_raw, nd = _nb_evaluate(G, sym, hits, det)
+            entry_pay = entry_raw * bet
+            if entry_pay > 0:
+                st_i[32] += 1
+            spins = fs_init_tab[scat if scat < fs_init_tab.shape[0] - 1 else fs_init_tab.shape[0] - 1]
+            if card_on:
+                ci = _nb_card_pick(mt, C, sec_fg, draws)
+                ok = False
+                for _t in range(retry_limit):
+                    pf = _nb_free_session(mt, G, W, F, spins, 0.0, True, sup, cap, bet)
+                    if cmin[sec_fg, ci] < pf / bet <= cmax[sec_fg, ci]:
+                        if pf / bet > ceil_fg_x:
+                            st_i[31] += 1
+                            continue
+                        ok = True; break
+                    st_i[25] += 1
+                if not ok:
+                    st_i[26] += 1; st_i[29] += 1
+                    while fs_f[0] / bet > ceil_fg_x:
+                        st_i[31] += 1
+                        _nb_free_session(mt, G, W, F, spins, 0.0, True, sup, cap, bet)
+            else:
+                _nb_free_session(mt, G, W, F, spins, 0.0, True, sup, cap, bet)
+            have_fs = True; fg_trig = True
+            pay_fg = fs_f[0]
+            pay_bg = 0.0 + entry_pay
+            special = fs_i[7] + 1
+            max_mult = fs_i[6]
+            capped = fs_i[12] == 1
+            mw = max_win * bet
+            if pay_fg > mw:
+                pay_fg = mw
+        else:
+            # ---- BG ----
+            if card_on:
+                ci = _nb_card_pick(mt, C, sec_bg, draws)
+                want_fg = cisfg[sec_bg, ci]
+                ok = False
+                for _t in range(retry_limit):
+                    bgframes[:, :] = 0
+                    sp = _nb_spin(mt, G, W, _nb_pick_group(mt, F, 0), False, 0, bgframes, cap, bet)
+                    if want_fg:
+                        if sp_i[0] >= min_scat and sp / bet <= trigger_cap:
+                            if sp / bet > ceil_bg_x:
+                                st_i[30] += 1
+                                continue
+                            ok = True; break
+                    elif sp_i[0] < min_scat and cmin[sec_bg, ci] < sp / bet <= cmax[sec_bg, ci]:
+                        if sp / bet > ceil_bg_x:
+                            st_i[30] += 1
+                            continue
+                        ok = True; break
+                    st_i[25] += 1
+                if not ok:
+                    st_i[26] += 1
+                    if want_fg:
+                        st_i[28] += 1
+                    else:
+                        st_i[27] += 1
+                    while sp_f[0] / bet > ceil_bg_x:
+                        st_i[30] += 1
+                        bgframes[:, :] = 0
+                        _nb_spin(mt, G, W, _nb_pick_group(mt, F, 0), False, 0, bgframes, cap, bet)
+            else:
+                bgframes[:, :] = 0
+                _nb_spin(mt, G, W, _nb_pick_group(mt, F, 0), False, 0, bgframes, cap, bet)
+            pay_bg = sp_f[0]
+            bg_casc = sp_i[1]; bg_hit = 1 if pay_bg > 0 else 0; bg_yseen = sp_i[2]; bg_yused = sp_i[3]
+            bg_peak = sp_i[4]; max_mult = sp_i[6]; special = 1 if sp_i[0] > 0 else 0
+            for v in range(NB_VAL):
+                r_yv[v] = sp_yv[v]
+            for s in range(NB_SYM):
+                r_sh[s] = sp_sh[s]; r_spay[s] = sp_spay[s]
+                for ln in range(6):
+                    st_bg_lh[s, ln] += sp_lh[s, ln]; st_bg_lp[s, ln] += sp_lp[s, ln]
+                for r in range(5):
+                    st_bg_init[r, s] += sp_init[r, s]; st_bg_drop[r, s] += sp_drop[r, s]
+            scat = sp_i[0]
+            if scat >= min_scat:
+                trig_cnt = 1; trig_pay = pay_bg
+                initial = fs_init_tab[scat if scat < fs_init_tab.shape[0] - 1 else fs_init_tab.shape[0] - 1]
+                if card_on:
+                    ci = _nb_card_pick(mt, C, sec_fg, draws)
+                    ok = False
+                    for _t in range(retry_limit):
+                        pf = _nb_free_session(mt, G, W, F, initial, pay_bg, False, False, cap, bet)
+                        if cmin[sec_fg, ci] < pf / bet <= cmax[sec_fg, ci]:
+                            if pf / bet > ceil_fg_x:
+                                st_i[31] += 1
+                                continue
+                            ok = True; break
+                        st_i[25] += 1
+                    if not ok:
+                        st_i[26] += 1; st_i[29] += 1
+                        while fs_f[0] / bet > ceil_fg_x:
+                            st_i[31] += 1
+                            _nb_free_session(mt, G, W, F, initial, pay_bg, False, False, cap, bet)
+                else:
+                    _nb_free_session(mt, G, W, F, initial, pay_bg, False, False, cap, bet)
+                have_fs = True; fg_trig = True
+                pay_fg = 0.0 + fs_f[0]
+                special += fs_i[7]
+                if fs_i[6] > max_mult:
+                    max_mult = fs_i[6]
+                capped = fs_i[12] == 1
+            total_pay = pay_bg + pay_fg
+            if total_pay > cap:
+                overflow = total_pay - cap
+                pay_fg = pay_fg - overflow
+                if pay_fg < 0.0:
+                    pay_fg = 0.0
+                if pay_bg + pay_fg > cap:
+                    if pay_bg > cap:
+                        pay_bg = cap
+                capped = True
+        # ---- 彩金 ----
+        pay_jp = 0.0; events = 0
+        if jp_on:
+            jp_pool[0] += wager * jp_inc[0]
+            jp_pool[1] += wager * jp_inc[1]
+            events = special
+            for _e in range(events):
+                pz0 = jp_pool[0]; pz1 = jp_pool[1]; pz2 = jp_fixed[0] * bet; pz3 = jp_fixed[1] * bet
+                u = _mt_random(mt)
+                for k in range(4):
+                    pz = pz0 if k == 0 else (pz1 if k == 1 else (pz2 if k == 2 else pz3))
+                    p = 0.0 if (k < 2 and not jp_unlocked) else jp_rtp[k] * wager / pz / jp_per_round
+                    u -= p
+                    if u < 0:
+                        pay_jp += pz
+                        st_jp_hits[k] += 1; st_jp_pay[k] += pz
+                        if k < 2:
+                            jp_pool[k] = jp_seed[k]
+                        break
+        # ---- 統計（同 _accumulate）----
+        st_i[0] += 1
+        st_f[0] += wager; st_f[1] += pay_bg; st_f[2] += pay_fg; st_f[3] += pay_jp
+        st_i[24] += events
+        win_x = (pay_bg + pay_fg) / wager
+        st_f[4] += win_x; st_f[5] += win_x * win_x
+        if win_x > st_f[6]:
+            st_f[6] = win_x
+        st_i[1] += 1 if capped else 0
+        st_i[2] += bg_hit
+        st_i[9] += special
+        st_i[10] += trig_cnt; st_f[7] += trig_pay
+        st_i[11] += bg_yseen; st_i[13] += bg_yused
+        st_i[7] += bg_casc
+        if have_fs:
+            st_i[3] += fs_i[3]; st_i[4] += fs_i[0]; st_i[6] += fs_i[1]; st_i[8] += fs_i[2]
+            st_i[12] += fs_i[4]; st_i[14] += fs_i[5]
+            st_i[20] += fs_i[8]; st_i[21] += fs_i[9]; st_i[22] += fs_i[10]; st_i[23] += fs_i[11]
+            st_f[8] += fs_f[1]
+        st_i[5] += 1 if fg_trig else 0
+        if max_mult > st_i[19]:
+            st_i[19] = max_mult
+        if not buy:
+            st_cbg[bg_casc if bg_casc < 5 else 5] += 1
+            st_i[15] += bg_peak
+            if bg_peak > st_i[16]:
+                st_i[16] = bg_peak
+        if fg_trig:
+            st_i[17] += fs_i[13]
+            if fs_i[13] > st_i[18]:
+                st_i[18] = fs_i[13]
+        if have_fs:
+            for v in range(NB_VAL):
+                r_yv[v] += fs_yv[v]
+            for s in range(NB_SYM):
+                r_sh[s] += fs_sh[s]; r_spay[s] += fs_spay[s]
+                for ln in range(6):
+                    st_fg_lh[s, ln] += fs_lh[s, ln]; st_fg_lp[s, ln] += fs_lp[s, ln]
+                for r in range(5):
+                    st_fg_init[r, s] += fs_init[r, s]; st_fg_drop[r, s] += fs_drop[r, s]
+            for c in range(6):
+                st_cfg[c] += fs_combo[c]
+            for i in range(fs_idx_s.shape[0]):
+                st_idx_s[i] += fs_idx_s[i]; st_idx_h[i] += fs_idx_h[i]; st_idx_p[i] += fs_idx_p[i]; st_dead[i] += fs_dead[i]
+            for rr in range(5):
+                st_rule_s[rr] += fs_rule_s[rr]; st_rule_h[rr] += fs_rule_h[rr]; st_rule_p[rr] += fs_rule_p[rr]
+            for t in range(fs_tab.shape[0]):
+                st_tab[t] += fs_tab[t]
+        for v in range(NB_VAL):
+            st_yv[v] += r_yv[v]
+        for s in range(NB_SYM):
+            st_sh[s] += r_sh[s]; st_spay[s] += r_spay[s]
+        # Multiplier Line 分桶
+        if buy:
+            x = pay_fg / base_bet
+            bi = nb - 1
+            for i in range(nb):
+                if x <= thresholds[i]:
+                    bi = i; break
+            b_i[2, bi] += 1; b_f[2, bi] += pay_fg
+        elif fg_trig:
+            x = trig_pay / base_bet
+            bi = nb - 1
+            for i in range(nb):
+                if x <= thresholds[i]:
+                    bi = i; break
+            b_i[3, bi] += 1; b_f[3, bi] += trig_pay
+            x = pay_fg / base_bet
+            fi = nb - 1
+            for i in range(nb):
+                if x <= thresholds[i]:
+                    fi = i; break
+            b_i[1, fi] += 1; b_f[1, fi] += pay_fg
+            b_i[4, fi] += fs_i[0]; b_i[5, fi] += fs_i[3]; b_i[6, fi] += fs_i[13]
+            for c in range(6):
+                if fs_combo[c]:
+                    cc = c if c >= 1 else 1
+                    b_cfg[fi, (cc if cc < 5 else 5) - 1] += fs_combo[c]
+        else:
+            x = pay_bg / base_bet
+            bi = nb - 1
+            for i in range(nb):
+                if x <= thresholds[i]:
+                    bi = i; break
+            b_i[0, bi] += 1; b_f[0, bi] += pay_bg; b_i[7, bi] += bg_yused
+            cc = bg_casc if bg_casc >= 1 else 1
+            b_cbg[bi, (cc if cc < 5 else 5) - 1] += 1
+
+
+NB_SECTIONS = ("base_game", "free_game", "eb_base_game", "eb_free_game", "buy_feature", "super_feature")
+
+
+def _nb_build(bet_mode: int, base_bet: float, card_enabled: bool, newbie: bool):
+    """把 config／卡片／彩金轉成 numba 用的陣列（數值與純 Python 版 prepare_table、_cumulative 完全相同）。"""
+    eng = CalaveraParty(CFG, CFG_RTP or None, 0, base_bet, card_enabled, newbie)   # 只借用上限與彩金判定
+    names = list(CFG["tables"])
+    tix = {n: i for i, n in enumerate(names)}
+    T = len(names)
+    Lmax = max(len(r.symbols) for t in eng.tables.values() for r in t.reels)
+    R_sym = np.zeros((T, 5, Lmax), np.int64); R_len = np.zeros((T, 5), np.int64)
+    R_cum = np.full((T, 5, Lmax), np.inf); R_tot = np.zeros((T, 5))
+    D_val = np.zeros((T, 5, NB_SYM), np.int64); D_cum = np.full((T, 5, NB_SYM), np.inf)
+    D_n = np.zeros((T, 5), np.int64); D_tot = np.zeros((T, 5))
+    Y_rate = np.zeros((T, 5)); Y_drop = np.zeros((T, 5)); Y_fac = np.zeros((T, NB_SYM))
+    trig_tab = np.zeros(T, np.bool_); is_sf = np.zeros(T, np.bool_); sf_of = np.full(T, -1, np.int64)
+    for n, t in eng.tables.items():
+        i = tix[n]
+        for r, reel in enumerate(t.reels):
+            L = len(reel.symbols); R_len[i, r] = L
+            R_sym[i, r, :L] = reel.symbols; R_cum[i, r, :L] = reel.cumulative; R_tot[i, r] = reel.total
+            m = len(t.drop_values[r]); D_n[i, r] = m
+            D_val[i, r, :m] = t.drop_values[r]; D_cum[i, r, :m] = t.drop_cumulative[r]; D_tot[i, r] = t.drop_total[r]
+        Y_rate[i] = t.yellow_rate; Y_drop[i] = t.yellow_drop_rate
+        for s in range(NB_SYM):
+            Y_fac[i, s] = t.yellow_symbol_factor.get(s, 0.0)
+        trig_tab[i] = n in eng.value_trigger_tables
+        is_sf[i] = n.startswith("sf_")
+        if n.startswith("fg_") and ("sf_" + n[3:]) in tix:
+            sf_of[i] = tix["sf_" + n[3:]]
+    if not all(k in eng.value_sets for k in ("bg", "bg_trigger", "fg", "sf")):
+        raise ValueError("numba 版需要 config.yellow_value 的 bg／bg_trigger／fg／sf（舊版 config 請用 H032_ENGINE=python）")
+    vsets = [eng.value_sets[k] for k in ("bg", "bg_trigger", "fg", "sf")]
+    V_last = np.full((2, 6), -1, np.int64)
+    for row, key in enumerate(("fg", "sf")):
+        for left, vw in sorted(eng.value_last.get(key, {}).items()):
+            if 1 <= left <= 5:
+                V_last[row, left] = len(vsets); vsets.append(vw)
+    Vn = max(len(v[0]) for v in vsets)
+    V_val = np.zeros((len(vsets), Vn), np.int64); V_cum = np.full((len(vsets), Vn), np.inf)
+    V_n = np.zeros(len(vsets), np.int64); V_tot = np.zeros(len(vsets))
+    for i, (vals, cum, tot) in enumerate(vsets):
+        V_val[i, :len(vals)] = vals; V_cum[i, :len(vals)] = cum; V_n[i] = len(vals); V_tot[i] = tot
+    pays = np.zeros((NB_SYM, 3))
+    for s, p in eng.pays.items():
+        pays[s, :len(p)] = p
+    score = np.array(SCORE_SYMBOLS, np.int64)
+    G = (R_sym, R_len, R_cum, R_tot, D_val, D_cum, D_n, D_tot, Y_rate, Y_drop, Y_fac, trig_tab, sf_of, is_sf,
+         V_val, V_cum, V_n, V_tot, V_last, pays, score, int(WW), int(C1))
+    # FG 隱性控制：群組 0 bg、1 fg_normal、2 fg_good、3 fg_retrigger_boost，之後是 dead／frame 分段的權重表
+    groups = [list(CFG["table_weight"][g].items()) for g in NB_GROUP_FIXED]
+    dead_t, frame_t = [], []
+    for rows, out in ((eng.dead_tiers, dead_t), (eng.frame_tiers, frame_t)):
+        for row in rows:
+            out.append([int(row["min"]), int(row["max"]), len(groups)]); groups.append(list(row["weights"].items()))
+    Gn = max(len(g) for g in groups)
+    grp_tab = np.zeros((len(groups), Gn), np.int64); grp_cum = np.full((len(groups), Gn), np.inf)
+    grp_n = np.zeros(len(groups), np.int64); grp_tot = np.zeros(len(groups))
+    for gi, items in enumerate(groups):
+        cum, tot = _cumulative([float(w) for _, w in items])
+        grp_tab[gi, :len(items)] = [tix[n] for n, _ in items]; grp_cum[gi, :len(items)] = cum
+        grp_n[gi] = len(items); grp_tot[gi] = tot
+    slots = np.array([[1 if s["anchor"] == "end" else 0, int(s["from"]), int(s["to"]), int(s["count"])] for s in eng.good_slots], np.int64).reshape(-1, 4)
+    prio = np.array([RULE_NAMES.index(r) for r in eng.priority], np.int64)
+    F = (grp_tab, grp_cum, grp_n, grp_tot, slots, prio,
+         np.array(dead_t, np.int64).reshape(-1, 3), np.array(frame_t, np.int64).reshape(-1, 3),
+         np.array([eng.max_fs, eng.fs_retrigger, eng.boost_spins, eng.min_scatter], np.int64), sf_of)
+    # 卡片（各卡組依 _profile_for 取 Profile；沒有的卡組放一張不會用到的空卡）
+    profiles = ((eng.rtp_config.get("card_system") or {}).get("profiles") or {})
+    decks = [profiles.get(eng._profile_for(s), {}).get(s) or [] for s in NB_SECTIONS]
+    Cn = max([len(d) for d in decks] + [1])
+    cmin = np.zeros((6, Cn)); cmax = np.zeros((6, Cn)); cisfg = np.zeros((6, Cn), np.bool_)
+    ccum = np.full((6, Cn), np.inf); cn = np.ones(6, np.int64); ctot = np.ones(6)
+    for si, deck in enumerate(decks):
+        if not deck:
+            continue
+        cum, tot = _cumulative([float(c["weight"]) for c in deck])
+        cn[si] = len(deck); ctot[si] = tot; ccum[si, :len(deck)] = cum
+        for ci, c in enumerate(deck):
+            cmin[si, ci] = float(c["min"]); cmax[si, ci] = float(c["max"]); cisfg[si, ci] = c.get("type") == "free_game"
+    C = (cmin, cmax, cisfg, ccum, cn, ctot)
+    eb = bet_mode == MODE_EXTRABET
+    if eng.card_enabled:
+        if bet_mode in BUY_MODES:
+            max_win = eng.sf_cap if bet_mode == MODE_SUPERFEATURE else eng.bf_cap
+        else:
+            max_win = max(eng.eb_fg_cap, eng.eb_trigger_cap) if eb else max(eng.fg_cap, eng.bg_trigger_cap)
+        trigger_cap = eng.eb_trigger_cap if eb else eng.bg_trigger_cap
+    else:
+        max_win, trigger_cap = eng.max_win, eng.trigger_cap
+    sec_bg = NB_SECTIONS.index("eb_base_game" if eb else "base_game")
+    sec_fg = NB_SECTIONS.index({MODE_FEATUREBUY: "buy_feature", MODE_SUPERFEATURE: "super_feature"}.get(
+        bet_mode, "eb_free_game" if eb else "free_game"))
+    entry = CFG["bet_modes"][MODE_KEY[bet_mode]].get("entry_table")
+    fs_init = np.zeros(max(eng.fs_table) + 1, np.int64)
+    for k, v in eng.fs_table.items():
+        fs_init[k] = int(v["initial"])
+    wager = wager_for_mode(bet_mode, base_bet)
+    K = (bool(eng.card_enabled), float(base_bet), float(wager), float(max_win), float(trigger_cap),
+         float(eng.ceiling_bg_x), float(eng.ceiling_fg_x), sec_bg, sec_fg, tix[entry] if entry else 0, fs_init,
+         float(base_bet), int(CARD_RETRY_LIMIT), np.array(MULTIPLIER_THRESHOLDS, np.float64))
+    if eng.jp_on:
+        jp = eng.jp
+        series, unlocked = eng.jp_series(bet_mode)
+        cfg = jp["series"][series]; key = str(jp["bet_key"][bet_mode])
+        name = ["NB", "EB", "BF", "SF"][bet_mode]
+        scr = jp["scr"].get(f"{name}_Newbie" if eng.profile == "newbie" else name) or jp["scr"][name]
+        J = (True, np.array([float(x) for x in cfg["inc"]]), np.array([float(x) for x in cfg["rtp"][key]]),
+             np.array([float(x) for x in jp["fixed_x"][key]]), float(scr) / float(jp["threshold"]), bool(unlocked),
+             np.array([float(x) for x in jp["seed"]]), np.array([float(x) for x in jp["seed"]]))
+    else:
+        J = (False, np.zeros(2), np.zeros(4), np.zeros(2), 1.0, False, np.zeros(2), np.zeros(2))
+    return G, F, C, K, J, names
+
+
+def _nb_work(T: int, max_fs: int):
+    n = max_fs + 2
+    W = (np.zeros((5, 4), np.int64), np.zeros((5, 4), np.int64), np.zeros((5, 4), np.int64), np.zeros((NB_SYM, 3), np.int64),
+         np.zeros(7, np.int64), np.zeros(1), np.zeros(NB_VAL, np.int64), np.zeros(NB_SYM, np.int64), np.zeros(NB_SYM),
+         np.zeros((NB_SYM, 6), np.int64), np.zeros((NB_SYM, 6)), np.zeros((5, NB_SYM), np.int64), np.zeros((5, NB_SYM), np.int64),
+         np.zeros(14, np.int64), np.zeros(2), np.zeros(NB_VAL, np.int64), np.zeros(6, np.int64),
+         np.zeros(n, np.int64), np.zeros(n, np.int64), np.zeros(n),
+         np.zeros(5, np.int64), np.zeros(5, np.int64), np.zeros(5), np.zeros(T, np.int64), np.zeros(n, np.int64),
+         np.zeros(NB_SYM, np.int64), np.zeros(NB_SYM), np.zeros((NB_SYM, 6), np.int64), np.zeros((NB_SYM, 6)),
+         np.zeros((5, NB_SYM), np.int64), np.zeros((5, NB_SYM), np.int64),
+         np.zeros((5, 4), np.int64), np.zeros(n, np.int64), np.zeros(n, np.int64),
+         np.zeros(NB_VAL, np.int64), np.zeros(NB_SYM, np.int64), np.zeros(NB_SYM))
+    return W
+
+
+def _nb_stats_arrays(T: int, max_fs: int, cards: int):
+    n = max_fs + 2; B = len(MULTIPLIER_THRESHOLDS)
+    st_i = np.zeros(33, np.int64); st_i[19] = 1
+    return (st_i, np.zeros(9), np.zeros(NB_VAL, np.int64), np.zeros(6, np.int64), np.zeros(6, np.int64),
+            np.zeros(n, np.int64), np.zeros(n, np.int64), np.zeros(n),
+            np.zeros(5, np.int64), np.zeros(5, np.int64), np.zeros(5), np.zeros(T, np.int64), np.zeros(n, np.int64),
+            np.zeros(NB_SYM, np.int64), np.zeros(NB_SYM),
+            np.zeros((NB_SYM, 6), np.int64), np.zeros((NB_SYM, 6), np.int64), np.zeros((NB_SYM, 6)), np.zeros((NB_SYM, 6)),
+            np.zeros((5, NB_SYM), np.int64), np.zeros((5, NB_SYM), np.int64), np.zeros((5, NB_SYM), np.int64), np.zeros((5, NB_SYM), np.int64),
+            np.zeros(4, np.int64), np.zeros(4), np.zeros((8, B), np.int64), np.zeros((4, B)),
+            np.zeros((B, 5), np.int64), np.zeros((B, 5), np.int64), np.zeros((6, cards), np.int64))
+
+
+def _nb_to_stats(ST, names, profile_for) -> dict[str, Any]:
+    (st_i, st_f, st_yv, st_cbg, st_cfg, st_idx_s, st_idx_h, st_idx_p, st_rule_s, st_rule_h, st_rule_p, st_tab,
+     st_dead, st_sh, st_spay, st_bg_lh, st_fg_lh, st_bg_lp, st_fg_lp, st_bg_init, st_bg_drop, st_fg_init, st_fg_drop,
+     st_jp_hits, st_jp_pay, b_i, b_f, b_cbg, b_cfg, draws) = ST
+    s = _empty_stats()
+    I = ["rounds", "capped_rounds", "bg_hit_spins", "fg_hit_spins", "fg_spins", "fg_triggers", "retriggers", "cascades_bg",
+         "cascades_fg", "special_symbol_cnt", "bg_trigger_fg_cnt", "bg_yellow_seen", "fg_yellow_seen", "bg_yellow_used",
+         "fg_yellow_used", "bg_peak_frame_sum", "bg_peak_frame_max", "fg_end_frame_sum", "fg_end_frame_max", "max_mult",
+         "fg_bigframe_spins", "fg_bigframe_dead", "fg_post_retrigger_spins", "fg_post_retrigger_hits", "jp_events",
+         "retry_total", "retry_limit_exceeded", "retry_limit_bg_range", "retry_limit_bg_freegame", "retry_limit_fg",
+         "ceiling_reroll_bg", "ceiling_reroll_fg", "bf_entry_win_cnt"]
+    for i, k in enumerate(I):
+        s[k] = int(st_i[i])
+    for i, k in enumerate(["coin_in", "pay_bg", "pay_fg", "pay_jp", "win_x_sum", "win_x_square", "max_win_x",
+                           "bg_trigger_fg_pay", "fg_post_retrigger_pay"]):
+        s[k] = float(st_f[i])
+    s["jp_hits"] = [int(x) for x in st_jp_hits]; s["jp_pay_by"] = [float(x) for x in st_jp_pay]
+    s["yellow_values"] = Counter({v: int(c) for v, c in enumerate(st_yv) if c})
+    s["combo_bg"] = Counter({c: int(n) for c, n in enumerate(st_cbg) if n})
+    s["combo_fg"] = Counter({c: int(n) for c, n in enumerate(st_cfg) if n})
+    for i in range(len(st_idx_s)):
+        if st_idx_s[i]:
+            s["fg_index_spins"][i] = int(st_idx_s[i]); s["fg_index_hits"][i] = int(st_idx_h[i]); s["fg_index_pay"][i] = float(st_idx_p[i])
+        if st_dead[i]:
+            s["fg_dead_runs"][i] = int(st_dead[i])
+    for r in range(5):
+        if st_rule_s[r]:
+            s["fg_rule_spins"][RULE_NAMES[r]] = int(st_rule_s[r]); s["fg_rule_hits"][RULE_NAMES[r]] = int(st_rule_h[r])
+            s["fg_rule_pay"][RULE_NAMES[r]] = float(st_rule_p[r])
+    for t, n in enumerate(st_tab):
+        if n:
+            s["fg_table_spins"][names[t]] = int(n)
+    for sym in range(NB_SYM):
+        if st_sh[sym]:
+            s["symbol_hits"][sym] = int(st_sh[sym]); s["symbol_pay"][sym] = float(st_spay[sym])
+        for ln in range(6):
+            if st_bg_lh[sym, ln]:
+                s["bg_symbol_length_hits"][(sym, ln)] = int(st_bg_lh[sym, ln]); s["bg_symbol_length_pay"][(sym, ln)] = float(st_bg_lp[sym, ln])
+            if st_fg_lh[sym, ln]:
+                s["fg_symbol_length_hits"][(sym, ln)] = int(st_fg_lh[sym, ln]); s["fg_symbol_length_pay"][(sym, ln)] = float(st_fg_lp[sym, ln])
+        for r in range(5):
+            for key, arr in (("bg_initial_symbols", st_bg_init), ("bg_drop_symbols", st_bg_drop),
+                             ("fg_initial_symbols", st_fg_init), ("fg_drop_symbols", st_fg_drop)):
+                if arr[r, sym]:
+                    s[key][(r, sym)] = int(arr[r, sym])
+    rows_i = ["bucket_bg_cnt", "bucket_fg_cnt", "bucket_bf_cnt", "bucket_trigger_cnt", "bucket_fg_spins", "bucket_fg_hit",
+              "bucket_fg_end_frame", "bucket_bg_yellow"]
+    for i, k in enumerate(rows_i):
+        s[k] = [int(x) for x in b_i[i]]
+    for i, k in enumerate(["bucket_bg_pay", "bucket_fg_pay", "bucket_bf_pay", "bucket_trigger_pay"]):
+        s[k] = [float(x) for x in b_f[i]]
+    s["bucket_bg_combo"] = [[int(x) for x in row] for row in b_cbg]
+    s["bucket_fg_combo"] = [[int(x) for x in row] for row in b_cfg]
+    for si, sec in enumerate(NB_SECTIONS):
+        for ci in range(draws.shape[1]):
+            if draws[si, ci]:
+                s["card_draws"][(profile_for(sec), sec, ci)] = int(draws[si, ci])
+    return s
+
+
+def _simulate_chunk_nb(rounds: int, bet_mode: int, base_bet: float, seed: int,
+                       card_enabled: bool, newbie: bool) -> dict[str, Any]:
+    G, F, C, K, J, names = _nb_build(bet_mode, base_bet, card_enabled, newbie)
+    max_fs = int(F[8][0])
+    W = _nb_work(len(names), max_fs)
+    ST = _nb_stats_arrays(len(names), max_fs, C[0].shape[1])
+    _nb_chunk(int(rounds), int(bet_mode), _mt_key(seed), G, F, C, K, J, W, ST)
+    profile = "newbie" if newbie else "oldhand"
+    return _nb_to_stats(ST, names, lambda sec: "oldhand" if sec in ("buy_feature", "super_feature") else profile)
+
+
 # ===== 統計 =====
 
 def wager_for_mode(mode: int, base_bet: float) -> float:
@@ -993,7 +1885,7 @@ def _merge_stats(target: dict[str, Any], source: dict[str, Any]) -> None:
             target[key] += value
 
 
-def _simulate_chunk(rounds: int, bet_mode: int, base_bet: float, seed: int,
+def _simulate_chunk_py(rounds: int, bet_mode: int, base_bet: float, seed: int,
                     card_enabled: bool, newbie: bool) -> dict[str, Any]:
     wager = wager_for_mode(bet_mode, base_bet)
     engine = CalaveraParty(CFG, CFG_RTP or None, seed, base_bet, card_enabled, newbie)
@@ -1010,6 +1902,13 @@ def _simulate_chunk(rounds: int, bet_mode: int, base_bet: float, seed: int,
     stats["bf_entry_win_cnt"] = engine.bf_entry_win
     stats["card_draws"].update(engine.card_draws)
     return stats
+
+
+def _simulate_chunk(rounds: int, bet_mode: int, base_bet: float, seed: int,
+                    card_enabled: bool, newbie: bool) -> dict[str, Any]:
+    if HAS_NUMBA:
+        return _simulate_chunk_nb(rounds, bet_mode, base_bet, seed, card_enabled, newbie)
+    return _simulate_chunk_py(rounds, bet_mode, base_bet, seed, card_enabled, newbie)
 
 
 def _init_worker(cfg: dict[str, Any], cfg_rtp: dict[str, Any], jackpot_active: bool = True) -> None:
