@@ -376,6 +376,7 @@ class CalaveraParty:
         self.ceiling_fg_x = float(ceiling.get("fg_pay_limit", 0)) / ceiling_bet if self.ceiling_on else math.inf
         self.ceiling_reroll_bg = 0
         self.ceiling_reroll_fg = 0
+        self.bf_entry_win = 0   # BF／SF 進場盤有得分的次數（輪帶設計上必須為 0）
 
     def over_ceiling_bg(self, pay: float) -> bool:
         if pay / self.bet > self.ceiling_bg_x:
@@ -389,12 +390,16 @@ class CalaveraParty:
             return True
         return False
 
+    def _profile_for(self, section: str) -> str:
+        """新手沒有 BF／SF 表（數學模型規範 §2.2，2026-12-01）：新手購買時照該押注層級 oldhand 的卡組。"""
+        return "oldhand" if section in ("buy_feature", "super_feature") else self.profile
+
     def _card_section_cap(self, section: str) -> float:
         """該 Profile 某卡組「最高有權重 range 卡」的上限；Card System Off 回傳無限大。"""
         if not self.card_enabled:
             return math.inf
         cards = ((self.rtp_config.get("card_system") or {}).get("profiles") or {}) \
-            .get(self.profile, {}).get(section) or []
+            .get(self._profile_for(section), {}).get(section) or []
         caps = [float(c["max"]) for c in cards
                 if str(c.get("type")) == "range" and float(c.get("weight", 0)) > 0 and "max" in c]
         return max(caps) if caps else math.inf
@@ -547,11 +552,12 @@ class CalaveraParty:
     # --- Card System ---
 
     def pick_card(self, section: str) -> dict[str, Any]:
-        cards = self.rtp_config["card_system"]["profiles"][self.profile][section]
+        profile = self._profile_for(section)
+        cards = self.rtp_config["card_system"]["profiles"][profile][section]
         weights = [float(card["weight"]) for card in cards]
         cumulative, total = _cumulative(weights)
         index = min(bisect.bisect_right(cumulative, self.rng.random() * total), len(cards) - 1)
-        self.card_draws[(self.profile, section, index)] += 1
+        self.card_draws[(profile, section, index)] += 1
         return dict(cards[index])
 
     def card_matches(self, card: dict[str, Any], pay: float) -> bool:
@@ -747,9 +753,14 @@ class CalaveraParty:
             scatter = sum(symbol == C1 for column in entry_symbols for symbol in column)
             if scatter < self.min_scatter:
                 raise RuntimeError("BF_Symbol 權重必須保證進場盤至少 3 顆 C1")
+            # 進場盤照常判獎（數學模型規範 §2.8.1，2026-12-02）：不得分要靠 BF_Symbol 輪帶本身保證，不可跳過判獎
+            entry_pay = self.evaluate(entry_symbols)[0] * self.bet
+            if entry_pay > 0:
+                self.bf_entry_win += 1
             spins = int(self.fs_table[min(scatter, max(self.fs_table))]["initial"])
             result = (self.card_feature(MODE_KEY[bet_mode], spins, 0.0, buy=True, super_=sup)
                       if self.card_enabled else self.free_session(spins, 0.0, buy=True, super_=sup))
+            result.pay_bg += entry_pay
             result.special_symbol_cnt += 1   # 進場盤本身含 SC
             result.pay_fg = min(result.pay_fg, self.max_win * self.bet)
             self.jackpot(result, bet_mode)
@@ -887,7 +898,7 @@ def _empty_stats() -> dict[str, Any]:
         "fg_initial_symbols": Counter(), "fg_drop_symbols": Counter(),
         "retry_total": 0, "retry_limit_exceeded": 0, "retry_limit_bg_range": 0,
         "retry_limit_bg_freegame": 0, "retry_limit_fg": 0,
-        "ceiling_reroll_bg": 0, "ceiling_reroll_fg": 0,
+        "ceiling_reroll_bg": 0, "ceiling_reroll_fg": 0, "bf_entry_win_cnt": 0,
         "card_draws": Counter(),
         # Multiplier Line 分桶
         "bucket_bg_cnt": [0] * buckets, "bucket_bg_pay": [0.0] * buckets,
@@ -996,6 +1007,7 @@ def _simulate_chunk(rounds: int, bet_mode: int, base_bet: float, seed: int,
     stats["retry_limit_fg"] = engine.retry_limit_fg
     stats["ceiling_reroll_bg"] = engine.ceiling_reroll_bg
     stats["ceiling_reroll_fg"] = engine.ceiling_reroll_fg
+    stats["bf_entry_win_cnt"] = engine.bf_entry_win
     stats["card_draws"].update(engine.card_draws)
     return stats
 
@@ -1151,6 +1163,8 @@ def common_summary_sections(result: dict[str, Any]) -> list[list[tuple[str, Any]
              ("ceiling_reroll_bg", s.get("ceiling_reroll_bg", 0)),
              ("ceiling_reroll_fg", s.get("ceiling_reroll_fg", 0))],
         ])
+    if result["bet_mode"] in BUY_MODES:   # 進場盤照常判獎，有得分次數必須為 0（§2.8.1）
+        sections.append([("bf_entry_win_cnt", s.get("bf_entry_win_cnt", 0))])
     return sections
 
 
@@ -1192,7 +1206,7 @@ def game_info_rows(result: dict[str, Any]) -> list[tuple[str, Any]]:
 COUNT_KEYS = {
     "total_rounds", "bg_trigger_fg_cnt", "bg_trigger_fg_cnt_newbie", "special_symbol_cnt", "SCR", "retry_total",
     "retry_limit_exceeded", "retry_limit_bg_range", "retry_limit_bg_freegame",
-    "retry_limit_fg", "ceiling_reroll_bg", "ceiling_reroll_fg", "capped_rounds", "max_peak_frame_bg", "max_end_frame_fg", "max_frame_multiplier",
+    "retry_limit_fg", "ceiling_reroll_bg", "ceiling_reroll_fg", "bf_entry_win_cnt", "capped_rounds", "max_peak_frame_bg", "max_end_frame_fg", "max_frame_multiplier",
 }
 
 
@@ -1510,7 +1524,9 @@ def load_batch_configs(combo: dict[str, Any]) -> None:
     if str(combo.get("tier", "AUTO")).upper() == "AUTO":
         mode, base_bet = int(combo["bet_mode"]), float(combo["base_bet"])
         tier_amount = base_bet if mode in BUY_MODES else wager_for_mode(mode, base_bet)
-        tpl = NEWBIE_TIER if combo.get("card_system_is_newbie") else TIER_CODE[bet_tier_name(tier_amount, base_bet)]
+        # 新手 NB／EB 固定中 Bet（只有中 Bet 層級有 newbie）；新手 BF／SF 沒有新手表，依押注層級用 oldhand 卡組（§2.2）
+        newbie_fixed = combo.get("card_system_is_newbie") and mode not in BUY_MODES
+        tpl = NEWBIE_TIER if newbie_fixed else TIER_CODE[bet_tier_name(tier_amount, base_bet)]
         combo["tier"] = tpl.format(s=data["series"])
         print(f"[auto] bet_mode {mode}、base_bet {base_bet:g}（檔位金額 ${tier_amount:g}）→ {combo['config_file']} 層級 {combo['tier']}")
     CFG_RTP = expand_tier(data, combo["tier"]) if combo["tier"] in data["tiers"] else {}

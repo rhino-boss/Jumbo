@@ -2415,111 +2415,102 @@
       <div class="diagnostic-header">版本紀錄</div>
       <div id="changeLogBody">
       <article class="change-log-entry">
-        <h4>v5.2（5.2.0.0）</h4>
+        <h4>v6（6.0.0.0）</h4>
         <ol>
-           <li>新手期主遊戲最高倍數由 30 倍開到 100 倍（額外押注 60 倍 → 200 倍）：30 倍以下各倍數的出現率幾乎不變，30 倍以上的大獎變得開得出來；RTP、免費遊戲週期、主遊戲中獎率都不變。（12/02）</li>
-           <li>天花板重骰：單把主遊戲派彩超過 $5,000,000、單場免費遊戲派彩超過 $15,000,000 就整把重骰（等於上限可以）；現有倍率上限都在範圍內，不會發生，RTP 不受影響。（12/02）</li>
+           <li>BF／SF 進場輪帶（BF_Symbol／bf_1）重做：C1 位置與 R3～R5 不動，R1 只留 M1／M2／A／K、R2 只留 M3／M4／Q／J，R1、R2 沒有共同符號且沒有 WW，任何停點都不成立 Ways；Simulator 與 Demo 的進場盤改為照常判獎（數學模型規範 §2.8.1）。自然機率 BF 6,000 局進場盤得分 0 次，BF 自然 RTP 約 1,466%，與改前相同。（12/02）</li>
+           <li>大 Bet（97A_Bet300）老手 BG 上限 400x → 500x：自然發生率 ≥ 0.05% 的最高區間為 (450,500]（(500,550] 為 0.0456%，不配）。NB／EB 100 倍以下各區間不動；(100,500] 一組總權重不變，新開的 (400,450]、(450,500] 依自然形狀接續 (350,400]，整組指數傾斜回到原 BG RTP（NB 70.0220%、EB 37.0550%），觸發把上限同步為 500x。400 倍以上合計 NB 0.0005%、EB 0.0024%。（12/02）</li>
+           <li>新手內容只放中 Bet（數學模型規範 §1.8.1、§2.2）：97A_Bet1、97A_Bet300 的工作簿拿掉 *_Newbie 欄、config 拿掉 newbie；newbie 拿掉 BF／SF 卡組，新手購買 BF／SF 依押注層級用該層級 oldhand 的卡組（Simulator 同步）。新手 NB／EB 權重不變。（12/02）</li>
+           <li>Config 欄位與卡片一致：老手 Extra Bet 的 BG 上限同 Normal Bet（不放大，97A_Bet1／Bet2 400x、Bet300 500x），新手 FG 上限記為卡片最高區間 90x，FG 保底記為 20x（SF 50x）；卡片權重不變。（12/02）</li>
+           <li>BG 觸發 FG 那一轉的得分分布（數學模型規範 §2.8.2；5.0.0.0 自然報表 H0321_05_2611250716_betmode0_107.xlsx，NB 1,000 萬局、觸發 35,252 次）：沒得分 59.55%、1 倍以下 76.47%、超過 5 倍 13.82%、超過 20 倍 5.34%、平均 4.40 倍；自然最大落在 (1000,2000]，Card-On 由 BG Trigger Cap 擋在卡組最高區間（老手 400x／大 Bet 500x、新手 100x）。（12/02）</li>
         </ol>
       </article>
       <article class="change-log-entry">
-        <h4>v5.1（5.1.0.0）</h4>
+        <h4>v5（5.2.0.0）</h4>
         <ol>
-           <li>購買特色的贏錢率（贏分超過購買價）由約 22% 調到 30%；RTP、保底、最高倍率區間不變。（11/26）</li>
-           <li>新手期的免費遊戲得分改為只落在平均倍數所在區間與上下各兩個、共五個倍率區間，結果更穩定；RTP 與免費遊戲週期不變。（11/26）</li>
-           <li>規則、輪帶、其他卡片權重都沒有改。（11/26）</li>
-           <li>押注層級改新分級：$1 以下用 97A_Bet1、超過 $1 到 $300 用 97A_Bet2、超過 $300 用 97A_Bet300（原為未滿 $2／$2～$100／超過 $100）。（11/26）</li>
-           <li>設定名稱改名：94A → 97A_Bet1、92A → 97A_Bet2、92A_Bet100 → 97A_Bet300；權重不變。（11/26）</li>
-           <li>大押注（超過 $300）的倍率上限由 1,000 倍調到 3,000 倍，免費遊戲、購買特色、超級特色的高倍區間跟著開放；RTP 不變。（11/27）</li>
-           <li>主遊戲比較容易開出 100 倍以上的大獎（最高到 400 倍）；免費遊戲出現率略降（一般押注約每 273 轉一次，額外押注仍是 5 倍）。整體 RTP、主遊戲中獎率不變。（11/27）</li>
+           <li>新手主遊戲上限開放（數學模型規範 §1.7.2：新手 NB BG 最高 (90,100]，EB 依倍數放大到 (180,200]）：Newbie NB BG 卡片 30x → 100x、EB 60x → 200x。以老手 BG 權重為底，拿掉超過上限的區間，乘 exp(t·E) 整體傾斜回到原 BG RTP（NB 67%、EB 28%）；中獎率 25%、FG 週期 240／48、FG 卡片不變。觸發 FG 那一把的 BG 上限跟著變（free_game 卡 max 100／200），觸發把平均倍率依 5.0.0.0 自然報表在新舊上限的比例重算：NB 1.657 → 3.167、EB 2.528 → 3.755（底注倍數），多出的 RTP 由其他中獎區間往低倍傾斜吸收。線型：NB 30 倍以下各區間變動在 ±0.12pp 內，30 倍以上合計 0.151%（約每 662 轉）；EB 60 倍以上合計 0.013%（約每 7,840 轉）。本機快速驗證（97A_Bet2，新手，Card-On）：EB 20 萬局 93.20%（BG 27.96%）；NB 三個種子 30 萬／40 萬／40 萬局 91.34%／90.92%／93.34%（合計約 91.9%，前兩次 FG 觸發偶然偏少），重轉超限都是 0。（12/02）</li>
+           <li>天花板重骰（天花板說明 §1.1 新配置，做法同 H026 彩罐熱舞 1000）：單把 BG $5,000,000、單場 FG $15,000,000，驗算押注用各層級最大底注（97A_Bet1 $1、97A_Bet2 $300、97A_Bet300 $5,000），倍數以底注為分母（Bet300 BG 1,000x／FG 3,000x）。Simulator 與 Demo 在 Card-On、結果要被接受時判定（卡片命中，或重抽到上限要用最後一次時），超過就重骰、等於上限可接受，卡片重抽次數算法不變；報表加 ceiling、ceiling_reroll_bg、ceiling_reroll_fg。所有層級的卡片上限都在天花板內，預期重骰 0 次、RTP 不受影響。驗證：上限暫調成 $5,000／$15,000 跑 3 萬局，BG、FG 都有重骰且最高倍數落在上限內；正式設定大 Bet 底注 $5,000 SF 3,000 局重骰 0。（12/02）</li>
+        </ol>
+      </article>
+      <article class="change-log-entry">
+        <h4>v5（5.1.0.0）</h4>
+        <ol>
+           <li>BF 贏錢率（贏分超過購買價 75 倍）由約 22% 調到 30%（使用者指定）：以 5.0.0.0 的 BF 權重為底，80 倍以上的區間加重（70～80 倍加一半）、整體再往低倍傾斜回到 BF RTP 92.5%。保底 20x、單區間上限 15%、最高區間（92A／94A 為 6,000～7,000x，Bet100 為 950～1,000x）不變；代價是高倍區間變少（1,000～2,000x 約 0.17% → 0.06%）。三個層級同步。（11/26）</li>
+           <li>Newbie FG（NB、EB）改為只開 FG 平均倍數上下兩個倍率區間（數學模型規範 1.7.2）：平均 62.4x，取 (50,60] 25.96%、(60,70] 74.04%，其他區間為 0。Newbie 的 BG、RTP 目標、FG 週期不變。（11/26）</li>
+           <li>快速驗證（92A Card-On）：BF 3 萬局 92.04%、實測贏錢率約 29.8%；Bet100 BF 3 萬局 92.44%、約 30.0%；新手 NB 50 萬局 94.28%、EB 30 萬局 92.92%，都在容許範圍內、沒有超過重轉上限。平均重轉 BF 約 90（原約 93）、新手 NB 13、EB 17。（11/26）</li>
+           <li>押注層級改新分級（天花板說明 §1.1）：小 Bet &lt;= $1 → 94A、中 Bet $1 &lt; x &lt;= $300 → 92A、大 Bet &gt; $300 → 92A_Bet100（原為 &lt; $2／$2～$100／&gt; $100）；卡片權重不用改。天花板用新配置（BG $5,000,000、FG $15,000,000）以最大押注 $5,000 驗算：中 Bet（$300）BG 250x＝$75,000、SF 最高 20,000x＝$6,000,000；大 Bet（$5,000）BG 200x＝$1,000,000、FG 1,000x＝$5,000,000，都在範圍內。GRAND／MAJOR 解鎖線（unlock_bet＝2）沒有動：現有押注選項下「超過 $1」與「$2 以上」是同一批押注。（11/26）</li>
+           <li>層級代號改名：小 Bet 94A → 97A_Bet1、中 Bet 92A → 97A_Bet2、大 Bet 92A_Bet100 → 97A_Bet300；工作簿檔名同步（H032197A_Bet1／Bet2／Bet300），菲律賓產線代號統一用 97，遊戲 ID 改為 H032197A；卡片權重不變。（11/26）</li>
+           <li>Newbie FG（NB、EB）改為 FG 平均倍數所在區間加上下各兩個、共五個倍率區間（平均 62.4x → (45,50]、(50,60]、(60,70]、(70,80]、(80,90]），權重依自然機率的形狀配到平均倍數，其他區間權重為 0。Newbie 的 BG、RTP 目標、FG 週期不變。快速驗證（97A_Bet2，新手）：NB 30 萬局 93.44%、EB 20 萬局 92.56%，都在目標 93% 的容許範圍內，重轉超限 0。（11/26）</li>
+           <li>正式驗證（97 命名、新押注分級、新手 FG 五格）：97A_Bet1／97A_Bet2／97A_Bet300 的 NB／EB／BF／SF、新手 NB／EB、SF 另兩個種子，共 16 組全部在目標 ±1.96σ 內、沒有超過重轉上限。BF 贏錢率（贏分超過購買價）10 萬局實測 28.03%，設計值 30% 是假設 (70,80] 區間有一半超過 75 倍，實際不到一半；使用者決定維持實測 28%，不再調。（11/27）</li>
+           <li>OP Jackpot SCR 依實測更新（只有 NB_Newbie、BF 兩個值變動，其餘與 5.0.0.0 相同）。（11/27）</li>
+           <li>大 Bet（97A_Bet300）倍率上限由 1,000x 調到 3,000x（數學模型規範 1.7.2 更新）：NB／EB 的 FG、BF、SF 卡片改以中 Bet 權重為底、開到 (2000,3000]，平均倍數與 RTP 目標不變；BG 卡片改成與中 Bet 相同。以最大押注 $5,000 驗算：FG 3,000x＝$15,000,000，在天花板內。快速驗證（底注 $500）：NB 40 萬局 91.38%、EB 30 萬局 92.20%、BF 1.2 萬局 93.34%、SF 1 萬局 90.97%，都在容許範圍內、重轉超限 0。（11/27）</li>
+           <li>老手主遊戲高倍加重（往競品線型靠，使用者選 C 版）：Normal Bet 的 FG 週期 1/240 → 1/273、BG RTP 67% → 約 70%（97A_Bet2／Bet300：BG 70.02%＋FG 21.98%；97A_Bet1：BG 70.26%＋FG 23.74%），Extra Bet 維持 FG 出現率是 Normal Bet 的 5 倍（週期 1/48 → 1/54.6；97A_Bet2／Bet300：BG 37.06%＋FG 54.94%；97A_Bet1：BG 34.66%＋FG 59.34%，以 Extra Bet 押注為分母）。多出來的 RTP 全部放在主遊戲 100～400 倍（BG 卡片最高區間 250x／EB 180x → 400x），100 倍以下各區間不動，所以 BG 中獎率 25%、10～15 倍出現率不變；FG 每場平均倍數、FG／BF／SF 卡片、Newbie 都不變。主遊戲開出 100 倍以上：Normal Bet 約每 36 萬轉 → 每 5,462 轉、Extra Bet → 每 1,136 轉。本機快速驗證（97A_Bet2）：NB 30 萬局 Game RTP 92.92%（BG 70.01%）、EB 20 萬局 94.23%（BG 37.35%、FG 週期 54.7），都在容許範圍內、重轉超限 0。連消 3 次以上 3.03% → 3.05%，仍低於競品 DJ Boom Boom（4.00%）；試過 M2～M4 賠率下修與 BG 中獎率降到 22% 都幫助很小，使用者決定先維持。（11/27）</li>
+           <li>正式驗證（大 Bet 3,000x＋C 版線型）16 組全部通過、重轉超限 0。97A_Bet2：NB 92.50%（BG 70.55%、FG 週期 267）、EB 91.43%（週期 55.0）、BF 92.50%、SF 三個種子 93.32%／92.32%／91.68%（合計 92.44%）；97A_Bet1：NB 93.89%、EB 92.61%、BF 92.50%、SF 93.32%；97A_Bet300（底注 $500）：NB 91.25%、EB 92.77%、BF 92.34%、SF 92.54%；新手：NB 93.09%、EB 92.19%。（11/30）</li>
+           <li>OP Jackpot SCR 依實測更新：NB 3,390,580,000 → 3,376,520,000、EB 3,950,860,000 → 3,850,930,000；NB_Newbie、BF、SF（三個種子平均 36,985,000,000）與原值相同。（11/30）</li>
+           <li>彩金納入 Simulator 正式驗證（模擬程式規範 §1.2.4）：Card-On 正式模擬開、Card-Off 自然機率預設關，Card-On 結果與改動前逐項相同。（12/01）</li>
+           <li>修正彩池起始值：三個層級的 jackpot.seed 由 $1,000／$200 改為規範的 $500,000／$100,000（Omniplay 數學模型規範 §1.6.2 Online 第 28 組；11-17 誤把 500,000／100,000 當 credit 又乘 denom 0.002）。彩金驗證規則（使用者 12-01 定案）：Link 不驗證，只確認新手與小 Bet 為 0；Bonus 照實測、容許 ±0.5pp。受影響的大 Bet 超級特色重跑 1e5 局：Game 92.34%、Bonus 2.02%、Link 1.95%（不判定）、重抽超上限 0；16 組 Bonus 全部符合、新手與小 Bet Link 皆為 0。（12/01）</li>
         </ol>
       </article>
       <article class="change-log-entry">
         <h4>v5（5.0.0.0）</h4>
         <ol>
-           <li>規則改版：中獎符號消除後改為原地補牌（跟幸運王牌一樣）——消掉的格子在原位置補上新符號，其他符號、金色符號、WW、SC 都留在原位置，不再往下掉。框本來就留在原格，不變。（11/25）</li>
-           <li>卡片權重依新規則重算，目標不變（RTP、免費遊戲週期、保底、最高倍率上限），倍率線型與上一版幾乎相同。（11/25）</li>
-           <li>輪帶、停輪與補牌權重、金色符號機率、新框倍數、免費遊戲的隱藏控制都沒有改。（11/25）</li>
+           <li>規則改版：中獎符號消除後改為原地補牌（同幸運王牌 H016）——消掉的格子在原格補上新符號，其他符號、金色符號、WW、C1 都留在原位置，不再往下掉；框本來就留在原格，不變。（11/25）</li>
+           <li>自然機率（Card-Off）變化很小：NB 約 1,374% → 1,399%、BF 約 1,455% → 1,468%、SF 約 833% → 840%；自然 FG 週期 1/280 不變。（11/25）</li>
+           <li>A 版（92A／94A／92A_Bet100）全部卡組依新自然機率重算：以 4.0.0.0 的權重為底做最小幅度調整回到同一組目標，各區間權重變動不到 0.01%，倍率線型不變；有權重的區間自然率都在 0.05% 以上。（11/25）</li>
+           <li>套卡快速驗證（92A）：NB 50 萬局 92.21%、EB 30 萬局 91.85%、BF 2 萬局 90.72%、SF 2 萬局 92.17%，都在容許範圍內、沒有超過重轉上限；平均重轉 BF 約 93、SF 約 104（與 4.0.0.0 相當）。（11/25）</li>
+           <li>調性對照（92A NB Card-On 120 萬局，4.0.0.0 → 5.0.0.0）：BG 中獎率 24.72% → 24.73%、連消 3 次以上 3.06% → 3.09%；FG 中獎率 44.16% → 44.06%、連消 2 次以上 23.3% → 23.2%、5 次以上 1.13% → 1.14%、FG 結束框總和平均 24.48 → 24.76。（11/25）</li>
+           <li>正式驗證：92A／94A／92A_Bet100 的 NB／EB／BF／SF 與新手 NB／EB 共 14 組全部通過、沒有超過重轉上限（92A NB 92.69%、EB 91.35%、BF 92.56%；SF 三個種子 93.32%／92.32%／91.68%，合計 92.44%）；OP Jackpot SCR 依實測更新。（11/26）</li>
         </ol>
       </article>
       <article class="change-log-entry">
         <h4>v4（4.0.0.0）</h4>
         <ol>
-           <li>免費遊戲的連消往 Super Ace 靠：四張表重新分工——連消表（補下來的牌容易再連成線，一般局八成用它）、一般表、好表（金色符號是一般表的 2 倍）、保護表（連續沒中或框很多時用，常中小獎不易爆）。免費遊戲每轉中獎率約五成降到約 44%，連消 3 次以上變多、5 次以上約為原本的三倍。超級特色的免費遊戲同樣套用。（11/20）</li>
-           <li>主遊戲補下來的牌也比較容易接續（觸發表除外）。（11/20）</li>
-           <li>觸發免費遊戲那一把：新框倍數最多 5X，主遊戲得分平均壓在 5 倍以內。（11/20）</li>
-           <li>免費遊戲最後五把越來越容易出大倍數的框：出大倍數的機率依序是平常的 1.2、1.3、1.4、1.5、2 倍；再觸發加場之後的每一把都用最後一把的機率。超級特色也有。（11/20）</li>
-           <li>新框倍數權重改放在 Parameter（主遊戲、主遊戲觸發表、免費遊戲、超級特色各一組），各輪帶表不再帶倍數權重。（11/20）</li>
-           <li>卡片權重全部重算，目標不變（RTP、免費遊戲週期、保底、最高倍率上限、超級特色最高區間）。（11/20）</li>
+           <li>連消往 Super Ace 靠：FG 四張表重新分工——FG_Symbol 連消表（補牌各軸偏同一組符號，容易再連線；一般局 8 成）、FG_Symbol (2) 一般表（補牌錯開減半）、FG_Symbol (3) 好表（金色符號＝一般表 2 倍）、FG_Symbol (4) 保護表（補牌錯開，連續沒中或框多時用）；FG 前三軸偏重 Q、J 的程度調低，套卡後 FG Hit 約 50% → 約 44%，連消 3 次以上 7.3% → 9.3%。（11/20）</li>
+           <li>主遊戲 BG_Symbol、BG_Symbol (3) 補牌錯開減少（連消 3 次以上 2.8% → 3.1%）；觸發表 BG_Symbol (2) 補牌不動、金色符號出現率 ×0.85。（11/20）</li>
+           <li>觸發 FG 的那一把：新框倍數最多 5X，主遊戲得分平均壓在 5 倍以內（套卡後約 4.4 倍）。（11/20）</li>
+           <li>新框倍數權重移到 Parameter（Golden Symbol Value Weight）：BG、BG 觸發表、FG、SF 各一組；FG／SF 最後五把各一組，出大倍數的機率依序為平常的 1.2／1.3／1.4／1.5／2 倍，再觸發之後每一把都用最後一把那組。各輪帶表不再帶倍數權重。（11/20）</li>
+           <li>SF 四張表跟著 FG 的新分工（停輪／補牌權重同 FG，金色符號機率維持 FG 的 1.4/1.3 倍）。（11/20）</li>
+           <li>A 版（92A／94A／92A_Bet100）全部卡組依新自然機率重算，目標不變（NB BG 67%＋FG 25%、FG 週期 1/240、保底 20x、最高區間 6,000～7,000x；BF 92.5%；SF 92.5%、保底 50x、最高區間 10,000～20,000x 0.05%）。（11/20）</li>
+           <li>代價：自然 RTP 由約 824% 升到約 1,390%，套卡後每場 FG 平均重轉 BF 約 59 → 約 94、SF 約 67 → 約 105（都沒有超過上限）；最後五把加成與好表金色 2 倍在套卡後的平均倍數上幾乎看不出差異（卡片會篩掉高分場次）。（11/20）</li>
+           <li>正式驗證：92A／94A／92A_Bet100 的 NB／EB／BF／SF 與新手 NB／EB 共 14 組全部通過、沒有超過重轉上限；SF 第一次 93.72% 略高於容許範圍，換種子再跑兩次為 92.07%、92.75%，三次合計 92.85% 通過。OP Jackpot SCR 依實測更新。（11/25）</li>
         </ol>
       </article>
       <article class="change-log-entry">
-        <h4>v3.1（3.1.0.0）</h4>
+        <h4>v3（3.1.0.0）</h4>
         <ol>
-           <li>超級特色大獎加多：最高倍率區間（10,000～20,000 倍）出現率由約 0.003% 提高到 0.05%（約每 2,000 次購買一次），只調整 1,000 倍以上的分布（2,000～10,000 倍減少），RTP 不變。（11/20）</li>
-           <li>轉輪停輪的回彈加大：停輪前多滾約 18% 格高再彈回（原 4%），照共用規範。（11/20）</li>
+           <li>Super Feature 最高區間加權：10,000～20,000x 權重 28,620 → 500,000（0.0029% → 0.05%，使用者要求至少 0.05%）；只動 1,000x 以上的區間（1,000～2,000x 3.379% → 3.599%，2,000～10,000x 以冪次傾斜 t=−0.519 縮小），1,000x 以下不動、≥1,000x 合計 4.435% 不變、平均 277.5x（RTP 92.5%）不變；92A／94A 共用，92A_Bet100（上限 1,000x）不受影響。Card-On 3 萬次：Game RTP 92.80%、最大 18,288x、重轉上限超過 0 次。（11/20）</li>
         </ol>
       </article>
       <article class="change-log-entry">
         <h4>v3（3.0.0.0）</h4>
         <ol>
-          <li>超級特色金框加強：新框倍數最少 5X（不再出 2X、3X，以 5X 為主），金色符號出現率提高，平均每場免費遊戲留下約 6 個新框（原約 4 個）；超級特色卡片權重重算，RTP 不變。（11/18）</li>
-          <li>超級特色保底改 50 倍（原 5 倍），新框 5X 占比由 80% 降到 70%、10X 以上變多；卡片權重重算，RTP 不變。（11/19）</li>
-          <li>免費遊戲倍數框加多：免費遊戲金色符號出現率提高 1.3 倍，一般押注免費遊戲週期 1/200→1/240（額外押注 1/40→1/48），免費遊戲與購買特色保底改 20 倍，最大倍率區間保證約每 200 萬局出現一次；平均每場留下約 5 個新框（原約 3.5 個），不再出現整場沒有框。（11/19）</li>
-          <li>彩金觸發參數（SCR）依正式模擬實測更新；14 組正式驗證全部通過。（11/19）</li>
-          <li>金色符號的金色底板放大，接近滿格。（11/20）</li>
-          <li>購買特色／超級特色的免費遊戲一結束，按鈕立刻恢復（原本連續轉時會一直壓暗）。（11/20）</li>
-          <li>Help 賠率表：百搭、Scatter 等特殊符號放在一般符號前，各自一塊（有底色的卡片：左邊符號圖、右邊名稱與說明條列，排法跟其他區一致），一般符號的賠率卡片也同樣框起來，跟一般符號同屬賠率表一區、中間不畫線；Help 內文裡的 [WW]、[C1] 等代號都換成符號小圖，內文行高統一。（11/20）</li>
-          <li>Help 倍數框說明改寫成短句（照參考寫法），拿掉「新留下的框從下一次消除起才 +1」。（11/20）</li>
-          <li>Help 全文改成跟 101019_Help 相同（原本是簡短版）：補上散佈符號、消除特色、額外投注、購買／超級特色、OP Jackpot、最多路數、遊戲規則；賠率表數值修正（原本顯示成一半）。（11/20）</li>
-          <li>Config 選單只選 A／B 版；小／中／大 Bet 的設定（94A／92A／92A_Bet100）依押注自動切換。模擬區押注模式右邊多一個押注大小選單；換模擬設定是切換到那組的累積結果，按重置才全部清空。（11/20）</li>
-          <li>Help 的彩金名稱（GRAND／MAJOR／MINOR／MINI）改用彩金列同色的字。（11/20）</li>
-          <li>Help「最多路數」補上三張走線圖（1,024 路、3 連 2 路、未中獎）；超級特色說明修正為新框至少 X5。（11/20）</li>
-          <li>Config 選單名稱加上產線編號：A-01-Base（自然機率）、A-01（01＝菲律賓主流遊戲）。（11/20）</li>
-          <li>觸發免費遊戲看板修正：圖片版的 SC 圖原本撐滿盤面、蓋住文字，改成固定小圖，看板顯示「免費遊戲 N 場」。（11/19）</li>
-          <li>新增免費遊戲結算看板：最後一場轉完後跳出「免費遊戲結束／總贏分」，顯示整場免費遊戲的總贏分與倍數；自動模式 1 秒後消失，非自動點盤面或按 Spin 關閉。（11/19）</li>
-          <li>購買特色、超級特色按鈕都改成藍色；按下去買進後壓暗（跟另一顆停用的購買按鈕同樣子），到這場免費遊戲結束才恢復。長按 SPIN 連續轉時，結算看板不會被關掉，連續轉到這裡停止，要重新長按才繼續。（11/19）</li>
+           <li>Super Feature 金框加強：新框初始倍數最少 5X（拿掉 2X／3X，5X／10X／20X／30X／50X／100X 權重 8000／1500／400／50／30／20）；SF 表金色符號出現率（初始與補牌）×1.4；super_feature 卡片權重重算並加「每場 FG 平均留下 6 個新框」約束（原 4.3 個），RTP 目標 92.5% 不變，其他卡組不動。（11/18）</li>
+           <li>Super Feature 調整：保底 5x 改 50x（底注計，卡片區間下限 ≥50x）；新框初始倍數 5X 占比 80% 改 70%，其餘倍數同比例放大（5X／10X／20X／30X／50X／100X 權重 7000／2250／600／75／45／30）；super_feature 卡片權重重算（RTP 92.5%，不用金框約束即達平均 6.0 個新框），其他卡組不動。（11/19）</li>
+           <li>FG 倍數框加多：FG 表（fg_1～fg_4）金色符號出現率（初始與補牌）×1.3；NB FG 週期 1/200→1/240、EB 1/40→1/48（維持 NB 的 5 倍）；NB／EB FG、BF、Newbie FG 保底 5x→20x（試過 30x，大獎太少）；最高可配置區間（92A／94A 6,000～7,000x）權重保證每 200 萬局出現一次，平均不變、由中高倍數吸收；A 版全部卡組重算（SF 沿用保底 50x 版）。每場新框約 4.9（原 3.4～3.9），整場沒框 0%；OP Jackpot SCR 依新實測更新（NB／EB／BF／NB_Newbie）；正式驗證（NB／EB 100 萬局、BF／SF 10 萬局，14 組全過）後 SCR 再依實測更新（含 SF）。（11/19）</li>
         </ol>
       </article>
       <article class="change-log-entry">
         <h4>v2（2.0.0.2）</h4>
         <ol>
-          <li>輪帶、停輪權重、補牌權重與賠率改用 JILI Super Ace（側錄還原輪帶，帶長 200；賠率 M1 50／150／250 起，100 Credit 基準）；FG 後段表 FG_Symbol (4) 由 Super Ace FG 輪帶依 v1 規則重排。（11/09）</li>
-          <li>金色符號（黃底）對標 DJ Boom Boom：只出現在第 2～4 軸，每格出現率比照 DJ Boom Boom 側錄各軸比例；倍數改為 1／2／3／5／10／20／30／50／100 九檔，分布比照 DJ Boom Boom（1X 約 94%）。（11/09）</li>
-          <li>校準（自然 RTP < 500%、BG Hit 25%、FG Hit 45%、FG 週期 1/200）：輪帶 R2～R5 一般符號改成相鄰軸偏重不同符號組（BG 85%、FG 72%），補牌同向；BG 含 C1 的停點權重 ×0.65；金色符號整體密度降為 DJ Boom Boom 的 80%（各軸比例與倍數分布不變；100% 時 RTP 壓不到 500% 以下）。結果 NB 約 420%、BF 約 205%、BG Hit 25.2%、FG Hit 46%、週期約 1/205。卡片權重未重算。（11/09）</li>
-          <li>算分規則改版：乘數改為 1 ＋ 盤面框總和；框內任何消除 +1，黃底在框上消除再加上黃底倍數（無框時留同倍數新框）；計分改用本次消除「前」的框（先算分再更新框，對齊 DJ Boom Boom 封包實測），演出順序改為先收集倍數算分、再演框 +1 與黃底落框。倍數框改紅框、框倍數移到格子下緣置中。（11/10）</li>
-          <li>金色符號倍數調大（BG／FG 相同：1X 55%、2X 13%、3X 9%、5X 6.5%、10X 6.5%、20X 3.5%、30X 1.5%、50X 1%、100X 1.2%），停用 FG 後段黃底降倍；卡片權重依新自然機率重算。框數不變、每框倍數變大，FG 高倍尾端超過 DJ Boom Boom。（11/11）</li>
-          <li>規則改版：金色符號不再帶倍數，中獎後變 WW、所在位置沒框就留下 1X 框；每段連消全盤所有框 +1（新框從下一消起才 +1）；計分仍用消除前的框。FG 開場不再有第 3 軸 1X 框，框整場累積到 FG 結束。卡片權重依新規則重算。（11/11）</li>
-          <li>金色符號出現率（初始盤面與補牌）BG／FG 都調為 1.5 倍；卡片權重依新自然機率重算。實際每盤金框 BG 約 2.5 → 3.7 顆、FG 約 1.5 → 2.3 顆。（11/11）</li>
-          <li>演出：上方「倍數總和」只在算分時才收集盤面所有框的倍數，框 +1、新框出現時不再跟著跳動。（11/11）</li>
-          <li>演出順序改為：消除符號 → 收集倍數 → 算分 → 補牌掉落時所有框同時 +1、金色符號留新框。計分規則不變。（11/11）</li>
-          <li>輪帶表改版：輪帶改回照 Super Ace 還原帶（只調權重）。BG 三張表：一般表、觸發表（只有這張能觸發 FG）、隱性好表（金色符號數差不多，但多落在容易連線的符號上，約一般表 1.5 倍）；FG 好表單轉約一般表 2.3 倍。另用停輪／補牌權重讓相鄰軸偏重不同符號，自然 RTP 壓回約 700%（卡片重轉次數與之前相當）。卡片權重依新自然機率重算。（11/11）</li>
-          <li>FG Hit 拉高：FG 各表前三軸偏重 Q、J 窗格、補牌分組傾斜加大、金色符號出現率 ×0.75（好表 fg_3 維持較多金色符號，單轉約一般表 2.4 倍），套卡後 FG Hit 約 39% → 49%。補牌新規則：同一軸已有 C1 時不補 C1；bg_1／bg_3 補牌也會出 C1（只在各自的 C1 軸），bg_3 的 C1 改到第 3、5 軸（bg_1 為第 1、2 軸），兩張都不會觸發；觸發表 bg_2 含 C1 停點權重 ×1.6。卡片權重依新自然機率重算（平均重轉與其他款相當）。（11/12）</li>
-          <li>演出：框倍數 +1 跳字放大為 2 倍，從框倍數位置浮到該格符號正中間再淡出。（11/12）</li>
-          <li>新框帶初始倍數：金色符號消除後留下的框，倍數從 1／2／3／5／10／20／30／50／100X 隨機抽（權重對標 DJ Boom Boom，1X 約 94%），NB 卡片重算；新增額外押注（2x）與超級特色（300x）按鈕，尚未開放先上鎖。（11/12）</li>
-          <li>金框對齊競品：BG 每格金框率拉到跟 DJ Boom Boom 一樣（約 21%），FG 拉高 1.2 倍（約 10%）；框初始倍數 2X 以上合計機率不變、往 10X～100X 移，累積倍數最高值超過競品；押注模式按鈕改成一排、未開放的額外押注與超級特色上鎖。（11/12）</li>
-          <li>新增押注模式：額外押注 2x（FG 出現率是一般押注的 5 倍）、購買特色改 75x、超級特色 300x（FG 用另一組參數，新框必定有倍數、最少 2X）；四種模式卡片重算，按鈕全部開放。（11/12）</li>
-          <li>額外押注的 FG 線型改得比較平（平均倍數同一般押注，小獎變少、中獎變多，大獎機率維持），FG 保底改同一般押注 5x。（11/17）</li>
-          <li>新增 OP 彩金（JP0100 第 28 組）：盤面上方彩金列 GRAND／MAJOR／MINOR／MINI，每顆 SC 飛一顆金幣打到 OP；觸發後翻 12 枚金幣，湊 3 個相同得該彩金；未滿 $2（NB／EB 看實際押注、BF／SF 看底注）不開放 GRAND／MAJOR。劇本可選「觸發彩金」。（11/17）</li>
-          <li>彩金列中間的 OP 改成寶箱：距上次中彩金的押注次數越多，箱蓋開得越大、金幣越多（4 階：0／150／400／800 次），中彩金後關回第 1 階；SC 金幣飛去打寶箱。（11/17）</li>
-          <li>金色符號改為第 2～5 軸都會出現（每盤平均顆數不變，平均分到 4 軸），A 版卡片權重依新的自然機率重算；彩金列改「聚光放射」款。（11/17）</li>
+           <li>輪帶照 JILI Super Ace 還原帶（不重排，BG 帶長 176／168／172／169／173、FG 174／167／170／167／169），只調權重；賠率＝Super Ace。停輪與補牌權重讓相鄰軸偏重不同符號組（R2/R4 偏 M1、M3、A、Q，R3/R5 偏 M2、M4、K、J；BG 停輪 2 倍／補牌 4 倍、FG 1.6 倍／3 倍），把自然 RTP 壓回約 700%。BG 三張表定位：BG_Symbol 一般表、BG_Symbol (2) 觸發表（唯一能觸發 FG，金色符號多套在高分符號）、BG_Symbol (3) 隱性好表（金色符號數相同、多套在易連線的低分符號，補牌較易連消，單轉 RTP 約一般表 1.5 倍）；非觸發表 C1 錯開：BG_Symbol 只在 R1／R2、BG_Symbol (3) 只在 R3／R5（補牌也只在這兩軸出 C1，盤面最多 2 顆）；觸發表含 C1 停點權重 ×1.6。抽表 5:3:2。FG 四張表：R1～R3 偏重 Q、J 窗格（×3）、補牌分組傾斜 6 倍（FG_Symbol (4) 8 倍）、金色符號 ×0.75；FG_Symbol (3) 好表金色符號 ×0.975 且多套在低分符號，單轉 RTP 約一般表 2.4 倍。各表每盤金框數、C1 數差距都在 1.5 倍內。（11/11）</li>
+           <li>補牌時同軸已有 C1 不補 C1。（11/12）</li>
+           <li>黃底（金色符號）只在 R2～R4，各軸比例對標 DJ Boom Boom 側錄，整體密度為 DJ Boom Boom 的 80%；出現率（初始盤面＋補牌）×1.5；FG 後段黃底（FG Late Yellow）停用。（11/11）</li>
+           <li>倍數框乘數改為「1＋盤面所有框值總和」，對齊 DJ Boom Boom 實測（原為框值總和、無框 x1）。（11/10）</li>
+           <li>計分用本次消除「前」的框（先算分再更新框），對齊 DJ Boom Boom 封包實測。（11/10）</li>
+           <li>規則改版：金色符號不帶倍數，中獎變 WW、所在格子沒框就留 1X 框；每段連消全盤所有框 +1（新框從下一消起才 +1）；FG 開場不再有第 3 軸 1X 框，框整場累積到 FG 結束。（11/11）</li>
+           <li>金色符號留下的新框帶初始倍數，消除時從 1／2／3／5／10／20／30／50／100X 隨機抽，權重對標 DJ Boom Boom 側錄實測（1X 約 94.3%）；金框對齊競品：BG 金色符號機率 ×1.137（每格金框率＝DJ Boom Boom 21%）、FG ×1.2（約 10%）；框初始倍數 1X 與有倍數合計機率不變，2X 以上往 10X～100X 移（BG 累積倍數最高 x106，競品 x104）。自然 RTP NB 約 1,415%（BG 1,232%＋FG 183%）、BF 約 491%，BG Hit 27.5%、FG Hit 59.5%、FG 週期約 1/268。（11/12）</li>
+           <li>卡片權重依 1,000 萬局自然機率重算（A 版；套卡後 FG Hit 約 46%、每場 FG 平均重骰約 134 場）：NB 老手 BG 67%＋FG 25%（94A FG 27%）、新手 BG 67%＋FG 26%、FG 週期 1/200、BG Hit 25%、FG 保底 5x；BF 價格 100x、RTP 92.5%；拿掉 Extra Bet。B 版未重算。（11/12）</li>
+           <li>新增押注模式：Extra Bet 2x（FG 週期 1/40，老手 BG 29.5%＋FG 62.5%，以 EB 押注為分母）、Buy Feature 改 75x、Super Feature 300x（FG 改轉 SF_Symbol 系列表，新框初始倍數不含 1X）；BF／SF Game RTP 皆 92.5%。（11/12）</li>
+           <li>Extra Bet FG 線型改平：每場平均倍數同 NB（底注計），5～10x 約砍半、10～30x 與 100～250x 增加、50～100x 與 250～1,000x 減少、1,000～2,000x 維持；EB FG 保底由 10x 改為 5x（同 NB）。（11/17）</li>
+           <li>新增 OP Jackpot（JP0100 第 28 組）：C1 出現時才可能觸發；12 枚金幣湊 3 個相同得彩金；未滿 $2 用 C 檔（無 GRAND／MAJOR）、$2 以上用 B 檔，NB／EB 看實際押注、BF／SF 看底注。（11/17）</li>
+           <li>金色符號改 R2～R5（原 R2～R4）：各表每盤期望金色數不變、平均分到 4 軸（初始與補牌都是）；自然 RTP NB 1415%→743%、BF 656%→395%、SF 410%→261%；A 版（92A／94A／92A_Bet100）卡片權重依新自然機率重算，目標不變。（11/17）</li>
         </ol>
       </article>
       <article class="change-log-entry">
         <h4>v1（1.0.0.0）</h4>
         <ol>
-          <li>由 H045 幸運鑽石 Demogame 改建 H099 致敬DJ Boom Boom（暫名）：黃底倍數符號（R2～R5、1X～10X）、框（消一般符號 +1、黃底倍數直接加進框）、WILD 只由黃底產生、得分 × 盤面框倍數總和、掉落補牌；FG 開場第 3 軸整條 1X 框、框整場保留。輪帶與賠率暫用 H045，黃底權重為假值。（11/02）</li>
-          <li>符號改用亡靈節主題 emoji 圖示（比照 Sugar Rush 2：直接擺在盤面、無底板，字獎也換圖示）：M1 💀、M2 🌼、M3 🎸、M4 🕯️、A 🌶️、K 🌵、Q 🦋、J 🍬、WW 🎭、C1 🪦；黃底格保留金色底。（11/02）</li>
-          <li>依 iGaming 遊戲代號一覽定案：Game ID 101019、ParSheet H0321（資料夾改 H032_亡靈派對）、Calavera Party／亡靈派對；Buy Feature 改 100x、無 Extra Bet。（11/03）</li>
-          <li>觸發 FG 跳出看板「免費遊戲 N 場」（Image 開啟時帶 C1 圖示；Auto 模式 1 秒後自動消失，非 Auto 要點盤面或按 Spin 關閉），看板消失後才開始 FG；Help 賠率表在 Image 開啟時顯示符號圖示；看板與 Help 彈窗開著時背景不能捲動。（11/03）</li>
-          <li>待確認事項定案：得分改用本次消除「後」的框倍數總和（先更新框再計分，中獎演出收集的就是更新後的框）；WILD 在框內消除 +1、黃底在框內只加倍數不再 +1、Scatter 看最終盤面、FG 上限 50 場、Buy Feature 100x、目前無 Extra Bet／彩金。（11/03）</li>
-          <li>數學模型參數寫進 H0321.xlsx 並重轉 config：黃底參數改跟著輪帶表（初始／補牌機率、倍數權重、符號係數），抽表權重改用模型的 table_weight（拿掉 demo_table_weight，Demo 為自然機率）；FG 隱性控制（Good Spin Slots、Retrigger Boost、Dead Streak、Frame Tier、優先順序）與 Simulator 同一套邏輯，BF 的 FG 用 bf_fg_* 權重。（11/03）</li>
-          <li>同步幸運鑽石：BF_Symbol 換成鑽石 11/02 新版（每輪 200 停點）；黃底機率改為鑽石金框每格平均機率（R5 比照 R4、補牌同初始）；BG 抽表權重 4/1/5、FG 一般局 2/8/0（BF 的 FG 同）。（11/03）</li>
-          <li>滾停黃底改為平均 4 顆：BG、FG 的初始黃底機率各自等比例放大（BG ×2.07、FG ×1.64，各軸與各表比例不變）；補牌黃底機率不變。（11/04）</li>
-          <li>自然 RTP 壓到 500% 以內：重排 BG／FG 輪帶 R2～R5 的一般符號（相鄰軸偏重不同符號組：R2／R4 偏 M1、M3、A、Q，R3／R5 偏 M2、M4、K、J；BG 偏重 90%、FG 80%），補牌權重同方向調整，補牌黃底機率＝滾停的一半；C1 位置、輪長、停輪權重、R1、BF 進場表不動，滾停黃底維持平均 4 顆。（11/04）</li>
-          <li>中獎率與週期校準（BG Hit Rate 25%、FG Hit Rate 45%、FG 週期約 1/200）：輪帶相鄰軸偏重放寬為 BG 84.5%／FG 59%；BG 表 3 補牌 C1 權重 ×0.7；黃底倍數權重改為 1X 偏多（600/250/90/30/15/8/4/2/1/1，FG 好表同）；補牌黃底＝滾停 × 0.2（BG）／× 0.15（FG）；滾停黃底仍平均 4 顆。（11/04）</li>
-          <li>倍數框改為橘色發光框（2px 橘框＋外／內光暈、淡橘半透明底），框的倍數徽章改橘色；黃底維持金色。（11/04）</li>
-          <li>金色符號（黃底）出現機率降為 2/3：滾停平均 4 顆 → 2.67 顆，補牌同比例。（11/06）</li>
-          <li>FG 後段（隱性）：盤面有框 8～11 格時黃底機率 ×50%、倍數只出 1X／2X；12 格以上 ×20%、只出 1X，框改靠消除 +1 慢慢長。新增後段表 FG_Symbol (4)（常中但得分小），框總和 ≥ 10 時多用它、連續 2 局以上未中只用它，讓大框時不常空轉（套卡片權重後也成立）。（11/06）</li>
+           <li>輪帶以幸運鑽石 H045 為底，R2～R5 一般符號重排；賠率沿用 H045。（11/06）</li>
+           <li>黃底在 R2～R5、倍數 1X～10X，滾停平均 2.67 顆；FG 後段黃底（FG Late Yellow）與後段表 FG_Symbol (4)。（11/06）</li>
+           <li>自然 RTP NB 約 202%、BF 約 160%，BG Hit 25%、FG Hit 49%、FG 週期約 1/206；卡片權重仍是 H045 的。（11/06）</li>
         </ol>
       </article>
       </div>
@@ -2742,17 +2733,17 @@
 | 規則說明 | ▪ 遊戲出現故障時，所有賠付與遊戲結果均視為無效。 | ▪ MALFUNCTION VOIDS ALL PAYS AND PLAYS. |
 | 規則說明 | ▪ 若玩家在免費遊戲期間中斷連線，系統將自動完成該局結算，並將中獎金額加入餘額。 | ▪ IF THE PLAYER LOSES CONNECTION DURING THE FREE GAME FEATURE, THE SYSTEM WILL COMPLETE THE RESULT AUTOMATICALLY AND ADD ANY WINNINGS TO THE BALANCE. |
   </script>
-  <script src="./Versions/version_manifest.js?v=20261202c"></script>
+  <script src="./Versions/version_manifest.js?v=20261202d"></script>
   <script>
     // 數學版本：依 ?version= 從 Versions/version_manifest.js 選版本（預設 current）；切換版本時重新載入頁面
     // 2026-11-20 起一個市場一份 config（config_01A.js：base＋tiers，模擬程式規範 §2.1）；manifest 的 configs 為「系列 → config 檔」
     (() => {
-      const manifest = window.H032_VERSION_MANIFEST || { current: "5.2.0.0", versions: [{ version: "5.2.0.0", configs: { A: "config_01A.js" } }] };
+      const manifest = window.H032_VERSION_MANIFEST || { current: "6.0.0.0", versions: [{ version: "6.0.0.0", configs: { A: "config_01A.js" } }] };
       const asked = new URLSearchParams(location.search).get("version") || manifest.current;
       const entry = manifest.versions.find(v => v.version === asked || v.math_key === asked)
         || manifest.versions.find(v => v.version === manifest.current) || manifest.versions[0];
       window.H032_VERSION_ENTRY = entry;
-      const stamp = `20261202c-${encodeURIComponent(entry.version)}`;   // 權重或 config 更新時改日期碼避免快取
+      const stamp = `20261202d-${encodeURIComponent(entry.version)}`;   // 權重或 config 更新時改日期碼避免快取
       // 2026-11-20 使用者：Config 選單只讓操作者選 A／B 版；小／中／大 Bet（97x_Bet1／97x_Bet2／97x_Bet300；5.0 以前 94x／92x／92x_Bet100）依玩家押注自動切換。
       // 所以選定系列後，把該系列 config 的全部層級展開（base 疊上 tiers[層級]，window.H032_RTP_SET = { small, mid, big }），執行時再依押注換卡片權重。
       const seriesOf = code => (String(code).match(/^\d+([A-Za-z])/) || ["", ""])[1].toUpperCase();
@@ -2762,7 +2753,7 @@
       const wanted = seriesList.includes(asked2.toUpperCase()) ? asked2.toUpperCase() : seriesOf(asked2);
       const active = seriesList.includes(wanted) ? wanted : (seriesList[0] || "base");
       window.DEMOGAME_PRODUCT_LINE = "01";   // 產線編號（說明書 ID 對照表：01＝菲律賓主流遊戲）；Config 選單顯示 01-A-Base／01-A
-      window.DEMOGAME_SHARED_BASE = true;   // A／B 版共用同一份自然機率（Source/H0321.xlsx），只差卡片 → 只列 A 的 Base
+      window.DEMOGAME_SHARED_BASE = true;   // A／B 版共用同一份自然機率（Source/01/H0321.xlsx），只差卡片 → 只列 A 的 Base
       window.H032_ACTIVE_SERIES = active;
       window.H032_ACTIVE_CONFIG = active;
       window.H032_RTP_SET = {};
@@ -2843,13 +2834,15 @@
   // 符號圖示（亡靈節主題，系統內建 emoji，離線可用）：比照 Sugar Rush 2，符號直接擺在盤面上、不畫方框底板，字獎也用圖示
   // 2026-11-17：符號換正式美術（Source/Image/CalaveraParty/*.png，來源：公告區暫存「To 柚子／亡靈節／Symbol」）；emoji 版備份在 index_20261117_emoji.html
   const H032_IMAGE_ROOT = "./Source/Image/CalaveraParty/";
-  const SYMBOL_ASSET = { WW: "WW.png", C1: "C1.png", M1: "M1.png", M2: "M2.png", M3: "M3.png", M4: "M4.png", A: "A.png", K: "K.png", Q: "Q.png", J: "J.png" };
+  // 2026-12-02：改用 WebP（Demogame規範 §2.3，quality 90、保留透明；原 PNG 保留）
+  const SYMBOL_ASSET = { WW: "WW.webp", C1: "C1.webp", M1: "M1.webp", M2: "M2.webp", M3: "M3.webp", M4: "M4.webp", A: "A.webp", K: "K.webp", Q: "Q.webp", J: "J.webp" };
+  const FRAME_ASSET = ["Gold_Frame_Bg.webp", "Gold_Frame.webp", "Gold_Frame_Multiplier.webp"];
   const SYMBOL_ICON = Object.fromEntries(Object.entries(SYMBOL_ASSET).map(([code, file]) => [code, `<img src="${H032_IMAGE_ROOT}${file}" alt="${code}" draggable="false">`]));
   let useSymbolImages = true;
   window.DEMOGAME_IMAGE_TOGGLE = {
     supported: true,
     defaultEnabled: true,
-    images: [],
+    images: [...Object.values(SYMBOL_ASSET), ...FRAME_ASSET].map(file => H032_IMAGE_ROOT + file),   // 圖片預載（Demogame規範 §2.3）
     setEnabled(enabled) {
       useSymbolImages = Boolean(enabled);
       if (lastBoardRender) renderBoard(lastBoardRender.board, lastBoardRender.hitList, lastBoardRender.options);
@@ -2891,7 +2884,7 @@
   // RTP 依押注模式的 Bet 欄（NB 1、EB 2、BF 75、SF 300）；GRAND／MAJOR 起始 $500,000／$100,000（共用模板第 28 組預設）並依 Increment 累積；MINOR／MINI 為底注倍數。
   // 2026-12-01：彩金列、四階寶箱、金幣飛行、選幣小遊戲改用共用模板（demogame_common.js「op-jackpot」段，window.demogameJackpot，彩金列 #m2-jp）；
   // 這裡只留參數與系列判定；批次模擬不含彩金（2026-12-01 使用者：Demo 彩金只是示意）
-  // 彩金參數全部讀 config（Source/H0321xxA.xlsx 的 OP Jackpot 頁 → config_01A.js 各層級的 jackpot）
+  // 彩金參數全部讀 config（Source/01/H032197A_Bet*.xlsx 的 OP Jackpot 頁 → config_01A.js 各層級的 jackpot）
   const JPC = cfg.rtp_config?.jackpot || cfg.jackpot || null;
   const JP_ON = Boolean(JPC?.enabled);
   const JP_UNLOCK_BET = JP_ON ? Number(JPC.unlock_bet) : 2;
@@ -2978,11 +2971,11 @@
       border-radius:5px;box-shadow:0 0 12px rgba(255,210,90,.9)}
     /* 2026-11-17 正式美術：符號圖滿格、金色符號用 Gold_Frame_Bg、倍數框用 Gold_Frame、框倍數用 Gold_Frame_Multiplier（紫色膠囊） */
     #board .cell .sym-icon img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;user-select:none;transform:scale(1.4)}   /* 美術圖四周留白多，放大 1.4 倍讓符號接近滿格 */
-    body #board .cell.yellow:not(#h099-y1):not(#h099-y2):not(#h099-y3){background:url("./Source/Image/CalaveraParty/Gold_Frame_Bg.png") center/160% 160% no-repeat!important}   /* 2026-11-20：底板放大（圖四周留白多，160% 才接近滿格） */
+    body #board .cell.yellow:not(#h099-y1):not(#h099-y2):not(#h099-y3){background:url("./Source/Image/CalaveraParty/Gold_Frame_Bg.webp") center/160% 160% no-repeat!important}   /* 2026-11-20：底板放大（圖四周留白多，160% 才接近滿格） */
     body #board .cell.yellow:not(.hit):not(#h099-y1):not(#h099-y2):not(#h099-y3){border:0!important;box-shadow:none!important}
-    #board .frame-layer{border:0;border-radius:0;box-shadow:none;background:url("./Source/Image/CalaveraParty/Gold_Frame.png") center/122% 122% no-repeat}
+    #board .frame-layer{border:0;border-radius:0;box-shadow:none;background:url("./Source/Image/CalaveraParty/Gold_Frame.webp") center/122% 122% no-repeat}
     #board .frame-badge{bottom:-6px;width:56px;height:17px;padding:0;border:0;border-radius:0;box-shadow:none;text-align:center;line-height:17px;font-size:12px;
-      background:url("./Source/Image/CalaveraParty/Gold_Frame_Multiplier.png") -23px -66.5px/102px 102px no-repeat;text-shadow:0 1px 2px rgba(30,0,60,.9)}
+      background:url("./Source/Image/CalaveraParty/Gold_Frame_Multiplier.webp") -23px -66.5px/102px 102px no-repeat;text-shadow:0 1px 2px rgba(30,0,60,.9)}
     #board .frame-layer.bump{animation:h099FrameBump 360ms ease-out}
     @keyframes h099FrameBump{from{transform:scale(1.18);filter:brightness(2)}to{transform:scale(1);filter:brightness(1)}}
     #board .frame-layer.score{animation:h099FrameScore 260ms ease-in-out infinite alternate}
@@ -3232,9 +3225,11 @@
   function buyEntry() {
     let board = makeBoard(BUY.entry_table);
     for (let tries = 0; scatterCount(board) < Number(BUY.min_scatter) && tries < 1000; tries++) board = makeBoard(BUY.entry_table);
-    return { pay: 0, combo: 0, scatter: scatterCount(board), yellowSeen: false, yellowUsed: 0, peakFrame: 0, endFrame: 0,
+    // 進場盤照常判獎（數學模型規範 §2.8.1，2026-12-02）：BF_Symbol 輪帶保證 R1、R2 沒有共同符號，所以不會得分；不靠程式跳過判獎
+    const judged = evaluate(board), pay = judged.rawPay * betUnit();
+    return { pay, combo: 0, scatter: scatterCount(board), yellowSeen: false, yellowUsed: 0, peakFrame: 0, endFrame: 0,
       board, yellow: grid(0), frames: grid(0), tableName: BUY.entry_table,
-      snapshots: [{ type: "initial", board: clone(board), yellow: grid(0), frames: grid(0), hits: [], combo: 0, frameTotal: 0, message: "BF Entry · No Win" }] };
+      snapshots: [{ type: "initial", board: clone(board), yellow: grid(0), frames: grid(0), hits: [...judged.hits], combo: 0, frameTotal: 0, message: pay > 0 ? `BF Entry · WIN ${money(pay)}` : "BF Entry · No Win" }] };
   }
 
   // 腳本：用自然機率反覆重抽，直到結果符合條件（不改權重）
@@ -3977,7 +3972,7 @@
     state.betIndex = 0;
     $("scriptSelect").value = ""; $("forceFgInput").checked = false; $("rngInput").value = "";
     $("liveLogBody").innerHTML = "";
-    appendLog(`H032 Demo loaded | Version ${window.H032_VERSION_ENTRY?.version || "--"} | Config ${window.H032_ACTIVE_CONFIG || "base"} | Card System ${cardSystemActive() ? "On" : "Off"}`, "result");
+    appendLog(`Config ${window.H032_ACTIVE_CONFIG || "base"} loaded | Version ${window.H032_VERSION_ENTRY?.version || "--"} | Card System ${cardSystemActive() ? "On" : "Off"}`, "result");   // 格式見 Demogame規範 §2.5
     updateStats();
   }
   function buildBetMenu() {
@@ -4002,23 +3997,24 @@
   $("setRngResetBtn").onclick = () => { $("scriptSelect").value = ""; $("forceFgInput").checked = false; $("rngInput").value = ""; };
 
   document.title = `${cfg.name_en} — Demo Game`; buildBetMenu(); applyLanguage(); setDebug(false); reset();
-  appendLog(`H032 Demo loaded | Version ${window.H032_VERSION_ENTRY?.version || "--"} | Config ${window.H032_ACTIVE_CONFIG || "base"} | Card System ${cardSystemActive() ? "On" : "Off"}`, "result");
+  appendLog(`Config ${window.H032_ACTIVE_CONFIG || "base"} loaded | Version ${window.H032_VERSION_ENTRY?.version || "--"} | Card System ${cardSystemActive() ? "On" : "Off"}`, "result");   // 格式見 Demogame規範 §2.5
 })();
   </script>
   <script>
-  // 有載入 RTP config（card_system）時才支援 Card System；選 Base 為自然機率
+  // 有載入 RTP config（card_system）時才支援 Card System（Demo 不提供 Base 選項，Demogame規範 §1）
   window.DEMOGAME_CARD_SYSTEM_SUPPORTED = Boolean(window.H032_CONFIG?.card_system?.enabled);
-  window.DEMOGAME_VERSION_OVERRIDE = (window.H032_VERSION_ENTRY || {}).version || "5.2.0.0";
+  window.DEMOGAME_VERSION_OVERRIDE = (window.H032_VERSION_ENTRY || {}).version || "6.0.0.0";
   window.DEMOGAME_REPORT_URL = "./report.html";   // 標題列 Report 按鈕（共用 demogame_common.js）
-  window.DEMOGAME_LAST_TUNING = "2026-12-02 12:18";
-  window.DEMOGAME_TUNING_CODE = "64WTJG";
-  window.DEMOGAME_LAST_CODE = "2026-12-02 12:18";
-  window.DEMOGAME_LAST_UPDATE = "2026-12-02 12:18";
+  window.DEMOGAME_LAST_TUNING = "2026-12-02 14:44";
+  window.DEMOGAME_TUNING_CODE = "L2RV5N";
+  window.DEMOGAME_LAST_CODE = "2026-12-02 14:44";
+  window.DEMOGAME_LAST_UPDATE = "2026-12-02 14:44";
   </script>
   <script>window.DEMOGAME_INFO_BAR = false;   // 本款盤面上方已有自己的「倍數總和」條，不用共用資訊條</script>
-  <script>window.DEMOGAME_OVERVIEW={"competitor": "FC DJ Boom Boom", "expect": "金色符號留下倍數框，每次消除全盤框一起長大，FG 一路累積到結束。", "changes": ["1,024 Ways，5×4 盤面，中獎消除後原地補牌", "R2～R5 金色符號中獎後變 WW，沒有框的位置留下倍數框（1X～100X）", "每次中獎得分 ×（1＋全盤框倍數總和），計分後全盤框各 +1", "3 個以上 C1 觸發 10 場免費遊戲，框整場不清除、倍數累積到結束", "額外押注 2 倍（FG 出現率 5 倍）；購買特色 75 倍；超級特色 300 倍（新框最少 5X）"], "en": {"expect": "Golden symbols leave multiplier frames; every cascade grows all frames together, and in Free Game they keep building until the end.", "changes": ["1,024 Ways on a 5×4 grid; winning symbols are removed and new ones fill in place", "Winning golden symbols on reels 2-5 turn into WILD and leave a multiplier frame (1X–100X) on cells without one", "Each win × (1 + sum of all frames); after each win every frame gains +1", "3 or more C1 trigger 10 Free Games; frames are never cleared and keep building until the end", "Extra Bet 2x (Free Game 5 times as often); Buy Feature 75x; Super Feature 300x (new frames at least 5X)"]}};</script>
-  <script src="../demogame_common.js?v=20261202-113322"></script>
+  <script>window.DEMOGAME_OVERVIEW={"competitor": "FC DJ Boom Boom", "expect": "金色符號留下倍數框，每次消除全盤框一起長大，FG 一路累積到結束。", "changes": ["1,024 Ways，5×4 盤面，中獎消除後原地補牌", "R2～R5 金色符號中獎後變 WW，沒有框的位置留下倍數框（1X～100X）", "每次中獎得分 ×（1＋全盤框倍數總和），計分後全盤框各 +1", "3 個以上 C1 觸發 10 場免費遊戲，框整場不清除、倍數累積到結束", "額外押注 2 倍（FG 較容易出現）；購買特色 75 倍；超級特色 300 倍（新框最少 5X）"], "en": {"expect": "Golden symbols leave multiplier frames; every cascade grows all frames together, and in Free Game they keep building until the end.", "changes": ["1,024 Ways on a 5×4 grid; winning symbols are removed and new ones fill in place", "Winning golden symbols on reels 2-5 turn into WILD and leave a multiplier frame (1X–100X) on cells without one", "Each win × (1 + sum of all frames); after each win every frame gains +1", "3 or more C1 trigger 10 Free Games; frames are never cleared and keep building until the end", "Extra Bet 2x (Free Game more often); Buy Feature 75x; Super Feature 300x (new frames at least 5X)"]}};</script>
   <script>
+    // demogame_common.js 必須是最後載入的 script（Demogame規範 §2.5）：以下兩段改在 load 時執行（共用模板建好版面之後）
+    window.addEventListener("load", function () {
     // 倍數總和數值有變化時，上方倍數條播跟訊息條一樣的動畫
     (function () {
       const win = document.getElementById("multiplierWindow"), track = win?.closest(".multiplier-track");
@@ -4037,7 +4033,9 @@
       const strip = document.getElementById("strip-bar"), shell = document.getElementById("app-shell");
       if (strip && shell && strip.parentElement !== shell) shell.prepend(strip);
     })();
+    });
   </script>
+  <script src="../demogame_common.js?v=20261202-113322"></script>
 </body>
 
 </html>
