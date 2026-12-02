@@ -933,8 +933,10 @@
           windows.push(win);
           const host = win.offsetParent || document.body;
           // 精確小數位置與尺寸：輪帶複本與真格逐像素對齊，停輪換回真格時不跳 1px
-          const hostRect = host.getBoundingClientRect(), z = cssZoomOf(host);
-          const boxes = cells.map((cell) => { const r = cell.getBoundingClientRect(); return { cell, x: (r.left - hostRect.left) / z - host.clientLeft + host.scrollLeft, y: (r.top - hostRect.top) / z - host.clientTop + host.scrollTop, w: r.width / z, h: r.height / z }; });
+          // 量 left/top=0 的實際位置與縮放比（外層 zoom／transform 都對；Safari 沒有 currentCSSZoom，2026-12-01）
+          const o = (() => { const p = document.createElement("div"); p.style.cssText = "position:absolute;left:0;top:0;width:0;height:0;margin:0"; board.appendChild(p); const a = p.getBoundingClientRect(); p.style.left = "100px"; const s = ((p.getBoundingClientRect().left - a.left) / 100) || 1; p.remove(); return { a, s }; })();
+          void host;
+          const boxes = cells.map((cell) => { const r = cell.getBoundingClientRect(); return { cell, x: (r.left - o.a.left) / o.s, y: (r.top - o.a.top) / o.s, w: r.width / o.s, h: r.height / o.s }; });
           const left = Math.min(...boxes.map((b) => b.x)) - 3, top = Math.min(...boxes.map((b) => b.y));   // 左右各留 3px，滾動時格子外框／光暈不被遮罩切到
           const right = Math.max(...boxes.map((b) => b.x + b.w)) + 3, bottom = Math.max(...boxes.map((b) => b.y + b.h));
           Object.assign(win.style, { left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px` });
@@ -982,9 +984,11 @@
         board.appendChild(probe);
         const host = probe.offsetParent || document.body;
         probe.remove();
+        // 量 left/top=0 的實際位置與縮放比（外層 zoom／transform 都對；Safari 沒有 currentCSSZoom，舊算法在手機上會錯位，2026-12-01）
+        const origin = () => { const p = document.createElement("div"); p.style.cssText = "position:absolute;left:0;top:0;width:0;height:0;margin:0"; board.appendChild(p); const a = p.getBoundingClientRect(); p.style.left = "100px"; const s = ((p.getBoundingClientRect().left - a.left) / 100) || 1; p.remove(); return { a, s }; };
         const rectIn = (node) => {
-          const r = node.getBoundingClientRect(), h = host.getBoundingClientRect(), z = cssZoomOf(host);
-          return { x: (r.left - h.left) / z - host.clientLeft + host.scrollLeft, y: (r.top - h.top) / z - host.clientTop + host.scrollTop, w: r.width / z, h: r.height / z };
+          const r = node.getBoundingClientRect(), o = origin();
+          void host; return { x: (r.left - o.a.left) / o.s, y: (r.top - o.a.top) / o.s, w: r.width / o.s, h: r.height / o.s };
         };
         const strip = ["hit", "symbol-cleared", "symbol-drop", "symbol-settle", "symbol-refill", "reel-spin", "demogame-grow"];
         const copyOf = (cell, box) => {
