@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>倍數磚塊 — Demo Game</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Ctext%20x%3D%2732%27%20y%3D%2754%27%20font-size%3D%2756%27%20text-anchor%3D%27middle%27%3E%F0%9F%A7%B1%3C/text%3E%3C/svg%3E">
+  <title>海底尋寶 — Demo Game</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Ctext%20x%3D%2732%27%20y%3D%2754%27%20font-size%3D%2752%27%20text-anchor%3D%27middle%27%3E%F0%9F%90%99%3C/text%3E%3C/svg%3E">
   <style id="hp-by-game">
     /* By Game 樣式（規範 2.1）：標題、Feature Status、盤面、動畫、盤面訊息。共用區樣式由 demogame_common.css 提供。 */
     body.hp, body.hp * { box-sizing: border-box; }
@@ -33,41 +33,41 @@
     body.hp .cell.peek-row .card { top: auto; bottom: 1px; height: calc(var(--m2-cell-h, var(--hp-cell)) - 2px); }
     body.hp .cell.peek-row .hp-tag { top: auto; bottom: calc(var(--m2-cell-h, var(--hp-cell)) - 2px - 1.2em); }
 
-    /* 符號：emoji icon（規範 2.3：無美術用 icon，加 has-symbol-art）；C1 用 SVG 圖 */
+    /* 符號：emoji icon（規範 2.3：無美術用 icon，加 has-symbol-art）；WW、C1 用 SVG 圖 */
     body.hp .card { position: absolute; inset: 1px; display: flex; align-items: center; justify-content: center; }
     body.hp .sym-icon { font-size: calc(var(--hp-cell) * .6); line-height: 1; user-select: none; pointer-events: none;
       font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); }
     body.hp .card img { width: 78%; height: 78%; object-fit: contain; pointer-events: none; user-select: none; }
     body.hp .card .glyph { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 8px; background: #0c2240;
       border: 1px solid rgba(147, 212, 255, .25); color: #cfe6ff; font: 400 calc(var(--hp-cell) * .26) / 1 Consolas, monospace; }
-    /* 帶框符號上方的倍數 */
+    /* 百搭上方的倍數 */
     body.hp .hp-tag { position: absolute; left: 50%; top: 2px; transform: translateX(-50%); z-index: 3; padding: 1px 6px; border-radius: 8px; white-space: nowrap;
       background: linear-gradient(180deg, #ffe27a, #f0a020); color: #5a1d00; font: 900 calc(var(--hp-cell) * .19) / 1.15 "Segoe UI", system-ui, sans-serif;
       box-shadow: 0 0 8px rgba(255, 190, 40, .8); }
     body.hp .card.hp-special img { width: 94%; height: 94%; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .55)); }
-    /* 磚塊框（本作特色）：固定在盤面位置的疊加層（不隨符號掉落），磚紅積木框＋上緣凸點＋下方倍數 */
-    body.hp .bk { position: absolute; left: 0; z-index: 7; pointer-events: none; border-radius: 9px;
-      border: 4px solid #d9542b; box-shadow: inset 0 0 0 2px #ffb08a, inset 0 0 12px rgba(217, 84, 43, .45), 0 0 8px rgba(217, 84, 43, .6); }
-    body.hp .bk::before { content: ""; position: absolute; left: 12%; right: 12%; top: -9px; height: 7px; pointer-events: none;
-      background: radial-gradient(circle at 16% 100%, #e8673a 0 4px, transparent 4.5px), radial-gradient(circle at 50% 100%, #e8673a 0 4px, transparent 4.5px),
-        radial-gradient(circle at 84% 100%, #e8673a 0 4px, transparent 4.5px); }
-    body.hp .bk-badge { position: absolute; left: 50%; bottom: -2px; transform: translateX(-50%); padding: 1px 7px; border-radius: 7px; white-space: nowrap;
-      background: linear-gradient(180deg, #ff8a5a, #c23e17); color: #fff; border: 1px solid #ffd2b8;
-      font: 900 calc(var(--hp-cell) * .2) / 1.15 "Segoe UI", system-ui, sans-serif; text-shadow: 0 1px 1px rgba(80, 10, 0, .8); }
-    body.hp .bk.bk-new { animation: bk-lock 460ms cubic-bezier(.34, 1.56, .64, 1) both; }
-    @keyframes bk-lock { from { transform: scale(1.5); opacity: 0; filter: brightness(2.2); } }
-    body.hp .bk.bk-up .bk-badge { animation: bk-up 520ms ease-out; }
-    @keyframes bk-up { 40% { transform: translateX(-50%) scale(1.6); filter: brightness(1.8); } }
-    body.hp .bk.bk-used { animation: bk-pulse 300ms ease-in-out 3 alternate; }
-    @keyframes bk-pulse { to { box-shadow: inset 0 0 0 2px #fff2c8, inset 0 0 18px rgba(255, 200, 80, .8), 0 0 22px rgba(255, 170, 60, 1); border-color: #ffb34a; } }
+    /* 百搭倍數（本作特色）：藍色標籤；往右走一步時跳一下 */
+    body.hp .hp-tag.ww-tag { background: linear-gradient(180deg, #b8f4ff, #2a8cff); color: #04224a; box-shadow: 0 0 10px rgba(80, 180, 255, .95); }
+    body.hp .cell.ww-step .hp-tag { animation: ww-bump 560ms ease-out; }
+    @keyframes ww-bump { 40% { transform: translateX(-50%) scale(1.7); filter: brightness(1.8); } }
+    /* 章魚倍數飛到上方 Mult */
+    .hp-fly { position: fixed; z-index: 9999; pointer-events: none; padding: 2px 8px; border-radius: 9px; font: 900 15px/1.2 Arial Black, Segoe UI, sans-serif;
+      background: linear-gradient(180deg, #b8f4ff, #2a8cff); color: #04224a; box-shadow: 0 0 12px rgba(80, 180, 255, .95); white-space: nowrap; }
+    .hp-fly.hp-throw { font-size: 22px; padding: 3px 12px; background: linear-gradient(180deg, #fff3a8, #ffb21e); color: #4a2600; box-shadow: 0 0 16px rgba(255, 200, 60, .95); }
     /* 消除倍數浮字 */
     body.hp .hp-multpop { position: absolute; left: 50%; top: 44%; z-index: 46; transform: translate(-50%, -50%); pointer-events: none;
-      font: 900 44px "Segoe UI", system-ui, sans-serif; color: #ffd46a; text-shadow: 0 0 14px #ff7a2a, 0 3px 0 #7a2a10; animation: hp-pop 900ms ease-out both; }
+      font: 900 44px "Segoe UI", system-ui, sans-serif; color: #9fe6ff; text-shadow: 0 0 14px #2a8cff, 0 3px 0 #04224a; animation: hp-pop 900ms ease-out both; }
     @keyframes hp-pop { 0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; } 25% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(-50%, -70%) scale(1); opacity: 0; } }
-    /* 帶框符號（同 H026，R2～R4）：CSS 金框；共用 CSS 會清掉格子框線，改畫在偽元素 */
-    body.hp #board .cell.gold::before { content: ""; position: absolute; inset: 1px; z-index: 2; border-radius: 9px; pointer-events: none;
-      border: 3px solid #f2b51e; box-shadow: inset 0 0 10px rgba(255, 200, 60, .45), 0 0 8px rgba(255, 190, 40, .55); }
+    /* 金框符號（同 H026，R2～R4）：CSS 金框；共用 CSS 會清掉格子框線，改畫在偽元素 */
+    /* 本作：金框畫成珊瑚框（章魚躲在裡面）：Gemini（gemini-2.5-flash）設計（2026-12-03），照三隻小豬框做法——mask 空心圓角框＋珊瑚紋理＋描邊，四角珊瑚、側邊貝殼與氣泡、底角章魚觸手 */
+    body.hp #board .cell.gold::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='coralGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23FF6B8B'/%3E%3Cstop offset='50%25' stop-color='%23FF4081'/%3E%3Cstop offset='100%25' stop-color='%23C71585'/%3E%3C/linearGradient%3E%3Cpattern id='coralPattern' x='0' y='0' width='16' height='16' patternUnits='userSpaceOnUse'%3E%3Crect width='16' height='16' fill='url(%23coralGrad)'/%3E%3Ccircle cx='4' cy='4' r='2' fill='%23FF8DA1' opacity='0.7'/%3E%3Ccircle cx='12' cy='11' r='2.5' fill='%23DB2777' opacity='0.6'/%3E%3Ccircle cx='8' cy='8' r='1' fill='%23FFE4E6' opacity='0.8'/%3E%3C/pattern%3E%3Cmask id='coralBorderMask'%3E%3Crect width='100' height='100' fill='white'/%3E%3Crect x='7' y='7' width='86' height='86' rx='8' ry='8' fill='black'/%3E%3C/mask%3E%3Cfilter id='glow'%3E%3CfeDropShadow dx='0' dy='0' stdDeviation='1.5' flood-color='%23FF8DA1' flood-opacity='0.8'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='100' height='100' rx='10' ry='10' fill='url(%23coralPattern)' mask='url(%23coralBorderMask)' filter='url(%23glow)'/%3E%3Crect width='100' height='100' rx='10' ry='10' fill='none' stroke='%23831843' stroke-width='2'/%3E%3Crect x='7.5' y='7.5' width='85' height='85' rx='7.5' ry='7.5' fill='none' stroke='%23F472B6' stroke-width='1' stroke-opacity='0.6'/%3E%3Cpath d='M3 7 C 3 3, 7 3, 10 3 C 7 5, 5 8, 3 12 Z M3 13 C 5 9, 8 7, 12 6 C 10 9, 7 11, 3 13 Z' fill='%23F472B6' stroke='%23831843' stroke-width='0.8'/%3E%3Cpath d='M97 7 C 97 3, 93 3, 90 3 C 93 5, 95 8, 97 12 Z M97 13 C 95 9, 92 7, 88 6 C 90 9, 93 11, 97 13 Z' fill='%23F472B6' stroke='%23831843' stroke-width='0.8'/%3E%3Cpath d='M90 93 C 93 95, 95 97, 97 97 C 97 93, 93 90, 90 93 Z' fill='%23F472B6' stroke='%23831843' stroke-width='0.8'/%3E%3Cellipse cx='50' cy='3.5' rx='6' ry='2' fill='%23FFB6C1' stroke='%23831843' stroke-width='0.8'/%3E%3Cpath d='M10 88 Q 15 97 22 93 Q 26 90 23 86 Z' fill='%23FB7185' stroke='%23831843' stroke-width='1'/%3E%3Ccircle cx='13' cy='93' r='1.5' fill='%23FEF08A' stroke='%23831843' stroke-width='0.5'/%3E%3Ccircle cx='18' cy='90' r='1' fill='%23FEF08A' stroke='%23831843' stroke-width='0.5'/%3E%3Cpath d='M90 50 Q 97 52 93 57 Q 90 54 90 50 Z' fill='%23F472B6' stroke='%23831843' stroke-width='0.8'/%3E%3Cpath d='M10 50 Q 3 52 7 57 Q 10 54 10 50 Z' fill='%23F472B6' stroke='%23831843' stroke-width='0.8'/%3E%3Cpath d='M65 91 C 70 85, 82 85, 88 90 C 84 96, 75 97, 65 91 Z' fill='%23A21CAF' stroke='%23581C87' stroke-width='1'/%3E%3Ccircle cx='72' cy='93' r='1.2' fill='%23FBCFE8'/%3E%3Ccircle cx='78' cy='92' r='1' fill='%23FBCFE8'/%3E%3Ccircle cx='82' cy='94' r='0.8' fill='%23FBCFE8'/%3E%3Ccircle cx='70' cy='82' r='1.5' fill='%23BAE6FD' opacity='0.7' stroke='%230284C7' stroke-width='0.5'/%3E%3Ccircle cx='75' cy='76' r='2' fill='%23BAE6FD' opacity='0.7' stroke='%230284C7' stroke-width='0.5'/%3E%3Ccircle cx='28' cy='18' r='1.8' fill='%23BAE6FD' opacity='0.7' stroke='%230284C7' stroke-width='0.5'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+    body.hp #board .cell.gold .hp-tag { background: linear-gradient(180deg, #ffd6c8, #ff6f61); color: #4a0d05; box-shadow: 0 0 8px rgba(255, 120, 100, .9); }
+    /* 動物被往右游一步 */
+    body.hp .cell.ww-step .card { animation: ww-hop 460ms ease-out; }
+    @keyframes ww-hop { 35% { transform: translateY(-22%) rotate(-8deg); } 70% { transform: translateY(0) rotate(4deg); } }
     body.hp #board .cell.peek-row.gold::before { top: auto; height: calc(var(--m2-cell-h, var(--hp-cell)) - 2px); }
+    /* 金框得分：原位轉百搭 */
+    body.hp #board .cell.hp-convert .card { animation: hp-wild-in 420ms cubic-bezier(.34, 1.56, .64, 1) both; }
     /* 連消：得分格消失、原位灑火花（同撲克連消） */
     @keyframes hp-vanish { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(.6); } }
     @keyframes hp-ring { 0% { transform: scale(.35); opacity: 0; } 25% { opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
@@ -79,6 +79,9 @@
         radial-gradient(circle at 92% 70%, #fff 0 1.5px, transparent 2.5px), radial-gradient(circle at 50% 94%, #ffcf3f 0 2px, transparent 3px),
         radial-gradient(circle at 10% 70%, #ffe68a 0 1.5px, transparent 2.5px), radial-gradient(circle at 12% 28%, #fff2a8 0 2px, transparent 3px);
       animation: hp-ring 460ms ease-out both; }
+    /* 整輪變百搭 */
+    body.hp .cell.hp-wild-in .card { animation: hp-wild-in 380ms cubic-bezier(.34, 1.56, .64, 1) both; }
+    @keyframes hp-wild-in { from { transform: scale(.2) rotate(-20deg); opacity: 0; filter: brightness(2.5); } }
     /* Scatter 觸發 */
     body.hp .cell.hp-sc-hit .card { animation: hp-sc 420ms ease-in-out 3 alternate; }
     @keyframes hp-sc { to { transform: scale(1.18); filter: brightness(1.5) drop-shadow(0 0 8px #ffcf4a); } }
@@ -115,7 +118,7 @@
   <div id="dgBootMsg">Demo 載入中…<br>若一直停在這個畫面，請確認 Slots/demogame_common.css 存在</div>
   <main class="phone">
     <div id="feature-bar">
-      <span id="game-title"><span id="gameName">倍數磚塊</span></span>
+      <span id="game-title"><span id="gameName">海底尋寶</span></span>
     </div>
 
     <div id="strip-bar" aria-label="Feature status">
@@ -180,8 +183,8 @@
           <div class="simulation-row"><span class="s-label">Hit Rate</span><span class="s-value" id="hitRateValue">0.00%</span></div>
           <div class="simulation-row"><span class="s-label">FG Trigger</span><span class="s-value hi" id="fgTriggerValue">0</span></div>
           <div class="simulation-row"><span class="s-label">Max Multiplier</span><span class="s-value hi" id="maxMultiplierValue">x0</span></div>
-          <div class="simulation-row" data-by-game><span class="s-label" data-hp-text="lockRate">磚塊框定格率（BG）</span><span class="s-value" id="lockRateValue">0.00%</span></div>
-          <div class="simulation-row" data-by-game><span class="s-label" data-hp-text="useRate">吃到框倍數率（BG）</span><span class="s-value" id="useRateValue">0.00%</span></div>
+          <div class="simulation-row" data-by-game><span class="s-label" data-hp-text="wwRate">章魚游出率（BG）</span><span class="s-value" id="wwRateValue">0.00%</span></div>
+          <div class="simulation-row" data-by-game><span class="s-label" data-hp-text="wwUseRate">消除倍數 x2 以上得分率（BG）</span><span class="s-value" id="wwUseRateValue">0.00%</span></div>
         </section>
       </aside>
     </div>
@@ -213,6 +216,10 @@
           <ol>
             <li>初版：架構同 H026 彩罐熱舞（5×3、20 線連消、賠率同 H026），沒有 Wild、沒有 R3 整條金框；R2～R4 一般符號停輪／補入時 BG 10%／FG 14% 帶框，帶框 35%（EB／FG 45%）帶倍數 x2～x1000、不帶倍數算 x1；帶框符號中獎後符號消除、框留在原位成磚塊框（同格再中倍數相加）；每段消除得分 × 得分格上磚塊框倍數相加（沒吃到 ×1，新框下一段才生效）；磚塊框 BG 每局清空、FG 整場保留；FG 12／14／16 局（上限 50 局）；Extra Bet 2x（帶框倍數改 eb 權重）、Buy Feature 75x（進場 12 局）；押注同 01 地區；OP Jackpot 照抄 H032（第 28 組，觸發符號 C1；Demo 示意用，批次模擬不含彩金）。Card System 關；RTP 未校準。（12/02）</li>
             <li>消除倍數改成「1＋吃到的磚塊框倍數總和」：沒吃到框 ×1、吃到 x1 框 ×2、x5 框 ×6、x1＋x5 ×7。RTP 未校準。（12/02）</li>
+            <li>大改：盤面上方 peek 列改成 Extra Reel（R2～R5 正上方 4 格，只有倍數 x2～x1000，權重同原帶框倍數 nb／eb／fg，每次 Spin 重抽）；金框改成 R2～R5、本身不帶倍數（BG 10%／FG 14%）；金框中獎消除時，正上方 Extra Reel 倍數掉進該格成磚塊框（同格相加），該格空出、右邊往左補、最右邊補新倍數；同一段多個金框由左至右、由上至下依序處理。FG 暫照舊（待討論）。RTP 未校準。（12/02）</li>
+            <li>大改：拿掉 Extra Reel 與磚塊框，回到 H026 彩罐熱舞規格（恢復 peek 列、金框 R2～R4，BG 10%／FG 14%），沒有 R3 整條金框、金框不帶倍數、沒有累積倍數。金框中獎原位變 WW（x1），WW 參與得分不消失、不隨連消掉落；之後每一段消除，舊 WW 往右移一格、倍數 ×2（與右邊那格交換位置；撞到同段新 WW 則合併、倍數相加），R5 的 WW 再消除一次就消失；Spin 結束清空。得分線經過 WW 時乘 WW 倍數（多個相乘）。FG 暫同 BG（待討論）；Extra Bet 玩法差異待定。RTP 未校準。（12/02）</li>
+            <li>主題改成叢林動物（金框畫成草叢框、裡面躲著猴子；符號改老虎、大象、犀牛、鱷魚、鸚鵡與香蕉、椰子、芒果、鳳梨；WW＝受驚的猴子、C1＝叢林圖騰）。草叢框改回同 H026 隨機帶倍數（35%，EB／FG 45%，x2～x1000，權重同 H026 nb／eb／fg），帶倍數的草叢框中獎後直接變成同倍數的 WW、沒有倍數的為 x1；WW 右移改成直接覆蓋右邊那格（一般符號、C1、同段新 WW 都會被蓋掉）；Extra Bet 改用 eb 倍數權重。RTP 未校準。（12/02）</li>
+            <li>倍數改成每段消除累加：得分線用到的 WW 倍數相加成為該段消除倍數（同一隻只算一次，沒用到＝x1），該段所有得分 × 消除倍數，下一段重新算；線獎本身不再乘 WW 倍數。演出改成消除時倍數飛到上方 Mult 累加，再作用到這段贏分。RTP 未校準。（12/03）</li>
           </ol>
         </article>
       </div>
@@ -244,26 +251,24 @@
     </div>
   </dialog>
 
-  <script src="./config_99A.js?v=0.1.0.0&c=20261202a"></script>
+  <script src="./config_99A.js?v=0.1.0.0&c=20261203d"></script>
   <script>
     // ══ 數學核心（整局在 demogameRng.run(seed, …) 內一次算完；抽樣一律用 Math.random）══════════
     window.createBrickMath = function (CFG) {
       "use strict";
       const rand = () => Math.random();
-      const NF = CFG.food_count, C1 = CFG.scatter_index;
+      const NF = CFG.food_count, WW = CFG.wild_index, C1 = CFG.scatter_index;
       const ROWS = CFG.window_size, NREEL = CFG.reel_num;
       const PAY = CFG.pay_table, LINES = CFG.paylines, STRIPS = CFG.reel_strips, GOLD = CFG.gold;
-      const BLANK = Number(GOLD.blank_value || 1);
+      const START = Number(CFG.moving_wild.start_mult), STEP = Number(CFG.moving_wild.step_factor);
       const FS = CFG.free_spins, FG_CAP = Number(CFG.fg_max_spins), MAX_WIN = Number(CFG.max_win);
       const GUARD = Number(CFG.cascade_guard || 100);
       const r2 = (v) => Math.round(v * 1e6) / 1e6;
       const mod = (i, n) => ((i % n) + n) % n;
-      const copy = (g) => g.map((col) => col.map((c) => ({ ...c })));
-      const emptyBricks = () => Array.from({ length: NREEL }, () => new Array(ROWS).fill(0));
-      const copyBricks = (b) => b.map((col) => col.slice());
+      const copy = (g) => g.map((col) => col.map((c) => (c ? { ...c } : null)));
       function pickW(weights) { const t = weights.reduce((a, b) => a + b, 0); let r = rand() * t; for (let i = 0; i < weights.length; i++) { r -= weights[i]; if (r < 0) return i; } return weights.length - 1; }
-      // ctx：{ scene: "bg"|"fg"（帶框機率）, mw: "nb"|"eb"|"fg"（帶框倍數權重）, noGold }
-      // 一格符號：{ s, g（帶框）, m（框上倍數，0＝不帶倍數，定格時算 blank_value＝x1） }；帶框只出現在 R2～R4 的一般符號
+      // ctx：{ scene: "bg"|"fg"（金框機率）, mw: "nb"|"eb"|"fg"（金框倍數權重）, noGold }
+      // 一格：{ s, g（金框）, m（金框倍數／WW 倍數，0＝無） }；金框只出現在 R2～R4 的一般符號，依機率帶倍數 x2～x1000（同 H026）
       function mk(s, ri, ctx) {
         if (s < NF && !ctx.noGold && GOLD.reels.includes(ri) && rand() < GOLD.prob[ctx.scene]) {
           const m = rand() < GOLD.mult_prob[ctx.mw] ? GOLD.mult_values[pickW(GOLD.mult_weights[ctx.mw])] : 0;
@@ -282,29 +287,36 @@
         });
         return { grid, next, ptr };
       }
-      const countC1 = (g) => g.flat().filter((c) => c.s === C1).length;
+      const countC1 = (g) => g.flat().filter((c) => c && c.s === C1).length;
       const fgSpinsFor = (n) => (n >= 3 ? Number(FS[Math.min(n, 5)]) : 0);
-      // 20 線由左至右：沒有 Wild，第一格須為一般符號，連續同符號 3 連以上
+      // 20 線由左至右：第一個非 WW 符號為該線符號，WW 替代一般符號、不替代 C1；線獎只照賠率，記下這條線用到的 WW（倍數改由該段消除倍數作用）
       function evalLines(g) {
         const wins = [];
         LINES.forEach((line, li) => {
-          const target = g[0][line[0]].s;
-          if (target >= NF) return;
-          let len = 1;
-          while (len < NREEL && g[len][line[len]].s === target) len++;
-          if (len < 3) return;
-          wins.push({ line: li, sym: target, len, pay: PAY[target][len - 3], cells: line.slice(0, len).map((row, ri) => [ri, row]) });
+          let target = -1, len = 0;
+          const ww = [];
+          for (let ri = 0; ri < NREEL; ri++) {
+            const c = g[ri][line[ri]];
+            if (c.s === WW) { len++; ww.push([ri, line[ri]]); continue; }
+            if (c.s >= NF) break;
+            if (target < 0) target = c.s;
+            if (c.s !== target) break;
+            len++;
+          }
+          if (target < 0 || len < 3) return;
+          const base = PAY[target][len - 3];
+          wins.push({ line: li, sym: target, len, base, ww, pay: base, cells: line.slice(0, len).map((row, ri) => [ri, row]) });
         });
         return wins;
       }
       // 一轉（連消）：
-      //   20 線判獎 → 這一段消除倍數＝1＋得分格（同一格只算一次）上已存在的磚塊框倍數總和（沒有＝×1）→ 這一段得分 × 消除倍數
-      //   → 得分格消除；帶框得分格在原位新增／疊加磚塊框（下一段起才生效）→ 同輪上方落下、空格由輪帶接續補入 → 重複到沒有得分
-      //   bricksIn：帶進來的磚塊框（BG 為空；FG 為前一局留下的）；C1 看連消結束後的最終盤面
-      function resolveSpin(ctx, bricksIn = emptyBricks(), strips = STRIPS[ctx.scene]) {
+      //   20 線判獎；該段倍數＝得分線用到的 WW 倍數相加（同一隻只算一次，沒用到＝x1），該段所有線獎 × 該段倍數，下一段重新算 → 消除：一般得分格消掉、金框得分格原位變 WW（倍數＝金框倍數，沒有則 start_mult）、得分的 WW 留著
+      //   → 舊的 WW（不含這一段剛產生的）由右往左依序往右移一格、倍數 × step_factor；R5 的 WW 消失；
+      //     右移＝直接覆蓋右邊那格（一般符號、C1、同段新 WW 都被蓋掉），WW 原位空出
+      //   → 補位：WW 固定不動，其他符號往下落、空格由輪帶接續補入（peek 列先掉）→ 重複到沒有得分；Spin 結束 WW 清空
+      function resolveSpin(ctx, strips = STRIPS[ctx.scene]) {
         const { grid, next, ptr } = rollBoard(strips, ctx);
         const g = copy(grid), nx = next.map((c) => ({ ...c })), ptrs = ptr.slice();
-        const bk = copyBricks(bricksIn);
         const peekNow = () => nx.map((c) => ({ ...c }));
         const take = (ri, hasC1) => {
           for (let i = 0; i <= strips[ri].length; i++) {
@@ -317,69 +329,79 @@
           return { s: 0, g: 0, m: 0 };
         };
         const events = [];
-        let raw = 0, win = 0, cascades = 0, maxMult = 1, locks = 0, used = 0, stacked = 0;
+        let win = 0, cascades = 0, maxStepMult = 1, made = 0, reachR5 = 0, maxNewMult = 0;
         for (let guard = 0; guard < GUARD; guard++) {
           const lines = evalLines(g);
           if (!lines.length) break;
-          const pay = r2(lines.reduce((a, w) => a + w.pay, 0));
+          const base = r2(lines.reduce((a, w) => a + w.base, 0));
+          const usedMap = new Map();
+          lines.forEach((w) => w.ww.forEach(([ri, row]) => usedMap.set(`${ri}:${row}`, [ri, row, g[ri][row].m || 1])));
+          const used = [...usedMap.values()];
+          const mult = used.length ? used.reduce((a, u) => a + u[2], 0) : 1;
+          const pay = r2(base * mult);
+          win = r2(win + pay);
+          if (mult > maxStepMult) maxStepMult = mult;
           const rm = new Set(lines.flatMap((w) => w.cells.map(([ri, row]) => `${ri}:${row}`)));
           const cells = [...rm].map((k) => k.split(":").map(Number));
-          const hitBricks = cells.filter(([ri, row]) => bk[ri][row] > 0).map(([ri, row]) => [ri, row, bk[ri][row]]);
-          const mult = 1 + hitBricks.reduce((a, b) => a + b[2], 0);   // 1＋吃到的磚塊框倍數總和（沒吃到＝×1）
-          const stepWin = r2(pay * mult);
-          raw = r2(raw + pay); win = r2(win + stepWin);
-          if (hitBricks.length) used++;
-          if (mult > maxMult) maxMult = mult;
-          const bricksBefore = copyBricks(bk), before = copy(g), beforePeek = peekNow();
-          // 帶框得分格 → 磚塊框（同一格倍數相加）：[ri, row, 這次加的倍數, 加完的倍數, 原本的倍數]
-          const lock = [];
+          const before = copy(g), beforePeek = peekNow();
+          // 1. 消除；金框得分格變 WW
+          const created = [], fresh = new Set();
           cells.forEach(([ri, row]) => {
             const c = g[ri][row];
-            if (!c.g) return;
-            const add = c.m || BLANK, old = bk[ri][row];
-            bk[ri][row] = old + add;
-            lock.push([ri, row, add, bk[ri][row], old]);
-            locks++;
-            if (old > 0) stacked++;
+            if (c.s === WW) return;
+            if (c.g) { const m = c.m || START; g[ri][row] = { s: WW, g: 0, m }; created.push([ri, row, m]); fresh.add(`${ri}:${row}`); made++; if (m > maxNewMult) maxNewMult = m; }
+            else g[ri][row] = null;
           });
-          // 消除與補位：得分格全部清空（磚塊框固定在位置上，不影響掉落），同輪上方落下、空格由輪帶補入（第 1 顆＝原 peek）
+          // 2. 舊 WW 往右移一格（由右往左處理）
+          const moved = [], exited = [];
+          for (let ri = NREEL - 1; ri >= 0; ri--) {
+            for (let row = 0; row < ROWS; row++) {
+              const c = g[ri][row];
+              if (!c || c.s !== WW || fresh.has(`${ri}:${row}`)) continue;
+              if (ri === NREEL - 1) { g[ri][row] = null; exited.push([ri, row, c.m]); continue; }
+              const m = c.m * STEP, t = g[ri + 1][row];
+              g[ri + 1][row] = { s: WW, g: 0, m };
+              g[ri][row] = null;
+              moved.push({ from: [ri, row], to: [ri + 1, row], m, over: t ? t.s : -1 });
+              if (ri + 1 === NREEL - 1) reachR5++;
+            }
+          }
+          const mid = copy(g);
+          // 3. 補位：WW 固定，其他往下落，空格由輪帶補入
           const moves = [];
           for (let ri = 0; ri < NREEL; ri++) {
-            if (!g[ri].some((_, row) => rm.has(`${ri}:${row}`))) continue;
-            const movers = [];
-            g[ri].forEach((c, row) => { if (!rm.has(`${ri}:${row}`)) movers.push({ c, from: row }); });
+            if (!g[ri].some((c) => !c)) continue;
+            const free = [], movers = [];
+            g[ri].forEach((c, row) => { if (c && c.s === WW) return; free.push(row); if (c) movers.push({ c, from: row }); });
             const added = [];
-            for (let j = 0; j < ROWS - movers.length; j++) {
+            for (let j = 0; j < free.length - movers.length; j++) {
               const c = take(ri, () => movers.some((m) => m.c.s === C1) || added.some((a) => a.c.s === C1));
               added.push({ c, from: -1 - j });
             }
             added.sort((a, b) => a.from - b.from);   // 由上到下：越晚補入的越上面
             const order = added.concat(movers);
-            g[ri] = order.map((o) => o.c);
-            order.forEach((o, row) => { if (o.from !== row) moves.push({ ri, row, from: o.from }); });
+            free.forEach((row, i) => { g[ri][row] = order[i].c; if (order[i].from !== row) moves.push({ ri, row, from: order[i].from }); });
           }
-          events.push({ k: cascades, lines, pay, mult, stepWin, cells, hitBricks, lock, bricksBefore, bricksAfter: copyBricks(bk), before, beforePeek, board: copy(g), peek: peekNow(), moves });
+          events.push({ k: cascades, lines, base, mult, used, pay, cells, created, moved, exited, before, beforePeek, mid, board: copy(g), peek: peekNow(), moves });
           cascades++;
         }
         const c1 = countC1(g);
-        return { grid, peek: next, board: copy(g), peekFinal: peekNow(), c1, events, cascades, bricksIn: copyBricks(bricksIn), bricks: copyBricks(bk), raw, win, maxMult, locks, used, stacked };
+        return { grid, peek: next, board: copy(g), peekFinal: peekNow(), c1, events, cascades, win, maxStepMult, made, reachR5, maxNewMult };
       }
-      // FG：磚塊框整場保留（第一局從空盤開始）
-      function planFreeGames(count, mw) {
+      function planFreeGames(count, mw = "fg") {
         const spins = [];
-        let total = 0, n = count, retrig = 0, bricks = emptyBricks();
+        let total = 0, n = count, retrig = 0;
         for (let i = 0; i < n; i++) {
-          const sp = resolveSpin({ scene: "fg", mw }, bricks);
+          const sp = resolveSpin({ scene: "fg", mw });
           const add = Math.min(fgSpinsFor(sp.c1), FG_CAP - n);
           if (add > 0) { n += add; retrig++; }
           sp.retrigger = add > 0 ? add : 0;
           spins.push(sp);
-          bricks = sp.bricks;
           total = r2(total + sp.win);
         }
-        return { spins, total, bricks, count: n, retrig };
+        return { spins, total, count: n, retrig };
       }
-      // mode："NB"｜"EB"（EB 的帶框倍數用 eb 權重，BG 與 FG 都是）
+      // mode："NB"｜"EB"（EB 的金框倍數用 eb 權重，BG 與 FG 都是）
       function computeOnce(mode = "NB") {
         const eb = mode === "EB";
         const bg = resolveSpin({ scene: "bg", mw: eb ? "eb" : "nb" });
@@ -397,7 +419,7 @@
         const c1 = countC1(grid);
         if (evalLines(grid).length) throw new Error("BF entry strips must guarantee no win on the entry board");
         if (c1 < Number(BUY.min_scatter)) throw new Error("BF entry strips must guarantee at least 3 C1");
-        const bg = { grid, peek: next, board: grid, peekFinal: next, c1, events: [], cascades: 0, bricksIn: emptyBricks(), bricks: emptyBricks(), raw: 0, win: 0, maxMult: 1, locks: 0, used: 0, stacked: 0 };
+        const bg = { grid, peek: next, board: grid, peekFinal: next, c1, events: [], cascades: 0, win: 0, maxStepMult: 1, made: 0, reachR5: 0, maxNewMult: 0 };
         const fgCount = fgSpinsFor(c1);
         const fg = planFreeGames(fgCount, "fg");
         let total = fg.total;
@@ -405,7 +427,7 @@
         if (capped) total = MAX_WIN;
         return { mode: "BF", buy: true, bg, fgCount, fg, total, capped };
       }
-      return { rollBoard, evalLines, resolveSpin, planFreeGames, computeOnce, computeBuy, fgSpinsFor, countC1, pickW, r2, emptyBricks };
+      return { rollBoard, evalLines, resolveSpin, planFreeGames, computeOnce, computeBuy, fgSpinsFor, countC1, pickW, r2 };
     };
   </script>
   <script>
@@ -415,7 +437,7 @@
 
       // ── Config 載入檢查（缺欄位明確報錯，不得靜默用舊值）──────────────────────
       const REQUIRED = ["display_name", "game_name_zh", "excel_version", "config_code", "reel_num", "window_size", "paylines", "symbol_codes", "symbol_icons",
-        "food_count", "scatter_index", "pay_table", "reel_strips", "gold", "free_spins", "fg_max_spins", "max_win",
+        "food_count", "wild_index", "scatter_index", "pay_table", "reel_strips", "gold", "moving_wild", "free_spins", "fg_max_spins", "max_win",
         "extra_bet", "buy_feature", "jackpot",
         "bet_options", "initial_balance"];
       const CFG = (() => {
@@ -437,7 +459,7 @@
 
       const M = window.createBrickMath(CFG);
       const NREEL = CFG.reel_num, ROWS = CFG.window_size, CODES = CFG.symbol_codes, ICONS = CFG.symbol_icons;
-      const C1 = CFG.scatter_index;
+      const WW = CFG.wild_index, C1 = CFG.scatter_index, WW_START = Number(CFG.moving_wild.start_mult);
       const BET_LEVELS = CFG.bet_options.map(Number);
       const BUY_COST = Number(CFG.buy_feature.cost_multiplier), EB_COST = Number(CFG.extra_bet.cost_multiplier);
       const r2 = M.r2;
@@ -447,16 +469,18 @@
         en: {
           baseGame: "Base Game", freeGame: "Free Game", buyFeature: "Buy Feature", fgLeft: "FG Left", spin: "Spin", freeSpin: "Free Spin", auto: "Auto", stop: "Stop",
           ready: "Ready — press Spin", noWin: "No Win", rngReset: "Set RNG cleared", insufficient: "Insufficient balance",
-          lock: (s) => `Brick frame locked · ${s}`, lockRate: "Brick lock rate (BG)", useRate: "Brick mult hit rate (BG)",
+          wwNew: (s) => `Octopus swims out of the coral · ${s}`, wwMove: (s) => `Octopus swims right · ${s}`,
+          wwRate: "Octopus WILD created (BG)", wwUseRate: "Cascade mult x2+ (BG)",
           script: "Script", none: "None", retrig: (k) => `+${k} FG`, extraBet: "Extra Bet", normalBet: "Normal Bet",
-          scripts: { cascade3: "BG Cascade 3+", lock: "Brick frame locked (BG)", used: "Brick multiplier used (BG)", mult10: "Cascade mult x10+ (BG)", stack: "Brick frame stacked (BG)", win50: "Base Game 50x+", jp: "Jackpot (random)", fg: "Free Game", fg100: "Free Game 100x+" }
+          scripts: { cascade3: "BG Cascade 3+", ww: "Octopus swims out (BG)", wwMult: "Coral with multiplier (BG)", r5: "Octopus reaches reel 5 (BG)", mult2: "Cascade mult x2+ (BG)", mult4: "Cascade mult x4+ (BG)", win50: "Base Game 50x+", jp: "Jackpot (random)", fg: "Free Game", fg100: "Free Game 100x+" }
         },
         zh: {
           baseGame: "基礎遊戲", freeGame: "免費遊戲", buyFeature: "購買特色", fgLeft: "FG 剩餘", spin: "Spin", freeSpin: "Free Spin", auto: "自動", stop: "停止",
           ready: "準備完成 — 請按 Spin", noWin: "未中獎", rngReset: "Set RNG 已重置", insufficient: "餘額不足",
-          lock: (s) => `磚塊框定格 · ${s}`, lockRate: "磚塊框定格率（BG）", useRate: "吃到框倍數率（BG）",
+          wwNew: (s) => `章魚從珊瑚游出來 · ${s}`, wwMove: (s) => `章魚往前游 · ${s}`,
+          wwRate: "章魚游出率（BG）", wwUseRate: "消除倍數 x2 以上得分率（BG）",
           script: "腳本", none: "無", retrig: (k) => `+${k} FG`, extraBet: "額外押注", normalBet: "一般押注",
-          scripts: { cascade3: "BG 連消 3 次以上", lock: "磚塊框定格（BG）", used: "吃到磚塊框倍數（BG）", mult10: "消除倍數 x10 以上（BG）", stack: "同格疊加（BG）", win50: "主遊戲 50x 以上", jp: "觸發彩金（隨機）", fg: "觸發免費遊戲", fg100: "免費遊戲 100x 以上" }
+          scripts: { cascade3: "BG 連消 3 次以上", ww: "章魚游出珊瑚（BG）", wwMult: "帶倍數珊瑚框（BG）", r5: "章魚走到 R5（BG）", mult2: "消除倍數 x2 以上（BG）", mult4: "消除倍數 x4 以上（BG）", win50: "主遊戲 50x 以上", jp: "觸發彩金（隨機）", fg: "觸發免費遊戲", fg100: "免費遊戲 100x 以上" }
         }
       };
       const lang = () => (/^zh/i.test($("languageSelect")?.value || "") ? "zh" : "en");
@@ -468,8 +492,8 @@
       // ── 狀態 ───────────────────────────────────────────────────────────
       const st = {
         balance: CFG.initial_balance, betIndex: Math.max(0, BET_LEVELS.indexOf(1)), busy: false, auto: false, autoTimer: null,
-        rounds: 0, totalBet: 0, totalWin: 0, hitRounds: 0, fgRounds: 0, lockRounds: 0, useRounds: 0, maxX: 0,
-        winShown: 0, grid: null, bricks: null, frames: [], frameIndex: -1, fgLeft: 0, fgTotal: 0, inFg: false, meter: 1, mode: "NB"
+        rounds: 0, totalBet: 0, totalWin: 0, hitRounds: 0, fgRounds: 0, wwRounds: 0, wwUseRounds: 0, maxX: 0,
+        winShown: 0, grid: null, frames: [], frameIndex: -1, fgLeft: 0, fgTotal: 0, inFg: false, meter: 1, mode: "NB"
       };
       const bet = () => BET_LEVELS[st.betIndex];
       const fmt = (n) => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -480,10 +504,11 @@
       // ── Set RNG 腳本：自然機率重抽到符合條件（BG 情境要求不觸發 FG；抽不到用最後一把）──
       const SCRIPTS = {
         cascade3: { bg: true, ok: (r) => r.bg.cascades >= 3 },
-        lock: { bg: true, ok: (r) => r.bg.locks > 0 },
-        used: { bg: true, ok: (r) => r.bg.events.some((e) => e.mult > 1) },
-        mult10: { bg: true, ok: (r) => r.bg.maxMult >= 10 },
-        stack: { bg: true, ok: (r) => r.bg.stacked > 0 },
+        ww: { bg: true, ok: (r) => r.bg.made > 0 },
+        wwMult: { bg: true, ok: (r) => r.bg.maxNewMult >= 2 },
+        r5: { bg: true, ok: (r) => r.bg.reachR5 > 0 },
+        mult2: { bg: true, ok: (r) => r.bg.maxStepMult >= 2 },
+        mult4: { bg: true, ok: (r) => r.bg.maxStepMult >= 4 },
         win50: { bg: true, ok: (r) => r.bg.win >= 50 },
         jp: { bg: true, ok: (r) => r.bg.c1 > 0 },   // 盤面有 C1，彩金強制觸發（隨機一種）
         fg: { bg: false, ok: (r) => r.fgCount > 0 },
@@ -508,7 +533,7 @@
 
       // ══ Render ══════════════════════════════════════════════════════════
       const boardEl = $("board"), shellEl = $("boardShell");
-      const cellEls = [], reelEls = [], peekEls = [], brickEls = [];
+      const cellEls = [], reelEls = [], peekEls = [];
       function buildBoard() {
         boardEl.innerHTML = "";
         for (let ri = 0; ri < NREEL; ri++) {
@@ -519,7 +544,6 @@
           reel.appendChild(peek);
           peekEls[ri] = peek;
           cellEls[ri] = [];
-          brickEls[ri] = new Array(ROWS).fill(null);
           for (let row = 0; row < ROWS; row++) {
             const cell = document.createElement("div");
             cell.className = "cell";
@@ -531,28 +555,41 @@
         }
       }
       const cellEl = (ri, row) => cellEls[ri]?.[row];
-      // 符號圖：沒有美術，用 emoji icon（規範 2.3）；C1 用專屬 SVG
+      // 符號圖：沒有美術，用 emoji icon（規範 2.3）；WW、C1 用專屬 SVG
       const emojiSvg = (e) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text x='32' y='51' font-size='50' text-anchor='middle' font-family='Segoe UI Emoji,Apple Color Emoji,Noto Color Emoji,sans-serif'>${e}</text></svg>`);
       const svgUri = (body) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>${body}</svg>`);
       const LABEL = (txt, size, fill, stroke, y = 88) => `<text x='50' y='${y}' text-anchor='middle' font-family='Arial Black,Impact,Segoe UI,sans-serif' font-weight='900' font-size='${size}' letter-spacing='.5' fill='${fill}' stroke='${stroke}' stroke-width='3.2' stroke-linejoin='round' paint-order='stroke'>${txt}</text>`;
-      // C1＝藍色積木＋金星＋SCATTER
+      const EMOJI = (e, y, size) => `<text x='50' y='${y}' text-anchor='middle' font-size='${size}' font-family='Segoe UI Emoji,Apple Color Emoji,Noto Color Emoji,sans-serif'>${e}</text>`;
+      // WW＝從珊瑚游出來的章魚＋WILD；C1＝寶藏＋SCATTER
       const SPECIAL_SVG = {
-        C1: svgUri(`<defs><linearGradient id='b' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#6aaeff'/><stop offset='1' stop-color='#2a3fbf'/></linearGradient>
-          <linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#fff27a'/><stop offset='1' stop-color='#f0a020'/></linearGradient></defs>
-          <rect x='20' y='7' width='14' height='10' rx='4' fill='#4a86f0' stroke='#1d2f8f' stroke-width='1.6'/>
-          <rect x='43' y='7' width='14' height='10' rx='4' fill='#4a86f0' stroke='#1d2f8f' stroke-width='1.6'/>
-          <rect x='66' y='7' width='14' height='10' rx='4' fill='#4a86f0' stroke='#1d2f8f' stroke-width='1.6'/>
-          <rect x='8' y='14' width='84' height='60' rx='10' fill='url(#b)' stroke='#1d2f8f' stroke-width='2.5'/>
-          <rect x='13' y='19' width='74' height='50' rx='7' fill='none' stroke='#fff' stroke-opacity='.3' stroke-width='1.5'/>
-          <path d='M50 22 L55.6 36.3 L70.9 37.2 L59 46.9 L62.9 61.8 L50 53.5 L37.1 61.8 L41 46.9 L29.1 37.2 L44.4 36.3 Z' fill='url(#s)' stroke='#8a4a00' stroke-width='2' stroke-linejoin='round'/>
-          <rect x='7' y='72' width='86' height='22' rx='8' fill='#1d2f8f' stroke='#ffd54a' stroke-width='2'/>
-          ${LABEL("SCATTER", 15, "#ffe27a", "#0d1650", 88.5)}`)
+        WW: svgUri(`<defs><radialGradient id='w' cx='.5' cy='.38' r='.72'><stop offset='0' stop-color='#9ff0ff'/><stop offset='1' stop-color='#0a4f8a'/></radialGradient></defs>
+          <rect x='5' y='5' width='90' height='90' rx='16' fill='url(#w)' stroke='#ffd54a' stroke-width='4.5'/>
+          <path d='M8 40 q4 -14 -2 -24 M14 38 q6 -10 2 -22 M92 40 q-4 -14 2 -24 M86 38 q-6 -10 -2 -22' stroke='#ff6f91' stroke-width='4' stroke-linecap='round' fill='none'/>
+          <circle cx='26' cy='20' r='3' fill='none' stroke='#e8fbff' stroke-width='1.4'/><circle cx='74' cy='16' r='2.4' fill='none' stroke='#e8fbff' stroke-width='1.3'/><circle cx='68' cy='26' r='1.6' fill='#e8fbff'/>
+          ${EMOJI("🐙", 62, 48)}
+          <rect x='9' y='69' width='82' height='23' rx='8' fill='#06284a' fill-opacity='.92' stroke='#ffd54a' stroke-width='1.5'/>
+          ${LABEL("WILD", 20, "#ffffff", "#06284a", 87)}`),
+        C1: svgUri(`<defs><linearGradient id='t' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ffcf6a'/><stop offset='1' stop-color='#9a5a12'/></linearGradient>
+          <radialGradient id='g' cx='.5' cy='.42' r='.55'><stop offset='0' stop-color='#fff2a8'/><stop offset='1' stop-color='#ffb43a' stop-opacity='0'/></radialGradient></defs>
+          <circle cx='50' cy='42' r='44' fill='url(#g)'/>
+          <rect x='18' y='8' width='64' height='64' rx='12' fill='url(#t)' stroke='#5a2e00' stroke-width='3'/>
+          ${EMOJI("💰", 60, 46)}
+          <rect x='7' y='72' width='86' height='22' rx='8' fill='#06284a' stroke='#ffd54a' stroke-width='2'/>
+          ${LABEL("SCATTER", 15, "#ffe27a", "#021a30", 88.5)}`)
       };
+      // M1～M5＝海底生物：emoji＋底板（不寫符號名稱）
+      const ANIMAL_BG = ["#0b2f5c", "#0f5e4a", "#1b5fa8", "#7a5a12", "#a8431b"];
+      CODES.forEach((code, i) => {
+        if (i >= 5 || SPECIAL_SVG[code]) return;
+        SPECIAL_SVG[code] = svgUri(`<defs><radialGradient id='b' cx='.5' cy='.38' r='.7'><stop offset='0' stop-color='#ffffff' stop-opacity='.28'/><stop offset='1' stop-color='${ANIMAL_BG[i]}' stop-opacity='.95'/></radialGradient></defs>
+          <rect x='6' y='6' width='88' height='88' rx='15' fill='url(#b)'/>
+          <text x='50' y='69' text-anchor='middle' font-size='62' font-family='Segoe UI Emoji,Apple Color Emoji,Noto Color Emoji,sans-serif'>${ICONS[i]}</text>`);
+      });
       let useSymbolImages = true;
-      // 一格：{ s, g（帶框）, m（框上倍數） }；帶框＝CSS 金框（keep-symbol-frame），倍數顯示在符號上方
+      // 一格：{ s, g（金框＝珊瑚框）, m（珊瑚框／WW 倍數） }；珊瑚框＝CSS（keep-symbol-frame），有倍數時上方顯示綠色倍數；WW 上方顯示藍色倍數
       function cardHtml(c) {
         const code = CODES[c.s];
-        const tag = c.m ? `<span class="hp-tag">x${c.m}</span>` : "";
+        const tag = c.s === WW ? `<span class="hp-tag ww-tag">x${c.m || WW_START}</span>` : c.g && c.m ? `<span class="hp-tag">x${c.m}</span>` : "";
         if (!useSymbolImages) return `<div class="card"><div class="glyph">${code}</div></div>${tag}`;
         if (SPECIAL_SVG[code]) return `<div class="card hp-special"><img src="${SPECIAL_SVG[code]}" alt="${code}" draggable="false"></div>${tag}`;
         return `<div class="card"><span class="sym-icon">${ICONS[c.s]}</span></div>${tag}`;
@@ -565,30 +602,8 @@
         el.style.visibility = "";
         el.innerHTML = cardHtml(c);
       }
-      // 磚塊框：固定在格子位置的疊加層（放在該輪 reel 裡、不隨符號掉落）；fx：lockNew／lockUp／used 為 "ri:row" 集合
-      function renderBricks(b, fx = {}) {
-        st.bricks = b;
-        for (let ri = 0; ri < NREEL; ri++) for (let row = 0; row < ROWS; row++) {
-          const v = b ? b[ri][row] : 0, key = `${ri}:${row}`;
-          let el = brickEls[ri][row];
-          if (!v) { if (el) { el.remove(); brickEls[ri][row] = null; } continue; }
-          if (!el) {
-            el = document.createElement("div");
-            el.className = "bk";
-            el.innerHTML = `<span class="bk-badge"></span>`;
-            reelEls[ri].appendChild(el);
-            brickEls[ri][row] = el;
-          }
-          const cell = cellEl(ri, row);
-          Object.assign(el.style, { top: `${cell.offsetTop}px`, left: `${cell.offsetLeft}px`, width: `${cell.offsetWidth}px`, height: `${cell.offsetHeight}px` });
-          el.querySelector(".bk-badge").textContent = `x${v}`;
-          const want = fx.lockNew?.has(key) ? "bk-new" : fx.lockUp?.has(key) ? "bk-up" : fx.used?.has(key) ? "bk-used" : "";
-          ["bk-new", "bk-up", "bk-used"].forEach((n) => { if (n !== want) el.classList.remove(n); });
-          if (want) { el.classList.remove(want); void el.offsetWidth; el.classList.add(want); }
-        }
-      }
-      // peek：露出第 4 排（每輪一格，null＝空）；bricks：磚塊框（undefined＝維持目前）
-      function renderGrid(g, hits = null, lines = null, peek = st.peek, bricks = st.bricks) {
+      // peek：露出第 4 排（每輪一格，null＝空）；格子為 null＝空格（消除後、補位前）
+      function renderGrid(g, hits = null, lines = null, peek = st.peek) {
         st.grid = g; st.peek = peek;
         const hs = hits ? new Set(hits.map(([ri, row]) => `${ri}:${row}`)) : null;
         g.forEach((col, ri) => {
@@ -597,19 +612,22 @@
         });
         window.demogameTagSymbols?.();
         drawLines(lines);
-        renderBricks(bricks);
       }
-      window.addEventListener("resize", () => { if (st.bricks) renderBricks(st.bricks); });
       // 20 線：得分線整條畫出（共用 demogameWinLines，依 paylines 連過每一輪）
       function drawLines(lines) {
         window.demogameWinLines?.draw(boardEl, (lines || []).map((w) => CFG.paylines[w.line].map((row, ri) => cellEl(ri, row))));
       }
-      // 消除倍數：放在共用的盤面上方資訊條（#multPill 鏡射），顯示這一段的消除倍數（沒吃到磚塊框＝x1）
+      // 盤面上方 Mult：這一段的消除倍數（得分線用到的章魚倍數相加，沒用到＝x1）；每段重新算
+      function meterEl() {
+        const items = [...document.querySelectorAll("#demogame-info-bar .dib-item")].filter((e) => e.getBoundingClientRect().width > 0);
+        const mirror = items.find((e) => /mult/i.test(e.textContent)) || items[0];
+        return mirror || $("multPill");
+      }
       function setMeter(v, bump = false) {
         st.meter = v;
         $("multValue").textContent = `x${v}`;
         if (bump) {
-          [$("multPill"), document.querySelector("#demogame-info-bar .feature-pill, #demogame-info-bar [data-mirror='multPill']")].filter(Boolean).forEach((p) => {
+          [...new Set([$("multPill"), meterEl()])].filter(Boolean).forEach((p) => {
             p.classList.remove("hp-bump"); void p.offsetWidth; p.classList.add("hp-bump");
           });
         }
@@ -633,7 +651,7 @@
         const spinMs = motion ? motion.reelSpinMs() : 380;
         const gapMs = motion ? motion.stopStaggerMs() : 80;
         const pool = cellEls.flat().filter(Boolean);
-        const strip = ["hit", "hp-cleared", "hp-sc-hit", "demogame-grow", "peek-row"];
+        const strip = ["hit", "hp-cleared", "hp-wild-in", "ww-step", "hp-sc-hit", "demogame-grow", "peek-row"];
         const copyCell = (node, w, h, x, y) => {
           const copy = node.cloneNode(true);
           copy.classList.remove(...strip);
@@ -694,29 +712,22 @@
       }
 
       // ── 一轉的演出（BG 或 FG 一局）────────────────────────────────────
-      const stepMs = () => Math.max(110, 340 / speed());
       function setWinShown(v) { st.winShown = v; $("winValue").textContent = fmt(v); }
       const delay = () => Math.max(45, 360 / speed());
-      function multPop(m) {
-        const el = document.createElement("div");
-        el.className = "hp-multpop";
-        el.textContent = `×${m}`;
-        shellEl.appendChild(el);
-        setTimeout(() => el.remove(), 950);
-      }
-      const brickKey = ([ri, row]) => `${ri}:${row}`;
-      const lockText = (lock) => lock.map(([ri, row, add, total, old]) => `R${ri + 1}-${row + 1} ${old ? `x${old}+${add}=x${total}` : `x${total}`}`).join(" · ");
+      const key = ([ri, row]) => `${ri}:${row}`;
+      const posText = ([ri, row]) => `R${ri + 1}-${row + 1}`;
+      const lineText = (w) => `L${w.line + 1} ${CODES[w.sym]}×${w.len}${w.ww.length ? " (WW)" : ""}`;
       async function playSpin(sp, ctx) {
         const { isFg, winBase } = ctx;
         setMeter(1);
         say(() => tr(isFg ? "freeSpin" : "spin"));
         drawLines(null);
         const prevColumns = cellEls.map((col, ri) => [peekEls[ri], ...col].map((n) => n.cloneNode(true)));
-        renderGrid(sp.grid, null, null, sp.peek, sp.bricksIn);
+        renderGrid(sp.grid, null, null, sp.peek);
         await reelStripSpin(prevColumns);
         let paid = 0;
         for (const ev of sp.events) paid = await playWin(ev, winBase, paid);
-        renderGrid(sp.board, null, null, sp.peekFinal, sp.bricks);
+        renderGrid(sp.board, null, null, sp.peekFinal);
         setMeter(1);
         if (sp.win > 0) {
           setWinShown(winBase + sp.win * bet());
@@ -728,39 +739,94 @@
         }
         return sp.win;
       }
-      // 連消一段：標出得分格與得分線（吃到的磚塊框發光、倍數相加）→ 消除 → 帶框得分格留下磚塊框 → 同輪上方落下、輪帶補入
+      // 用到的章魚倍數飛到上方 Mult，邊飛邊加總
+      async function flyToMeter(used, ms) {
+        const pill = meterEl().getBoundingClientRect();
+        const tx = pill.left + pill.width / 2, ty = pill.top + pill.height / 2;
+        let sum = 0;
+        await Promise.all(used.map(([ri, row, m], i) => new Promise((done) => {
+          const r = cellEl(ri, row).getBoundingClientRect();
+          const x = r.left + r.width / 2, y = r.top + r.height * 0.18;
+          const el = document.createElement("div");
+          el.className = "hp-fly";
+          el.textContent = `x${m}`;
+          Object.assign(el.style, { left: `${x}px`, top: `${y}px` });
+          document.body.appendChild(el);
+          el.animate([
+            { transform: "translate(-50%, -50%) scale(1.25)", opacity: 1 },
+            { transform: `translate(calc(-50% + ${tx - x}px), calc(-50% + ${ty - y}px)) scale(.85)`, opacity: 1 }
+          ], { duration: ms, delay: i * 110, easing: "cubic-bezier(.45,0,.2,1)", fill: "forwards" }).finished
+            .catch(() => {}).then(() => { el.remove(); sum += m; setMeter(sum, true); done(); });
+        })));
+      }
+      // 累加好的消除倍數從上方 Mult 丟到下方贏分列作用
+      async function throwToWin(m, ms) {
+        const from = meterEl().getBoundingClientRect(), to = $("messageBar").getBoundingClientRect();
+        const x = from.left + from.width / 2, y = from.top + from.height / 2;
+        const dx = to.left + to.width / 2 - x, dy = to.top + to.height / 2 - y;
+        const el = document.createElement("div");
+        el.className = "hp-fly hp-throw";
+        el.textContent = `×${m}`;
+        Object.assign(el.style, { left: `${x}px`, top: `${y}px` });
+        document.body.appendChild(el);
+        await el.animate([
+          { transform: "translate(-50%, -50%) scale(1)", opacity: 1 },
+          { transform: `translate(calc(-50% + ${dx * 0.45}px), calc(-50% + ${dy * 0.45}px)) scale(1.7)`, opacity: 1, offset: 0.5 },
+          { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1)`, opacity: 0.95 }
+        ], { duration: ms, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards" }).finished.catch(() => {});
+        el.remove();
+      }
+      // 連消一段：標出得分格與得分線 → 消除（珊瑚框原位變章魚、章魚留著），同時：用到的章魚倍數飛到上方累加、算這段的分
+      //   → 上方 Mult 的累加倍數丟到下方贏分列、作用到這段所有得分 → 舊章魚往右移一格 ×2（R5 的消失）→ 同輪上方落下、輪帶補入；下一段倍數重新算
       async function playWin(ev, winBase, paidBefore) {
-        renderGrid(ev.before, ev.cells, ev.lines, ev.beforePeek, ev.bricksBefore);
-        const paid = r2(paidBefore + ev.stepWin);
-        if (ev.hitBricks.length) {
-          renderBricks(ev.bricksBefore, { used: new Set(ev.hitBricks.map(brickKey)) });
-          setMeter(ev.mult, true);
-          if (ev.mult > 1) multPop(ev.mult);
-          sayHit(() => `WIN ${fmt(ev.pay * bet())} × ${ev.mult} = ${fmt(ev.stepWin * bet())}`);
-          setWinShown(winBase + paid * bet());
-          await sleep(delay() * 3.2);
-        } else {
-          setMeter(1);
-          sayHit(() => `WIN ${fmt(ev.pay * bet())}`);
+        setMeter(1);
+        renderGrid(ev.before, ev.cells, ev.lines, ev.beforePeek);
+        const paid = r2(paidBefore + ev.pay);
+        sayHit(() => `WIN ${fmt(ev.base * bet())}`);
+        await sleep(delay() * 1.6);
+        drawLines(null);
+        // 消除：一般得分格消失；珊瑚框得分格原位變章魚；得分的章魚留著
+        const created = new Set(ev.created.map(key));
+        ev.cells.forEach(([ri, row]) => {
+          const el = cellEl(ri, row);
+          el.classList.remove("hit");
+          if (created.has(`${ri}:${row}`) || ev.before[ri][row].s === WW) return;
+          el.classList.add("hp-cleared");
+        });
+        ev.created.forEach(([ri, row, m]) => { const el = cellEl(ri, row); fillCell(el, { s: WW, g: 0, m }); el.classList.add("hp-wild-in"); });
+        // 同時：倍數累加（飛到上方）＋算分
+        setWinShown(winBase + r2(paidBefore + ev.base) * bet());
+        if (ev.used.length) await flyToMeter(ev.used, Math.max(280, 560 / speed()));
+        else await sleep(Math.max(220, 380 / speed()));
+        // 累加倍數作用到這段所有得分
+        if (ev.mult > 1) {
+          await sleep(Math.max(120, 240 / speed()));
+          await throwToWin(ev.mult, Math.max(320, 600 / speed()));
+          sayHit(() => `${fmt(ev.base * bet())} × ${ev.mult} = WIN ${fmt(ev.pay * bet())}`);
           setWinShown(winBase + paid * bet());
           await sleep(delay() * 2);
-        }
-        drawLines(null);
-        ev.cells.forEach(([ri, row]) => { const el = cellEl(ri, row); el.classList.remove("hit"); el.classList.add("hp-cleared"); });
-        await sleep(Math.max(200, 320 / speed()));
-        if (ev.lock.length) {
-          renderBricks(ev.bricksAfter, {
-            lockNew: new Set(ev.lock.filter((l) => !l[4]).map(brickKey)),
-            lockUp: new Set(ev.lock.filter((l) => l[4]).map(brickKey))
+        } else setWinShown(winBase + paid * bet());
+        if (ev.created.length) { sayHit(() => tr("wwNew")(ev.created.map((c) => `${posText(c)} x${c[2]}`).join(" "))); await sleep(Math.max(160, 300 / speed())); }
+        // 百搭往右移一格（×2）；R5 的百搭消失
+        if (ev.moved.length || ev.exited.length) {
+          const px = reelEls[1].offsetLeft - reelEls[0].offsetLeft;
+          const ms = Math.max(180, 420 / speed());
+          ev.exited.forEach(([ri, row]) => cellEl(ri, row).animate([{ transform: "translateX(0)", opacity: 1 }, { transform: `translateX(${px * 0.7}px) scale(.6)`, opacity: 0 }], { duration: ms, easing: "ease-in", fill: "forwards" }));
+          if (ev.exited.length) await sleep(ms * 0.6);
+          renderGrid(ev.mid, null, null, ev.beforePeek);
+          ev.moved.forEach((m) => {
+            const to = cellEl(m.to[0], m.to[1]);
+            to.animate([{ transform: `translateX(${-px}px)` }, { transform: "translateX(0)" }], { duration: ms, easing: "cubic-bezier(.3,0,.3,1)" });
+            to.classList.add("ww-step");
           });
-          sayHit(() => tr("lock")(lockText(ev.lock)));
-          await sleep(Math.max(280, 560 / speed()));
+          sayHit(() => tr("wwMove")([...ev.moved.map((m) => `${posText(m.from)}→${posText(m.to)} x${m.m}`), ...ev.exited.map((e) => `${posText(e)} OUT`)].join(" · ")));
+          await sleep(ms + Math.max(120, 260 / speed()));
         }
         await playDrop(ev);
         return paid;
       }
       async function playDrop(ev) {
-        renderGrid(ev.board, null, null, ev.peek, ev.bricksAfter);
+        renderGrid(ev.board, null, null, ev.peek);
         const pitch = cellEl(0, 1).offsetTop - cellEl(0, 0).offsetTop;
         const ms = Math.max(160, window.demogameMotion?.dropMs() ?? 380);
         const reels = [...new Set(ev.moves.map((m) => m.ri))];
@@ -777,17 +843,22 @@
 
       // ── Debug：逐步檢視（最後一轉）────────────────────────────────────
       function captureFrames(sp, winBase) {
-        const frames = [{ grid: sp.grid, peek: sp.peek, bricks: sp.bricksIn, mult: 1, win: winBase, label: "Stop" }];
+        const frames = [{ grid: sp.grid, peek: sp.peek, mult: 1, win: winBase, label: "Stop" }];
         let paid = 0;
         sp.events.forEach((ev) => {
-          paid = r2(paid + ev.stepWin);
-          const used = ev.hitBricks.length ? ` × ${ev.mult} (${ev.hitBricks.map(([ri, row, v]) => `R${ri + 1}-${row + 1} x${v}`).join(" + ")})` : "";
-          frames.push({ grid: ev.before, peek: ev.beforePeek, bricks: ev.bricksBefore, hits: ev.cells, lines: ev.lines, mult: ev.mult, win: winBase + paid * bet(),
-            label: `Cascade ${ev.k + 1} | ${ev.lines.map((w) => `L${w.line + 1} ${CODES[w.sym]}×${w.len}`).join(" · ")} | ${fmt(ev.pay * bet())}${used} = +${fmt(ev.stepWin * bet())}` });
-          frames.push({ grid: ev.board, peek: ev.peek, bricks: ev.bricksAfter, mult: 1, win: winBase + paid * bet(),
-            label: `Refill ${ev.cells.length}${ev.lock.length ? ` | Lock ${lockText(ev.lock)}` : ""}` });
+          paid = r2(paid + ev.pay);
+          frames.push({ grid: ev.before, peek: ev.beforePeek, hits: ev.cells, lines: ev.lines, mult: ev.mult, win: winBase + paid * bet(),
+            label: `Cascade ${ev.k + 1} | ${ev.lines.map(lineText).join(" · ")} | ${fmt(ev.base * bet())}${ev.used.length ? ` × (${ev.used.map((u) => u[2]).join("+")})` : ""} = +${fmt(ev.pay * bet())}` });
+          if (ev.created.length || ev.moved.length || ev.exited.length) {
+            const parts = [];
+            if (ev.created.length) parts.push(`New WW ${ev.created.map((c) => `${posText(c)} x${c[2]}`).join(" ")}`);
+            if (ev.moved.length) parts.push(`Move ${ev.moved.map((m) => `${posText(m.from)}→${posText(m.to)} x${m.m}${m.over >= 0 ? ` (over ${CODES[m.over]})` : ""}`).join(" ")}`);
+            if (ev.exited.length) parts.push(`Out ${ev.exited.map(posText).join(" ")}`);
+            frames.push({ grid: ev.mid, peek: ev.beforePeek, mult: 1, win: winBase + paid * bet(), label: parts.join(" | ") });
+          }
+          frames.push({ grid: ev.board, peek: ev.peek, mult: 1, win: winBase + paid * bet(), label: `Refill ${ev.moves.length}` });
         });
-        frames.push({ grid: sp.board, peek: sp.peekFinal, bricks: sp.bricks, mult: 1, win: winBase + sp.win * bet(),
+        frames.push({ grid: sp.board, peek: sp.peekFinal, mult: 1, win: winBase + sp.win * bet(),
           label: `End | Cascade ${sp.cascades} | C1 ${sp.c1} | Win ${fmt(sp.win * bet())}` });
         st.frames = frames;
         st.frameIndex = frames.length - 1;
@@ -797,7 +868,7 @@
         if (!st.frames.length || st.busy) return;
         st.frameIndex = Math.max(0, Math.min(i, st.frames.length - 1));
         const f = st.frames[st.frameIndex];
-        renderGrid(f.grid, f.hits, f.lines, f.peek, f.bricks);
+        renderGrid(f.grid, f.hits, f.lines, f.peek);
         setMeter(f.mult);
         $("winValue").textContent = fmt(f.win);
         say(() => `Step ${st.frameIndex + 1}/${st.frames.length} | ${f.label}`);
@@ -813,8 +884,8 @@
       const pendingLog = [];
       function appendLog(text, type = "info") { if (window.demogameLog) window.demogameLog(text, type); else pendingLog.push([text, type]); }
       document.addEventListener("DOMContentLoaded", () => { pendingLog.splice(0).forEach(([t, ty]) => window.demogameLog?.(t, ty)); });
-      const sumBricks = (b) => (b ? b.flat().reduce((a, v) => a + v, 0) : 0);
-      const brickLog = (sp) => `${sp.locks ? ` | Lock ${sp.locks}` : ""}${sp.maxMult > 1 ? ` | Max mult x${sp.maxMult}` : ""}`;
+
+      const wwLog = (sp) => `${sp.made ? ` | WW ${sp.made}` : ""}${sp.maxStepMult > 1 ? ` | Max cascade mult x${sp.maxStepMult}` : ""}`;
 
       // ── UI 更新 ──────────────────────────────────────────────────────
       window.demogameAddCredit = (n) => { st.balance += n; updateStats(); };
@@ -829,8 +900,8 @@
         $("hitRateValue").textContent = st.rounds ? `${(st.hitRounds / st.rounds * 100).toFixed(2)}%` : "0.00%";
         $("fgTriggerValue").textContent = st.rounds ? `${(st.fgRounds / st.rounds * 100).toFixed(3)}% (${st.fgRounds})` : "0.000% (0)";
         $("maxMultiplierValue").textContent = `x${st.maxX.toFixed(2)}`;
-        $("lockRateValue").textContent = pct(st.lockRounds);
-        $("useRateValue").textContent = pct(st.useRounds);
+        $("wwRateValue").textContent = pct(st.wwRounds);
+        $("wwUseRateValue").textContent = pct(st.wwUseRounds);
         $("fgLeftPill").classList.toggle("hidden", !inFg);
         $("fgLeftValue").textContent = `${Math.max(0, st.fgTotal - st.fgLeft + (inFg ? 1 : 0))}/${st.fgTotal}`;
         $("modeText").textContent = tr(inFg ? "freeGame" : "baseGame");
@@ -924,8 +995,8 @@
         const modeName = buy ? `Buy Feature (${BUY_COST}x)` : mode === "EB" ? `Extra Bet (${EB_COST}x)` : "Normal Bet";
         appendLog(`#${st.rounds} ${modeName} | Bet ${fmt(cost)}${code ? " | Replay" : ""}${scriptKey ? ` | Script ${scriptKey}${round.scriptFailed ? " (not found, last roll)" : ` (${round.scriptTries} tries)`}` : ""}`, "mode");
         appendLog(`RNG ${rngCode}`, "rng");
-        if (round.bg.locks) st.lockRounds++;
-        if (round.bg.events.some((e) => e.mult > 1)) st.useRounds++;
+        if (round.bg.made) st.wwRounds++;
+        if (round.bg.maxStepMult >= 2) st.wwUseRounds++;
         updateStats();
 
         // BG（BF 為進場盤：輪帶保證不得分）
@@ -936,20 +1007,19 @@
         await playSpin(bg, { isFg: false, winBase: 0 });
         const bgMoney = bg.win * b;
         setWinShown(bgMoney);
-        appendLog(`${buy ? "BF Entry" : "BG"} | Cascade ${bg.cascades} | C1 ${bg.c1}${brickLog(bg)} | Win ${fmt(bgMoney)} (${bg.win.toFixed(2)}x)`, bg.win > 0 ? "result" : "info");
+        appendLog(`${buy ? "BF Entry" : "BG"} | Cascade ${bg.cascades} | C1 ${bg.c1}${wwLog(bg)} | Win ${fmt(bgMoney)} (${bg.win.toFixed(2)}x)`, bg.win > 0 ? "result" : "info");
         jpMoney += await jpSettle(bg, mode, b, scriptKey === "jp");
         setWinShown(bgMoney + jpMoney);
         if (!buy) window.demogameHistory?.record({ bg: bg.win + jpMoney / b });
         if (!round.fgCount) {
           say(() => (bg.win > 0 || jpMoney > 0 ? `WIN ${fmt(bgMoney + jpMoney)}` : tr("noWin")));
         } else {
-          // FG：磚塊框整場保留
+          // FG（規則待討論，目前同 BG）
           if (!buy) st.fgRounds++;
           appendLog(`${buy ? "Buy Feature" : "Free Game triggered"} | ${round.fgCount} spins${round.fg.retrig ? ` (Retrigger ×${round.fg.retrig})` : ""}`, "mode");
           await window.demogameFgBanner?.trigger({ spins: round.fgCount, icon: "C1", auto: () => st.auto });
           st.inFg = true; st.fgTotal = round.fgCount; st.fgLeft = round.fgCount;
           setMeter(1);
-          renderBricks(null);
           updateStats();
           let fgPaid = 0, fgJp = 0;
           for (const [i, sp] of round.fg.spins.entries()) {
@@ -962,19 +1032,19 @@
             st.fgLeft--;
             if (sp.retrigger) { st.fgTotal += sp.retrigger; st.fgLeft += sp.retrigger; }
             setWinShown(bgMoney + jpMoney + fgPaid * b);
-            appendLog(`FG ${i + 1}/${st.fgTotal} | Cascade ${sp.cascades} | C1 ${sp.c1}${brickLog(sp)} | Bricks Σx${sumBricks(sp.bricks)} | Win ${fmt(sp.win * b)}${sp.retrigger ? ` | Retrigger +${sp.retrigger}` : ""}`, sp.win > 0 ? "cascade" : "info");
+            appendLog(`FG ${i + 1}/${st.fgTotal} | Cascade ${sp.cascades} | C1 ${sp.c1}${wwLog(sp)} | Win ${fmt(sp.win * b)}${sp.retrigger ? ` | Retrigger +${sp.retrigger}` : ""}`, sp.win > 0 ? "cascade" : "info");
             const prize = await jpSettle(sp, mode, b);
             jpMoney += prize; fgJp += prize;
             setWinShown(bgMoney + jpMoney + fgPaid * b);
             say(() => `FG ${i + 1}/${st.fgTotal} · ${sp.win > 0 ? `WIN ${fmt(sp.win * b)}` : tr("noWin")}${sp.retrigger ? ` · ${tr("retrig")(sp.retrigger)}` : ""}`);
             updateStats();
           }
-          appendLog(`FG complete | Bricks Σx${sumBricks(round.fg.bricks)} | Total ${fmt(round.fg.total * b)} (${round.fg.total.toFixed(2)}x)`, "result");
+          appendLog(`FG complete | Total ${fmt(round.fg.total * b)} (${round.fg.total.toFixed(2)}x)`, "result");
           await window.demogameRoundPause?.();
           await window.demogameFgBanner?.end({ win: round.fg.total * b + fgJp, bet: b, format: fmt, auto: () => st.auto });
           window.demogameHistory?.record({ fg: round.fg.total + fgJp / b });
           st.inFg = false; st.fgLeft = 0; st.fgTotal = 0;
-          renderGrid(bg.board, null, null, bg.peekFinal, null);
+          renderGrid(bg.board, null, null, bg.peekFinal);
           setMeter(1);
           updateStats();
           jpView();
@@ -1087,7 +1157,7 @@
       buildBetMenu();
       buildScriptSelect();
       toggleDebug(false);
-      { const b0 = M.rollBoard(CFG.reel_strips.bg, { scene: "bg", mw: "nb" }); renderGrid(b0.grid, null, null, b0.next, null); }
+      { const b0 = M.rollBoard(CFG.reel_strips.bg, { scene: "bg", mw: "nb" }); renderGrid(b0.grid, null, null, b0.next); }
       applyLanguage();
       setMeter(1);
       say(() => tr("ready"));
@@ -1105,39 +1175,41 @@
 | 規則說明 | ▪ 賠付值為總押注的倍數，所有線的獎金相加。 | ▪ PAYOUT VALUES ARE MULTIPLES OF TOTAL BET; ALL LINE WINS ARE ADDED. |
 | 規則說明 | ▪ 中獎符號消除後，上方符號落下、空格由上方補入新符號，再次判獎，直到沒有得獎為止。 | ▪ WINNING SYMBOLS ARE REMOVED, SYMBOLS ABOVE FALL DOWN AND NEW SYMBOLS DROP IN UNTIL THERE ARE NO MORE WINS. |
 
+### WILD SYMBOL
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 副標題 | 章魚百搭符號 | OCTOPUS WILD SYMBOL |
+| 規則說明 | ▪ [WW] 可替代所有符號，不替代 [C1]。 | ▪ [WW] SUBSTITUTES FOR ALL SYMBOLS EXCEPT [C1]. |
+| 規則說明 | ▪ [WW] 不會自然出現：珊瑚框符號中獎後，躲在裡面的章魚游出來，成為 [WW]。 | ▪ [WW] ONLY APPEARS WHEN A CORAL SYMBOL WINS AND THE OCTOPUS HIDING INSIDE SWIMS OUT. |
+| 規則說明 | ▪ 珊瑚框帶有倍數時，[WW] 的倍數就是珊瑚框的倍數；沒有倍數時為 {x1}。 | ▪ IF THE CORAL HAS A MULTIPLIER, [WW] TAKES THAT MULTIPLIER; OTHERWISE IT STARTS AT {x1}. |
+| 規則說明 | ▪ [WW] 中獎後不會消失；之後每次消除，[WW] 往右游一格並覆蓋該格符號，倍數 {×2}。 | ▪ [WW] STAYS AFTER WINNING; ON EACH LATER CASCADE IT JUMPS ONE REEL TO THE RIGHT, REPLACING THAT SYMBOL, AND ITS MULTIPLIER IS DOUBLED. |
+| 規則說明 | ▪ [WW] 在第 {5} 輪時，再消除一次就會離開；每局結束時清除所有 [WW]。 | ▪ A [WW] ON REEL {5} LEAVES ON THE NEXT CASCADE. ALL [WW] ARE CLEARED AT THE END OF EACH SPIN. |
+| 規則說明 | ▪ 每次消除時，得分線用到的 [WW] 倍數相加，成為該次消除的倍數；該次消除的所有獎金乘上此倍數，沒有用到 [WW] 時為 {x1}。 | ▪ ON EACH CASCADE, THE MULTIPLIERS OF ALL [WW] USED IN WINNING LINES ARE ADDED UP, AND ALL WINS OF THAT CASCADE ARE MULTIPLIED BY THE TOTAL; IT IS {x1} IF NO [WW] IS USED. |
+| 規則說明 | ▪ 同一個 [WW] 在多條得分線上只計算一次；下一次消除重新計算倍數。 | ▪ EACH [WW] COUNTS ONLY ONCE PER CASCADE, EVEN ON SEVERAL WINNING LINES. THE MULTIPLIER IS RECALCULATED ON EVERY CASCADE. |
+
 ### SCATTER SYMBOL
 
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
-| 副標題 | 星星積木分散符號 | STAR BLOCK SCATTER SYMBOL |
+| 副標題 | 寶藏分散符號 | TREASURE SCATTER SYMBOL |
 | 規則說明 | ▪ 連消結束後盤面出現 {3}／{4}／{5} 個 [C1]，獲得 {12}／{14}／{16} 局免費遊戲。 | ▪ {3}/{4}/{5} [C1] ON THE FINAL BOARD AFTER CASCADES AWARD {12}/{14}/{16} FREE SPINS. |
 | 規則說明 | ▪ 連消補牌時，同一輪已有 [C1] 就不會再補入 [C1]。 | ▪ A REEL WITH A [C1] WILL NOT RECEIVE ANOTHER [C1] DURING CASCADES. |
 
-## FRAMED SYMBOL
+## CORAL SYMBOL
 
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
-| 主要標題 | 帶框符號 | FRAMED SYMBOL |
-| 規則說明 | ▪ 第 {2}～{4} 輪的符號有機會帶框，框上可能帶有倍數；沒有倍數的框算 {x1}。 | ▪ SYMBOLS ON REELS {2}-{4} MAY HAVE A FRAME, AND A FRAME MAY CARRY A MULTIPLIER. A FRAME WITHOUT A MULTIPLIER COUNTS AS {x1}. |
-| 規則說明 | ▪ 倍數：x2、x3、x5、x8、x10、x15、x20、x25、x50、x100、x500、x1000。 | ▪ MULTIPLIERS: x2, x3, x5, x8, x10, x15, x20, x25, x50, x100, x500, x1000. |
-| 規則說明 | ▪ 帶框符號的賠率與原符號相同。 | ▪ FRAMED SYMBOLS PAY THE SAME AS THE ORIGINAL SYMBOLS. |
-
-## BRICK FRAME
-
-| Item | 繁中 | 英文 |
-| --- | --- | --- |
-| 主要標題 | 磚塊框 | BRICK FRAME |
-| 規則說明 | ▪ 帶框符號中獎後，符號消除，框留在原位成為磚塊框。 | ▪ WHEN A FRAMED SYMBOL WINS, THE SYMBOL IS REMOVED AND ITS FRAME STAYS IN PLACE AS A BRICK FRAME. |
-| 規則說明 | ▪ 同一格再有帶框符號中獎，磚塊框的倍數相加。 | ▪ IF ANOTHER FRAMED SYMBOL WINS IN THE SAME POSITION, THE MULTIPLIERS ARE ADDED TOGETHER. |
-| 規則說明 | ▪ 之後每次消除，中獎符號所在格子上的磚塊框倍數相加再加 {1}，乘上這次消除的獎金。 | ▪ ON EACH LATER CASCADE, THE BRICK FRAME MULTIPLIERS UNDER THE WINNING SYMBOLS ARE ADDED TOGETHER PLUS {1} AND APPLIED TO THAT CASCADE WIN. |
-| 規則說明 | ▪ 主遊戲每局結束時清除所有磚塊框。 | ▪ IN THE BASE GAME, ALL BRICK FRAMES ARE CLEARED AT THE END OF EACH SPIN. |
+| 主要標題 | 珊瑚框符號 | CORAL SYMBOL |
+| 規則說明 | ▪ 第 {2}～{4} 輪的符號有機會帶珊瑚框，裡面躲著章魚；珊瑚框符號的賠率與原符號相同。 | ▪ SYMBOLS ON REELS {2}-{4} MAY HAVE A CORAL FRAME WITH AN OCTOPUS HIDING INSIDE; CORAL SYMBOLS PAY THE SAME AS THE ORIGINAL SYMBOLS. |
+| 規則說明 | ▪ 珊瑚框可能帶倍數：x2、x3、x5、x8、x10、x15、x20、x25、x50、x100、x500、x1000。 | ▪ A CORAL FRAME MAY CARRY A MULTIPLIER: x2, x3, x5, x8, x10, x15, x20, x25, x50, x100, x500, x1000. |
+| 規則說明 | ▪ 珊瑚框符號中獎後，章魚在原位游出來成為 [WW]。 | ▪ WHEN A CORAL SYMBOL WINS, THE OCTOPUS SWIMS OUT IN PLACE AS [WW]. |
 
 ## FREE GAME
 
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
 | 主要標題 | 免費遊戲 | FREE GAME |
-| 規則說明 | ▪ 免費遊戲中磚塊框整場保留，直到免費遊戲結束。 | ▪ DURING FREE SPINS, BRICK FRAMES REMAIN UNTIL THE FEATURE ENDS. |
 | 規則說明 | ▪ 免費遊戲中再出現 {3}／{4}／{5} 個 [C1]，再加 {12}／{14}／{16} 局，總局數最多 {50} 局。 | ▪ {3}/{4}/{5} [C1] DURING FREE SPINS AWARD {12}/{14}/{16} MORE SPINS, UP TO {50} SPINS IN TOTAL. |
 
 ## EXTRA BET
@@ -1145,7 +1217,7 @@
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
 | 主要標題 | 額外押注 | EXTRA BET |
-| 規則說明 | ▪ 額外押注花費 {2}x 押注，帶框符號帶的倍數較高。 | ▪ EXTRA BET COSTS {2}X BET; FRAMED SYMBOLS CARRY HIGHER MULTIPLIERS. |
+| 規則說明 | ▪ 額外押注花費 {2}x 押注，珊瑚框帶的倍數較高。 | ▪ EXTRA BET COSTS {2}X BET; CORAL FRAMES CARRY HIGHER MULTIPLIERS. |
 
 ## BUY FEATURE
 
@@ -1186,19 +1258,19 @@
 | 規則說明 | ▪ 遊戲故障時，所有派彩與遊戲無效。 | ▪ MALFUNCTION VOIDS ALL PAYS AND PLAYS. |
   </script>
   <script>window.DEMOGAME_HISTORY = true; window.DEMOGAME_WIN_DETAIL = false;   // 消除倍數用共用盤面上方資訊條（#multPill 鏡射，同 H026 Mult 膠囊）</script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-02 16:51"; window.DEMOGAME_TUNING_CODE = "PPW7UM";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
-  <script>window.DEMOGAME_OVERVIEW = { competitor: "H026 彩罐熱舞 1000", label: "base", expect: "彩罐的連消照玩，但帶框符號中獎後不變百搭，而是把框留在原位變成磚塊框；之後的消除只要踩到磚塊框，就把框上倍數加起來再加一，乘這一段得分。", changes: [
-    "盤面、賠付線、連消與賠率同彩罐熱舞，拿掉百搭與第三輪整條金框。",
-    "中間三輪的符號可能帶框，有的框帶倍數，沒帶倍數的算一倍。",
-    "帶框符號中獎後符號消除、框定格在原位成為磚塊框；同一格再中帶框符號，倍數相加。",
-    "每一段消除，得分格踩到的磚塊框倍數相加再加一，當下乘這一段得分；就算是一倍的框也有加成。",
-    "主遊戲每局結束清空磚塊框；免費遊戲整場保留，框越疊越多、倍數越來越高。"
-  ], en: { expect: "Pinata-style cascades, but a winning framed symbol leaves its frame behind as a Brick Frame instead of turning wild; later cascades that land on Brick Frames multiply that cascade win by 1 plus their multipliers.", changes: [
-    "Same board, paylines, cascades and pays as Pinata Party, without wilds or the full golden reel 3.",
-    "Symbols on the middle three reels may carry a frame; frames without a multiplier count as x1.",
-    "A winning framed symbol is removed and its frame locks in place as a Brick Frame; frames won on the same spot add up.",
-    "On every cascade, the Brick Frames under the winning symbols are summed plus one and applied to that cascade win, so even an x1 frame boosts the win.",
-    "Brick Frames clear after each base spin but stay for the whole Free Game, stacking higher and higher."
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-03 10:32"; window.DEMOGAME_TUNING_CODE = "G5C8S3";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_OVERVIEW = { competitor: "H026 彩罐熱舞 1000", label: "base", expect: "海底尋寶版彩罐：珊瑚框裡躲著章魚，珊瑚一被消掉，章魚游出來變百搭，之後每次消除就往右游一格、倍數翻倍，得分線用到牠，倍數就飛到上方加總、乘這次消除的所有得分。", changes: [
+    "盤面、賠付線、連消與賠率同彩罐熱舞，拿掉第三輪整條金框與累積倍數；主題是海底尋寶。",
+    "中間三輪的符號可能帶珊瑚框，珊瑚框可能帶倍數。",
+    "珊瑚框中獎後，章魚游出來變百搭，倍數就是珊瑚框的倍數，沒有倍數的從一倍開始。",
+    "章魚參與得分不會消失；之後每一段消除，章魚往右游一格、直接蓋掉那格符號、倍數翻倍，游到第五輪後再消除一次就離開。",
+    "每次消除時，得分線用到的章魚倍數加總飛到上方，這次消除的所有得分都乘上這個倍數，下一次消除重新算；每局結束章魚清空。"
+  ], en: { expect: "An undersea treasure-hunt take on Pinata Party: octopuses hide in coral frames; when a coral symbol wins, the octopus swims out as a wild and moves one reel right on every cascade, doubling its multiplier; octopus multipliers used in a cascade add up and multiply that cascade's wins.", changes: [
+    "Same board, paylines, cascades and pays as Pinata Party, without the full golden reel 3 or the collected multiplier; undersea treasure-hunt theme.",
+    "Symbols on the middle three reels may sit in a coral frame, which may carry a multiplier.",
+    "When a coral symbol wins, the octopus swims out as a wild with the coral multiplier, or x1 if there is none.",
+    "Octopuses stay after winning; on every later cascade they swim one reel right, replacing that symbol and doubling, and leave after one more cascade on reel 5.",
+    "On each cascade, the multipliers of octopuses used in winning lines add up at the top and multiply all wins of that cascade, then reset; octopuses clear at the end of each spin."
   ] } };</script>
   <script src="../../../demogame_common.js?v=20261202-105059"></script>
   <script>window.hpBindCommonControls();</script>

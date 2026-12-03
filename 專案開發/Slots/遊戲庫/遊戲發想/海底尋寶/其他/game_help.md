@@ -8,39 +8,41 @@
 | 規則說明 | ▪ 賠付值為總押注的倍數，所有線的獎金相加。 | ▪ PAYOUT VALUES ARE MULTIPLES OF TOTAL BET; ALL LINE WINS ARE ADDED. |
 | 規則說明 | ▪ 中獎符號消除後，上方符號落下、空格由上方補入新符號，再次判獎，直到沒有得獎為止。 | ▪ WINNING SYMBOLS ARE REMOVED, SYMBOLS ABOVE FALL DOWN AND NEW SYMBOLS DROP IN UNTIL THERE ARE NO MORE WINS. |
 
+### WILD SYMBOL
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 副標題 | 章魚百搭符號 | OCTOPUS WILD SYMBOL |
+| 規則說明 | ▪ [WW] 可替代所有符號，不替代 [C1]。 | ▪ [WW] SUBSTITUTES FOR ALL SYMBOLS EXCEPT [C1]. |
+| 規則說明 | ▪ [WW] 不會自然出現：珊瑚框符號中獎後，躲在裡面的章魚游出來，成為 [WW]。 | ▪ [WW] ONLY APPEARS WHEN A CORAL SYMBOL WINS AND THE OCTOPUS HIDING INSIDE SWIMS OUT. |
+| 規則說明 | ▪ 珊瑚框帶有倍數時，[WW] 的倍數就是珊瑚框的倍數；沒有倍數時為 {x1}。 | ▪ IF THE CORAL HAS A MULTIPLIER, [WW] TAKES THAT MULTIPLIER; OTHERWISE IT STARTS AT {x1}. |
+| 規則說明 | ▪ [WW] 中獎後不會消失；之後每次消除，[WW] 往右游一格並覆蓋該格符號，倍數 {×2}。 | ▪ [WW] STAYS AFTER WINNING; ON EACH LATER CASCADE IT JUMPS ONE REEL TO THE RIGHT, REPLACING THAT SYMBOL, AND ITS MULTIPLIER IS DOUBLED. |
+| 規則說明 | ▪ [WW] 在第 {5} 輪時，再消除一次就會離開；每局結束時清除所有 [WW]。 | ▪ A [WW] ON REEL {5} LEAVES ON THE NEXT CASCADE. ALL [WW] ARE CLEARED AT THE END OF EACH SPIN. |
+| 規則說明 | ▪ 每次消除時，得分線用到的 [WW] 倍數相加，成為該次消除的倍數；該次消除的所有獎金乘上此倍數，沒有用到 [WW] 時為 {x1}。 | ▪ ON EACH CASCADE, THE MULTIPLIERS OF ALL [WW] USED IN WINNING LINES ARE ADDED UP, AND ALL WINS OF THAT CASCADE ARE MULTIPLIED BY THE TOTAL; IT IS {x1} IF NO [WW] IS USED. |
+| 規則說明 | ▪ 同一個 [WW] 在多條得分線上只計算一次；下一次消除重新計算倍數。 | ▪ EACH [WW] COUNTS ONLY ONCE PER CASCADE, EVEN ON SEVERAL WINNING LINES. THE MULTIPLIER IS RECALCULATED ON EVERY CASCADE. |
+
 ### SCATTER SYMBOL
 
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
-| 副標題 | 星星積木分散符號 | STAR BLOCK SCATTER SYMBOL |
+| 副標題 | 寶藏分散符號 | TREASURE SCATTER SYMBOL |
 | 規則說明 | ▪ 連消結束後盤面出現 {3}／{4}／{5} 個 [C1]，獲得 {12}／{14}／{16} 局免費遊戲。 | ▪ {3}/{4}/{5} [C1] ON THE FINAL BOARD AFTER CASCADES AWARD {12}/{14}/{16} FREE SPINS. |
 | 規則說明 | ▪ 連消補牌時，同一輪已有 [C1] 就不會再補入 [C1]。 | ▪ A REEL WITH A [C1] WILL NOT RECEIVE ANOTHER [C1] DURING CASCADES. |
 
-## FRAMED SYMBOL
+## CORAL SYMBOL
 
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
-| 主要標題 | 帶框符號 | FRAMED SYMBOL |
-| 規則說明 | ▪ 第 {2}～{4} 輪的符號有機會帶框，框上可能帶有倍數；沒有倍數的框算 {x1}。 | ▪ SYMBOLS ON REELS {2}-{4} MAY HAVE A FRAME, AND A FRAME MAY CARRY A MULTIPLIER. A FRAME WITHOUT A MULTIPLIER COUNTS AS {x1}. |
-| 規則說明 | ▪ 倍數：x2、x3、x5、x8、x10、x15、x20、x25、x50、x100、x500、x1000。 | ▪ MULTIPLIERS: x2, x3, x5, x8, x10, x15, x20, x25, x50, x100, x500, x1000. |
-| 規則說明 | ▪ 帶框符號的賠率與原符號相同。 | ▪ FRAMED SYMBOLS PAY THE SAME AS THE ORIGINAL SYMBOLS. |
-
-## BRICK FRAME
-
-| Item | 繁中 | 英文 |
-| --- | --- | --- |
-| 主要標題 | 磚塊框 | BRICK FRAME |
-| 規則說明 | ▪ 帶框符號中獎後，符號消除，框留在原位成為磚塊框。 | ▪ WHEN A FRAMED SYMBOL WINS, THE SYMBOL IS REMOVED AND ITS FRAME STAYS IN PLACE AS A BRICK FRAME. |
-| 規則說明 | ▪ 同一格再有帶框符號中獎，磚塊框的倍數相加。 | ▪ IF ANOTHER FRAMED SYMBOL WINS IN THE SAME POSITION, THE MULTIPLIERS ARE ADDED TOGETHER. |
-| 規則說明 | ▪ 之後每次消除，中獎符號所在格子上的磚塊框倍數相加再加 {1}，乘上這次消除的獎金。 | ▪ ON EACH LATER CASCADE, THE BRICK FRAME MULTIPLIERS UNDER THE WINNING SYMBOLS ARE ADDED TOGETHER PLUS {1} AND APPLIED TO THAT CASCADE WIN. |
-| 規則說明 | ▪ 主遊戲每局結束時清除所有磚塊框。 | ▪ IN THE BASE GAME, ALL BRICK FRAMES ARE CLEARED AT THE END OF EACH SPIN. |
+| 主要標題 | 珊瑚框符號 | CORAL SYMBOL |
+| 規則說明 | ▪ 第 {2}～{4} 輪的符號有機會帶珊瑚框，裡面躲著章魚；珊瑚框符號的賠率與原符號相同。 | ▪ SYMBOLS ON REELS {2}-{4} MAY HAVE A CORAL FRAME WITH AN OCTOPUS HIDING INSIDE; CORAL SYMBOLS PAY THE SAME AS THE ORIGINAL SYMBOLS. |
+| 規則說明 | ▪ 珊瑚框可能帶倍數：x2、x3、x5、x8、x10、x15、x20、x25、x50、x100、x500、x1000。 | ▪ A CORAL FRAME MAY CARRY A MULTIPLIER: x2, x3, x5, x8, x10, x15, x20, x25, x50, x100, x500, x1000. |
+| 規則說明 | ▪ 珊瑚框符號中獎後，章魚在原位游出來成為 [WW]。 | ▪ WHEN A CORAL SYMBOL WINS, THE OCTOPUS SWIMS OUT IN PLACE AS [WW]. |
 
 ## FREE GAME
 
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
 | 主要標題 | 免費遊戲 | FREE GAME |
-| 規則說明 | ▪ 免費遊戲中磚塊框整場保留，直到免費遊戲結束。 | ▪ DURING FREE SPINS, BRICK FRAMES REMAIN UNTIL THE FEATURE ENDS. |
 | 規則說明 | ▪ 免費遊戲中再出現 {3}／{4}／{5} 個 [C1]，再加 {12}／{14}／{16} 局，總局數最多 {50} 局。 | ▪ {3}/{4}/{5} [C1] DURING FREE SPINS AWARD {12}/{14}/{16} MORE SPINS, UP TO {50} SPINS IN TOTAL. |
 
 ## EXTRA BET
@@ -48,7 +50,7 @@
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
 | 主要標題 | 額外押注 | EXTRA BET |
-| 規則說明 | ▪ 額外押注花費 {2}x 押注，帶框符號帶的倍數較高。 | ▪ EXTRA BET COSTS {2}X BET; FRAMED SYMBOLS CARRY HIGHER MULTIPLIERS. |
+| 規則說明 | ▪ 額外押注花費 {2}x 押注，珊瑚框帶的倍數較高。 | ▪ EXTRA BET COSTS {2}X BET; CORAL FRAMES CARRY HIGHER MULTIPLIERS. |
 
 ## BUY FEATURE
 

@@ -242,6 +242,7 @@
           <ol>
             <li>初版：規則與參數取自來源 Demo「Slot Test 3」（撲克主題）。3／4／5／4／3 共 720 Ways、點數 A～6；連消原地補牌，倍數 x1／x2／x3／x5／x10；第 2～4 輪金框牌 12%，中獎消除時原地變百搭（BG 3.7%／FG 4% 變超級百搭，推進特色框 1～3 階，x16～x2048）；3／4／5 顆小丑進 FG 8／10／12 局，開場特色框 x16、整場累積、保證 x64、保底 25～30 倍；主遊戲每顆小丑 0.94% 觸發彩金小遊戲（MINI 10x／MINOR 30x／MAJOR 1000x／GRAND 5000x）。只有一般押注；Card System 關；RTP 未校準。（12/01）</li>
             <li>改版：盤面改 6 輪 3／4／5／5／4／3 共 3600 Ways；符號種類與美術改用 H045 幸運鑽石（M1～M4、A／K／Q／J、WW、W2、C1）；賠率用 H015 賞金列車 × 0.4；輪帶改每段最多 2 個相同符號、每輪 1 顆小丑；金框改第 2～5 輪 11%；特色框倍數改 BG x10～x1000（11 階）、FG x20～x1000（10 階），FG 開場 x20、保證 x40；FG 連消倍數改 x2、x4、x6、x10（RTP 未重估）；彩金改接 Demo 共用 OP Jackpot，參數與 SCR 沿用 H032 亡靈派對（JP0100 第 28 組，底注 2 以上解鎖 GRAND／MAJOR；C1 每一轉判定、含 FG），押注選項同 01 地區；新增 Buy Feature 50x（進場盤保證 3 顆以上小丑且不得分，同 H045 做法）。本機粗估：NB 約 96%、FG 1/250、Hit Rate 25.7%；BF 約 120%（FG 保底＋大獎篩選讓平均約 60 倍，改輪帶壓不下來，價格待定）。（12/01）</li>
+            <li>數學初步設計（V4）：以 PG 賞金大對決官方值為目標（BG 71%、FG 25.7%、Hit Rate 28.6%、FG 1/227）。金框改只在第 3～4 輪、25%（每轉平均 2.46 個、94% 看得到，多於競品）；賠率改為賞金大對決（同 H015）× 0.43；補牌改 8 種均等；輪帶高分符號各 1 張單張、其餘 2 張一疊，第 6 輪輪帶加長（98 格）並放 2 顆小丑。本機 80 萬局：RTP 95.6%（BG 71.4%、FG 24.2%，不含彩金）、Hit Rate 29.3%、FG 1/223、FG 平均 54x、金框使用率 17.4%、BG 超級百搭 1.0%；BF 約 107%。（12/03）</li>
           </ol>
         </article>
       </div>
@@ -273,7 +274,7 @@
     </div>
   </dialog>
 
-  <script src="./config_99A.js?v=0.1.0.0&c=20261201i"></script>
+  <script src="./config_99A.js?v=0.1.0.0&c=20261203b"></script>
   <script>
     (() => {
       "use strict";
@@ -783,9 +784,12 @@
         if (!ev.intro) await playSuperWildWave(ev.before);
         // 閉環輪帶：目前那組特色框倍數（BG x10…x1000／FG x20…x1000）首尾相接、不放空格，x1000 是頂；
         //  重複三圈、停在中間那圈，所以一開始看到 … x1000 ｜ x10 x20 x30 …；一開始指針停在第一階（BG x10／FG x20），往右推進
-        const L = FL.length;
+        //  FG 開場（ev.intro）：輪帶最前面多放連消倍數條的 x10（特色框打開前的值），從 x10 推進到 FG 第一階 x20
+        const lead = ev.intro ? [BL[BL.length - 1]] : [], off = lead.length;
+        const ladder = [...lead, ...FL];
+        const L = ladder.length;
         const lvOf = (si) => si % L;
-        const cycle = FL.map((m) => `x${m}`);
+        const cycle = ladder.map((m) => `x${m}`);
         const slots = [...cycle, ...cycle, ...cycle];
         const box = document.createElement("div");
         box.className = "pc-swm";
@@ -805,8 +809,8 @@
           el.classList.toggle("past", lv < idx);
           el.classList.toggle("next", lv > idx);
         });
-        // 初始停在第一階（BG x10／FG x20）：特色框未打開時也從這格開始，第一階不用推
-        let cur = Math.max(0, ev.startIdx);
+        // 初始停在第一階（BG x10／FG x20）：特色框未打開時也從這格開始，第一階不用推；FG 開場從 x10 起
+        let cur = ev.intro ? 0 : Math.max(0, ev.startIdx) + off;
         track.style.transform = `translateX(${posOf(cur)}px)`;
         mark(cur);
         await box.animate([
@@ -817,7 +821,7 @@
         await swWait(250);
         // 每一格都咪牌：慢慢往下一格蹭（下一格發亮閃動、框微抖）→ 卡進去；推到最後一格再蹭一次假動作彈回（已到最高階或每張推滿 3 階時不演）
         //  結果就是第一階（x10／x20，一格都不用推）時一定演假動作：好像要推到下一格，最後彈回
-        const total = ev.multIdx - cur;
+        const total = ev.multIdx + off - cur;
         const cap = ev.intro ? total : Math.min((ev.count || 1) * 3 - (cur - ev.startIdx), L - 1 - cur);
         const tries = total + ((total < cap || total === 0) && cur + total < L - 1 ? 1 : 0);
         for (let k = 1; k <= tries; k++) {
@@ -961,7 +965,7 @@
       // ── UI 更新 ──────────────────────────────────────────────────────
       window.demogameAddCredit = (n) => { st.balance += n; updateStats(); };
       function updateStats() {
-        const inFg = st.fgLeft > 0;
+        const inFg = st.fgTotal > 0;
         $("balanceValue").textContent = fmt(st.balance);
         $("betValue").textContent = fmt(bet());
         $("betBtn").textContent = `Bet ${fmt(bet())}`;
@@ -973,7 +977,8 @@
         $("swRateValue").textContent = st.rounds ? `${(st.swRounds / st.rounds * 100).toFixed(2)}%` : "0.00%";
         $("miniRateValue").textContent = st.rounds ? `${(st.miniRounds / st.rounds * 100).toFixed(3)}% (${st.miniRounds})` : "0";   // 中 OP Jackpot 的局數
         $("fgLeftPill").classList.toggle("hidden", !inFg);
-        $("fgLeftValue").textContent = `${Math.max(0, st.fgTotal - st.fgLeft + (inFg ? 1 : 0))}/${st.fgTotal}`;
+        // 共用約定（demogame_common.js Free Spins 框）：#fgLeftValue＝「這一局轉完後剩餘局數/總局數」，共用程式換算成「第幾局/總局數」遞增顯示
+        $("fgLeftValue").textContent = `${st.fgLeft}/${st.fgTotal}`;
         $("modeText").textContent = tr(inFg ? "freeGame" : "baseGame");
         document.body.classList.toggle("fg-mode", inFg);
       }
@@ -1068,13 +1073,13 @@
           let fgPaid = 0, fgJp = 0;
           for (const [i, sp] of round.fg.spins.entries()) {
             await window.demogameRoundPause?.();
+            st.fgLeft--;   // 開轉就扣：這一局轉完後的剩餘局數（Free Spins 框顯示第 i+1 局）
             updateStats();
             const base = bgMoney + fgPaid * b + fgJp;
             captureFrames(sp, base);
             const fgPlay = await playSpin(sp, { isFg: true, winBase: base, jp: jpCtx });
             fgJp += fgPlay.jp;
             fgPaid = r2(fgPaid + sp.res.total);
-            st.fgLeft--;
             setWinShown(bgMoney + fgPaid * b + fgJp);
             appendLog(`FG ${i + 1}/${round.fgCount} | Cascade ${sp.res.cascades}${sp.force ? " | Frame guarantee" : ""}${sp.res.features ? ` | Super Wild ${sp.res.features}` : ""} | Frame x${FL[sp.res.multIdx]}${fgPlay.jp ? ` | OP Jackpot ${fmt(fgPlay.jp)}` : ""} | Win ${fmt(sp.res.total * b)}`, sp.res.total > 0 ? "cascade" : "info");
             say(() => `FG ${i + 1}/${round.fgCount} · ${sp.res.total > 0 ? `WIN ${fmt(sp.res.total * b)}` : tr("noWin")}`);
@@ -1252,7 +1257,7 @@
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
 | 主要標題 | 金框符號 | GOLDEN SYMBOL |
-| 規則說明 | ▪ 第 {2}～{5} 輪的一般符號有機會帶金框（停輪與補牌都會出現）。 | ▪ REGULAR SYMBOLS ON REELS {2}-{5} MAY HAVE A GOLDEN FRAME. |
+| 規則說明 | ▪ 第 {3}～{4} 輪的一般符號有機會帶金框（停輪與補牌都會出現）。 | ▪ REGULAR SYMBOLS ON REELS {3}-{4} MAY HAVE A GOLDEN FRAME. |
 | 規則說明 | ▪ 金框符號中獎被消除時，原地變成 [WW]（不補新符號），少數變成 [W2]。 | ▪ A WINNING GOLDEN SYMBOL TURNS INTO [WW] (OR SOMETIMES [W2]) IN PLACE. |
 
 ## CASCADE MULTIPLIER
@@ -1298,11 +1303,11 @@
 | 規則說明 | ▪ 玩家投注越高，觸發 OP JACKPOT 特色的機會越高。 | ▪ THE HIGHER THE BET, THE HIGHER THE CHANCE TO TRIGGER THE OP JACKPOT FEATURE. |
   </script>
   <script>window.DEMOGAME_HISTORY = true; window.DEMOGAME_WIN_DETAIL = false; window.DEMOGAME_INFO_BAR = false;   // 倍數由盤面上方的倍數條顯示</script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 15:22"; window.DEMOGAME_TUNING_CODE = "XT86DK";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
-  <script>window.DEMOGAME_OVERVIEW = { competitor: "Slot Test 3（roadmap 試玩 Demo）", expect: "連消把倍數從 x1 推到 x10，金框符號變百搭，超級百搭打開特色框（BG x10～x1000、FG x20～x1000）。", changes: [
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-03 10:19"; window.DEMOGAME_TUNING_CODE = "SC2HTB";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_OVERVIEW = { competitor: "Slot Test 3（roadmap 試玩 Demo）；數學對標 PG 賞金大對決", expect: "連消把倍數從 x1 推到 x10，金框符號變百搭，超級百搭打開特色框（BG x10～x1000、FG x20～x1000）。", changes: [
     "6 輪 3／4／5／5／4／3 共 3600 Ways，連消原地補牌。",
     "連消倍數：主遊戲 x1 → x2 → x3 → x5 → x10、FG x2 → x4 → x6 → x10，x10 框就是特色框。",
-    "第 2～5 輪金框符號中獎變百搭，少數變超級百搭推進特色框（BG x10～x1000／FG x20～x1000），之後連消改乘特色框。",
+    "第 3～4 輪金框符號中獎變百搭，少數變超級百搭推進特色框（BG x10～x1000／FG x20～x1000），之後連消改乘特色框。",
     "3／4／5 顆小丑進 FG 8／10／12 局：開場特色框 x20、整場累積，保證至少 x40。",
     "Buy Feature 為 50 倍押注。"
   ] };</script>
