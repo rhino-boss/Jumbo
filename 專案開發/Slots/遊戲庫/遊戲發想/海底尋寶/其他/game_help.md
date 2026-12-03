@@ -17,6 +17,7 @@
 | 規則說明 | ▪ [WW] 不會自然出現：珊瑚框符號中獎後，躲在裡面的章魚游出來，成為 [WW]。 | ▪ [WW] ONLY APPEARS WHEN A CORAL SYMBOL WINS AND THE OCTOPUS HIDING INSIDE SWIMS OUT. |
 | 規則說明 | ▪ 珊瑚框帶有倍數時，[WW] 的倍數就是珊瑚框的倍數；沒有倍數時為 {x1}。 | ▪ IF THE CORAL HAS A MULTIPLIER, [WW] TAKES THAT MULTIPLIER; OTHERWISE IT STARTS AT {x1}. |
 | 規則說明 | ▪ [WW] 中獎後不會消失；之後每次消除，[WW] 往右游一格並覆蓋該格符號，倍數升一階（{x1}→{x2}→{x4}→…→{x2048}，最高 {x2048}）。 | ▪ [WW] STAYS AFTER WINNING; ON EACH LATER CASCADE IT SWIMS ONE REEL TO THE RIGHT, REPLACING THAT SYMBOL, AND ITS MULTIPLIER RISES ONE STEP ({x1}→{x2}→{x4}→…→{x2048}, UP TO {x2048}). |
+| 規則說明 | ▪ [WW] 往右游到另一個 [WW] 的位置時，兩個 [WW] 合為一個，倍數相加（最高 {x2048}）。 | ▪ WHEN A [WW] SWIMS ONTO ANOTHER [WW], THE TWO MERGE INTO ONE AND THEIR MULTIPLIERS ARE ADDED (UP TO {x2048}). |
 | 規則說明 | ▪ [WW] 在第 {5} 輪時，再消除一次就會離開；每局結束時清除所有 [WW]。 | ▪ A [WW] ON REEL {5} LEAVES ON THE NEXT CASCADE. ALL [WW] ARE CLEARED AT THE END OF EACH SPIN. |
 | 規則說明 | ▪ 每次消除時，得分線用到的 [WW] 倍數相加，成為該次消除的倍數；該次消除的所有獎金乘上此倍數，沒有用到 [WW] 時為 {x1}。 | ▪ ON EACH CASCADE, THE MULTIPLIERS OF ALL [WW] USED IN WINNING LINES ARE ADDED UP, AND ALL WINS OF THAT CASCADE ARE MULTIPLIED BY THE TOTAL; IT IS {x1} IF NO [WW] IS USED. |
 | 規則說明 | ▪ 同一個 [WW] 在多條得分線上只計算一次；下一次消除重新計算倍數。 | ▪ EACH [WW] COUNTS ONLY ONCE PER CASCADE, EVEN ON SEVERAL WINNING LINES. THE MULTIPLIER IS RECALCULATED ON EVERY CASCADE. |
@@ -50,7 +51,7 @@
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
 | 主要標題 | 額外押注 | EXTRA BET |
-| 規則說明 | ▪ 額外押注花費 {2}x 押注，珊瑚框帶的倍數較高。 | ▪ EXTRA BET COSTS {2}X BET; CORAL FRAMES CARRY HIGHER MULTIPLIERS. |
+| 規則說明 | ▪ 額外押注花費 {2}x 押注，珊瑚框必定帶倍數，且倍數較高。 | ▪ EXTRA BET COSTS {2}X BET; EVERY CORAL FRAME CARRIES A MULTIPLIER, AND MULTIPLIERS ARE HIGHER. |
 
 ## BUY FEATURE
 

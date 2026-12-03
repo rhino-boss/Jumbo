@@ -49,6 +49,9 @@
     body.hp .hp-tag.ww-tag { background: linear-gradient(180deg, #b8f4ff, #2a8cff); color: #04224a; box-shadow: 0 0 10px rgba(80, 180, 255, .95); }
     body.hp .cell.ww-step .hp-tag { animation: ww-bump 560ms ease-out; }
     @keyframes ww-bump { 40% { transform: translateX(-50%) scale(1.7); filter: brightness(1.8); } }
+    /* 兩隻章魚合體：+Nx 浮字 */
+    .hp-plus { position: fixed; z-index: 9999; pointer-events: none; font: 900 22px/1 Arial Black, Segoe UI, sans-serif; color: #fff3a8; white-space: nowrap;
+      -webkit-text-stroke: 1.5px #7a3d00; text-shadow: 0 0 10px rgba(255, 200, 60, .95), 0 2px 0 #7a3d00; }
     /* 章魚倍數飛到上方 Mult */
     .hp-fly { position: fixed; z-index: 9999; pointer-events: none; padding: 2px 8px; border-radius: 9px; font: 900 15px/1.2 Arial Black, Segoe UI, sans-serif;
       background: linear-gradient(180deg, #b8f4ff, #2a8cff); color: #04224a; box-shadow: 0 0 12px rgba(80, 180, 255, .95); white-space: nowrap; }
@@ -221,6 +224,8 @@
             <li>主題改成叢林動物（金框畫成草叢框、裡面躲著猴子；符號改老虎、大象、犀牛、鱷魚、鸚鵡與香蕉、椰子、芒果、鳳梨；WW＝受驚的猴子、C1＝叢林圖騰）。草叢框改回同 H026 隨機帶倍數（35%，EB／FG 45%，x2～x1000，權重同 H026 nb／eb／fg），帶倍數的草叢框中獎後直接變成同倍數的 WW、沒有倍數的為 x1；WW 右移改成直接覆蓋右邊那格（一般符號、C1、同段新 WW 都會被蓋掉）；Extra Bet 改用 eb 倍數權重。RTP 未校準。（12/02）</li>
             <li>倍數改成每段消除累加：得分線用到的 WW 倍數相加成為該段消除倍數（同一隻只算一次，沒用到＝x1），該段所有得分 × 消除倍數，下一段重新算；線獎本身不再乘 WW 倍數。演出改成消除時倍數飛到上方 Mult 累加，再作用到這段贏分。RTP 未校準。（12/03）</li>
             <li>倍數改成階梯 x1→x2→x4→…→x2048：珊瑚框帶的倍數改為 x2～x2048（2 的次方，權重由原 H026 x2～x1000 併到最接近的一階，x256／x2048 給小權重，暫定），WW 每往右移一格升一階、到 x2048 不再升。RTP 未校準。（12/03）</li>
+            <li>粗調純遊戲 RTP 到約 94%（NB／EB／BF，不含彩金）：珊瑚框機率 BG 10%→10.5%、FG 14%→31.2%；帶倍數機率 Extra Bet 45%→100%（必帶倍數）、FG 45%→60%，一般押注維持 35%；Extra Bet 倍數權重每高一階 ×1.014，一般押注與 FG 權重不變；賠率表不動。（12/03）</li>
+            <li>兩隻章魚疊在一起時合體、倍數相加：往右游的 WW 落在這一段剛游出的 WW 上，倍數＝升階後＋原本那隻（上限 x2048），畫面跳「+Nx」；原本是直接覆蓋。（12/03）</li>
           </ol>
         </article>
       </div>
@@ -252,7 +257,7 @@
     </div>
   </dialog>
 
-  <script src="./config_99A.js?v=0.1.0.0&c=20261203e"></script>
+  <script src="./config_99A.js?v=0.1.0.0&c=20261203f"></script>
   <script>
     // ══ 數學核心（整局在 demogameRng.run(seed, …) 內一次算完；抽樣一律用 Math.random）══════════
     window.createBrickMath = function (CFG) {
@@ -315,7 +320,7 @@
       // 一轉（連消）：
       //   20 線判獎；該段倍數＝得分線用到的 WW 倍數相加（同一隻只算一次，沒用到＝x1），該段所有線獎 × 該段倍數，下一段重新算 → 消除：一般得分格消掉、金框得分格原位變 WW（倍數＝金框倍數，沒有則 start_mult）、得分的 WW 留著
       //   → 舊的 WW（不含這一段剛產生的）由右往左依序往右移一格、倍數升一階（到 x2048 不再升）；R5 的 WW 消失；
-      //     右移＝直接覆蓋右邊那格（一般符號、C1、同段新 WW 都被蓋掉），WW 原位空出
+      //     右移＝直接覆蓋右邊那格（一般符號、C1 被蓋掉）；落點是同段新 WW 時兩隻合體、倍數相加（上限 x2048），WW 原位空出
       //   → 補位：WW 固定不動，其他符號往下落、空格由輪帶接續補入（peek 列先掉）→ 重複到沒有得分；Spin 結束 WW 清空
       function resolveSpin(ctx, strips = STRIPS[ctx.scene]) {
         const { grid, next, ptr } = rollBoard(strips, ctx);
@@ -362,10 +367,12 @@
               const c = g[ri][row];
               if (!c || c.s !== WW || fresh.has(`${ri}:${row}`)) continue;
               if (ri === NREEL - 1) { g[ri][row] = null; exited.push([ri, row, c.m]); continue; }
-              const m = stepUp(c.m), t = g[ri + 1][row];
+              const m0 = stepUp(c.m), t = g[ri + 1][row];
+              const add = t && t.s === WW ? (t.m || 1) : 0;   // 落點已有 WW（這一段剛游出的）→ 兩隻合體、倍數相加（上限 x2048）
+              const m = add ? Math.min(m0 + add, LADDER[LADDER.length - 1]) : m0;
               g[ri + 1][row] = { s: WW, g: 0, m };
               g[ri][row] = null;
-              moved.push({ from: [ri, row], to: [ri + 1, row], m, over: t ? t.s : -1 });
+              moved.push({ from: [ri, row], to: [ri + 1, row], m, m0, add, over: t ? t.s : -1 });
               if (ri + 1 === NREEL - 1) reachR5++;
             }
           }
@@ -475,7 +482,7 @@
           wwNew: (s) => `Octopus swims out of the coral · ${s}`, wwMove: (s) => `Octopus swims right · ${s}`,
           wwRate: "Octopus WILD created (BG)", wwUseRate: "Cascade mult x2+ (BG)",
           script: "Script", none: "None", retrig: (k) => `+${k} FG`, extraBet: "Extra Bet", normalBet: "Normal Bet",
-          scripts: { cascade3: "BG Cascade 3+", ww: "Octopus swims out (BG)", wwMult: "Coral with multiplier (BG)", r5: "Octopus reaches reel 5 (BG)", mult2: "Cascade mult x2+ (BG)", mult4: "Cascade mult x4+ (BG)", win50: "Base Game 50x+", jp: "Jackpot (random)", fg: "Free Game", fg100: "Free Game 100x+" }
+          scripts: { cascade3: "BG Cascade 3+", ww: "Octopus swims out (BG)", wwMult: "Coral with multiplier (BG)", r5: "Octopus reaches reel 5 (BG)", merge: "Octopuses merge (BG)", mult2: "Cascade mult x2+ (BG)", mult4: "Cascade mult x4+ (BG)", win50: "Base Game 50x+", jp: "Jackpot (random)", fg: "Free Game", fg100: "Free Game 100x+" }
         },
         zh: {
           baseGame: "基礎遊戲", freeGame: "免費遊戲", buyFeature: "購買特色", fgLeft: "FG 剩餘", spin: "Spin", freeSpin: "Free Spin", auto: "自動", stop: "停止",
@@ -483,7 +490,7 @@
           wwNew: (s) => `章魚從珊瑚游出來 · ${s}`, wwMove: (s) => `章魚往前游 · ${s}`,
           wwRate: "章魚游出率（BG）", wwUseRate: "消除倍數 x2 以上得分率（BG）",
           script: "腳本", none: "無", retrig: (k) => `+${k} FG`, extraBet: "額外押注", normalBet: "一般押注",
-          scripts: { cascade3: "BG 連消 3 次以上", ww: "章魚游出珊瑚（BG）", wwMult: "帶倍數珊瑚框（BG）", r5: "章魚走到 R5（BG）", mult2: "消除倍數 x2 以上（BG）", mult4: "消除倍數 x4 以上（BG）", win50: "主遊戲 50x 以上", jp: "觸發彩金（隨機）", fg: "觸發免費遊戲", fg100: "免費遊戲 100x 以上" }
+          scripts: { cascade3: "BG 連消 3 次以上", ww: "章魚游出珊瑚（BG）", wwMult: "帶倍數珊瑚框（BG）", r5: "章魚走到 R5（BG）", merge: "章魚合體（BG）", mult2: "消除倍數 x2 以上（BG）", mult4: "消除倍數 x4 以上（BG）", win50: "主遊戲 50x 以上", jp: "觸發彩金（隨機）", fg: "觸發免費遊戲", fg100: "免費遊戲 100x 以上" }
         }
       };
       const lang = () => (/^zh/i.test($("languageSelect")?.value || "") ? "zh" : "en");
@@ -510,6 +517,7 @@
         ww: { bg: true, ok: (r) => r.bg.made > 0 },
         wwMult: { bg: true, ok: (r) => r.bg.maxNewMult >= 2 },
         r5: { bg: true, ok: (r) => r.bg.reachR5 > 0 },
+        merge: { bg: true, ok: (r) => r.bg.events.some((e) => e.moved.some((m) => m.add)) },
         mult2: { bg: true, ok: (r) => r.bg.maxStepMult >= 2 },
         mult4: { bg: true, ok: (r) => r.bg.maxStepMult >= 4 },
         win50: { bg: true, ok: (r) => r.bg.win >= 50 },
@@ -818,11 +826,33 @@
           renderGrid(ev.mid, null, null, ev.beforePeek);
           ev.moved.forEach((m) => {
             const to = cellEl(m.to[0], m.to[1]);
+            if (m.add) { const tag = to.querySelector(".ww-tag"); if (tag) tag.textContent = `x${m.m0}`; }
             to.animate([{ transform: `translateX(${-px}px)` }, { transform: "translateX(0)" }], { duration: ms, easing: "cubic-bezier(.3,0,.3,1)" });
             to.classList.add("ww-step");
           });
-          sayHit(() => tr("wwMove")([...ev.moved.map((m) => `${posText(m.from)}→${posText(m.to)} x${m.m}`), ...ev.exited.map((e) => `${posText(e)} OUT`)].join(" · ")));
+          sayHit(() => tr("wwMove")([...ev.moved.map((m) => `${posText(m.from)}→${posText(m.to)} x${m.add ? `${m.m0}+${m.add}=${m.m}` : m.m}`), ...ev.exited.map((e) => `${posText(e)} OUT`)].join(" · ")));
           await sleep(ms + Math.max(120, 260 / speed()));
+          // 兩隻章魚疊在一起：跳「+Nx」，倍數變成相加後的值
+          const merges = ev.moved.filter((m) => m.add);
+          if (merges.length) {
+            merges.forEach((m) => {
+              const to = cellEl(m.to[0], m.to[1]);
+              const r = to.getBoundingClientRect();
+              const el = document.createElement("div");
+              el.className = "hp-plus";
+              el.textContent = `+${m.add}x`;
+              Object.assign(el.style, { left: `${r.left + r.width / 2}px`, top: `${r.top + r.height * 0.35}px` });
+              document.body.appendChild(el);
+              el.animate([
+                { transform: "translate(-50%, -50%) scale(.6)", opacity: 0 },
+                { transform: "translate(-50%, -90%) scale(1.25)", opacity: 1, offset: 0.35 },
+                { transform: "translate(-50%, -170%) scale(1)", opacity: 0 }
+              ], { duration: Math.max(500, 900 / speed()), easing: "ease-out" }).finished.catch(() => {}).then(() => el.remove());
+              const tag = to.querySelector(".ww-tag");
+              if (tag) { tag.textContent = `x${m.m}`; tag.animate([{ transform: "translateX(-50%) scale(1.6)" }, { transform: "translateX(-50%) scale(1)" }], { duration: 420, easing: "ease-out" }); }
+            });
+            await sleep(Math.max(420, 760 / speed()));
+          }
         }
         await playDrop(ev);
         return paid;
@@ -854,7 +884,7 @@
           if (ev.created.length || ev.moved.length || ev.exited.length) {
             const parts = [];
             if (ev.created.length) parts.push(`New WW ${ev.created.map((c) => `${posText(c)} x${c[2]}`).join(" ")}`);
-            if (ev.moved.length) parts.push(`Move ${ev.moved.map((m) => `${posText(m.from)}→${posText(m.to)} x${m.m}${m.over >= 0 ? ` (over ${CODES[m.over]})` : ""}`).join(" ")}`);
+            if (ev.moved.length) parts.push(`Move ${ev.moved.map((m) => `${posText(m.from)}→${posText(m.to)} x${m.add ? `${m.m0}+${m.add}=${m.m} (merge)` : m.m}${m.over >= 0 && !m.add ? ` (over ${CODES[m.over]})` : ""}`).join(" ")}`);
             if (ev.exited.length) parts.push(`Out ${ev.exited.map(posText).join(" ")}`);
             frames.push({ grid: ev.mid, peek: ev.beforePeek, mult: 1, win: winBase + paid * bet(), label: parts.join(" | ") });
           }
@@ -1186,6 +1216,7 @@
 | 規則說明 | ▪ [WW] 不會自然出現：珊瑚框符號中獎後，躲在裡面的章魚游出來，成為 [WW]。 | ▪ [WW] ONLY APPEARS WHEN A CORAL SYMBOL WINS AND THE OCTOPUS HIDING INSIDE SWIMS OUT. |
 | 規則說明 | ▪ 珊瑚框帶有倍數時，[WW] 的倍數就是珊瑚框的倍數；沒有倍數時為 {x1}。 | ▪ IF THE CORAL HAS A MULTIPLIER, [WW] TAKES THAT MULTIPLIER; OTHERWISE IT STARTS AT {x1}. |
 | 規則說明 | ▪ [WW] 中獎後不會消失；之後每次消除，[WW] 往右游一格並覆蓋該格符號，倍數升一階（{x1}→{x2}→{x4}→…→{x2048}，最高 {x2048}）。 | ▪ [WW] STAYS AFTER WINNING; ON EACH LATER CASCADE IT SWIMS ONE REEL TO THE RIGHT, REPLACING THAT SYMBOL, AND ITS MULTIPLIER RISES ONE STEP ({x1}→{x2}→{x4}→…→{x2048}, UP TO {x2048}). |
+| 規則說明 | ▪ [WW] 往右游到另一個 [WW] 的位置時，兩個 [WW] 合為一個，倍數相加（最高 {x2048}）。 | ▪ WHEN A [WW] SWIMS ONTO ANOTHER [WW], THE TWO MERGE INTO ONE AND THEIR MULTIPLIERS ARE ADDED (UP TO {x2048}). |
 | 規則說明 | ▪ [WW] 在第 {5} 輪時，再消除一次就會離開；每局結束時清除所有 [WW]。 | ▪ A [WW] ON REEL {5} LEAVES ON THE NEXT CASCADE. ALL [WW] ARE CLEARED AT THE END OF EACH SPIN. |
 | 規則說明 | ▪ 每次消除時，得分線用到的 [WW] 倍數相加，成為該次消除的倍數；該次消除的所有獎金乘上此倍數，沒有用到 [WW] 時為 {x1}。 | ▪ ON EACH CASCADE, THE MULTIPLIERS OF ALL [WW] USED IN WINNING LINES ARE ADDED UP, AND ALL WINS OF THAT CASCADE ARE MULTIPLIED BY THE TOTAL; IT IS {x1} IF NO [WW] IS USED. |
 | 規則說明 | ▪ 同一個 [WW] 在多條得分線上只計算一次；下一次消除重新計算倍數。 | ▪ EACH [WW] COUNTS ONLY ONCE PER CASCADE, EVEN ON SEVERAL WINNING LINES. THE MULTIPLIER IS RECALCULATED ON EVERY CASCADE. |
@@ -1219,7 +1250,7 @@
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
 | 主要標題 | 額外押注 | EXTRA BET |
-| 規則說明 | ▪ 額外押注花費 {2}x 押注，珊瑚框帶的倍數較高。 | ▪ EXTRA BET COSTS {2}X BET; CORAL FRAMES CARRY HIGHER MULTIPLIERS. |
+| 規則說明 | ▪ 額外押注花費 {2}x 押注，珊瑚框必定帶倍數，且倍數較高。 | ▪ EXTRA BET COSTS {2}X BET; EVERY CORAL FRAME CARRIES A MULTIPLIER, AND MULTIPLIERS ARE HIGHER. |
 
 ## BUY FEATURE
 
@@ -1260,18 +1291,18 @@
 | 規則說明 | ▪ 遊戲故障時，所有派彩與遊戲無效。 | ▪ MALFUNCTION VOIDS ALL PAYS AND PLAYS. |
   </script>
   <script>window.DEMOGAME_HISTORY = true; window.DEMOGAME_WIN_DETAIL = false;   // 消除倍數用共用盤面上方資訊條（#multPill 鏡射，同 H026 Mult 膠囊）</script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-03 12:27"; window.DEMOGAME_TUNING_CODE = "NNXBRZ";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-03 13:36"; window.DEMOGAME_TUNING_CODE = "BACVEN";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_OVERVIEW = { competitor: "H026 彩罐熱舞 1000", label: "base", expect: "海底尋寶版彩罐：珊瑚框裡躲著章魚，珊瑚一被消掉，章魚游出來變百搭，之後每次消除就往右游一格、倍數升一階，得分線用到牠，倍數就飛到上方加總、乘這次消除的所有得分。", changes: [
     "盤面、賠付線、連消與賠率同彩罐熱舞，拿掉第三輪整條金框與累積倍數；主題是海底尋寶。",
     "中間三輪的符號可能帶珊瑚框，珊瑚框可能帶倍數（2 的次方，最高 2048）。",
     "珊瑚框中獎後，章魚游出來變百搭，倍數就是珊瑚框的倍數，沒有倍數的從一倍開始。",
-    "章魚參與得分不會消失；之後每一段消除，章魚往右游一格、直接蓋掉那格符號、倍數升一階（一、二、四、八…最高 2048），游到第五輪後再消除一次就離開。",
+    "章魚參與得分不會消失；之後每一段消除，章魚往右游一格、直接蓋掉那格符號、倍數升一階（一、二、四、八…最高 2048），游到另一隻章魚身上就合體、倍數相加，游到第五輪後再消除一次就離開。",
     "每次消除時，得分線用到的章魚倍數加總飛到上方，這次消除的所有得分都乘上這個倍數，下一次消除重新算；每局結束章魚清空。"
   ], en: { expect: "An undersea treasure-hunt take on Pinata Party: octopuses hide in coral frames; when a coral symbol wins, the octopus swims out as a wild and moves one reel right on every cascade, stepping up its multiplier; octopus multipliers used in a cascade add up and multiply that cascade's wins.", changes: [
     "Same board, paylines, cascades and pays as Pinata Party, without the full golden reel 3 or the collected multiplier; undersea treasure-hunt theme.",
     "Symbols on the middle three reels may sit in a coral frame, which may carry a power-of-two multiplier up to x2048.",
     "When a coral symbol wins, the octopus swims out as a wild with the coral multiplier, or x1 if there is none.",
-    "Octopuses stay after winning; on every later cascade they swim one reel right, replacing that symbol and stepping up the multiplier ladder (x1, x2, x4 … up to x2048), and leave after one more cascade on reel 5.",
+    "Octopuses stay after winning; on every later cascade they swim one reel right, replacing that symbol and stepping up the multiplier ladder (x1, x2, x4 … up to x2048); two octopuses on the same cell merge and add their multipliers; they leave after one more cascade on reel 5.",
     "On each cascade, the multipliers of octopuses used in winning lines add up at the top and multiply all wins of that cascade, then reset; octopuses clear at the end of each spin."
   ] } };</script>
   <script src="../../../demogame_common.js?v=20261202-105059"></script>

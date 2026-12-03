@@ -258,7 +258,7 @@
         <article class="change-log-entry">
           <h4>v0（0.0.0.1）</h4>
           <ol>
-            <li>發想初版：R1 通緝令、R2～R4 人群（Ways 判法消除、掉落補人、R1 換通緝對象再判定）、倍數數列 ×1～×2048（同 H015，每消除一次往後一格）；賠率平移 H039 急速糖果 2（抓到 n 名＝H039 的 n＋4 個）；未調 RTP。（12/03）</li>
+            <li>發想初版：R1 通緝令、R2～R4 人群（Ways 判法消除、掉落補人、R1 換通緝對象再判定）、倍數數列 ×1～×2048（同 H015，每消除一次往後一格）；賠率取自競品賠率 ÷7（取 5／6／8／10／11／12／13／14／15+ 共 9 層對應 1～9 人）；未調 RTP。（12/03）</li>
           </ol>
         </article>
       </div>
@@ -277,7 +277,7 @@
       </div>
     </section>
 
-    <div class="footer-note">發想版：賠率平移 H039 急速糖果 2，未調 RTP；嫌犯用 emoji。</div>
+    <div class="footer-note">發想版：賠率取自競品賠率 ÷7（取 9 層），未調 RTP；嫌犯用 emoji。</div>
   </main>
 
   <dialog id="helpDialog" aria-labelledby="helpDialogTitle">
@@ -293,18 +293,19 @@
   <script>
     (() => {
       const $ = (id) => document.getElementById(id);
-      // 嫌犯（emoji）6 種，依高分到低分對應 H039 急速糖果 2 的 M1～M6：怪盜 🦹、外星人 👽、機器人 🤖、吸血鬼 🧛、忍者 🥷、小丑 🤡
+      // 嫌犯（emoji）6 種，依高分到低分：怪盜 🦹、外星人 👽、機器人 🤖、吸血鬼 🧛、忍者 🥷、小丑 🤡
       const EMOJI = { VIL: "🦹", ALN: "👽", BOT: "🤖", VMP: "🧛", NJA: "🥷", CLN: "🤡" };
       const SYMS = ["VIL", "ALN", "BOT", "VMP", "NJA", "CLN"];
-      // 賠率（× 押注）：抓到 1～9 人各一層（R2～R4 最多 9 格）；照 H039 急速糖果 2 平移 4 格：本作 n 人＝H039 的 n＋4 個
-      //   H039 的表只有 4／5／6／7／8／9／10+ 連，所以 1～5 人對 H039 的 5～9，6～9 人（H039 的 10～13）都落在 10+ 那一段、取 10+ 的值
+      // 賠率（× 押注）：抓到 1～9 人各一層（R2～R4 最多 9 格）。來源：競品 Help 賠率表（一轉押注 7 元，金額 ÷7＝倍數），
+      //   競品 11 層（5～15+）拿掉 7、9 兩層，取 5／6／8／10／11／12／13／14／15+ 共 9 層，依序對應抓到 1～9 人（最高層＝競品 15+）；
+      //   競品 7 種符號依高分到低分取前 6 種，最低分不用
       const PAY = {
-        VIL: [1.5, 1.75, 2, 7.5, 35, 150, 150, 150, 150],
-        ALN: [1, 1.25, 1.5, 5, 25, 100, 100, 100, 100],
-        BOT: [0.75, 1, 1.25, 4.5, 15, 60, 60, 60, 60],
-        VMP: [0.5, 0.75, 1, 3.5, 12.5, 40, 40, 40, 40],
-        NJA: [0.4, 0.5, 0.75, 2.5, 10, 30, 30, 30, 30],
-        CLN: [0.3, 0.4, 0.5, 1.5, 7.5, 25, 25, 25, 25],
+        VIL: [1, 1.5, 2, 5, 7.5, 15, 35, 70, 150],
+        ALN: [0.75, 1, 1.5, 4, 6, 12.5, 30, 60, 100],
+        BOT: [0.5, 0.75, 1.25, 3, 4.5, 10, 20, 40, 60],
+        VMP: [0.4, 0.5, 1, 2, 3, 5, 10, 20, 40],
+        NJA: [0.3, 0.4, 0.75, 1.5, 2.5, 3.5, 8, 15, 30],
+        CLN: [0.25, 0.3, 0.5, 1.25, 2, 3, 6, 12, 25],
       };
       const payOf = (sym, n) => PAY[sym][Math.min(n, 9) - 1];
       const BOARD_W = [6, 8, 10, 12, 14, 16];               // R2～R4 開場與補牌示意權重（未調 RTP）
@@ -735,10 +736,10 @@
 | 規則說明 | ▪ [MINI] 為紅利彩金，依照投注選項改變。 | ▪ [MINI] WILL CHANGE IF THE PLAYER SELECTS A DIFFERENT BET OPTION. |
 | 規則說明 | ▪ 玩家投注越高，觸發 OP JACKPOT 特色的機會越高。 | ▪ THE HIGHER THE BET, THE HIGHER THE CHANCE TO TRIGGER THE OP JACKPOT FEATURE. |
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-03 13:16"; window.DEMOGAME_TUNING_CODE = "Y5HZ9H";   // 最後更新（Get-Date）與唯一碼，每次更新都換</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-03 13:35"; window.DEMOGAME_TUNING_CODE = "N5Y86X";   // 最後更新（Get-Date）與唯一碼，每次更新都換</script>
   <script>window.DEMOGAME_PRODUCT_LINE = "99"; window.DEMOGAME_CARD_SYSTEM_SUPPORTED = false; window.DEMOGAME_VERSION_OVERRIDE = "0.0.0.1";</script>
   <script>window.DEMOGAME_HISTORY = false; window.DEMOGAME_WIN_DETAIL = false; window.DEMOGAME_INFO_BAR = false;</script>
-  <script>window.DEMOGAME_OVERVIEW = { expect: "R1 通緝令中間格是本局通緝對象。R2～R4 用 Ways 判法：R2 要有通緝對象，往右逐軸都有才延伸，斷掉就停，連到的軸上所有通緝對象一起抓走，依抓到人數給賠率。倍數數列同 H015 賞金列車：×1、×2、×4…×2048，每轉從 ×1 開始，每次消除以目前倍數計分，算完往後一格（到 ×2048 停住）。消除後人群往下掉、上方補人，R1 往下滾一格換下一個通緝對象（一定和上一個不同），再抓一次，直到抓不到為止。", changes: ["改為消除玩法：R2 起逐軸相連（Ways）、掉落補人、R1 換通緝對象再判定。", "倍數改為 H015 數列（×1～×2048，每消除一次往後一格），拿掉 R5 倍數軸。", "賠率平移 H039 急速糖果 2：抓到 1～9 人各一層，n 人＝H039 的 n＋4 個（6～9 人取 10+）；未調 RTP。"] };</script>
+  <script>window.DEMOGAME_OVERVIEW = { expect: "R1 通緝令中間格是本局通緝對象。R2～R4 用 Ways 判法：R2 要有通緝對象，往右逐軸都有才延伸，斷掉就停，連到的軸上所有通緝對象一起抓走，依抓到人數給賠率。倍數數列同 H015 賞金列車：×1、×2、×4…×2048，每轉從 ×1 開始，每次消除以目前倍數計分，算完往後一格（到 ×2048 停住）。消除後人群往下掉、上方補人，R1 往下滾一格換下一個通緝對象（一定和上一個不同），再抓一次，直到抓不到為止。", changes: ["改為消除玩法：R2 起逐軸相連（Ways）、掉落補人、R1 換通緝對象再判定。", "倍數改為 H015 數列（×1～×2048，每消除一次往後一格），拿掉 R5 倍數軸。", "賠率改用競品賠率表 ÷7：取 5／6／8／10／11／12／13／14／15+ 共 9 層，依序對應抓到 1～9 人；未調 RTP。"] };</script>
   <script src="../../../demogame_common.js?v=20261203-114416"></script>
   <script>window.bwBindCommonControls();</script>
 </body>

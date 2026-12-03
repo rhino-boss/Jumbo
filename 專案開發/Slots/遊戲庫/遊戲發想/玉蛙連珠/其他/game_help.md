@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | 副標題 | 彩虹珠（百搭） | RAINBOW BEAD (WILD) |
 | 規則說明 | ▪ [WW] 可替代 [C1] 以外的所有符號。 | ▪ [WW] SUBSTITUTES FOR ALL SYMBOLS EXCEPT [C1]. |
-| 規則說明 | ▪ 全部由 [WW] 組成的珠鏈依 [M1] 的賠付值計算。 | ▪ A CHAIN MADE ONLY OF [WW] PAYS AS [M1]. |
+| 規則說明 | ▪ [WW] 只當百搭：連成一整段都是 [WW] 不算中獎，不派彩也不消除。 | ▪ [WW] ONLY ACTS AS A WILD: A CHAIN MADE ONLY OF [WW] DOES NOT WIN AND IS NOT REMOVED. |
 
 ### SCATTER SYMBOL
 
@@ -29,7 +29,7 @@
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
 | 主要標題 | 連鎖倍數 | CHAIN MULTIPLIER |
-| 規則說明 | ▪ 中獎的珠子消失，每條珠鏈有機會在最後一格原地留下 1 顆 [WW]（整條都是 [WW] 的珠鏈不留；每一轉最多留 {1} 顆）；其餘缺口由後面的珠子沿石槽往前補上，新符號從開口滾進來；接著再推一格，第 {24} 格的符號被推進玉蛙嘴。 | ▪ WINNING BEADS ARE REMOVED; EACH CHAIN MAY LEAVE ONE [WW] ON ITS LAST POSITION (CHAINS MADE ONLY OF [WW] LEAVE NONE; AT MOST {1} PER SPIN). THE REST SLIDE FORWARD ALONG THE TRACK AND NEW SYMBOLS ROLL IN; THE SYMBOL ON POSITION {24} IS THEN PUSHED INTO THE FROG'S MOUTH. |
+| 規則說明 | ▪ 中獎的珠子消失，每一種中獎符號在它最長那條珠鏈的中間留下 1 顆 [WW]；其餘缺口由後面的珠子沿石槽往前補上，新符號從開口滾進來；接著再推一格，第 {24} 格的符號被推進玉蛙嘴。 | ▪ WINNING BEADS ARE REMOVED; EACH WINNING SYMBOL LEAVES ONE [WW] IN THE MIDDLE OF ITS LONGEST CHAIN. THE REST SLIDE FORWARD ALONG THE TRACK AND NEW SYMBOLS ROLL IN; THE SYMBOL ON POSITION {24} IS THEN PUSHED INTO THE FROG'S MOUTH. |
 | 規則說明 | ▪ 補位後又連成 {3} 顆以上就連鎖，直到沒有得獎為止。 | ▪ NEW CHAINS OF {3} OR MORE KEEP CASCADING UNTIL THERE ARE NO MORE WINS. |
 | 規則說明 | ▪ 倍數階梯為 x1、x2、x4、x8、x16、x32、x64、x128、x256、x512、x1024。 | ▪ THE MULTIPLIER LADDER IS x1, x2, x4, x8, x16, x32, x64, x128, x256, x512, x1024. |
 | 規則說明 | ▪ 每次消除前可能出現 {1}～{2} 顆炸彈，倍數往上推進相同階數；消除後倍數再往上 {1} 階，到 x1024 為止。 | ▪ BEFORE EACH CASCADE, {1}-{2} BOMBS MAY APPEAR AND ADVANCE THE MULTIPLIER BY THAT MANY STEPS. AFTER EACH CASCADE IT ADVANCES ONE MORE STEP, UP TO x1024. |
