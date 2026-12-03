@@ -32,7 +32,7 @@ import numpy as np
 import pandas as pd
 
 # 2026-12-02 熱迴圈改 numba（使用者要求，同 H026／H050）；不開編譯快取（多程序／對拍時模組名不同，快取會對不上），每個程序各自編譯約 20～30 秒。
-# H032_ENGINE=python 改用純 Python 版（CalaveraParty，對拍用，結果逐局相同）；沒有 numba 時自動退回純 Python。
+# H032_ENGINE=python 改用純 Python 版（PanaloTaco，對拍用，結果逐局相同）；沒有 numba 時自動退回純 Python。
 os.environ.setdefault("NUMBA_CACHE_DIR", os.path.join(os.environ.get("TEMP") or os.environ.get("TMPDIR") or "/tmp", "h032_numba_cache"))
 ENGINE = os.environ.get("H032_ENGINE", "numba").strip().lower()
 try:
@@ -336,7 +336,7 @@ def _frame_sum(frames: list[list[int]]) -> int:
     return sum(sum(column) for column in frames)
 
 
-class CalaveraParty:
+class PanaloTaco:
     """H032 遊戲核心。單一實例持有自己的 RNG，供單一 Worker 使用。"""
 
     def __init__(self, config: dict[str, Any], rtp_config: dict[str, Any] | None,
@@ -870,7 +870,7 @@ class CalaveraParty:
 
 # ===== Numba 核心（2026-12-02）=====
 # 熱迴圈（盤面、判獎、連消補牌、金色符號、FG 隱性控制、卡片重抽、天花板、彩金、統計）以 numba njit 編譯；
-# 亂數用與 CPython random.Random 同序列的 MT19937（_mt_*），浮點加總的巢狀順序也照純 Python 版（CalaveraParty），
+# 亂數用與 CPython random.Random 同序列的 MT19937（_mt_*），浮點加總的巢狀順序也照純 Python 版（PanaloTaco），
 # 同種子、同局數時兩版逐局結果與統計完全一致（H032_ENGINE=python 可切回純 Python 版對拍）。
 
 _MASK32 = 0xFFFFFFFF
@@ -1027,7 +1027,7 @@ def _nb_evaluate(G, sym, hits, det):
 
 @njit(cache=False)
 def _nb_spin(mt, G, W, tab, free_game, fg_left, frames, cap, bet):
-    """同 CalaveraParty.spin；結果寫進 W 的 sp_* 暫存。回傳 pay。"""
+    """同 PanaloTaco.spin；結果寫進 W 的 sp_* 暫存。回傳 pay。"""
     (R_sym, R_len, R_cum, R_tot, D_val, D_cum, D_n, D_tot, Y_rate, Y_drop, Y_fac, trig_tab, sf_of, is_sf,
      V_val, V_cum, V_n, V_tot, V_last, pays, score, WW, C1) = G
     (sym, yel, hits, det, sp_i, sp_f, sp_yv, sp_sh, sp_spay, sp_lh, sp_lp, sp_init, sp_drop) = W[0:13]
@@ -1158,7 +1158,7 @@ def _nb_draw_slot(mt, F, s, total, after, good, cand):
 
 @njit(cache=False)
 def _nb_free_session(mt, G, W, F, initial, budget, buy, super_, cap, bet):
-    """同 CalaveraParty.free_session；結果寫進 W 的 fs_* 暫存。回傳 pay_fg。"""
+    """同 PanaloTaco.free_session；結果寫進 W 的 fs_* 暫存。回傳 pay_fg。"""
     (sp_i, sp_f, sp_yv, sp_sh, sp_spay, sp_lh, sp_lp, sp_init, sp_drop) = W[4:13]
     (fs_i, fs_f, fs_yv, fs_combo, fs_idx_s, fs_idx_h, fs_idx_p, fs_rule_s, fs_rule_h, fs_rule_p, fs_tab,
      fs_dead, fs_sh, fs_spay, fs_lh, fs_lp, fs_init, fs_drop, frames, good, cand) = W[13:34]
@@ -1533,7 +1533,7 @@ NB_SECTIONS = ("base_game", "free_game", "eb_base_game", "eb_free_game", "buy_fe
 
 def _nb_build(bet_mode: int, base_bet: float, card_enabled: bool, newbie: bool):
     """把 config／卡片／彩金轉成 numba 用的陣列（數值與純 Python 版 prepare_table、_cumulative 完全相同）。"""
-    eng = CalaveraParty(CFG, CFG_RTP or None, 0, base_bet, card_enabled, newbie)   # 只借用上限與彩金判定
+    eng = PanaloTaco(CFG, CFG_RTP or None, 0, base_bet, card_enabled, newbie)   # 只借用上限與彩金判定
     names = list(CFG["tables"])
     tix = {n: i for i, n in enumerate(names)}
     T = len(names)
@@ -1888,7 +1888,7 @@ def _merge_stats(target: dict[str, Any], source: dict[str, Any]) -> None:
 def _simulate_chunk_py(rounds: int, bet_mode: int, base_bet: float, seed: int,
                     card_enabled: bool, newbie: bool) -> dict[str, Any]:
     wager = wager_for_mode(bet_mode, base_bet)
-    engine = CalaveraParty(CFG, CFG_RTP or None, seed, base_bet, card_enabled, newbie)
+    engine = PanaloTaco(CFG, CFG_RTP or None, seed, base_bet, card_enabled, newbie)
     stats = _empty_stats()
     for _ in range(rounds):
         _accumulate(stats, engine.round(bet_mode), wager, base_bet, bet_mode)
@@ -2464,7 +2464,7 @@ def format_board(symbols: list[list[int]], mults: list[list[int]] | None = None)
 
 
 def run_single_spin_debug() -> None:
-    engine = CalaveraParty(CFG, CFG_RTP or None, RNG_SEED, 1.0, False, False)
+    engine = PanaloTaco(CFG, CFG_RTP or None, RNG_SEED, 1.0, False, False)
     for index in range(DEBUG_ROUNDS):
         result = engine.round(MODE_NORMALBET)
         print(f"--- debug round {index + 1} ---")

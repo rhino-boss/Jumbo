@@ -2423,6 +2423,7 @@
            <li>Config 欄位與卡片一致：老手 Extra Bet 的 BG 上限同 Normal Bet（不放大，97A_Bet1／Bet2 400x、Bet300 500x），新手 FG 上限記為卡片最高區間 90x，FG 保底記為 20x（SF 50x）；卡片權重不變。（12/02）</li>
            <li>BG 觸發 FG 那一轉的得分分布（數學模型規範 §2.8.2；5.0.0.0 自然報表 H0321_05_2611250716_betmode0_107.xlsx，NB 1,000 萬局、觸發 35,252 次）：沒得分 59.55%、1 倍以下 76.47%、超過 5 倍 13.82%、超過 20 倍 5.34%、平均 4.40 倍；自然最大落在 (1000,2000]，Card-On 由 BG Trigger Cap 擋在卡組最高區間（老手 400x／大 Bet 500x、新手 100x）。（12/02）</li>
            <li>以 6.0.0.0 自然報表重填三張表並重解卡片：Avg_Multi／Nature_Prob 改用 NB／EB 10^9 局（H0321_06_2612020802_betmode0_109.xlsx、H0321_06_2612020811_betmode1_109.xlsx）、BF／SF 10^8 局（H0321_06_2612020821_betmode2_108.xlsx、H0321_06_2612020832_betmode3_108.xlsx）；三個層級與新手各欄保留原形狀（零權重區間、(-1,0]、觸發權重不變），單參數傾斜回到目標 RTP，RTP 以有效均倍（含重抽上限失敗補償，數學模型規範）計算等於目標，因此 Multiplier_Weight × Avg_Multi 的理想 BG 略高（最多 +0.0014pp）。各欄變動很小，沒有區間因自然率低於 0.05% 被拿掉，BF 贏錢率維持 30%；觸發轉平均倍數更新為老手 4.154（Bet300 4.219）、新手 NB 3.118／EB 3.782。（12/02）</li>
+           <li>新手理論值納入單局 100x 截頂：觸發 FG 那一轉的得分加上 FG 超過 100x 時會被截掉（新手 NB 約 3% 的 FG、EB 約 0.2%），原算法沒算到，正式驗證新手 NB FG 只有 25.78%（目標 26%）。H032197A_Bet2 的 Avg_Multi_NB_FG_Newbie／Avg_Multi_EB_FG_Newbie 改填含截頂的有效均倍（觸發轉得分用 6.0.0.0 自然報表的分布），Weight_NB_FG_Newbie／Weight_EB_FG_Newbie 往高倍傾斜到有效理論值等於目標：NB FG 26.00%、EB FG 65.00%，新手 Total RTP 93.00%；仍是原來五個區間，FG 週期與 BG 不變。（12/03）</li>
         </ol>
       </article>
       <article class="change-log-entry">
@@ -2734,7 +2735,7 @@
 | 規則說明 | ▪ 遊戲出現故障時，所有賠付與遊戲結果均視為無效。 | ▪ MALFUNCTION VOIDS ALL PAYS AND PLAYS. |
 | 規則說明 | ▪ 若玩家在免費遊戲期間中斷連線，系統將自動完成該局結算，並將中獎金額加入餘額。 | ▪ IF THE PLAYER LOSES CONNECTION DURING THE FREE GAME FEATURE, THE SYSTEM WILL COMPLETE THE RESULT AUTOMATICALLY AND ADD ANY WINNINGS TO THE BALANCE. |
   </script>
-  <script src="./Versions/version_manifest.js?v=20261202e"></script>
+  <script src="./Versions/version_manifest.js?v=20261203a"></script>
   <script>
     // 數學版本：依 ?version= 從 Versions/version_manifest.js 選版本（預設 current）；切換版本時重新載入頁面
     // 2026-11-20 起一個市場一份 config（config_01A.js：base＋tiers，模擬程式規範 §2.1）；manifest 的 configs 為「系列 → config 檔」
@@ -2744,7 +2745,7 @@
       const entry = manifest.versions.find(v => v.version === asked || v.math_key === asked)
         || manifest.versions.find(v => v.version === manifest.current) || manifest.versions[0];
       window.H032_VERSION_ENTRY = entry;
-      const stamp = `20261202e-${encodeURIComponent(entry.version)}`;   // 權重或 config 更新時改日期碼避免快取
+      const stamp = `20261203a-${encodeURIComponent(entry.version)}`;   // 權重或 config 更新時改日期碼避免快取
       // 2026-11-20 使用者：Config 選單只讓操作者選 A／B 版；小／中／大 Bet（97x_Bet1／97x_Bet2／97x_Bet300；5.0 以前 94x／92x／92x_Bet100）依玩家押注自動切換。
       // 所以選定系列後，把該系列 config 的全部層級展開（base 疊上 tiers[層級]，window.H032_RTP_SET = { small, mid, big }），執行時再依押注換卡片權重。
       const seriesOf = code => (String(code).match(/^\d+([A-Za-z])/) || ["", ""])[1].toUpperCase();
@@ -2833,8 +2834,8 @@
   window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數）
   let lastBoardRender = null;
   // 符號圖示（亡靈節主題，系統內建 emoji，離線可用）：比照 Sugar Rush 2，符號直接擺在盤面上、不畫方框底板，字獎也用圖示
-  // 2026-11-17：符號換正式美術（Source/Image/CalaveraParty/*.png，來源：公告區暫存「To 柚子／亡靈節／Symbol」）；emoji 版備份在 index_20261117_emoji.html
-  const H032_IMAGE_ROOT = "./Source/Image/CalaveraParty/";
+  // 2026-11-17：符號換正式美術（Source/Image/PanaloTaco/*.png，來源：公告區暫存「To 柚子／亡靈節／Symbol」）；emoji 版備份在 index_20261117_emoji.html
+  const H032_IMAGE_ROOT = "./Source/Image/PanaloTaco/";
   // 2026-12-02：改用 WebP（Demogame規範 §2.3，quality 90、保留透明；原 PNG 保留）
   const SYMBOL_ASSET = { WW: "WW.webp", C1: "C1.webp", M1: "M1.webp", M2: "M2.webp", M3: "M3.webp", M4: "M4.webp", A: "A.webp", K: "K.webp", Q: "Q.webp", J: "J.webp" };
   const FRAME_ASSET = ["Gold_Frame_Bg.webp", "Gold_Frame.webp", "Gold_Frame_Multiplier.webp"];
@@ -2972,11 +2973,11 @@
       border-radius:5px;box-shadow:0 0 12px rgba(255,210,90,.9)}
     /* 2026-11-17 正式美術：符號圖滿格、金色符號用 Gold_Frame_Bg、倍數框用 Gold_Frame、框倍數用 Gold_Frame_Multiplier（紫色膠囊） */
     #board .cell .sym-icon img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;user-select:none;transform:scale(1.4)}   /* 美術圖四周留白多，放大 1.4 倍讓符號接近滿格 */
-    body #board .cell.yellow:not(#h099-y1):not(#h099-y2):not(#h099-y3){background:url("./Source/Image/CalaveraParty/Gold_Frame_Bg.webp") center/160% 160% no-repeat!important}   /* 2026-11-20：底板放大（圖四周留白多，160% 才接近滿格） */
+    body #board .cell.yellow:not(#h099-y1):not(#h099-y2):not(#h099-y3){background:url("./Source/Image/PanaloTaco/Gold_Frame_Bg.webp") center/160% 160% no-repeat!important}   /* 2026-11-20：底板放大（圖四周留白多，160% 才接近滿格） */
     body #board .cell.yellow:not(.hit):not(#h099-y1):not(#h099-y2):not(#h099-y3){border:0!important;box-shadow:none!important}
-    #board .frame-layer{border:0;border-radius:0;box-shadow:none;background:url("./Source/Image/CalaveraParty/Gold_Frame.webp") center/122% 122% no-repeat}
+    #board .frame-layer{border:0;border-radius:0;box-shadow:none;background:url("./Source/Image/PanaloTaco/Gold_Frame.webp") center/122% 122% no-repeat}
     #board .frame-badge{bottom:-6px;width:56px;height:17px;padding:0;border:0;border-radius:0;box-shadow:none;text-align:center;line-height:17px;font-size:12px;
-      background:url("./Source/Image/CalaveraParty/Gold_Frame_Multiplier.webp") -23px -66.5px/102px 102px no-repeat;text-shadow:0 1px 2px rgba(30,0,60,.9)}
+      background:url("./Source/Image/PanaloTaco/Gold_Frame_Multiplier.webp") -23px -66.5px/102px 102px no-repeat;text-shadow:0 1px 2px rgba(30,0,60,.9)}
     #board .frame-layer.bump{animation:h099FrameBump 360ms ease-out}
     @keyframes h099FrameBump{from{transform:scale(1.18);filter:brightness(2)}to{transform:scale(1);filter:brightness(1)}}
     #board .frame-layer.score{animation:h099FrameScore 260ms ease-in-out infinite alternate}
@@ -4006,10 +4007,10 @@
   window.DEMOGAME_CARD_SYSTEM_SUPPORTED = Boolean(window.H032_CONFIG?.card_system?.enabled);
   window.DEMOGAME_VERSION_OVERRIDE = (window.H032_VERSION_ENTRY || {}).version || "6.0.0.0";
   window.DEMOGAME_REPORT_URL = "./report.html";   // 標題列 Report 按鈕（共用 demogame_common.js）
-  window.DEMOGAME_LAST_TUNING = "2026-12-02 21:37";
-  window.DEMOGAME_TUNING_CODE = "DG4WS6";
-  window.DEMOGAME_LAST_CODE = "2026-12-02 21:37";
-  window.DEMOGAME_LAST_UPDATE = "2026-12-02 21:37";
+  window.DEMOGAME_LAST_TUNING = "2026-12-03 10:12";
+  window.DEMOGAME_TUNING_CODE = "AAQVKP";
+  window.DEMOGAME_LAST_CODE = "2026-12-03 10:12";
+  window.DEMOGAME_LAST_UPDATE = "2026-12-03 10:12";
   </script>
   <script>window.DEMOGAME_INFO_BAR = false;   // 本款盤面上方已有自己的「倍數總和」條，不用共用資訊條</script>
   <script>window.DEMOGAME_OVERVIEW={"competitor": "FC DJ Boom Boom", "expect": "金色符號留下倍數框，每次消除全盤框一起長大，FG 一路累積到結束。", "changes": ["1,024 Ways，5×4 盤面，中獎消除後原地補牌", "R2～R5 金色符號中獎後變 WW，沒有框的位置留下倍數框（1X～100X）", "每次中獎得分 ×（1＋全盤框倍數總和），計分後全盤框各 +1", "3 個以上 C1 觸發 10 場免費遊戲，框整場不清除、倍數累積到結束", "額外押注 2 倍（FG 較容易出現）；購買特色 75 倍；超級特色 300 倍（新框最少 5X）"], "en": {"expect": "Golden symbols leave multiplier frames; every cascade grows all frames together, and in Free Game they keep building until the end.", "changes": ["1,024 Ways on a 5×4 grid; winning symbols are removed and new ones fill in place", "Winning golden symbols on reels 2-5 turn into WILD and leave a multiplier frame (1X–100X) on cells without one", "Each win × (1 + sum of all frames); after each win every frame gains +1", "3 or more C1 trigger 10 Free Games; frames are never cleared and keep building until the end", "Extra Bet 2x (Free Game more often); Buy Feature 75x; Super Feature 300x (new frames at least 5X)"]}};</script>
