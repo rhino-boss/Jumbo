@@ -19,19 +19,6 @@
     body.slot-simulator.tg #grid-panel { container-type: inline-size; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; overflow: hidden;
       background: radial-gradient(circle at 50% 30%, #0d2127, #071216); }
 
-    /* 彩金池（來源樣式）：深底、彩金色框，3 個洞；紅寶石重轉中亮起 */
-    body.tg #jpBar { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    body.tg .pool { min-width: 0; text-align: center; padding: 5px 2px 6px; border-radius: 10px; background: rgba(8, 24, 28, .92); border: 2px solid var(--pc); }
-    body.tg .pool b { display: block; font: 900 11px/1.2 "Segoe UI", system-ui, sans-serif; letter-spacing: 1px; color: var(--pc); text-shadow: 0 0 8px var(--pc); }
-    body.tg .pool span { display: block; margin-top: 1px; font: 700 11px/1.3 "Segoe UI", system-ui, sans-serif; color: #e0d8c8; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    body.tg .pool .holes { display: flex; justify-content: center; gap: 5px; margin-top: 4px; }
-    body.tg .pool .holes i { width: 12px; height: 12px; border-radius: 50%; background: rgba(0, 0, 0, .7); border: 2px solid rgba(255, 255, 255, .12); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .9); transition: background .2s, box-shadow .2s; }
-    body.tg .pool .holes i.on { background: var(--pc); border-color: rgba(255, 255, 255, .6); box-shadow: 0 0 12px var(--pc), inset 0 -2px 3px rgba(0, 0, 0, .4); }
-    body.tg #jpBar.live .pool { box-shadow: 0 0 12px color-mix(in srgb, var(--pc) 45%, transparent); }
-    body.tg .pool.locked { border-color: #2b3b42; }
-    body.tg .pool.locked b, body.tg .pool.locked span { color: #465a63; text-shadow: none; }
-    body.tg .pool.win { animation: tgPoolWin 900ms ease-in-out 2; }
-    @keyframes tgPoolWin { 50% { background: color-mix(in srgb, var(--pc) 40%, #08181c); transform: scale(1.06); } }
 
     /* 累積倍數框（來源 accBox 樣式；藍寶石／重轉時顯示，平時保留高度） */
     body.tg #accBar { visibility: hidden; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 18px; border-radius: 12px;
@@ -116,6 +103,15 @@
     body.tg .message-bar.error { color: #ff8aa5; }
     #messageBar.fx-bar-hit { animation: tgBarHit 420ms ease-out; }
     @keyframes tgBarHit { from { transform: scale(1.08); filter: brightness(2); } to { transform: scale(1); filter: brightness(1); } }
+
+    /* 彩金列用共用 #m2-jp（同其他遊戲，2026-12-03 使用者）；本作在每個彩金下方加 3 個洞，顯示紅寶石重轉中收集的彩金寶石 */
+    #m2-jp .tg-holes { display: flex; justify-content: center; gap: 4px; margin-top: 1px; }
+    #m2-jp .tg-holes i { width: 7px; height: 7px; border-radius: 50%; background: rgba(0, 0, 0, .55); border: 1px solid rgba(255, 255, 255, .2); transition: background .2s, box-shadow .2s; }
+    #m2-jp .jp-grand { --tg-jc: #ff7a84; } #m2-jp .jp-major { --tg-jc: #c597ff; } #m2-jp .jp-minor { --tg-jc: #62b9ff; } #m2-jp .jp-mini { --tg-jc: #6ce49c; }
+    #m2-jp .tg-holes i.on { background: var(--tg-jc); border-color: rgba(255, 255, 255, .6); box-shadow: 0 0 6px var(--tg-jc); }
+    #m2-jp.tg-live { border-color: rgba(255, 110, 120, .55) !important; box-shadow: inset 0 2px 10px rgba(0, 0, 0, .7), 0 0 12px rgba(255, 90, 100, .35) !important; }
+    #m2-jp .jp-box.tg-win { animation: tgPoolWin 900ms ease-in-out 2; }
+    @keyframes tgPoolWin { 50% { transform: scale(1.1); filter: brightness(1.6); } }
   </style>
   <style id="dg-boot">
     html:not(.dg-css-ok) { background:#0b1424; }
@@ -126,7 +122,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../../../demogame_common.css?v=20261203-110143zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../../../demogame_common.css?v=20261203-112841zt" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator tg">
@@ -146,7 +142,6 @@
 
     <div id="app-shell">
       <section id="grid-panel">
-        <div id="jpBar" aria-label="Jackpots"></div>
         <div id="accBar"><span data-tg-text="accLabel">累積倍數</span><b id="accValue">x0</b></div>
         <div class="board-shell" id="boardShell">
           <div id="board"></div>
@@ -295,7 +290,7 @@
       const GEM = CFG.gems, BLUE = CFG.blue, RS = CFG.respin, JP = CFG.jackpot;
       const BLUE_DIRS = Object.keys(BLUE.expand_weights), BLUE_W = Object.values(BLUE.expand_weights).map(Number);
       const DIR_ROWS = { up: [0, 1], down: [1, 2], both: [0, 1, 2] };
-      const JP_KEYS = JP.order, JP_COLOR = { GRAND: "#ffd75e", MAJOR: "#b48cff", MINOR: "#6ee7ff", MINI: "#7dff9e" };
+      const JP_KEYS = JP.order, JP_COLOR = { GRAND: "#ff7a84", MAJOR: "#c597ff", MINOR: "#62b9ff", MINI: "#6ce49c" };   // 同共用彩金列配色
       // 彩金金額（照 H032：OP Jackpot 第 28 組）：GRAND／MAJOR＝共用模組的起始彩池（01 菲律賓 500,000／100,000，設定面板可換組別；config 的 seed 不讀，Demo 不累積）；
       // MINOR／MINI＝fixed_x[一般押注 bet_key] × 押注。Demo 彩金只是示意，批次模擬不含彩金。
       const JP_FIXED = JP.fixed_x[String(JP.bet_key[0])];
@@ -538,8 +533,6 @@
         const gb = document.createElement("div");
         gb.id = "greenBadge"; gb.className = "hidden";
         board.appendChild(gb);
-        const bar = $("jpBar");
-        bar.innerHTML = JP_KEYS.map((k) => `<div class="pool" data-tier="${k}" style="--pc:${JP_COLOR[k]}"><b>${k}</b><span id="jp${k}">0</span><div class="holes">${"<i></i>".repeat(JP.need)}</div></div>`).join("");
       }
       // 第 1～3 輪格子內容
       function fillSym(el, sym, gem) {
@@ -596,14 +589,12 @@
         f.classList.toggle("blue", blue);
       }
       function setGreen(n) { const g = $("greenBadge"); g.textContent = `🟢 ×${n}`; g.classList.toggle("hidden", !(n > 0)); }
+      // 彩金列用共用 #m2-jp（金額與鎖灰由共用模組畫）；本作只在每格下方補 3 個洞顯示收集進度
+      const poolBox = (t) => document.querySelector(`#m2-jp .jp-box[data-jp="${JP_KEYS.indexOf(t)}"]`);
+      const holeEls = (t) => { const box = poolBox(t); if (!box) return []; let h = box.querySelector(".tg-holes"); if (!h) { h = document.createElement("div"); h.className = "tg-holes"; h.innerHTML = "<i></i>".repeat(JP.need); box.appendChild(h); } return [...h.children]; };
       function renderPools(pools = null, live = false) {
-        JP_KEYS.forEach((k) => {
-          $(`jp${k}`).textContent = fmt(jpMoney(k, bet()));
-          document.querySelector(`.pool[data-tier="${k}"]`).classList.toggle("locked", (k === "GRAND" || k === "MAJOR") && !jpUnlocked(bet()));
-          const n = pools ? pools[k] : 0;
-          document.querySelectorAll(`.pool[data-tier="${k}"] .holes i`).forEach((h, i) => h.classList.toggle("on", i < n));
-        });
-        $("jpBar").classList.toggle("live", live);
+        JP_KEYS.forEach((k) => { const n = pools ? pools[k] : 0; holeEls(k).forEach((h, i) => h.classList.toggle("on", i < n)); });
+        $("m2-jp")?.classList.toggle("tg-live", live);
       }
       function setMult(v) { const a = $("accBar"); a.classList.toggle("on", v != null); if (v != null) { $("accValue").textContent = `x${v}`; $("multValue").textContent = `x${v}`; pulse(a, "punch", 320); } }
 
@@ -725,12 +716,12 @@
           const mid = cells[NREEL][1];
           pulse(mid, "land", 560);
           if (s.kind === "jp") {
-            const hole = document.querySelectorAll(`.pool[data-tier="${s.tier}"] .holes i`)[s.hole - 1];
-            await fly(`◆ ${s.tier}`, mid, hole || $("jpBar"), "cyan");
+            const hole = holeEls(s.tier)[s.hole - 1];
+            await fly(`◆ ${s.tier}`, mid, hole || $("m2-jp") || $("messageBar"), "cyan");
             renderPools({ ...s.pools, [s.tier]: s.award ? JP.need : s.pools[s.tier] }, true);
             if (s.award) {
               st.jpWins++;
-              pulse(document.querySelector(`.pool[data-tier="${s.tier}"]`), "win", 1900);
+              pulse(poolBox(s.tier), "tg-win", 1900);
               setWinShown(s.jpWin * b);
               sayHit(() => tr("jpGet")(s.tier, fmt(s.award * b)));
               await pace(1500, 600);
@@ -784,7 +775,6 @@
         $("blueRateValue").textContent = st.rounds ? `${(st.blueRounds / st.rounds * 100).toFixed(2)}%` : "0.00%";
         $("jpCountValue").textContent = String(st.jpWins);
         if (!document.body.classList.contains("fg-mode")) renderPools(null, false);
-        else JP_KEYS.forEach((k) => { $(`jp${k}`).textContent = fmt(jpMoney(k, bet())); });
       }
       function updateControls() {
         $("spinBtn").disabled = st.busy;
@@ -1102,7 +1092,7 @@
     "連線上的綠寶石：重轉停到一般格時救援一次，不結算、再加 1～3 次重轉。",
     "賠率＝來源 Demo 基礎分 ÷ 250（橙晶 0.04x～石像 0.8x）；重轉長短流程改每次獨立抽（來源為每 10 次固定 3 次長流程），才能用 RNG 碼重現。"
   ] };</script>
-  <script src="../../../demogame_common.js?v=20261203-110143"></script>
+  <script src="../../../demogame_common.js?v=20261203-112841"></script>
   <script>window.tgBindCommonControls();</script>
 </body>
 </html>

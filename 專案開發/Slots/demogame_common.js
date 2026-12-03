@@ -5168,7 +5168,7 @@
       border-radius: 3px; background: var(--sim-border); pointer-events: none; }
     /* 2026-12-03 使用者：網頁版手機框高度每款固定（不再跟盤面內容長高縮短）；彩金列、押注模式鈕、餘額／押注／得分、SPIN 區位置與大小固定，
        只有特色區（#m2-top／#m2-mult）與盤面區（#m2-stage）會變，盤面區吃掉剩下的高度、盤面等比縮放填滿（Demogame規範 §2.1.1） */
-    html body.slot-simulator.m2 #m2 { height: 880px !important; }
+    html body.slot-simulator.m2 #m2 { height: 800px !important; }   /* 2026-12-03 使用者定 800（744 時大盤面縮太多） */
     html body.slot-simulator.m2 #m2 > #m2-stage { flex: 1 1 0 !important; min-height: 0 !important; overflow: visible; }
     html body.slot-simulator.m2 #m2 #grid-panel { transform-origin: center center; }
   }
@@ -5588,6 +5588,8 @@
       const m = v && v.textContent.replace(/\s/g, "").match(/^(\d+)\/(\d+)$/);
       if (!m || (pill && pill.classList.contains("hidden"))) return null;
       const left = +m[1], total = +m[2];
+      // 最後一局開轉時剩餘已是 0：局數框還開著、仍在 FG 畫面就顯示 總/總（例 H028 雷神爆金 FG 中 Spin 鈕不鎖，2026-12-03）
+      if (total > 0 && left === 0 && document.body.classList.contains("fg-mode")) return { cur: total, total };
       if (!(total > 0 && left > 0)) return null;
       return { cur: Math.min(total, Math.max(1, total - left)), total };
     };
@@ -5850,6 +5852,15 @@
             h = gp.offsetHeight; gw = gp.offsetWidth;
           }
         }
+      }
+      // Dev 模式（#m2.dv）：盤面等比放大到左右貼齊手機框（同 dev），上方意象區（宙斯）讓出高度、可被盤面蓋住；彩金列不被蓋（2026-12-03 使用者）
+      const jp = $("m2-jp");
+      if (root.classList.contains("dv") && jp && jp.offsetHeight > 0) {
+        const sc = root.getBoundingClientRect().width / Math.max(1, root.offsetWidth) || 1, jt = jp.getBoundingClientRect().top;
+        const jpMin = Math.max(0, ...[...jp.children].map((c) => (c.getBoundingClientRect().bottom - jt) / sc)) + 4;
+        const want = h * Math.min(1.8, w / Math.max(1, gw)), room = avail + Math.max(0, jp.offsetHeight - jpMin);
+        const sh = Math.min(want, room);
+        if (Math.abs(sh - avail) > 1) { stage.style.setProperty("flex", `0 0 ${sh.toFixed(1)}px`, "important"); avail = stage.clientHeight; }
       }
       const s = Math.min(1.8, avail / Math.max(1, h), w / Math.max(1, gw));
       if (h * s < avail - 1) gp.style.minHeight = (avail / s) + "px";
@@ -6277,7 +6288,9 @@
   #m2-zeus { position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; display: block; max-width: none; user-select: none; }
   #m2:not(.dv) #m2-zeus { display: none; }
   ${P} #m2-jp { flex: 1 1 auto !important; min-height: auto; align-content: start; }
-  html body.slot-simulator.m2 #m2.dv.m2-fixed #m2-jp { min-height: 196px; }   /* 桌機遊玩區高度跟著內容，給意象區固定高度 */
+  /* 意象區不設最小高度：盤面先貼齊左右（版面程式 fitBoard），剩下的高度才給宙斯（2026-12-03 使用者） */
+  /* 訊息緞帶跟押注模式按鈕幾乎貼齊（同 dev） */
+  ${P} #messageBar { margin-bottom: -18px !important; }
   ${P}:has(> #feature-bar) #m2-jp { padding-top: 54px !important; }
   /* 觸控手機：標題列疊在意象區上、不另佔一排；意象區可縮，確保下面操作列（SPIN）在畫面內（2026-11-27 使用者） */
   ${P} > #feature-bar { position: absolute !important; left: 8px !important; right: 8px !important; top: 6px !important; z-index: 30; min-height: 32px !important; padding: 2px 10px !important;
@@ -6316,10 +6329,10 @@
     const feat = window.DEMOGAME_DEV_FEATURE;
     if (feat) setupFeature(base, root, feat);
 
-    // 設定：多一個「Dev 模式」開關（預設開，記在這台瀏覽器）
-    const KEY = "dg-dev-skin";
-    let on = true;
-    try { on = localStorage.getItem(KEY) !== "0"; } catch (_) {}
+    // 設定：多一個「Dev 模式」開關（記在這台瀏覽器）；2026-12-03 使用者「宙斯的 Demo 版型要跟其他遊戲一樣」→ 預設關（統一版型），要看 dev 美術再自己打開
+    const KEY = "dg-dev-skin-v2";
+    let on = false;
+    try { on = localStorage.getItem(KEY) === "1"; } catch (_) {}
     const apply = () => root.classList.toggle("dv", on);
     const group = document.querySelector("#settings-wrap .setting-toggle-group") || document.querySelector("#settings-wrap .setting-body");
     if (group && !$("devSkinInput")) {
