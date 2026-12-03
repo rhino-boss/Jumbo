@@ -16,7 +16,7 @@
 | 規則說明 | ▪ [WW] 可替代所有符號，不替代 [C1]。 | ▪ [WW] SUBSTITUTES FOR ALL SYMBOLS EXCEPT [C1]. |
 | 規則說明 | ▪ [WW] 不會自然出現：珊瑚框符號中獎後，躲在裡面的章魚游出來，成為 [WW]。 | ▪ [WW] ONLY APPEARS WHEN A CORAL SYMBOL WINS AND THE OCTOPUS HIDING INSIDE SWIMS OUT. |
 | 規則說明 | ▪ 珊瑚框帶有倍數時，[WW] 的倍數就是珊瑚框的倍數；沒有倍數時為 {x1}。 | ▪ IF THE CORAL HAS A MULTIPLIER, [WW] TAKES THAT MULTIPLIER; OTHERWISE IT STARTS AT {x1}. |
-| 規則說明 | ▪ [WW] 中獎後不會消失；之後每次消除，[WW] 往右游一格並覆蓋該格符號，倍數 {×2}。 | ▪ [WW] STAYS AFTER WINNING; ON EACH LATER CASCADE IT JUMPS ONE REEL TO THE RIGHT, REPLACING THAT SYMBOL, AND ITS MULTIPLIER IS DOUBLED. |
+| 規則說明 | ▪ [WW] 中獎後不會消失；之後每次消除，[WW] 往右游一格並覆蓋該格符號，倍數升一階（{x1}→{x2}→{x4}→…→{x2048}，最高 {x2048}）。 | ▪ [WW] STAYS AFTER WINNING; ON EACH LATER CASCADE IT SWIMS ONE REEL TO THE RIGHT, REPLACING THAT SYMBOL, AND ITS MULTIPLIER RISES ONE STEP ({x1}→{x2}→{x4}→…→{x2048}, UP TO {x2048}). |
 | 規則說明 | ▪ [WW] 在第 {5} 輪時，再消除一次就會離開；每局結束時清除所有 [WW]。 | ▪ A [WW] ON REEL {5} LEAVES ON THE NEXT CASCADE. ALL [WW] ARE CLEARED AT THE END OF EACH SPIN. |
 | 規則說明 | ▪ 每次消除時，得分線用到的 [WW] 倍數相加，成為該次消除的倍數；該次消除的所有獎金乘上此倍數，沒有用到 [WW] 時為 {x1}。 | ▪ ON EACH CASCADE, THE MULTIPLIERS OF ALL [WW] USED IN WINNING LINES ARE ADDED UP, AND ALL WINS OF THAT CASCADE ARE MULTIPLIED BY THE TOTAL; IT IS {x1} IF NO [WW] IS USED. |
 | 規則說明 | ▪ 同一個 [WW] 在多條得分線上只計算一次；下一次消除重新計算倍數。 | ▪ EACH [WW] COUNTS ONLY ONCE PER CASCADE, EVEN ON SEVERAL WINNING LINES. THE MULTIPLIER IS RECALCULATED ON EVERY CASCADE. |
@@ -35,7 +35,7 @@
 | --- | --- | --- |
 | 主要標題 | 珊瑚框符號 | CORAL SYMBOL |
 | 規則說明 | ▪ 第 {2}～{4} 輪的符號有機會帶珊瑚框，裡面躲著章魚；珊瑚框符號的賠率與原符號相同。 | ▪ SYMBOLS ON REELS {2}-{4} MAY HAVE A CORAL FRAME WITH AN OCTOPUS HIDING INSIDE; CORAL SYMBOLS PAY THE SAME AS THE ORIGINAL SYMBOLS. |
-| 規則說明 | ▪ 珊瑚框可能帶倍數：x2、x3、x5、x8、x10、x15、x20、x25、x50、x100、x500、x1000。 | ▪ A CORAL FRAME MAY CARRY A MULTIPLIER: x2, x3, x5, x8, x10, x15, x20, x25, x50, x100, x500, x1000. |
+| 規則說明 | ▪ 珊瑚框可能帶倍數：x2、x4、x8、x16、x32、x64、x128、x256、x512、x1024、x2048。 | ▪ A CORAL FRAME MAY CARRY A MULTIPLIER: x2, x4, x8, x16, x32, x64, x128, x256, x512, x1024, x2048. |
 | 規則說明 | ▪ 珊瑚框符號中獎後，章魚在原位游出來成為 [WW]。 | ▪ WHEN A CORAL SYMBOL WINS, THE OCTOPUS SWIMS OUT IN PLACE AS [WW]. |
 
 ## FREE GAME

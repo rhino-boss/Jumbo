@@ -17,24 +17,30 @@
     body.jf .feature-strip { min-width: max-content; height: 100%; display: flex; align-items: center; gap: 9px; padding: 8px 16px; }
     body.jf .feature-pill.hidden { display: none; }
 
-    body.slot-simulator.jf #grid-panel { container-type: inline-size; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; overflow: hidden; }
+    body.slot-simulator.jf #grid-panel { container-type: inline-size; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 3px; overflow: hidden; }
 
-    /* 連鎖倍數條（同 撲克連消 版型）：一排純文字，目前這一階亮藍發光；BG x1 x2 x3 x5 x8，金蓮祭典 x1～x20 */
-    body.jf #ladder { width: var(--jf-board-w); display: flex; align-items: center; justify-content: space-around; height: 36px; padding: 0 6px;
-      border-radius: 10px; background: linear-gradient(180deg, #0b1828, #091320); }
-    body.jf #ladder .seg { flex: 1 1 0; text-align: center; color: #34465c; font: 800 13px/1 "Segoe UI", system-ui, sans-serif; font-variant-numeric: tabular-nums;
-      transition: color 160ms, text-shadow 160ms, transform 160ms; }
-    body.jf #ladder .seg.on { color: #4f6f90; }
-    body.jf #ladder .seg.cur { color: #4fb8ff; transform: scale(1.15); text-shadow: 0 0 8px rgba(79, 184, 255, .9), 0 0 16px rgba(40, 140, 255, .6); }
-    body.jf.fg-mode #ladder .seg.cur { color: #ffd34a; text-shadow: 0 0 8px rgba(255, 211, 74, .9), 0 0 16px rgba(255, 160, 40, .6); }
-    body.jf #ladder .seg.flash { animation: jf-segf 300ms ease-out; }
-    @keyframes jf-segf { 40% { transform: scale(1.4); filter: brightness(1.8); } }
+    /* 連鎖倍數列（照 H015 賞金列車）：顯示目前階前後各 2 格，每升一階往左滾一格 */
+    body.jf .multiplier-track { width: var(--jf-board-w); height: 36px; margin: 0 auto; overflow: hidden; border-radius: 7px;
+      background: linear-gradient(90deg, rgba(4, 14, 26, 0.92), rgba(12, 34, 64, 0.7), rgba(4, 14, 26, 0.92));
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+    body.jf .multiplier-window { height: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; will-change: transform, opacity, filter; }
+    body.jf .multiplier-window.roll-one { animation: jfMultRoll 180ms cubic-bezier(0.22, 0.72, 0.24, 1); }
+    body.jf .multiplier-step { min-width: 0; color: #5a88aa; font: 800 14px/1 Consolas, "Courier New", monospace; text-align: center; opacity: 0.22; white-space: nowrap; }
+    body.jf .multiplier-step.is-previous { color: #876b35; opacity: 0.42; }
+    body.jf .multiplier-step.is-active { color: #33bbff; opacity: 1; font-size: 18px; text-shadow: 0 0 10px rgba(51, 187, 255, 0.58); }
+    /* 倍數作用到得分區：飛行的倍數字、倍數列發射、得分欄放大閃光 */
+    .jf-mult-fly { position: fixed; z-index: 9000; pointer-events: none; white-space: nowrap; font: 900 24px/1 Consolas, "Courier New", monospace; color: #7fd6ff;
+      text-shadow: 0 0 8px rgba(51, 187, 255, .95), 0 0 18px rgba(40, 140, 255, .8); }
+    body.jf .multiplier-step.is-active.jf-fire { animation: jfFire 380ms ease-out; }
+    @keyframes jfFire { 40% { transform: scale(1.45); color: #fff; text-shadow: 0 0 16px #33bbff, 0 0 28px #1f8fff; } }
+    #winValue.jf-win-pop { display: inline-block; animation: jfWinPop 480ms ease-out; }
+    @keyframes jfWinPop { 0% { transform: scale(1); } 35% { transform: scale(1.4); color: #ffe27a; text-shadow: 0 0 12px rgba(255, 210, 80, .9); } 100% { transform: scale(1); } }
+    @keyframes jfMultRoll { from { transform: translateX(20%); opacity: 0.38; filter: blur(2px); } to { transform: translateX(0); opacity: 1; filter: blur(0); } }
 
     /* Canvas 盤面（只畫 5×5 盤面＋螺旋石槽，無外框） */
     body.jf .temple { position: relative; width: var(--jf-board-w); }
     body.jf #board { position: relative; display: block; width: 100%; }
-    body.jf #boardCanvas { display: block; width: 100%; height: auto; aspect-ratio: 460 / 372; border-radius: 10px; background: #081322; touch-action: manipulation; }
-    body.jf #sumPill.jf-bump { animation: jfBarHit 420ms ease-out; }
+    body.jf #boardCanvas { display: block; width: 100%; height: auto; aspect-ratio: 368 / 370;   /* 實際比例由 fitBoard 依盤面區設定 */ border-radius: 10px; background: #081322; touch-action: manipulation; }
 
     body.jf .message-bar { width: 100%; min-height: 30px; padding: 6px 10px; border-radius: 6px; color: #5a88aa; background: #0c2240;
       font-family: Consolas, "Microsoft JhengHei", monospace; font-size: 12px; display: flex; align-items: center; justify-content: center; text-align: center; }
@@ -51,7 +57,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../../../demogame_common.css?v=20261203-110143zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../../../demogame_common.css?v=20261203-113358zt" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator jf">
@@ -65,14 +71,13 @@
       <div class="feature-strip">
         <span id="modeText">Base Game</span>
         <span class="feature-pill hidden" id="multPill"><span class="k">Mult</span><span class="v" id="multValue">x1</span></span>
-        <span class="feature-pill" id="sumPill"><span class="k" id="sumKey">金蓮花</span><span class="v" id="sumValue">0/3</span></span>
         <span class="feature-pill hidden" id="fgLeftPill"><span class="k" data-jf-text="fgLeft">FG Left</span><span class="v" id="fgLeftValue">0/0</span></span>
       </div>
     </div>
 
     <div id="app-shell">
       <section id="grid-panel">
-        <div id="ladder" aria-label="Cascade multiplier"></div>
+        <div class="multiplier-track" aria-label="Multiplier progression"><div class="multiplier-window" id="multiplierWindow"></div></div>
         <div class="temple" id="boardShell">
           <div id="board"><canvas id="boardCanvas" width="500" height="600" aria-label="Board"></canvas></div>
         </div>
@@ -125,7 +130,6 @@
           <div class="simulation-row"><span class="s-label">FG Trigger</span><span class="s-value hi" id="fgTriggerValue">0</span></div>
           <div class="simulation-row"><span class="s-label">Max Multiplier</span><span class="s-value hi" id="maxMultiplierValue">x0</span></div>
           <div class="simulation-row" data-by-game><span class="s-label" data-jf-text="shotRate">玉蛙吐珠（BG）</span><span class="s-value" id="shotRateValue">0.00%</span></div>
-          <div class="simulation-row" data-by-game><span class="s-label" data-jf-text="coinRate">玉蛙吞金幣（BG）</span><span class="s-value" id="coinRateValue">0.00%</span></div>
           <div class="simulation-row" data-by-game><span class="s-label" data-jf-text="miniRate">OP Jackpot</span><span class="s-value" id="miniRateValue">0</span></div>
         </section>
       </aside>
@@ -157,6 +161,13 @@
           <h4>v0（0.1.0.0）</h4>
           <ol>
             <li>初版：規則與數值照原型 spiral-temple-slot（玉蛙連珠 Slot）。5 軸 × 5 列、正中央玉蛙嘴，螺旋石槽 24 格；沿石槽連 3 顆以上消除（Q／J／A／K 彩珠、M2 蜻蜓、M1 金蛙王、WW 彩虹珠、C1 金蓮花、C2 金幣珠），補位連鎖倍數 BG x1～x8；每次消除第 24 格被推進玉蛙嘴，C2 面額 1～20 × 押注 × 當下倍數；沒中獎 28% 玉蛙吐 1～2 顆 WW；一轉累計 3 顆 C1 進金蓮祭典 10 轉（每多 1 顆 +2），祭典倍數整場累積 x1～x20、連鎖 3 次以上點亮符文、4 個全亮 +3 轉且吞金幣 ×2；Max Win 5,000 倍。新增 Buy Feature 100x（暫定）；OP Jackpot 參數與 SCR 沿用 H032 亡靈派對（C1 觸發；Demo 示意用，批次模擬不含彩金）；押注選項同 01 地區。Card System 關；RTP 未校準。（12/03）</li>
+            <li>連鎖倍數改照 H015 賞金列車：x1 → x2 → x4 → … → x1024，每次消除前抽 0～2 顆炸彈推進階級（權重同 H015 掉落表 A），消除後再 +1 階；BG 每轉從 x1 起、金蓮祭典每轉從 x8 起（不再整場累積），祭典隨機一轉保證首消出炸彈；上方倍數列照 H015 每升一階往左滾。M2 蜻蜓改名蝴蝶（對應 emoji）。RTP 未校準（Demo 內建模擬 NB 約 2000%、BF 約 224 倍）。（12/03）</li>
+            <li>M1 金蛙王（🐸）改為美洲豹（🐆），中間玉蛙改用 🐸 emoji；只改符號外觀與名稱，賠率不變。（12/03）</li>
+            <li>賠率表改照 H039 急速糖果 2：6 級符號一對一對應 H039 M1～M6（M1 美洲豹＝M1、M2 蝴蝶＝M2、A 藍珠＝M3、K 紫珠＝M4、Q 紅珠＝M5、J 綠珠＝M6），連數 −1 換算（H039 Cluster 4／5／6／7／8／9／10+ 個 → 本作沿石槽連 3／4／5／6／7／8／9+ 顆），賠率值照抄（例 M1 1／1.5／1.75／2／7.5／35／150 倍押注）；欄位由 3～7+ 擴為 3～9+。只改賠率結構、不調 RTP（Demo 內建模擬 20 萬局 NB 約 18,800%、5,000 倍封頂 1.7%；BF 平均約 1,034 倍）。（12/03）</li>
+            <li>拿掉金幣珠 C2 與玉蛙吞金幣機制：C2 從符號表、BG／祭典權重（原 BG 8、FG 18）與面額設定移除，權重直接刪除、不分給其他符號（其他符號比例自然略升，BF 進場盤照 BG 權重同樣不再出 C2）；被推進玉蛙嘴的珠子一律不派彩，吞 C1 照樣計入觸發數；金蓮祭典符文全亮只剩 +3 轉（拿掉吞金幣 ×2）。不調 RTP（Demo 內建模擬 20 萬局 NB 約 20,700%、中獎率 59%、祭典約 1/110、5,000 倍封頂 2.0%；BF 平均約 1,200 倍；C2 不再斷鏈，連珠變長，RTP 比拿掉前略高）。（12/03）</li>
+            <li>消除後原地留下 WW：每條得分珠鏈算分後，在石槽順序最後一格（靠近玉蛙那格）原地留下 1 顆 WW，其餘格子消除、後面的珠子滑上來補位，WW 跟一般珠子一樣滑動；整條都是 WW 的珠鏈不留 WW（避免無限連鎖）；多條珠鏈共用同一格只留 1 顆。新增參數 clear_leaves_wild。不調 RTP（Demo 內建模擬 10 萬局 NB 約 131,000%、中獎時平均連鎖 6.5 次、5,000 倍封頂 25%、祭典約 1/62；BF 平均約 4,650 倍）。（12/03）</li>
+            <li>使用者 12/03 要求 RTP ≤ 500%（發想這次破例調 RTP）：消除留 WW 改為一轉最多 1 顆（max_per_spin 無上限 → 1）；補牌成團機率 BG 0.45 → 0.19、祭典 0.325 → 0.12。其餘（炸彈權重、符號權重、停輪重抽、吐珠、倍數列 x1～x1024、H039 賠率）不變。Demo 內建模擬（20 萬局 ×3）NB 約 410%（BG 約 295%）、中獎率 59%、中獎時平均連鎖 2.0 次、5,000 倍封頂約 0%、祭典約 1/157；BF 平均約 190 倍。（12/03）</li>
+            <li>使用者 12/03 要求 Hit Rate 25～30%、基本指標比照 H015 賞金列車／H039 急速糖果 2（RTP 仍 ≤ 500%）：停輪重抽 BG −0.4 → −1（BG 盤面抽到與前一格同符號一定重抽一次）；補牌成團 BG 0.19 → 0.05、祭典 0.12 → 0；玉蛙吐珠 BG 0.28 → 0.15、祭典 0.28 → 0.10；消除留 WW 新增 50% 機率（仍一轉最多 1 顆）；C1 權重 12 → 10；祭典 WW 權重 25 → 10；BG 炸彈累積權重 x1～x2 階 [9200,9900] → [5500,8800]、x4 階 [9500,10000] → [6000,10000]。符號、賠率、倍數列不變。Demo 內建模擬（20 萬局 ×3）NB RTP 約 88～94%（BG 約 66%）、Hit Rate 28%、祭典約 1/272、祭典觸發局平均約 70 倍、連消（有得分時 1／2／3／4／5+）69／22／6.5／1.8／0.7%、5,000 倍封頂 0%；BF 平均約 68 倍。（12/03）</li>
           </ol>
         </article>
       </div>
@@ -188,7 +199,7 @@
     </div>
   </dialog>
 
-  <script src="./config_99A.js?v=0.1.0.0&c=20261203a"></script>
+  <script src="./config_99A.js?v=0.1.0.0&c=20261203h"></script>
   <script>
     (() => {
       "use strict";
@@ -196,8 +207,8 @@
 
       // ── Config 載入檢查（缺欄位明確報錯，不得靜默用舊值）──────────────────────
       const REQUIRED = ["display_name", "game_name_zh", "excel_version", "config_code", "reel_num", "rows", "track_len", "track_order", "frog_cell",
-        "symbol_codes", "symbol_names_zh", "symbol_names_en", "symbol_icons", "wild_index", "scatter_index", "coin_index", "all_wild_pays_as", "pay_table",
-        "symbol_weights", "clump", "coin", "cascade_ladder", "frog_shot", "free_spins", "rune", "buy_feature", "max_win", "cascade_guard", "jackpot", "bet_options", "initial_balance"];
+        "symbol_codes", "symbol_names_zh", "symbol_names_en", "symbol_icons", "wild_index", "scatter_index", "pay_table",
+        "symbol_weights", "clump", "clear_leaves_wild", "cascade_multiplier", "frog_shot", "free_spins", "rune", "buy_feature", "max_win", "cascade_guard", "jackpot", "bet_options", "initial_balance"];
       const CFG = (() => {
         const set = window.JADE_FROG_CONFIG_99A;
         const tier = set?.tiers?.[set.default_tier];
@@ -226,24 +237,24 @@
         en: {
           baseGame: "Base Game", freeGame: "Lotus Festival", buyFeature: "Buy Feature", fgLeft: "FG Left", spin: "Spinning…", auto: "Auto", stop: "Stop",
           ready: "Ready — press Spin", noWin: "No Win", rngReset: "Set RNG cleared", insufficient: "Insufficient balance",
-          runeKey: "Runes", coinX: (m) => `Coin x${m}`, shotRate: "Frog Shot (BG)", coinRate: "Coin Swallowed (BG)", miniRate: "OP Jackpot", script: "Script", none: "None",
+          runeKey: "Runes", coinX: (m) => `Coin x${m}`, shotRate: "Frog Shot (BG)", miniRate: "OP Jackpot", script: "Script", none: "None",
           lotus: "LOTUS", lotusGot: "Lotus collected", frogShot: (n) => `Frog shoots ${n} rainbow bead${n > 1 ? "s" : ""}!`, frogShotFx: "FROG SHOT!",
-          chain: (m) => `Chain! x${m}`, combo: (k, m) => `Combo ${k}! x${m}`, swallow: (v) => `Frog swallows a gold coin! +${v}`,
+          chain: (m) => `Chain! x${m}`, combo: (k, m) => `Combo ${k}! x${m}`,
           wild: "WILD", near: "2 lotus — one more!", shotMiss: "Rainbow bead shot, no chain.", noChain: "No chain — spin again.",
           win: (v, c) => `WIN ${v}${c > 1 ? ` · ${c} chains` : ""}`, fgStart: (n) => `${n} golden lotus! Lotus Festival`, fgSpin: (i, n) => `Festival ${i}/${n}`,
-          rune: (c, n) => `${c} chains — rune ${n} lit`, runeFull: (s) => `All 4 runes lit! +${s} spins, coin x2`,
-          scripts: { cascade5: "BG chain 5+ (x8)", coin: "Frog swallows coin (BG)", shot: "Frog shot → win (BG)", mini: "OP Jackpot (forced)", fg: "Lotus Festival", rune: "Festival: all 4 runes", fg100: "Festival 100x+" }
+          rune: (c, n) => `${c} chains — rune ${n} lit`, runeFull: (s) => `All 4 runes lit! +${s} spins`,
+          scripts: { cascade5: "BG chain 5+ (x8)", shot: "Frog shot → win (BG)", mini: "OP Jackpot (forced)", fg: "Lotus Festival", rune: "Festival: all 4 runes", fg100: "Festival 100x+" }
         },
         zh: {
           baseGame: "基礎遊戲", freeGame: "金蓮祭典", buyFeature: "購買特色", fgLeft: "祭典剩餘", spin: "轉輪轉動中…", auto: "自動", stop: "停止",
           ready: "準備完成 — 請按 Spin", noWin: "未中獎", rngReset: "Set RNG 已重置", insufficient: "餘額不足",
-          runeKey: "玉石符文", coinX: (m) => `吞金幣 x${m}`, shotRate: "玉蛙吐珠（BG）", coinRate: "玉蛙吞金幣（BG）", miniRate: "OP Jackpot", script: "腳本", none: "無",
+          runeKey: "玉石符文", coinX: (m) => `吞金幣 x${m}`, shotRate: "玉蛙吐珠（BG）", miniRate: "OP Jackpot", script: "腳本", none: "無",
           lotus: "金蓮花", lotusGot: "金蓮花已收集", frogShot: (n) => `玉蛙吐珠！吐出 ${n} 顆彩虹珠`, frogShotFx: "玉蛙吐珠！",
-          chain: (m) => `連成珠鏈！倍數 x${m}`, combo: (k, m) => `連鎖 ${k}！倍數 x${m}`, swallow: (v) => `玉蛙吞下金幣珠！+${v}`,
+          chain: (m) => `連成珠鏈！倍數 x${m}`, combo: (k, m) => `連鎖 ${k}！倍數 x${m}`,
           wild: "百搭", near: "2 朵金蓮花，差一朵！", shotMiss: "玉蛙吐了彩虹珠，可惜沒連成。", noChain: "沒連成珠鏈，再轉一次。",
           win: (v, c) => `贏 ${v}${c > 1 ? `，${c} 次連鎖` : ""}`, fgStart: (n) => `${n} 朵金蓮花！金蓮祭典開啟`, fgSpin: (i, n) => `祭典 ${i}/${n}`,
-          rune: (c, n) => `連鎖 ${c} 次，點亮第 ${n} 個玉石符文`, runeFull: (s) => `4 個玉石符文全亮！+${s} 轉，吞金幣翻倍`,
-          scripts: { cascade5: "BG 連鎖 5 次以上（x8）", coin: "玉蛙吞金幣（BG）", shot: "玉蛙吐珠後連成（BG）", mini: "OP Jackpot（必中）", fg: "觸發金蓮祭典", rune: "祭典符文 4 個全亮", fg100: "金蓮祭典 100x 以上" }
+          rune: (c, n) => `連鎖 ${c} 次，點亮第 ${n} 個玉石符文`, runeFull: (s) => `4 個玉石符文全亮！+${s} 轉`,
+          scripts: { cascade5: "BG 連鎖 5 次以上（x8）", shot: "玉蛙吐珠後連成（BG）", mini: "OP Jackpot（必中）", fg: "觸發金蓮祭典", rune: "祭典符文 4 個全亮", fg100: "金蓮祭典 100x 以上" }
         }
       };
       const lang = () => (/^zh/i.test($("languageSelect")?.value || "") ? "zh" : "en");
@@ -256,42 +267,46 @@
       // ── 狀態 ───────────────────────────────────────────────────────────
       const st = {
         balance: CFG.initial_balance, betIndex: Math.max(0, BET_LEVELS.indexOf(1)), busy: false, auto: false, autoTimer: null,
-        rounds: 0, totalBet: 0, totalWin: 0, hitRounds: 0, fgRounds: 0, shotRounds: 0, coinRounds: 0, miniRounds: 0, maxX: 0,
+        rounds: 0, totalBet: 0, totalWin: 0, hitRounds: 0, fgRounds: 0, shotRounds: 0, miniRounds: 0, maxX: 0,
         winShown: 0, frames: [], frameIndex: -1, fgLeft: 0, fgTotal: 0, inFg: false
       };
       const bet = () => BET_LEVELS[st.betIndex];
       const fmt = (n) => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const speed = () => Math.max(1, Number($("speedRange").value || 1));
       const r2 = (v) => Math.round(v * 1e6) / 1e6;
+      const fmtX = (n) => { const v = Number(n || 0); for (let d = 2; d < 4; d++) if (Math.abs(Number(v.toFixed(d)) - v) < 1e-9) return v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }); return v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 }); };
 
       // ══ 數學（不碰 DOM；照原型 MATH 段，參數全部取 Config；整局在 demogameRng.run(seed, …) 內一次算完，抽樣一律用傳入的 rng＝Math.random）══
       const M = (() => {
-        const N = CFG.track_len, WILD = CFG.wild_index, SUN = CFG.scatter_index, COIN = CFG.coin_index, TOP = CFG.all_wild_pays_as;
-        const PAY = CFG.pay_table, CL = CFG.clump, CO = CFG.coin, LAD = CFG.cascade_ladder, SHOT = CFG.frog_shot, FS = CFG.free_spins, RU = CFG.rune;
-        const MAXX = Number(CFG.max_win), MAXSTEP = Number(CFG.cascade_guard), BF = CFG.buy_feature;
+        const N = CFG.track_len, WILD = CFG.wild_index, SUN = CFG.scatter_index;
+        const PAY = CFG.pay_table, CL = CFG.clump, CM = CFG.cascade_multiplier, MULT = CM.values, SHOT = CFG.frog_shot, FS = CFG.free_spins, RU = CFG.rune;
+        const MAXX = Number(CFG.max_win), MAXSTEP = Number(CFG.cascade_guard), BF = CFG.buy_feature, CLW = CFG.clear_leaves_wild;
         const cum = (w) => { const a = []; let s = 0; for (const x of w) { s += x; a.push(s); } return a; };
-        const CW = { base: cum(CFG.symbol_weights.bg), bonus: cum(CFG.symbol_weights.fg), coin: cum(CO.weights_bg), coinB: cum(CO.weights_fg), shot: cum(SHOT.shot_weights) };
+        const CW = { base: cum(CFG.symbol_weights.bg), bonus: cum(CFG.symbol_weights.fg), shot: cum(SHOT.shot_weights) };
         function pick(cw, rng) { const r = rng() * cw[cw.length - 1]; let i = 0; while (r >= cw[i]) i++; return i; }
-        const symOf = (x) => (x >= 100 ? COIN : x);
-        const coinOf = (x) => (x >= 100 ? x - 100 : 0);
+        // 累積權重（同 H015 cumulativeChoice：roll＝1～最大值，取第一個 ≥ roll 的位置）
+        function cumPick(cw, rng) { const max = cw[cw.length - 1]; if (!(max > 0)) return 0; const roll = Math.floor(rng() * max) + 1; return cw.findIndex((v) => roll <= v); }
+        const symOf = (x) => x;
         // nb：石槽上相鄰那顆（彩珠／M1／M2 時，refill 有 clump 機率直接複製它）；clump < 0（停輪盤面）＝抽到和相鄰同一種時有 |clump| 機率重抽一次
         function draw(rng, bonus, nb, init) {
           const c = init ? (bonus ? CL.fg_stop : CL.bg_stop) : (bonus ? CL.fg_refill : CL.bg_refill), w = bonus ? CW.bonus : CW.base;
           if (c > 0 && nb != null && nb < WILD && rng() < c) return nb;
           let s = pick(w, rng);
           if (c < 0 && s === nb && s < WILD && rng() < -c) s = pick(w, rng);
-          return s === COIN ? 100 + CO.values[pick(bonus ? CW.coinB : CW.coin, rng)] : s;
+          return s;
         }
-        const payOf = (sym, len) => PAY[sym === WILD ? TOP : sym][Math.min(len, 7) - 3];
-        // 沿石槽順序找連續 3 顆以上相同（WW 可替代；C1、C2 會斷開）
+        const MINC = Number(CFG.min_cluster) || 3, PAYW = PAY[0].length;
+        const payOf = (sym, len) => PAY[sym][Math.min(len - MINC, PAYW - 1)];
+        // 沿石槽順序找連續 3 顆以上相同（WW 可替代；C1 會斷開）；整段都是 WW 不算中獎（不派彩、不消除，使用者 12/03）
         function findRuns(a) {
           const runs = []; let i = 0;
           while (i < N) {
             if (a[i] >= SUN) { i++; continue; }
             let sym = -1, j = i;
             while (j < N && a[j] < SUN) { if (a[j] !== WILD) { if (sym < 0) sym = a[j]; else if (a[j] !== sym) break; } j++; }
+            if (j - i >= 3 && sym < 0) { i = j; continue; }
             if (j - i >= 3) {
-              runs.push({ s: i, e: j, sym: sym < 0 ? WILD : sym, len: j - i });
+              runs.push({ s: i, e: j, sym, len: j - i });
               let k = j; while (k > i && a[k - 1] === WILD) k--;
               i = (k > i && k < j) ? k : j;
             } else i++;
@@ -306,13 +321,13 @@
           for (let j = 0; j + 1 < N; j++) if (a[j] < WILD && a[j] === a[j + 1]) { c.push(j + 1); if (j >= 1) c.push(j - 1); }
           return c.length ? c[Math.floor(rng() * c.length)] : Math.floor(rng() * N);
         }
-        // 一轉（含連鎖）。ctx: { bonus, idx（倍數條起始格）, coinMul, cap（剩餘可贏倍數）, rec（記錄演出資料）, init（指定停輪盤面＝BF 進場盤） }
+        // 一轉（含連鎖）。ctx: { bonus, idx（倍數起始階）, cap（剩餘可贏倍數）, rec（記錄演出資料）, init（指定停輪盤面＝BF 進場盤）, forceBomb（祭典保底炸彈） }
         function spin(rng, ctx) {
-          const bonus = !!ctx.bonus, lad = bonus ? LAD.fg : LAD.bg, rec = ctx.rec;
+          const bonus = !!ctx.bonus, rec = ctx.rec, prof = bonus ? CM.bomb_cum_fg : CM.bomb_cum_bg;
           let a;
           if (ctx.init) a = ctx.init.slice();
           else { a = new Array(N); for (let i = 0; i < N; i++) a[i] = draw(rng, bonus, i ? a[i - 1] : null, true); }
-          const out = { init: rec ? a.slice() : null, idol: null, steps: [], win: 0, casc: 0, idxEnd: ctx.idx, suns: 0, capped: false, coinWin: 0, maxMult: 0 };
+          const out = { init: rec ? a.slice() : null, idol: null, steps: [], win: 0, casc: 0, idxEnd: ctx.idx, suns: 0, capped: false, maxMult: 0 };
           let suns = 0; for (let i = 0; i < N; i++) if (a[i] === SUN) suns++;
           let runs = findRuns(a);
           if (!ctx.init && !runs.length && rng() < (bonus ? SHOT.prob_fg : SHOT.prob_bg)) {
@@ -322,21 +337,34 @@
           }
           let idx = ctx.idx, win = 0;
           while (runs.length && out.steps.length < MAXSTEP) {
-            const li = Math.min(idx, lad.length - 1), mult = lad[li];
+            // 連鎖倍數（同 H015）：先抽炸彈推進階級，套用該階倍數，消除後再 +1 階
+            const pl = Math.max(0, Math.min(prof.length - 1, bonus ? idx - CM.fg_start : idx));
+            let bombs = cumPick(prof[pl], rng);
+            if (ctx.forceBomb && !out.steps.length && !bombs) bombs = 1;
+            idx = Math.min(MULT.length - 1, idx + bombs);
+            const li = idx, mult = MULT[li];
+            idx = Math.min(MULT.length - 1, idx + 1);
             const del = new Uint8Array(N); let pay = 0;
             for (const r of runs) { r.pay = payOf(r.sym, r.len) * mult; pay += r.pay; for (let i = r.s; i < r.e; i++) del[i] = 1; }
+            // 消除後留下 WW（使用者 12/03）：以符號種類計，同一次消除裡每一種符號留 1 顆 WW；
+            //   同種有多條珠鏈時放在最長那條（一樣長取靠近玉蛙那條），位置＝珠鏈中間（偶數取中間偏玉蛙那格：s + ⌊len/2⌋）
+            const keep = [];
+            if (CLW.enabled) {
+              const best = new Map();
+              for (const r of runs) { const cur = best.get(r.sym); if (!cur || r.len > cur.len || (r.len === cur.len && r.s > cur.s)) best.set(r.sym, r); }
+              for (const r of best.values()) { const p = r.s + Math.floor(r.len / 2); if (!keep.includes(p)) keep.push(p); }
+            }
+            for (const p of keep) { del[p] = 0; a[p] = WILD; }
             const rest = []; for (let i = 0; i < N; i++) if (!del[i]) rest.push(a[i]);
             // 新珠從石洞口補進來：由靠近珠鏈尾端那顆往回產生，同樣會成團；多抽一顆＝石洞再推一格
             const k = N - rest.length, add = new Array(k + 1);
             for (let i = k; i >= 0; i--) { const x = draw(rng, bonus, i === k ? (rest.length ? rest[0] : null) : add[i + 1]); if (x === SUN) suns++; add[i] = x; }
             const nb = add.concat(rest), sw = nb.pop();
-            const cw = coinOf(sw) * mult * ctx.coinMul;
-            let w = pay + cw;
+            let w = pay;   // 被推進玉蛙嘴的珠子不派彩（金幣珠 2026-12-03 拿掉）
             if (win + w >= ctx.cap) { w = ctx.cap - win; out.capped = true; }
-            win += w; out.coinWin += cw; out.maxMult = mult;
+            win += w; out.maxMult = mult;
             for (let i = 0; i < N; i++) a[i] = nb[i];
-            out.steps.push({ runs, li, mult, pay, add, k, sw, coinWin: cw, win: w, after: rec ? a.slice() : null });
-            idx++;
+            out.steps.push({ runs, keep, li, mult, bombs, pay, add, k, sw, win: w, after: rec ? a.slice() : null });
             if (out.capped) break;
             runs = findRuns(a);
           }
@@ -348,19 +376,19 @@
         }
         const bonusSpins = (suns) => FS.spins + Math.max(0, suns - FS.min_scatter) * FS.extra_per_scatter;
         function bonus(rng, suns, cap, rec) {
-          let left = bonusSpins(suns), idx = 0, runes = 0, coinMul = 1, total = 0;
-          const spins = [], start = left;
+          let left = bonusSpins(suns), runes = 0, total = 0;
+          const spins = [], start = left, guarantee = cumPick(CM.fg_guarantee_spin_cum, rng);   // 保底炸彈落在第幾轉（同 H015）
           while (left > 0 && total < cap) {
-            const r = spin(rng, { bonus: true, idx, coinMul, cap: cap - total, rec });
-            idx = r.idxEnd; total += r.win; left--;
-            if (r.casc >= RU.cascades && runes < RU.count) { runes++; r.rune = runes; if (runes === RU.count) { left += RU.extra_spins; coinMul = RU.coin_mult; r.runeFull = true; } }
+            const r = spin(rng, { bonus: true, idx: CM.fg_start, cap: cap - total, rec, forceBomb: guarantee === spins.length + 1 });   // 祭典每轉從 x8 起（同 H015）
+            total += r.win; left--;
+            if (r.casc >= RU.cascades && runes < RU.count) { runes++; r.rune = runes; if (runes === RU.count) { left += RU.extra_spins; r.runeFull = true; } }
             r.left = left; r.total = total;
             spins.push(r);
           }
           return { start, spins, total, runes, capped: total >= cap };
         }
         function play(rng, rec) {
-          const b = spin(rng, { bonus: false, idx: 0, coinMul: 1, cap: MAXX, rec });
+          const b = spin(rng, { bonus: false, idx: CM.bg_start, cap: MAXX, rec });
           const bon = b.suns >= FS.min_scatter ? bonus(rng, b.suns, MAXX - b.win, rec) : null;
           return { base: b, bonus: bon, total: b.win + (bon ? bon.total : 0) };
         }
@@ -375,18 +403,17 @@
           throw new Error("BF entry board not found");
         }
         function buy(rng, rec) {
-          const b = spin(rng, { bonus: false, idx: 0, coinMul: 1, cap: MAXX, rec, init: buyEntry(rng) });
+          const b = spin(rng, { bonus: false, idx: CM.bg_start, cap: MAXX, rec, init: buyEntry(rng) });
           if (b.win > 0 || b.suns !== BF.scatter) throw new Error("BF entry board must have no win and exactly " + BF.scatter + " C1");
           const bon = bonus(rng, b.suns, MAXX, rec);
           return { buy: true, base: b, bonus: bon, total: bon.total };
         }
-        return { N, WILD, SUN, COIN, TOP, MAXX, symOf, coinOf, draw, findRuns, spin, bonus, bonusSpins, play, buy };
+        return { N, WILD, SUN, MAXX, symOf, draw, findRuns, spin, bonus, bonusSpins, play, buy };
       })();
 
       // ── 一局：自然機率／BF／腳本（腳本＝自然機率重抽到符合；BG 情境要求不觸發祭典；抽不到用最後一把）──
       const SCRIPTS = {
         cascade5: { bg: true, ok: (r) => r.base.casc >= 5 },
-        coin: { bg: true, ok: (r) => r.base.coinWin > 0 },
         shot: { bg: true, ok: (r) => !!r.base.idol && r.base.casc > 0 },
         mini: { bg: true, jp: true, ok: (r) => r.base.finalHasC1 },
         fg: { bg: false, ok: (r) => !!r.bonus },
@@ -413,15 +440,33 @@
 
       // ══ 演出（照原型：只讀 M 算好的結果照著播）══════════════════════════════
       const cv = $("boardCanvas"), ctx = cv.getContext("2d");
-      const N = M.N, WILD = M.WILD, SUN = M.SUN, COIN = M.COIN;
+      const N = M.N, WILD = M.WILD, SUN = M.SUN;
       // 盤面 5 軸 × 5 列；格子寬 CW、高 CH（列距壓扁，整體比例接近其他 Demo 的 5×4 盤面）；左側 BX 留給石洞口
-      const W = 460, H = 372, BX = 25, BY = 6, CW = 86, CH = 72, R = 30, BS = 78, SYM_SC = .9;
+      // 列高 CH 依盤面區的寬高比自動調整（fitBoard）：手機盤面區較高 → 列高變大、盤面撐滿；桌面較扁 → 列高變小、撐滿寬度
+      const W = 368, BX = 4, BY = 5, CW = 72, R = 30, BS = 78, CH_MIN = 72, CH_MAX = 72;   // 正方形格子 72（使用者 12/03：左右、上下珠距一致，間隔再小一點）
+      let H = 310, CH = 60, SYM_SC = .82, FK = 1;   // FK＝玉蛙／玉台隨列高放大的倍率   // 符號縮放隨列高放大（列高 60 → .82、86 以上 → .95）
       const FONT = '"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif';
       const EMOJI_FONT = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
       const ORDER = CFG.track_order;
       const cellC = (r, c) => [BX + CW * (c + .5), BY + CH * (r + .5)];
-      const HOLE = cellC(CFG.frog_cell[0], CFG.frog_cell[1]), MOUTH = [HOLE[0], HOLE[1] + 10];
-      const P = ORDER.map(([r, c]) => cellC(r, c)); P.push(MOUTH);
+      let HOLE, MOUTH, P;
+      function setGeom(ch) {
+        CH = ch; H = Math.round(BY * 2 + CH * 5); SYM_SC = .92; FK = CH / 60;
+        HOLE = cellC(CFG.frog_cell[0], CFG.frog_cell[1]); MOUTH = [HOLE[0], HOLE[1] + 8 * FK];
+        P = ORDER.map(([r, c]) => cellC(r, c)); P.push(MOUTH);
+        cv.style.aspectRatio = `${W} / ${H}`;
+      }
+      setGeom(72);
+      // 依共用版面給盤面的空間（#m2-stage）算列高；變化超過 1 才重排，並通知共用版面重新縮放
+      let fitting = false;
+      function fitBoard() {
+        if (fitting) return;
+        const stage = document.getElementById("m2-stage"); if (!stage) return;
+        const sw = stage.clientWidth, sh = stage.clientHeight; if (!(sw > 50 && sh > 50)) return;
+        const ch = Math.max(CH_MIN, Math.min(CH_MAX, Math.floor(((W * sh / sw) - BY * 2 - 2) / 5)));
+        if (Math.abs(ch - CH) < 1) return;
+        fitting = true; setGeom(ch); resize(true); window.dispatchEvent(new Event("resize")); setTimeout(() => { fitting = false; }, 120);
+      }
       const COLS = [{ l: "#ffb0a6", m: "#e0312f", d: "#5e0810" }, { l: "#c2f7b4", m: "#2fa64a", d: "#0a3a16" }, { l: "#b6dcff", m: "#2a76da", d: "#0a245a" }, { l: "#ecc8ff", m: "#9145d1", d: "#300c54" }];
       const RAINBOW = ["#ff4d4d", "#ffcf33", "#3fd46a", "#3b8cff", "#b05cff"];
       const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -456,49 +501,27 @@
       function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
       function trackPath() { const p = new Path2D(); p.moveTo(-20, P[0][1]); for (let i = 0; i <= N; i++) p.lineTo(P[i][0], P[i][1]); return p; }
       // 背景（2026-12-03 改版：照其他 Demo 的深藍盤面，拿掉石框、門楣標題；保留螺旋石槽與中央玉蛙台）
+      // 中間玉蛙：emoji 🐸（使用者 12/03），比一般符號大
+      const FROG_ICON = "🐸";
       function buildBG() {
-        const [c, g] = mk(W, H), rnd = seeded(11);
-        const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#0d1d33"); bg.addColorStop(1, "#081322"); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-        // 盤面格：極淡的格線
-        g.save(); rr(g, BX, BY, CW * 5, CH * 5, 10); g.clip();
-        g.fillStyle = "rgba(20,40,66,.55)"; g.fillRect(BX, BY, CW * 5, CH * 5);
-        g.strokeStyle = "rgba(120,170,220,.06)"; g.lineWidth = 1;
-        for (let k = 1; k < 5; k++) { g.beginPath(); g.moveTo(BX + CW * k, BY); g.lineTo(BX + CW * k, BY + CH * 5); g.stroke(); g.beginPath(); g.moveTo(BX, BY + CH * k); g.lineTo(BX + CW * 5, BY + CH * k); g.stroke(); }
-        for (let i = 0; i < 18; i++) { const x = BX + rnd() * CW * 5, y = BY + rnd() * CH * 5, r = 10 + rnd() * 18;
-          const mg = g.createRadialGradient(x, y, 0, x, y, r); mg.addColorStop(0, "rgba(40,140,110,.10)"); mg.addColorStop(1, "rgba(40,140,110,0)"); g.fillStyle = mg; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
-        // 螺旋石槽：深色凹槽＋玉色細邊
+        const [c, g] = mk(W, H);
+        g.fillStyle = "#0c1828"; g.fillRect(0, 0, W, H);
         const p = trackPath(); g.lineCap = "round"; g.lineJoin = "round";
-        g.strokeStyle = "rgba(70,170,140,.28)"; g.lineWidth = 62; g.stroke(p);
-        g.strokeStyle = "#0a1626"; g.lineWidth = 58; g.stroke(p);
-        g.save(); g.translate(0, 2); g.strokeStyle = "rgba(0,0,0,.45)"; g.lineWidth = 50; g.stroke(p); g.restore();
-        g.strokeStyle = "#0f2036"; g.lineWidth = 48; g.stroke(p);
-        // 中央玉蛙台
-        { const [hx, hy] = HOLE;
-          const dg = g.createRadialGradient(hx, hy, 4, hx, hy, 36); dg.addColorStop(0, "#17324a"); dg.addColorStop(1, "#0d1c2e");
-          g.beginPath(); g.arc(hx, hy, 34, 0, 7); g.fillStyle = dg; g.fill();
-          g.strokeStyle = "rgba(70,190,150,.55)"; g.lineWidth = 2; g.stroke();
-          g.beginPath(); g.arc(hx, hy, 29, 0, 7); g.strokeStyle = "rgba(242,201,76,.35)"; g.lineWidth = 1; g.stroke(); }
-        // 行進方向箭頭＋石槽順序編號（淡）
-        for (let i = 0; i < N; i++) {
+        g.strokeStyle = "rgba(130,200,255,.30)"; g.lineWidth = 56; g.stroke(p);       // 管壁（淡藍半透明）
+        g.strokeStyle = "rgba(14,30,52,.85)"; g.lineWidth = 50; g.stroke(p);         // 管內
+        g.strokeStyle = "rgba(90,160,230,.16)"; g.lineWidth = 46; g.stroke(p);       // 管內透光
+        for (let i = 0; i < N; i++) {                                                // 方向箭頭
           const a = P[i], b = P[i + 1], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, an = Math.atan2(b[1] - a[1], b[0] - a[0]);
-          g.save(); g.translate(mx, my); g.rotate(an); g.beginPath(); g.moveTo(-3, -4.5); g.lineTo(2.5, 0); g.lineTo(-3, 4.5);
-          g.strokeStyle = "rgba(120,200,170,.55)"; g.lineWidth = 1.8; g.stroke(); g.restore();
+          g.save(); g.translate(mx, my); g.rotate(an); g.beginPath(); g.moveTo(-3.5, -5); g.lineTo(3, 0); g.lineTo(-3.5, 5);
+          g.strokeStyle = "rgba(170,220,255,.75)"; g.lineWidth = 2; g.stroke(); g.restore();
         }
-        g.font = `bold 9px ${FONT}`; g.textAlign = "center"; g.textBaseline = "middle";
-        for (let i = 0; i < N; i++) { const [x, y] = P[i]; g.fillStyle = "rgba(150,190,230,.45)"; g.fillText(i + 1, x - CW / 2 + 9, y - CH / 2 + 8); }
-        g.restore();
-        g.strokeStyle = "rgba(120,170,220,.16)"; g.lineWidth = 1; rr(g, BX + .5, BY + .5, CW * 5 - 1, CH * 5 - 1, 10); g.stroke();
+        const [hx, hy] = HOLE;
+        g.beginPath(); g.arc(hx, hy, 29 * FK, 0, 7); g.fillStyle = "rgba(40,90,140,.35)"; g.fill();
+        g.lineWidth = 2; g.strokeStyle = "rgba(150,210,255,.6)"; g.stroke();
         BG = c;
       }
-      // 前景：左側石洞口（新珠從這裡滾進石槽）
-      function buildFG() {
-        const [c, g] = mk(W, H);
-        const [, y0] = P[0];
-        const dg = g.createRadialGradient(BX - 6, y0, 2, BX - 6, y0, 22); dg.addColorStop(0, "#000"); dg.addColorStop(.7, "#06101c"); dg.addColorStop(1, "rgba(6,16,28,0)");
-        g.fillStyle = dg; g.beginPath(); g.ellipse(BX - 6, y0, 14, 22, 0, 0, 7); g.fill();
-        g.strokeStyle = "rgba(70,190,150,.7)"; g.lineWidth = 1.6; g.beginPath(); g.ellipse(BX - 6, y0, 13, 21, 0, -Math.PI / 2, Math.PI / 2, true); g.stroke();
-        FG = c;
-      }
+      // 前景：不畫洞口（使用者 12/03 拿掉）；保留空圖層
+      function buildFG() { const [c] = mk(W, H); FG = c; }
       function goldGrad(g, x0, y0, x1, y1) { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, "#fff3b8"); gr.addColorStop(.4, "#f4c542"); gr.addColorStop(.75, "#c98a14"); gr.addColorStop(1, "#7a4a06"); return gr; }
       // 符號貼圖：emoji（使用者指定 12/03）；符號圖關閉或失敗時改畫「符號框＋代號」
       function sprEmoji(icon, size) { const [c, g] = mk(BS, BS); g.translate(BS / 2, BS / 2); g.font = `${size}px ${EMOJI_FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(icon, 0, 3); return c; }
@@ -507,11 +530,12 @@
         const col = sym < 4 ? COLS[sym].m : sym === 4 ? "#2f73a8" : sym === 5 ? "#8a1d3a" : sym === WILD ? "#1aa88a" : "#e07a1a";
         const gr = g.createRadialGradient(-R * .3, -R * .35, 1, 0, 0, R); gr.addColorStop(0, "rgba(255,255,255,.35)"); gr.addColorStop(.3, col); gr.addColorStop(1, "#111");
         g.beginPath(); g.arc(0, 0, R, 0, 7); g.fillStyle = gr; g.fill(); g.strokeStyle = "rgba(0,0,0,.5)"; g.lineWidth = 1.2; g.stroke();
-        g.font = `19px Consolas, monospace`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff"; g.fillText(CODES[sym], 0, sym === COIN ? -8 : 1);
+        g.font = `19px Consolas, monospace`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff"; g.fillText(CODES[sym], 0, 1);
         return c;
       }
       function buildSprites() {
-        SPR.sym = ICONS.map((ic, i) => sprEmoji(ic, i < 4 ? 58 : i === COIN ? 54 : 50));
+        SPR.sym = ICONS.map((ic, i) => sprEmoji(ic, i < 4 ? 58 : 50));
+        { const [c, g] = mk(120, 120); g.translate(60, 60); g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 8 * S; g.shadowOffsetY = 3 * S; g.font = `86px ${EMOJI_FONT}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(FROG_ICON, 0, 4); SPR.frog = c; }
         SPR.box = CODES.map((_, i) => sprBox(i));
         { const [c, g] = mk(BS, BS); g.translate(BS / 2, BS / 2);
           const sh = g.createRadialGradient(2.5, 4.5, 1, 2.5, 4.5, R + 2); sh.addColorStop(0, "rgba(0,0,0,.55)"); sh.addColorStop(.7, "rgba(0,0,0,.25)"); sh.addColorStop(1, "rgba(0,0,0,0)");
@@ -533,13 +557,9 @@
         eyes: 0, eyesHold: 0, skull: 0, flash: 0, shake: 0, runes: 0, runeFx: [0, 0, 0, 0], sunPulse: false, mis: 0, misLog: [], sunCount: 0, sunFx: 0, flyers: [],
         aim: -Math.PI / 2, aimT: -Math.PI / 2, aimHold: 0, loaded: 1, kick: 0 };
       const isSun = (x) => M.symOf(x) === SUN;
-      // 金蓮花計數／祭典符文：顯示在框架的 #sumPill（共用模組鏡射到盤面上方資訊條）
-      function bumpSum() { if (INSTANT) return; for (const el of [$("sumPill"), document.querySelector("#demogame-info-bar")]) { if (!el) continue; el.classList.remove("fx-bar-hit"); void el.offsetWidth; el.classList.add("fx-bar-hit"); } }
-      function renderSum() {
-        const fg = st.inFg;
-        $("sumKey").textContent = fg ? tr("runeKey") : tr("lotus");
-        $("sumValue").textContent = fg ? `${V.runes}/${CFG.rune.count}${V.runes >= CFG.rune.count ? ` · ${tr("coinX", CFG.rune.coin_mult)}` : ""}` : `${Math.min(V.sunCount, 99)}/${CFG.free_spins.min_scatter}`;
-      }
+      // 金蓮花計數不顯示（使用者 12/03 拿掉）；只保留計數供核對
+      function bumpSum() {}
+      function renderSum() {}
       function addSuns(n) { if (!n) return; V.sunCount += n; V.sunFx = 1; renderSum(); bumpSum(); }
       function collectFx(x, y) { if (INSTANT) return; addText(tr("lotusGot"), x, y - 34, { size: 17, col: "#ffd0e4", st: "#7a1040", dur: 1.2 }); burst(x, y, "#ff8fbf", 14, 2); bumpSum(); }
       const symIdOn = () => !!$("symbolIdInput")?.checked;
@@ -551,14 +571,11 @@
         if (o.glow > 0) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = al * o.glow; ctx.drawImage(SPR.glow, -BS * .8, -BS * .8, BS * 1.6, BS * 1.6); ctx.restore(); }
         if (useIcons) {
           ctx.drawImage(SPR.shadow, -BS * .42, -BS * .42, BS * .84, BS * .84);
-          ctx.save(); if (o.a && sym < 4) ctx.rotate((o.ph || 0) * .35); ctx.drawImage(SPR.sym[sym], -BS / 2, -BS / 2, BS, BS); ctx.restore();
+          ctx.drawImage(SPR.sym[sym], -BS / 2, -BS / 2, BS, BS);   // 不依石槽位置旋轉（停輪交給石槽顯示時不會跳動）
         } else ctx.drawImage(SPR.box[sym], -BS / 2, -BS / 2, BS, BS);
         ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
-        if (sym === WILD && useIcons) {
+        if (sym === WILD && useIcons && !o.nl) {
           ctx.font = `bold 13px ${FONT}`; ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(60,10,80,.85)"; ctx.strokeText(tr("wild"), 0, 21); ctx.fillStyle = "#fff"; ctx.fillText(tr("wild"), 0, 21);
-        } else if (sym === COIN) {
-          const v = M.coinOf(x); ctx.font = `bold ${v >= 10 ? 18 : 20}px ${FONT}`;
-          ctx.lineWidth = 3.5; ctx.strokeStyle = "#fff3c0"; ctx.strokeText(v + "×", 0, useIcons ? 18 : 10); ctx.fillStyle = "#5a3000"; ctx.fillText(v + "×", 0, useIcons ? 18 : 10);
         } else if (sym === SUN && V.sunPulse) {
           ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.globalAlpha = .4 + .4 * Math.sin(T * 8); ctx.drawImage(SPR.glow, -BS * .7, -BS * .7, BS * 1.4, BS * 1.4); ctx.restore();
         }
@@ -574,7 +591,18 @@
         if (ey > .02) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.rotate(T * .6);
           for (let i = 0; i < 10; i++) { ctx.rotate(Math.PI / 5); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-9, -72); ctx.lineTo(9, -72); ctx.closePath(); ctx.fillStyle = `rgba(255,220,120,${.16 * ey})`; ctx.fill(); }
           ctx.restore(); }
-        ctx.rotate(V.aim + Math.PI / 2); ctx.scale(.92, .92); const k = 1 + V.kick * .1; ctx.scale(1 / k, k); ctx.translate(0, V.kick * 4);
+        // 中間玉蛙：emoji 🐸（約一般符號的 1.5 倍），正面不整隻旋轉：只朝瞄準方向微傾、吐珠時壓扁回彈、眼睛發光、嘴裡含彩虹珠；關閉符號圖時用下方程式繪製的玉蛙
+        if (useIcons) {
+          let d = V.aim + Math.PI / 2; d = Math.atan2(Math.sin(d), Math.cos(d));
+          ctx.rotate(Math.max(-1, Math.min(1, d)) * .22);
+          const kk = 1 + V.kick * .12; ctx.scale(kk, 1 / kk); ctx.translate(0, -V.kick * 3);
+          ctx.drawImage(SPR.frog, -48, -48, 96, 96);
+          if (ey > .05) for (const sx of [-14, 14]) { const eg = ctx.createRadialGradient(sx, -18, 0, sx, -18, 12); eg.addColorStop(0, `rgba(255,236,140,${.85 * ey})`); eg.addColorStop(1, "rgba(255,170,40,0)");
+            ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(sx, -18, 12, 0, 7); ctx.fill(); ctx.restore(); }
+          if (V.loaded > .03) drawSym(WILD, 0, 12, { sc: .3 * V.loaded, nl: true });
+          ctx.restore(); return;
+        }
+        ctx.rotate(V.aim + Math.PI / 2); ctx.scale(.8 * FK, .8 * FK); const k = 1 + V.kick * .1; ctx.scale(1 / k, k); ctx.translate(0, V.kick * 4);
         const jade = ctx.createRadialGradient(-9, -8, 2, 0, 0, 36); jade.addColorStop(0, "#c4f7da"); jade.addColorStop(.4, "#3fbf86"); jade.addColorStop(.8, "#167a50"); jade.addColorStop(1, "#0a4a30");
         const OL = "#06301e";
         const part = (f) => { ctx.beginPath(); f(); ctx.fillStyle = jade; ctx.fill(); ctx.strokeStyle = OL; ctx.lineWidth = 1.4; ctx.stroke(); };
@@ -618,8 +646,7 @@
         if (u <= 0) return [0, 0];
         if (u < wind) return [-.2 * Math.sin(Math.PI / 2 * u / wind), 0];
         if (u < dur) { const v = (r.base + .2) / (dur - wind); return [-.2 + v * (u - wind), v * 1000]; }
-        const bt = 180 * Math.max(spd(), .4), tau = (u - dur) / bt;
-        if (tau < 1) return [r.base + .26 * Math.sin(Math.PI * tau) * (1 - tau), 0];
+        // 停輪即定位（使用者 12/03：滾停後符號不要位移）：不做過衝回彈
         return [r.base, 0];
       }
       function boardGrid(arr) { const g = Array.from({ length: 5 }, () => Array(5).fill(0)); arr.forEach((x, i) => { const [r, c] = ORDER[i]; g[r][c] = x; }); g[CFG.frog_cell[0]][CFG.frog_cell[1]] = M.draw(Math.random, false); return g; }
@@ -733,7 +760,7 @@
         }
       }
 
-      // ---------- 演出：連珠、消除合攏、吞金幣、玉蛙吐珠（照原型） ----------
+      // ---------- 演出：連珠、消除合攏、玉蛙吞珠、玉蛙吐珠（照原型） ----------
       function check(exp, where) {
         const got = V.beads.map((b) => b.x);
         if (got.length !== exp.length || got.some((x, i) => x !== exp[i])) { V.mis++; if (V.misLog.length < 5) V.misLog.push(where); }
@@ -742,6 +769,23 @@
         const from = list.map((b) => b.s);
         return tween(ms, (t) => { list.forEach((b, i) => { b.s = from[i] + (b.to - from[i]) * t; }); }, ease);
       }
+      // 倍數作用到得分區（盤面下方 WIN 訊息列）：上方倍數列目前那一格的「xN」飛到 WIN 文字，訊息列閃一下並改成「基礎分 × 倍數 = 得分」
+      async function flyMultToWin(m) {
+        if (INSTANT) return;
+        const src = document.querySelector("#multiplierWindow .is-active"), dst = $("messageBar");
+        if (!src || !dst || !src.getClientRects().length || !dst.getClientRects().length) return;
+        const a = src.getBoundingClientRect(), b2 = dst.getBoundingClientRect();
+        const sx = a.left + a.width / 2, sy = a.top + a.height / 2, dx = b2.left + b2.width / 2 - sx, dy = b2.top + b2.height / 2 - sy;
+        src.classList.remove("jf-fire"); void src.offsetWidth; src.classList.add("jf-fire");
+        const el = document.createElement("div"); el.className = "jf-mult-fly"; el.textContent = `x${m}`; el.style.left = sx + "px"; el.style.top = sy + "px";
+        document.body.appendChild(el);
+        const dur = Math.max(180, 520 / speed());
+        const an = el.animate([{ transform: "translate(-50%,-50%) scale(1)", opacity: 1 }, { transform: "translate(-50%,-50%) scale(1.6)", opacity: 1, offset: .18 },
+          { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.9)`, opacity: .95 }], { duration: dur, easing: "cubic-bezier(.45,0,.6,1)", fill: "forwards" });
+        await Promise.race([an.finished.catch(() => {}), new Promise((r) => setTimeout(r, dur + 80))]);
+        el.remove();
+      }
+      function popWin() { if (INSTANT) return; const w = $("winValue"); w.classList.remove("jf-win-pop"); void w.offsetWidth; w.classList.add("jf-win-pop"); }
       function setWinShown(v) { st.winShown = v; $("winValue").textContent = fmt(v); }
       function addShown(v) { setWinShown(r2(st.winShown + v)); }
       async function frogShots(shots) {
@@ -749,7 +793,7 @@
         V.eyesHold = Math.max(V.eyesHold, 1.2); V.flash = .3; V.shake = 3; addText(tr("frogShotFx"), W / 2, BY + 40, { size: 30, col: "#ffe27a", st: "#5a2a04", dur: 1.2, rise: 10 });
         await wait(300);
         for (const sh of shots) {
-          const [tx, ty] = pos(sh.pos), a = Math.atan2(ty - HOLE[1], tx - HOLE[0]), sx = HOLE[0] + Math.cos(a) * 31, sy = HOLE[1] + Math.sin(a) * 31;
+          const [tx, ty] = pos(sh.pos), a = Math.atan2(ty - HOLE[1], tx - HOLE[0]), sx = useIcons ? MOUTH[0] : HOLE[0] + Math.cos(a) * 31 * FK, sy = useIcons ? MOUTH[1] : HOLE[1] + Math.sin(a) * 31 * FK;
           V.aimT = a; V.aimHold = 1.4; V.loaded = 1; await wait(260);
           V.loaded = 0; V.kick = 1; V.proj = { x: sx, y: sy, trail: [] };
           await tween(260, (t) => { if (V.proj) { V.proj.x = sx + (tx - sx) * t; V.proj.y = sy + (ty - sy) * t; } }, EASE.out);
@@ -767,20 +811,40 @@
         V.aimHold = .3; V.loaded = 1;
       }
       async function playStep(sp, b, k, bonus) {
-        setLadder(sp.li, true);
-        if (k > 0) addText(`COMBO ×${k + 1}`, W / 2, BY + 52, { size: Math.min(44, 30 + k * 3), col: "#fff8d8", st: "#b8481a", dur: .95, rise: 18 });
+        if (sp.bombs) addText(`⚡ +${sp.bombs}`, W / 2, BY + 22, { size: 30, col: "#bfe8ff", st: "#0a3a6a", dur: 1, rise: 12 });
+        await rollTrackTo(sp.li);
         const del = new Set();
         for (const r of sp.runs) { for (let i = r.s; i < r.e; i++) { del.add(i); V.beads[i].hl = 1; } V.links.push({ s: r.s, e: r.e - 1, born: T }); }
-        sayHit(() => (k > 0 ? tr("combo", k + 1, sp.mult) : tr("chain", sp.mult)));
-        const payShown = Math.min(sp.pay, sp.win), coinShown = r2(sp.win - payShown);
-        for (const r of sp.runs) { const [x, y] = pos((r.s + r.e - 1) / 2); addText(`${symName(r.sym)}×${r.len}  +${fmt(r.pay * b)}`, x, y - 10, { size: r.pay >= 5 ? 24 : 19, col: "#fff6c8" }); }
+        const payShown = Math.min(sp.pay, sp.win), raw = sp.pay / sp.mult;
+        // 盤面上的連珠標示基礎分（未乘倍數）；訊息列照 H015 顯示「WIN 基礎分 × 倍數 = 得分」；上方倍數飛進得分區後得分區才加上（使用者 12/03）
+        for (const r of sp.runs) { const [x, y] = pos((r.s + r.e - 1) / 2); addText(`${symName(r.sym)}×${r.len}  ${fmtX(r.pay / sp.mult * b)}`, x, y - 10, { size: 19, col: "#fff6c8" }); }
+        if (sp.mult > 1) {
+          say(() => `WIN ${fmtX(raw * b)}`);
+          await flyMultToWin(sp.mult);
+          sayHit(() => `WIN ${fmtX(raw * b)} × ${sp.mult} = ${fmtX(payShown * b)}`);
+        } else sayHit(() => `WIN ${fmtX(payShown * b)}`);
         addShown(r2(payShown * b));
         await wait(360);
         V.links = [];
         const rest = [];
-        V.beads.forEach((bd, i) => { if (del.has(i)) { const [x, y] = pos(bd.s); if (!INSTANT) V.dying.push({ x: bd.x, px: x, py: y, t: 0, dur: .38 }); burst(x, y, symCol(bd.x), 8); } else rest.push(bd); });
+        const keepSet = new Set(sp.keep || []), born = [];
+        V.beads.forEach((bd, i) => {
+          if (keepSet.has(i)) { born.push(bd); rest.push(bd); return; }
+          if (del.has(i)) { const [x, y] = pos(bd.s); if (!INSTANT) V.dying.push({ x: bd.x, px: x, py: y, t: 0, dur: .38 }); burst(x, y, symCol(bd.x), 8); } else rest.push(bd);
+        });
         V.beads = rest;
         await wait(110);
+        // 補位前：倍數列先往左滾到下一格（消除後 +1 階，同 H015 時序），停好再補位（使用者 12/03）
+        await rollTrackTo(Math.min(sp.li + 1, MULTS.length - 1));
+        await wait(120);
+        // 產生 WW：每條珠鏈最後一格原地變成彩虹珠（使用者 12/03）
+        if (born.length) {
+          for (const bd of born) { const [x, y] = pos(bd.s); bd.x = WILD; bd.hl = 0; bd.sc = .35; ring(x, y, "#fff", 52, .45, 5); RAINBOW.forEach((col) => burst(x, y, col, 5)); }
+          V.flash = Math.max(V.flash, .15);
+          await tween(260, (t) => { for (const bd of born) bd.sc = .35 + .65 * t; }, EASE.back);
+          for (const bd of born) bd.sc = 1;
+          await wait(160);
+        }
         // 合攏：後面的珠子沿槽往前滑，新符號從石洞口滾進來
         const n = sp.k, fresh = sp.add.slice(1).map((x, j) => ({ x, s: j - n - .2 }));
         const list = [...fresh, ...rest]; list.forEach((bd, i) => (bd.to = i));
@@ -796,18 +860,12 @@
         if (!bonus && isSun(b0.x)) { addSuns(1); ring(P[0][0], P[0][1], "#ffd84d", 48, .5, 4); }
         if (isSun(sw.x)) collectFx(MOUTH[0], MOUTH[1]);
         check(sp.after, "step");
-        if (M.symOf(sw.x) === COIN) {
-          V.skull = 1; V.shake = 5; burst(MOUTH[0], MOUTH[1], "#ffd84d", 22, 2); ring(MOUTH[0], MOUTH[1], "#ffd84d", 60, .5, 5);
-          addText(`${M.coinOf(sw.x)}× ×${sp.mult}${sp.coinWin > M.coinOf(sw.x) * sp.mult ? " ×2" : ""}  +${fmt(sp.coinWin * b)}`, MOUTH[0], MOUTH[1] - 40, { size: 22, col: "#ffe27a", dur: 1.4 });
-          sayHit(() => tr("swallow", fmt(sp.coinWin * b)));
-          addShown(r2(coinShown * b));
-          await wait(380);
-        } else { V.skull = Math.max(V.skull, .35); if (coinShown > 0) addShown(r2(coinShown * b)); }
+        V.skull = Math.max(V.skull, .35);   // 玉蛙吞下第 24 格的珠子（不派彩）
         await wait(40);
       }
       async function animSpin(rec, b, bonus) {
         V.links = []; V.sunPulse = false; V.sunCount = 0; renderSum();
-        if (!bonus) setLadder(-1);
+        renderTrack(trackStart(bonus));
         await spinReels(rec.init, bonus);
         check(rec.init, "init");
         if (rec.idol) { await wait(200); await frogShots(rec.idol); }
@@ -820,15 +878,24 @@
       function tierBanner(x) { if (INSTANT) return; const t = x >= 50 ? "MEGA WIN" : x >= 20 ? "BIG WIN" : "NICE!"; addText(t, W / 2, BY + CH * 2.5 - 40, { size: x >= 50 ? 52 : x >= 20 ? 46 : 40, col: x >= 20 ? "#ffe27a" : "#fff8d8", st: "#7a2a04", dur: 1.4, rise: 10 }); burst(W / 2, BY + CH * 2, "#ffd84d", 30, 2); if (x >= 20) V.eyesHold = Math.max(V.eyesHold, 2.4); }
 
       // ── 連鎖倍數條（HTML）、符文 ───────────────────────────────────────
-      let ladList = CFG.cascade_ladder.bg, ladIdx = -1;
-      function buildLadder(list) { ladList = list; $("ladder").innerHTML = list.map((x) => `<span class="seg">x${x}</span>`).join(""); setLadder(-1); }
-      function setLadder(i, fx) {
-        i = Math.min(i, ladList.length - 1); ladIdx = i;
-        [...$("ladder").children].forEach((s, k) => { s.classList.toggle("on", k <= i); s.classList.toggle("cur", k === i);
-          if (fx && k === i && !INSTANT) { s.classList.remove("flash"); void s.offsetWidth; s.classList.add("flash"); } });
-        if (fx && i >= 0 && !INSTANT) V.flash = Math.max(V.flash, .1 + .03 * i);
-        $("multValue").textContent = `x${i < 0 ? 1 : ladList[i]}`;
+      const MULTS = CFG.cascade_multiplier.values;
+      let trackIdx = 0;
+      function renderTrack(index = trackIdx, animate = false) {
+        trackIdx = Math.max(0, Math.min(index, MULTS.length - 1));
+        const win = $("multiplierWindow");
+        win.classList.remove("roll-one");
+        win.innerHTML = [-2, -1, 0, 1, 2].map((off, slot) => {
+          const t = trackIdx + off, v = t < 0 ? MULTS[MULTS.length + t] : MULTS[t];
+          return `<span class="multiplier-step${slot < 2 ? " is-previous" : ""}${slot === 2 ? " is-active" : ""}">${v == null ? "" : `x${v}`}</span>`;
+        }).join("");
+        if (animate && !INSTANT) { void win.offsetWidth; win.classList.add("roll-one"); }
+        $("multValue").textContent = `x${MULTS[trackIdx]}`;
       }
+      async function rollTrackTo(index) {
+        if (INSTANT) { renderTrack(index); return; }
+        while (trackIdx < index) { renderTrack(trackIdx + 1, true); await new Promise((r) => setTimeout(r, Math.max(45, 150 / speed()))); }
+      }
+      const trackStart = (bonus) => (bonus ? CFG.cascade_multiplier.fg_start : CFG.cascade_multiplier.bg_start);
       function setRunes(n, flash) { V.runes = n; renderSum(); if (flash && n > 0) bumpSum(); }
 
       // ── OP Jackpot（共用模板 window.demogameJackpot，外觀＝H032 亡靈派對）：參數照 H032；觸發符號 C1，每一轉結束時盤面上有 C1 就判定 ──
@@ -851,15 +918,16 @@
 
       // ── Debug：逐步檢視（最後一轉）────────────────────────────────────
       function captureFrames(rec, winBase, b) {
-        const frames = [{ arr: rec.init, runs: [], li: -1, win: winBase, label: "Stop" }];
-        let prev = rec.init, paid = 0, li = -1;
+        const li0 = rec.steps.length ? Math.max(0, rec.steps[0].li - rec.steps[0].bombs) : 0;
+        const frames = [{ arr: rec.init, runs: [], li: li0, win: winBase, label: "Stop" }];
+        let prev = rec.init, paid = 0, li = li0;
         (rec.idol || []).forEach((sh) => { frames.push({ arr: sh.after, runs: [], li, win: winBase, label: `Frog shot → WW @${sh.pos + 1}` }); prev = sh.after; });
         rec.steps.forEach((sp, k) => {
           li = sp.li;
-          frames.push({ arr: prev, runs: sp.runs, li, win: winBase + (paid + Math.min(sp.pay, sp.win)) * b, label: `Cascade ${k + 1} | ${sp.runs.map((r) => `${CODES[r.sym]}×${r.len}`).join(" · ")} | x${sp.mult} +${fmt(Math.min(sp.pay, sp.win) * b)}` });
+          frames.push({ arr: prev, runs: sp.runs, li, win: winBase + (paid + Math.min(sp.pay, sp.win)) * b, label: `Cascade ${k + 1} | ${sp.runs.map((r) => `${CODES[r.sym]}×${r.len}`).join(" · ")} | Bomb +${sp.bombs} | x${sp.mult} +${fmt(Math.min(sp.pay, sp.win) * b)}` });
           paid = r2(paid + sp.win);
           const swc = M.symOf(sp.sw);
-          frames.push({ arr: sp.after, runs: [], li, win: winBase + paid * b, label: `Refill ${sp.k} | Frog ← ${CODES[swc]}${swc === COIN ? ` ${M.coinOf(sp.sw)}× +${fmt(sp.coinWin * b)}` : ""}` });
+          frames.push({ arr: sp.after, runs: [], li, win: winBase + paid * b, label: `${sp.keep && sp.keep.length ? `WW @${sp.keep.map((p) => p + 1).join(",")} | ` : ""}Refill ${sp.k} | Frog ← ${CODES[swc]}` });
           prev = sp.after;
         });
         st.frames = frames; st.frameIndex = frames.length - 1;
@@ -872,7 +940,7 @@
         const hit = new Set(); f.runs.forEach((r) => { for (let j = r.s; j < r.e; j++) hit.add(j); });
         V.mode = "track"; V.beads = f.arr.map((x, j) => ({ x, s: j, hl: hit.has(j) ? 1 : 0 }));
         V.links = f.runs.map((r) => ({ s: r.s, e: r.e - 1, born: T - 1 }));
-        setLadder(f.li);
+        renderTrack(f.li);
         $("winValue").textContent = fmt(f.win);
         say(() => `Step ${st.frameIndex + 1}/${st.frames.length} | ${f.label}`);
         updateStepButtons();
@@ -902,7 +970,6 @@
         $("fgTriggerValue").textContent = `${pct(st.fgRounds, st.rounds, 3)} (${st.fgRounds})`;
         $("maxMultiplierValue").textContent = `x${st.maxX.toFixed(2)}`;
         $("shotRateValue").textContent = pct(st.shotRounds, st.rounds);
-        $("coinRateValue").textContent = pct(st.coinRounds, st.rounds);
         $("miniRateValue").textContent = st.rounds ? `${pct(st.miniRounds, st.rounds, 3)} (${st.miniRounds})` : "0";
         $("fgLeftPill").classList.toggle("hidden", !inFg);
         $("fgLeftValue").textContent = `${st.fgLeft}/${st.fgTotal}`;   // 共用約定：這一局轉完後剩餘局數/總局數
@@ -970,15 +1037,14 @@
         // BG（BF 為進場盤：剛好 3 顆 C1、保證不得分）
         const bg = round.base;
         if (!buy && bg.idol) st.shotRounds++;
-        if (!buy && bg.coinWin > 0) st.coinRounds++;
-        st.inFg = false; buildLadder(CFG.cascade_ladder.bg); setRunes(0);
+        st.inFg = false; renderTrack(trackStart(false)); setRunes(0);
         say(() => tr("spin"));
         captureFrames(bg, 0, b);
         await animSpin(bg, b, false);
         let jpMoney = await settleJp(bg.final, jpCtx, SCRIPTS[scriptKey]?.jp, bg.win * b);
         const bgMoney = bg.win * b + jpMoney;
         setWinShown(bgMoney);
-        appendLog(`${buy ? "BF Entry · No Win" : "BG Stop"} | Cascade ${bg.casc} | C1 ${bg.suns}${bg.idol ? ` | Frog shot ${bg.idol.length}` : ""}${bg.coinWin ? ` | Coin ${fmt(bg.coinWin * b)}` : ""}${bg.capped ? " | Max Win" : ""}${jpMoney ? ` | OP Jackpot ${fmt(jpMoney)}` : ""} | Win ${fmt(bgMoney)} (${bg.win.toFixed(2)}x)`, bgMoney > 0 ? "result" : "info");
+        appendLog(`${buy ? "BF Entry · No Win" : "BG Stop"} | Cascade ${bg.casc}${bg.maxMult ? ` | Max x${bg.maxMult}` : ""} | C1 ${bg.suns}${bg.idol ? ` | Frog shot ${bg.idol.length}` : ""}${bg.capped ? " | Max Win" : ""}${jpMoney ? ` | OP Jackpot ${fmt(jpMoney)}` : ""} | Win ${fmt(bgMoney)} (${bg.win.toFixed(2)}x)`, bgMoney > 0 ? "result" : "info");
         if (!buy) window.demogameHistory?.record({ bg: bg.win });
         if (bg.win > 0) sayHit(() => tr("win", fmt(bgMoney), bg.casc));
         else if (!buy) say(() => (bg.idol ? tr("shotMiss") : bg.suns === CFG.free_spins.min_scatter - 1 ? tr("near") : tr("noChain")));
@@ -991,7 +1057,7 @@
           appendLog(`${buy ? "Buy Feature" : "Lotus Festival triggered"} | ${bon.start} spins | C1 ${bg.suns}`, "mode");
           await window.demogameFgBanner?.trigger({ spins: bon.start, icon: "C1", auto: () => st.auto });
           st.fgTotal = bon.start; st.fgLeft = bon.start; st.inFg = true;
-          buildLadder(CFG.cascade_ladder.fg); setRunes(0);
+          renderTrack(trackStart(true)); setRunes(0);
           updateStats();
           let fgPaid = 0, fgJp = 0;
           for (const [i, r] of bon.spins.entries()) {
@@ -1008,7 +1074,7 @@
             if (r.rune) { setRunes(r.rune, true); sayHit(() => (r.runeFull ? tr("runeFull", CFG.rune.extra_spins) : tr("rune", r.casc, r.rune))); if (r.runeFull) { V.eyesHold = 2; V.flash = .5; st.fgTotal += CFG.rune.extra_spins; } await wait(700); }
             else say(() => `${tr("fgSpin", i + 1, st.fgTotal)} · ${r.win > 0 ? `WIN ${fmt(r.win * b)}` : tr("noWin")}`);
             st.fgLeft = r.left; updateStats();
-            appendLog(`FG ${i + 1}/${st.fgTotal} | Cascade ${r.casc} | Ladder x${CFG.cascade_ladder.fg[Math.min(r.idxEnd, CFG.cascade_ladder.fg.length) - 1] || 1}${r.idol ? ` | Frog shot ${r.idol.length}` : ""}${r.coinWin ? ` | Coin ${fmt(r.coinWin * b)}` : ""}${r.rune ? ` | Rune ${r.rune}/${CFG.rune.count}${r.runeFull ? ` +${CFG.rune.extra_spins} spins, coin x${CFG.rune.coin_mult}` : ""}` : ""} | Win ${fmt(r.win * b)}`, r.win > 0 ? "cascade" : "info");
+            appendLog(`FG ${i + 1}/${st.fgTotal} | Cascade ${r.casc} | Max x${r.maxMult || MULTS[trackStart(true)]}${r.idol ? ` | Frog shot ${r.idol.length}` : ""}${r.rune ? ` | Rune ${r.rune}/${CFG.rune.count}${r.runeFull ? ` +${CFG.rune.extra_spins} spins` : ""}` : ""} | Win ${fmt(r.win * b)}`, r.win > 0 ? "cascade" : "info");
             if (r.win >= 5) { tierBanner(r.win); await wait(r.win >= 20 ? 900 : 450); }
           }
           appendLog(`Lotus Festival complete | Runes ${bon.runes}/${CFG.rune.count} | Total ${fmt(bon.total * b)} (${bon.total.toFixed(2)}x)${bon.capped ? " | Max Win" : ""}`, "result");
@@ -1017,7 +1083,7 @@
           await window.demogameFgBanner?.end({ win: bon.total * b + fgJp, bet: b, format: fmt, auto: () => st.auto });
           window.demogameHistory?.record({ fg: bon.total });
           st.fgLeft = 0; st.fgTotal = 0; st.inFg = false;
-          buildLadder(CFG.cascade_ladder.bg); setRunes(0);
+          renderTrack(trackStart(false)); setRunes(0);
           V.beads = (bg.final || bg.init).map((x, j) => ({ x, s: j })); V.links = [];
           updateStats();
           document.dispatchEvent(new Event("dg-feature-end"));
@@ -1079,7 +1145,7 @@
             await animSpin(res.base, 1, false); spins++;
             if (res.bonus) { bonusN++; for (const r of res.bonus.spins) { await animSpin(r, 1, true); spins++; } }
           }
-        } finally { INSTANT = false; V.beads = keep.beads; V.links = []; V.dying = []; V.texts = []; V.rings = []; V.P = []; setWinShown(keep.win); setLadder(-1); }
+        } finally { INSTANT = false; V.beads = keep.beads; V.links = []; V.dying = []; V.texts = []; V.rings = []; V.P = []; setWinShown(keep.win); renderTrack(0); }
         return { spins, bonus: bonusN, boardMismatch: V.mis, log: V.misLog };
       };
 
@@ -1141,13 +1207,17 @@
       $("configSelect").innerHTML = `<option value="99A" selected>${CFG.rtp_label || CFG.config_code}</option>`;
       { let a; do { a = Array.from({ length: N }, (_, i) => M.draw(Math.random, false, null, true)); } while (M.findRuns(a).length || a.filter(isSun).length > 1); V.beads = a.map((x, i) => ({ x, s: i })); }
       resize(true);
-      buildLadder(CFG.cascade_ladder.bg);
+      renderTrack(0);
       buildBetMenu();
       buildScriptSelect();
       toggleDebug(false);
       applyLanguage();
       say(() => tr("ready"));
       if (window.ResizeObserver) new ResizeObserver(() => resize(false)).observe(cv);
+      // 共用手機版面建好後再算一次列高；視窗大小改變時重算
+      window.addEventListener("load", () => setTimeout(fitBoard, 60));
+      document.addEventListener("DOMContentLoaded", () => setTimeout(fitBoard, 60));
+      let fitTimer = 0; window.addEventListener("resize", () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitBoard, 150); });
       requestAnimationFrame(frame);
       document.addEventListener("DOMContentLoaded", () => { appendLog(`Config ${configLabel()} loaded | Version ${CFG.excel_version} | Card System Off`, "result"); });
     })();
@@ -1161,14 +1231,14 @@
 | 規則說明 | ▪ 盤面為 {5} 軸 × {5} 列轉輪，正中央是玉蛙嘴，固定不轉。 | ▪ {5} REELS × {5} ROWS. THE CENTRE POSITION IS THE JADE FROG'S MOUTH AND DOES NOT SPIN. |
 | 規則說明 | ▪ 盤面底下刻著一條螺旋石槽：從左上石洞口出發，順時針往內繞過第 {1}～{24} 格，最後通到玉蛙嘴。 | ▪ A SPIRAL TRACK RUNS FROM THE TOP-LEFT TUNNEL CLOCKWISE THROUGH POSITIONS {1}-{24} INTO THE FROG'S MOUTH. |
 | 規則說明 | ▪ 沿石槽順序連續 {3} 顆以上相同符號即得獎，不看橫線；賠付值再乘上當下的連鎖倍數。 | ▪ {3} OR MORE IDENTICAL SYMBOLS IN A ROW ALONG THE TRACK WIN. PAYOUTS ARE MULTIPLIED BY THE CURRENT CHAIN MULTIPLIER. |
-| 規則說明 | ▪ [C1] 與 [C2] 會把珠鏈斷開。 | ▪ [C1] AND [C2] BREAK A CHAIN. |
+| 規則說明 | ▪ [C1] 會把珠鏈斷開。 | ▪ [C1] BREAKS A CHAIN. |
 
 ### WILD SYMBOL
 
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
 | 副標題 | 彩虹珠（百搭） | RAINBOW BEAD (WILD) |
-| 規則說明 | ▪ [WW] 可替代 [C1]、[C2] 以外的所有符號。 | ▪ [WW] SUBSTITUTES FOR ALL SYMBOLS EXCEPT [C1] AND [C2]. |
+| 規則說明 | ▪ [WW] 可替代 [C1] 以外的所有符號。 | ▪ [WW] SUBSTITUTES FOR ALL SYMBOLS EXCEPT [C1]. |
 | 規則說明 | ▪ 全部由 [WW] 組成的珠鏈依 [M1] 的賠付值計算。 | ▪ A CHAIN MADE ONLY OF [WW] PAYS AS [M1]. |
 
 ### SCATTER SYMBOL
@@ -1179,22 +1249,16 @@
 | 規則說明 | ▪ 一轉內累計 {3} 朵以上 [C1]（停輪時看得到的＋連鎖中滾進來的，被吞掉或被推出石槽也算），進入金蓮祭典 {10} 轉，每多 {1} 朵再加 {2} 轉。 | ▪ COLLECT {3} OR MORE [C1] IN ONE SPIN (LANDED OR ROLLED IN DURING CHAINS) TO START THE LOTUS FESTIVAL WITH {10} SPINS, +{2} SPINS FOR EACH EXTRA [C1]. |
 | 規則說明 | ▪ 盤面上出現 [C1] 時，有機會觸發 OP JACKPOT 特色。 | ▪ [C1] ON THE REELS MAY TRIGGER THE OP JACKPOT FEATURE. |
 
-### GOLD COIN BEAD
-
-| Item | 繁中 | 英文 |
-| --- | --- | --- |
-| 副標題 | 金幣珠 | GOLD COIN BEAD |
-| 規則說明 | ▪ [C2] 帶有 {1}～{20} 倍押注的面額。 | ▪ [C2] CARRIES A VALUE OF {1}-{20}X BET. |
-| 規則說明 | ▪ [C2] 被推進玉蛙嘴時，贏得面額 × 當下連鎖倍數。 | ▪ WHEN [C2] IS PUSHED INTO THE FROG'S MOUTH, IT PAYS ITS VALUE × THE CURRENT CHAIN MULTIPLIER. |
-
 ## CHAIN MULTIPLIER
 
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
 | 主要標題 | 連鎖倍數 | CHAIN MULTIPLIER |
-| 規則說明 | ▪ 中獎的珠子消失，後面的珠子沿石槽往前補上缺口，新符號從石洞口滾進來；接著石洞再推一格，第 {24} 格的符號被推進玉蛙嘴。 | ▪ WINNING SYMBOLS ARE REMOVED, THE REST SLIDE FORWARD ALONG THE TRACK AND NEW SYMBOLS ROLL IN FROM THE TUNNEL. THE SYMBOL ON POSITION {24} IS THEN PUSHED INTO THE FROG'S MOUTH. |
+| 規則說明 | ▪ 中獎的珠子消失，每條珠鏈有機會在最後一格原地留下 1 顆 [WW]（整條都是 [WW] 的珠鏈不留；每一轉最多留 {1} 顆）；其餘缺口由後面的珠子沿石槽往前補上，新符號從開口滾進來；接著再推一格，第 {24} 格的符號被推進玉蛙嘴。 | ▪ WINNING BEADS ARE REMOVED; EACH CHAIN MAY LEAVE ONE [WW] ON ITS LAST POSITION (CHAINS MADE ONLY OF [WW] LEAVE NONE; AT MOST {1} PER SPIN). THE REST SLIDE FORWARD ALONG THE TRACK AND NEW SYMBOLS ROLL IN; THE SYMBOL ON POSITION {24} IS THEN PUSHED INTO THE FROG'S MOUTH. |
 | 規則說明 | ▪ 補位後又連成 {3} 顆以上就連鎖，直到沒有得獎為止。 | ▪ NEW CHAINS OF {3} OR MORE KEEP CASCADING UNTIL THERE ARE NO MORE WINS. |
-| 規則說明 | ▪ 主遊戲第 {1}～{5} 次消除依序乘 x1、x2、x3、x5、x8，之後維持 x8，每一轉重新開始。 | ▪ IN THE BASE GAME, CASCADES 1-5 ARE MULTIPLIED BY x1, x2, x3, x5, x8, THEN STAY AT x8. THE MULTIPLIER RESETS EVERY SPIN. |
+| 規則說明 | ▪ 倍數階梯為 x1、x2、x4、x8、x16、x32、x64、x128、x256、x512、x1024。 | ▪ THE MULTIPLIER LADDER IS x1, x2, x4, x8, x16, x32, x64, x128, x256, x512, x1024. |
+| 規則說明 | ▪ 每次消除前可能出現 {1}～{2} 顆炸彈，倍數往上推進相同階數；消除後倍數再往上 {1} 階，到 x1024 為止。 | ▪ BEFORE EACH CASCADE, {1}-{2} BOMBS MAY APPEAR AND ADVANCE THE MULTIPLIER BY THAT MANY STEPS. AFTER EACH CASCADE IT ADVANCES ONE MORE STEP, UP TO x1024. |
+| 規則說明 | ▪ 主遊戲每一轉從 x1 開始。 | ▪ IN THE BASE GAME, EVERY SPIN STARTS AT x1. |
 
 ## FROG SHOT
 
@@ -1209,9 +1273,9 @@
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
 | 主要標題 | 金蓮祭典 | LOTUS FESTIVAL |
-| 規則說明 | ▪ 連鎖倍數整場不歸零，依序 x1、x2、x3、x5、x8、x10、x12、x15、x20，到頂停住。 | ▪ THE CHAIN MULTIPLIER NEVER RESETS: x1, x2, x3, x5, x8, x10, x12, x15, x20, THEN STAYS AT x20. |
-| 規則說明 | ▪ 單轉連鎖 {3} 次以上點亮一個玉石符文；{4} 個全亮再加 {3} 轉，之後吞金幣獎金 × {2}。 | ▪ {3} OR MORE CASCADES IN ONE SPIN LIGHT A JADE RUNE. LIGHTING ALL {4} RUNES AWARDS {3} EXTRA SPINS AND DOUBLES COIN WINS. |
-| 規則說明 | ▪ 祭典中不會出現 [C1]，[C2] 較常出現。 | ▪ [C1] DOES NOT APPEAR DURING THE FESTIVAL; [C2] APPEARS MORE OFTEN. |
+| 規則說明 | ▪ 金蓮祭典每一轉從 x8 開始，其中一轉保證第一次消除就出現炸彈。 | ▪ EVERY FESTIVAL SPIN STARTS AT x8, AND ONE FESTIVAL SPIN GUARANTEES A BOMB ON ITS FIRST CASCADE. |
+| 規則說明 | ▪ 單轉連鎖 {3} 次以上點亮一個玉石符文；{4} 個全亮再加 {3} 轉。 | ▪ {3} OR MORE CASCADES IN ONE SPIN LIGHT A JADE RUNE. LIGHTING ALL {4} RUNES AWARDS {3} EXTRA SPINS. |
+| 規則說明 | ▪ 祭典中不會出現 [C1]。 | ▪ [C1] DOES NOT APPEAR DURING THE FESTIVAL. |
 | 規則說明 | ▪ 單一回合（含金蓮祭典）最高贏 {5000} 倍押注。 | ▪ THE MAXIMUM WIN PER ROUND (INCLUDING THE FESTIVAL) IS {5000}X BET. |
 
 ## BUY FEATURE
@@ -1237,18 +1301,17 @@
 | 規則說明 | ▪ [MINI] 為紅利彩金，依照投注選項改變。 | ▪ [MINI] WILL CHANGE IF THE PLAYER SELECTS A DIFFERENT BET OPTION. |
 | 規則說明 | ▪ 玩家投注越高，觸發 OP JACKPOT 特色的機會越高。 | ▪ THE HIGHER THE BET, THE HIGHER THE CHANCE TO TRIGGER THE OP JACKPOT FEATURE. |
   </script>
-  <script>window.DEMOGAME_HISTORY = true; window.DEMOGAME_WIN_DETAIL = false; /* 盤面上方資訊條顯示金蓮花／符文（#sumPill）；連鎖倍數由倍數條顯示 */</script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-03 10:59"; window.DEMOGAME_TUNING_CODE = "6T5998";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
-  <script>window.DEMOGAME_OVERVIEW = { competitor: "原型 spiral-temple-slot（玉蛙連珠 Slot）", expect: "沿螺旋石槽連珠消除、補位連鎖推高倍數，玉蛙吞金幣、吐彩虹珠救場，金蓮祭典倍數整場累積。", changes: [
-    "5 軸 × 5 列轉輪，正中央是玉蛙嘴；盤面底下的螺旋石槽從左上石洞口順時針繞進玉蛙嘴。",
-    "沿石槽順序連 3 顆以上相同符號就消除，後面的珠子往前補位、新珠從石洞口滾入，連鎖倍數 x1 → x8。",
-    "每次消除後第 24 格被推進玉蛙嘴，吞到金幣珠就贏面額 × 當下連鎖倍數。",
+  <script>window.DEMOGAME_HISTORY = true; window.DEMOGAME_WIN_DETAIL = false; window.DEMOGAME_INFO_BAR = false;   // 不用共用資訊條；連鎖倍數列在盤面正上方</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-03 13:18"; window.DEMOGAME_TUNING_CODE = "TS58DP";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_OVERVIEW = { competitor: "原型 spiral-temple-slot（玉蛙連珠 Slot）", expect: "沿螺旋石槽連珠消除、補位連鎖推高倍數（同賞金列車 x1～x1024），玉蛙吐彩虹珠救場，金蓮祭典從 x8 起跳。", changes: [
+    "5 軸 × 5 列轉輪，正中央是玉蛙嘴；盤面底下的螺旋水道從左上開口順時針繞進玉蛙嘴。",
+    "沿石槽順序連 3 顆以上相同符號就消除，消除的珠鏈有機會原地留下彩虹珠（百搭，每轉最多 1 顆），其餘位置由後面的珠子往前補位、新珠從開口滾入；連鎖倍數同賞金列車 x1 → x1024，炸彈可一次跳好幾階，上方倍數列隨消除往左滾。",
+    "每次消除後第 24 格的珠子被推進玉蛙嘴；吞下的金蓮花照樣計入觸發數。",
     "沒中獎時玉蛙有機會瞄準吐出彩虹珠（百搭），專打已經 2 顆相連的地方救場。",
-    "一轉內累計 3 朵金蓮花進金蓮祭典：倍數整場累積到 x20，連鎖 3 次以上點亮玉石符文，4 個全亮加轉且吞金幣翻倍。",
+    "一轉內累計 3 朵金蓮花進金蓮祭典：每轉從 x8 起跳、保底一轉出炸彈，連鎖 3 次以上點亮玉石符文，4 個全亮再加轉。",
     "Buy Feature 直接進金蓮祭典（價格暫定）。"
   ] };</script>
-  <script>window.DEMOGAME_PHONE_TOP = ["#ladder"];   // 手機版：連鎖倍數條移到盤面正上方</script>
-  <script src="../../../demogame_common.js?v=20261203-110143"></script>
+  <script src="../../../demogame_common.js?v=20261203-114416"></script>
   <script>window.jfBindCommonControls();</script>
 </body>
 

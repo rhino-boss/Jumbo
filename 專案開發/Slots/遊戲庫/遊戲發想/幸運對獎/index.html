@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>幸運對獎 — Demo Game</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='14' width='52' height='36' rx='6' fill='%23c4102a'/%3E%3Crect x='14' y='22' width='36' height='20' rx='3' fill='%23ffd86a'/%3E%3C/svg%3E">
+  <!-- 共用 CSS 載入前／載入失敗時不顯示未套樣式的畫面，只顯示載入提示 -->
+  <style id="dg-boot">
+    html:not(.dg-css-ok) { background:#0b1424; }
+    #dgBootMsg { animation:dgBootIn .2s 1.5s both; }
+    @keyframes dgBootIn { from { opacity:0; } to { opacity:1; } }
+    html:not(.dg-css-ok) body > *:not(#dgBootMsg) { visibility:hidden !important; }
+    #dgBootMsg { position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:24px; text-align:center;
+      background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
+    html.dg-css-ok #dgBootMsg { display:none; }
+  </style>
+  <link rel="stylesheet" href="../../../demogame_common.css?v=20261203-113358zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <style id="lm-by-game">
+    /* By Game：標題、Feature Status、盤面（R1 兌獎軸｜R2～R4 3×3｜R5 倍數軸，三塊分開，做法同 H020 超級寶石 R1～R3＋R4）、動畫、訊息 */
+    *, *::before, *::after { box-sizing:border-box; }
+    #feature-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; }
+    #strip-bar { margin-top:10px; padding:8px 12px; }
+    .feature-strip { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:12px; }
+    #modeText { color:#33bbff; font-weight:800; }
+    .feature-pill { display:inline-flex; gap:6px; align-items:center; padding:4px 9px; border-radius:999px; background:#0c2240; }
+    .feature-pill .k { color:#5a88aa; }
+    .feature-pill .v { color:#e8f4ff; font-weight:700; }
+
+    #grid-panel { position:relative; padding:12px; overflow:hidden; container-type:inline-size; }
+    /* 5 欄：R1｜縫｜R2 R3 R4｜縫｜R5；格寬依面板寬度縮放（上限 84px） */
+    #board { --gap:12px; --cell:min(84px, calc((100cqw - 2 * var(--gap) - 24px) / 5)); --pad:5px;
+      --rowh:calc((var(--cell) - var(--pad) * 2) * 0.78 + var(--pad) * 2);   /* 格子比例照符號圖 200:156（同 H020） */
+      --H:calc(var(--rowh) * 3); --head:28px; --side:var(--rowh);
+      position:relative; display:grid; grid-template-columns:var(--cell) var(--gap) repeat(3, var(--cell)) var(--gap) var(--cell);
+      grid-template-rows:var(--head) var(--H); row-gap:6px; justify-content:center; padding:10px 4px; }
+    #board .board-title { grid-column:3 / 6; grid-row:1; align-self:center; text-align:center; font:900 20px/1.2 system-ui,sans-serif; letter-spacing:1px; color:#ffd86a;
+      text-shadow:0 2px 0 #7a4a00, 0 0 12px rgba(255,216,106,.35); }
+    #board .reel-gap { grid-row:2; }
+    /* 側軸（R1／R5）：標籤與遊戲標題同一列，3 格與中間 3×3 同大小、上下對齊（分軸做法同 H020 R4） */
+    #board .side-col { grid-row:1 / 3; display:flex; flex-direction:column; gap:6px; }
+    #board .side-col.r1 { grid-column:1; grid-row:2; }
+    #board .side-col.r5 { grid-column:7; }
+    #board .side-head { height:var(--head); display:grid; place-items:center; padding:0 4px; border-radius:6px;
+      font:800 10px/1.15 system-ui,sans-serif; letter-spacing:.3px; text-align:center; }
+    #board .r1 .side-head { background:#3d2a05; border:1px solid #d9a520; color:#ffe9a6; }
+    #board .r5 .side-head { background:#4a0f18; border:1px solid #c4262f; color:#ffe9a6; }
+    #board .side-head.is-val { font:900 17px/1 system-ui,sans-serif; letter-spacing:0; color:#ffd86a; text-shadow:0 1px 0 #7a4a00; }
+    #board .r1 .side-head.is-val { background:linear-gradient(180deg,#7a5a10,#3d2a05); border-color:#ffd86a; }
+    #board .r5 .side-head.is-val { background:linear-gradient(180deg,#7a1420,#3d0910); border-color:#ffd86a; }
+    #board .side-head.pop { animation:lmPop .45s ease-out; }
+    @keyframes lmPop { 0%{transform:scale(1.35);filter:brightness(1.8)} 100%{transform:scale(1);filter:brightness(1)} }
+
+    #board .main-block { grid-column:3 / 6; grid-row:2; display:grid; grid-template-columns:repeat(3, var(--cell)); }
+    #board .reel { position:relative; height:var(--H); overflow:hidden; }
+    #board .side-col .reel { height:calc(var(--side) * 3); }
+    #board .side-col .reel .cell { height:var(--side); }
+    #board .reel-strip { position:absolute; left:0; right:0; top:0; will-change:transform; }
+    /* 中間列框：R1 金框（兌獎符號）、R5 綠框（同 H020 R4） */
+    /* 框直接壓在中間格的格框上（不留藍框），粗 6px（2026-12-03 使用者：金框、綠框都加粗 2 倍） */
+    #board .mid-frame { position:absolute; left:var(--pad); right:var(--pad); top:calc(var(--side) + var(--pad)); height:calc(var(--side) - var(--pad) * 2); z-index:4; pointer-events:none;
+      border:6px solid #5fe3a1; border-radius:10px; }
+    #board .r1 .mid-frame { border-color:#ffd86a; }
+
+    #board .cell { position:relative; height:var(--rowh); padding:var(--pad); }
+    #board .cell .tile { position:relative; width:100%; height:100%; display:grid; place-items:center; border-radius:10px;
+      background:#0c1d33; border:1px solid rgba(38,92,137,.45); box-shadow:inset 0 0 10px rgba(0,0,0,.35); overflow:hidden; transition:opacity .2s, filter .2s; }
+    #board .cell.has-art .tile { background:transparent; border-color:transparent; box-shadow:none; }
+    #board .cell img.sym-img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; pointer-events:none; user-select:none; }
+    #board .r5 .tile { overflow:visible; }
+    #board .r5 img.sym-img { transform:scale(1.2); }   /* 倍數圓幣圖四周有透明留白（同 H020） */
+    #board .cell .lbl { font:800 20px/1 Consolas,"Courier New",monospace; color:#d8e8f4; }
+    /* Emoji 符號：底色依符號，emoji 依格高縮放 */
+    #board .cell .emo { font-size:calc(var(--rowh) * .56); line-height:1; font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;
+      filter:drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+    #board .cell .tile.s-DIA { background:radial-gradient(circle at 50% 40%,#2b6fb8 0,#0c2448 75%); border-color:#5fb4ff; }
+    #board .cell .tile.s-CRN { background:radial-gradient(circle at 50% 40%,#8a6a1a 0,#2e2205 75%); border-color:#ffd86a; }
+    #board .cell .tile.s-BEL { background:radial-gradient(circle at 50% 40%,#9a4a12 0,#2e1405 75%); border-color:#ff9a3c; }
+    #board .cell .tile.s-CLV { background:radial-gradient(circle at 50% 40%,#1f7a45 0,#0b2e18 75%); border-color:#5fe3a1; }
+    #board .cell .tile.s-CHR,
+    #board .cell .tile.s-LEM,
+    #board .cell .tile.s-GRP { background:radial-gradient(circle at 50% 40%,#1a3556 0,#0a1628 75%); }
+    /* R5 倍數球：Gemini（gemini-2.5-flash）設計（2026-12-03）——扁平單色圓、上淺下深漸層＋細淺色外框，數字為主；1x～5x 綠、10x～50x 藍、100x 以上紅（前版太複雜，改簡單） */
+    #board .cell .coin { width:calc(var(--rowh) * .86); aspect-ratio:1; display:grid; place-items:center; font:900 calc(var(--rowh) * .26)/1 system-ui,sans-serif; }
+    #board .cell .coin {
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g1' x1='0%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2334b768'/%3E%3Cstop offset='100%25' stop-color='%23167a42'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='47' fill='url(%23g1)' stroke='%2386efac' stroke-width='3'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+      border: 0;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0,0,0,.45);
+      color: #ffffff;
+      text-shadow: 0 1px 1px rgba(0,0,0,.5);
+    }
+    #board .cell .coin.hi {
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g2' x1='0%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%233b82f6'/%3E%3Cstop offset='100%25' stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='47' fill='url(%23g2)' stroke='%2393c5fd' stroke-width='3'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+      border: 0;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0,0,0,.45);
+      color: #ffffff;
+      text-shadow: 0 1px 1px rgba(0,0,0,.5);
+    }
+    #board .cell .coin.top {
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g3' x1='0%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23dc2626'/%3E%3Cstop offset='100%25' stop-color='%23991b1b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='47' fill='url(%23g3)' stroke='%23fca5a5' stroke-width='3'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+      border: 0;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0,0,0,.45);
+      color: #ffffff;
+      text-shadow: 0 1px 1px rgba(0,0,0,.5);
+    }
+    #board .r5 .tile { background:transparent; border-color:transparent; box-shadow:none; }
+    /* 結果：相同符號高亮、其餘變暗 */
+    #board.judged .main-block .cell:not(.hit) .tile { opacity:.32; filter:grayscale(.6); }
+    #board .side-col .reel.done .cell:not(.hit) .tile { opacity:.4; filter:grayscale(.5); }   /* 側軸停輪後只留中間格 */
+    #board .cell.hit .tile { animation:lmGlow .45s ease-in-out infinite alternate; }
+    /* 中獎格外框用共用規範的藍框；R1／R5 中間格的金／綠框（.mid-frame）直接壓在藍框上 */
+    #board .cell .cnt { position:absolute; right:2px; bottom:2px; z-index:3; padding:0 5px; border-radius:6px; font:800 10px/15px system-ui,sans-serif;
+      color:#3d2a05; background:linear-gradient(180deg,#fff1a8,#e0a91c); box-shadow:0 1px 3px rgba(0,0,0,.55); }
+    @keyframes lmGlow { from{filter:brightness(1)} to{filter:brightness(1.4)} }
+
+    .message-bar { margin-top:10px; padding:8px 10px; border-radius:6px; background:#0c2240; color:#b0d4f0; font-size:13px; text-align:center; min-height:20px; }
+    .message-bar.win { color:#ffd86a; font-weight:700; }
+    #messageBar.fx-bar-hit { animation:lmBarHit 420ms ease-out; }
+    @keyframes lmBarHit { from{transform:scale(1.08);filter:brightness(2)} to{transform:scale(1);filter:brightness(1)} }
+    .footer-note { margin-top:10px; color:#5a88aa; font-size:11px; text-align:center; }
+    #betMenu { position:absolute; display:grid; gap:4px; }
+    #betMenu button { width:100% !important; }
+    #betMenu button.is-active { background:#0077cc !important; }
+    @media (max-width:420px) { #board { --pad:3px; --gap:6px; } #board .board-title { font-size:16px; } #board .side-head { font-size:8px; } }
+  </style>
+</head>
+
+<body class="slot-simulator lm">
+  <div id="dgBootMsg">Demo 載入中…<br>若一直停在這個畫面，請確認 Slots/demogame_common.css 存在</div>
+  <main class="phone">
+    <div id="feature-bar">
+      <span id="game-title"><span id="gameName">幸運對獎</span></span>
+    </div>
+
+    <div id="strip-bar" aria-label="Feature status">
+      <div class="feature-strip">
+        <span id="modeText">Base Game</span>
+        <span class="feature-pill"><span class="k" data-zh="兌獎" data-en="Target">兌獎</span><span class="v" id="targetValue">—</span></span>
+        <span class="feature-pill"><span class="k" data-zh="相同" data-en="Match">相同</span><span class="v" id="countValue">—</span></span>
+        <span class="feature-pill"><span class="k" data-zh="倍數" data-en="Mult">倍數</span><span class="v" id="multValue">—</span></span>
+      </div>
+    </div>
+
+    <div id="app-shell">
+      <section id="grid-panel">
+        <div id="board" aria-label="Reels">
+          <div class="board-title" data-zh="幸運對獎" data-en="LUCKY MATCH">幸運對獎</div>
+          <div class="side-col r1">
+            <div class="reel" data-col="0"><div class="reel-strip"></div><div class="mid-frame" aria-hidden="true"></div></div>
+          </div>
+          <div class="reel-gap" style="grid-column:2" aria-hidden="true"></div>
+          <div class="main-block">
+            <div class="reel" data-col="1"><div class="reel-strip"></div></div>
+            <div class="reel" data-col="2"><div class="reel-strip"></div></div>
+            <div class="reel" data-col="3"><div class="reel-strip"></div></div>
+          </div>
+          <div class="reel-gap" style="grid-column:6" aria-hidden="true"></div>
+          <div class="side-col r5">
+            <div class="side-head" id="r5Head" data-zh="倍數" data-en="MULTIPLIER">倍數</div>
+            <div class="reel" data-col="4"><div class="reel-strip"></div><div class="mid-frame" aria-hidden="true"></div></div>
+          </div>
+        </div>
+        <div class="message-bar" id="messageBar">Ready — press Spin</div>
+      </section>
+
+      <aside id="right-panel">
+        <section id="credit-bar" aria-label="Player values">
+          <div class="credit-cell"><span class="i-label">Credit</span><span class="i-value hi" id="balanceValue">0</span></div>
+          <div class="credit-cell"><span class="i-label">Bet</span><span class="i-value" id="betValue">0</span></div>
+          <div class="credit-cell"><span class="i-label">Win</span><span class="i-value hi" id="winValue">0</span></div>
+        </section>
+
+        <section id="play-panel" class="control-zone action-zone">
+          <span class="zone-label">Play</span>
+          <div class="zone-body play-main-controls">
+            <button id="spinBtn" type="button">Spin</button>
+            <button id="autoBtn" type="button">Auto</button>
+            <div class="bet-stepper">
+              <button id="betMinusBtn" type="button" aria-label="Decrease bet">&minus;</button>
+              <button id="betBtn" type="button" aria-haspopup="listbox" aria-expanded="false">Bet 1.00</button>
+              <button id="betPlusBtn" type="button" aria-label="Increase bet">+</button>
+              <div class="bet-menu hidden" id="betMenu" role="listbox" aria-label="Bet levels"></div>
+            </div>
+            <label class="speed-control" for="speedRange">
+              Speed
+              <input id="speedRange" type="range" min="1" max="5" step="1" value="1">
+              <span id="speedValue">x1</span>
+            </label>
+          </div>
+        </section>
+
+        <section id="bet-mode-panel" class="control-zone mode-zone">
+          <span class="zone-label">Bet Mode</span>
+          <div class="zone-body">
+            <button class="mode-btn is-active" id="normalBetBtn" type="button">Normal Bet</button>
+          </div>
+        </section>
+
+        <section id="simulation-stats">
+          <h3>Stats</h3>
+          <div class="simulation-row"><span class="s-label">Total Rounds</span><span class="s-value" id="roundCountValue">0</span></div>
+          <div class="simulation-row"><span class="s-label">RTP</span><span class="s-value" id="rtpValue">—</span></div>
+          <div class="simulation-row"><span class="s-label">Hit Rate</span><span class="s-value" id="hitRateValue">0.00%</span></div>
+          <div class="simulation-row" data-by-game><span class="s-label" data-zh="平均相同數" data-en="Avg Match">平均相同數</span><span class="s-value" id="avgMatchValue">—</span></div>
+        </section>
+      </aside>
+    </div>
+
+    <section id="settings-wrap" class="diagnostic-region">
+      <div class="setting-header diagnostic-header">Setting</div>
+      <div class="setting-body">
+        <label class="config-control" for="versionSelect">Version <select id="versionSelect"><option>0.0.0.1（畫面示意）</option></select></label>
+        <label class="config-control" for="configSelect">Config <select id="configSelect"><option>99-A</option></select></label>
+        <label class="config-control" for="languageSelect"><span>Language</span>
+          <select id="languageSelect"><option value="zh">繁中</option><option value="en">English</option></select></label>
+        <button id="resetBtn" type="button">Reset</button>
+      </div>
+    </section>
+
+    <div class="footer-note">畫面示意版：賠率未定，Win 不計分；符號暫用 emoji。</div>
+  </main>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      // 符號：emoji（高分 💎👑🔔🍀、低分 🍒🍋🍇）；R5 倍數為 CSS 圓幣
+      const EMOJI = { DIA: "💎", CRN: "👑", BEL: "🔔", CLV: "🍀", CHR: "🍒", LEM: "🍋", GRP: "🍇" };
+      const SYMS = ["DIA", "CRN", "BEL", "CLV", "CHR", "LEM", "GRP"];
+      const BOARD_W = [6, 8, 10, 14, 16, 18, 20];          // R2～R4 示意權重
+      const TARGET_W = [10, 12, 14, 16, 16, 16, 16];       // R1 示意權重
+      const MULTS = ["X1", "X2", "X3", "X5", "X10", "X15", "X20", "X25", "X50", "X100", "X500"];
+      const MULT_W = [300, 220, 160, 110, 70, 40, 30, 20, 10, 4, 1];   // R5 示意權重
+      const BETS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 30, 40, 60, 100, 200, 300, 600, 1000, 1500, 2000, 3000, 5000];
+      const st = { betIndex: 0, balance: 100000, busy: false, auto: false, rounds: 0, hits: 0, matchSum: 0 };
+      const zh = () => ($("languageSelect").value || "zh") !== "en";
+      const fmt = (v) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const pick = (items, w) => { let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < items.length; i++) { if ((r -= w[i]) < 0) return items[i]; } return items[items.length - 1]; };
+      const reels = [...document.querySelectorAll("#board .reel")];
+      const genCol = (c) => [0, 1, 2].map(() => c === 0 ? pick(SYMS, TARGET_W) : c === 4 ? pick(MULTS, MULT_W) : pick(SYMS, BOARD_W));
+
+      function cellEl(sym) {
+        const cell = document.createElement("div");
+        cell.className = "cell"; cell.dataset.sym = sym;
+        const tile = document.createElement("div"); tile.className = "tile s-" + sym;
+        const s = document.createElement("span");
+        if (EMOJI[sym]) { s.className = "emo"; s.textContent = EMOJI[sym]; }
+        else { const v = Number(sym.slice(1)); s.className = "coin" + (v >= 100 ? " top" : v >= 10 ? " hi" : ""); s.textContent = v + "x"; }
+        tile.appendChild(s); cell.appendChild(tile);
+        return cell;
+      }
+      function setCol(c, syms) {
+        const strip = reels[c].querySelector(".reel-strip");
+        strip.style.transition = "none"; strip.style.transform = "none";
+        strip.replaceChildren(...syms.map(cellEl));
+      }
+      const visible = (c) => [...reels[c].querySelectorAll(".reel-strip > .cell")].slice(-3).map((n) => n.dataset.sym);
+
+      // 捲輪（由上往下滾）：最終 3 格＋隨機 K 格＋目前 3 格，從底部（目前盤面）往下捲到頂端（最終盤面），捲完只留最終 3 格
+      function spinCol(c, final, ms) {
+        return new Promise((res) => {
+          const strip = reels[c].querySelector(".reel-strip");
+          const cur = visible(c), K = 10 + c * 2;
+          const filler = Array.from({ length: K }, () => genCol(c)[0]);
+          strip.style.transition = "none";
+          strip.replaceChildren(...[...final, ...filler, ...cur].map(cellEl));
+          const h = reels[c].clientHeight / 3;
+          strip.style.transform = `translateY(${-(final.length + K) * h}px)`;
+          void strip.offsetHeight;
+          strip.style.transition = `transform ${ms}ms cubic-bezier(.2,.7,.3,1)`;
+          strip.style.transform = "translateY(0)";
+          setTimeout(() => { setCol(c, final); res(); }, ms + 20);
+        });
+      }
+      const speed = () => Number($("speedRange").value) || 1;
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms / speed()));
+      const say = (t, win) => { const m = $("messageBar"); m.textContent = t; m.classList.toggle("win", !!win); if (win) { m.classList.remove("fx-bar-hit"); void m.offsetWidth; m.classList.add("fx-bar-hit"); } };
+      const setHead = (id, txt) => { const h = $(id); if (txt == null) { h.classList.remove("is-val"); h.textContent = zh() ? h.dataset.zh : h.dataset.en; return; } h.textContent = txt; h.classList.add("is-val"); h.classList.remove("pop"); void h.offsetWidth; h.classList.add("pop"); };
+      const multText = (m) => m.replace("X", "") + "X";
+
+      function clearJudge() {
+        $("board").classList.remove("judged");
+        reels.forEach((r) => r.classList.remove("done"));
+        document.querySelectorAll("#board .cell.hit").forEach((n) => n.classList.remove("hit"));
+        document.querySelectorAll("#board .cnt").forEach((n) => n.remove());
+        setHead("r5Head", null);
+        ["targetValue", "countValue", "multValue"].forEach((id) => { $(id).textContent = "—"; });
+      }
+
+      async function spin() {
+        if (st.busy) return;
+        st.busy = true; $("spinBtn").disabled = true;
+        const bet = BETS[st.betIndex];
+        st.balance -= bet; renderCredit(0);
+        clearJudge(); say(zh() ? "轉動中…" : "Spinning…");
+        const res = [0, 1, 2, 3, 4].map(genCol);
+        const sp = speed();
+        const T = [700, 1000, 1150, 1300, 1900].map((t) => t / sp);
+        const jobs = res.map((col, c) => spinCol(c, col, T[c]));
+        // R1 先停：揭曉兌獎符號
+        await jobs[0];
+        const target = res[0][1];
+        reels[0].querySelectorAll(".cell")[1].classList.add("hit"); reels[0].classList.add("done");
+        $("targetValue").textContent = EMOJI[target];
+        // R2～R4 停：相同符號高亮
+        await Promise.all(jobs.slice(1, 4));
+        let count = 0;
+        for (let c = 1; c <= 3; c++) reels[c].querySelectorAll(".cell").forEach((n) => { if (n.dataset.sym === target) { n.classList.add("hit"); count++; } });
+        $("board").classList.add("judged"); $("countValue").textContent = String(count);
+        if (count) {
+          let k = 0;
+          for (let c = 1; c <= 3; c++) reels[c].querySelectorAll(".cell.hit").forEach((n) => { const b = document.createElement("span"); b.className = "cnt"; b.textContent = String(++k); n.appendChild(b); });
+        }
+        // R5 最後停：中間格＝倍數
+        await jobs[4];
+        const mult = res[4][1];
+        reels[4].querySelectorAll(".cell")[1].classList.add("hit"); reels[4].classList.add("done");
+        setHead("r5Head", multText(mult)); $("multValue").textContent = multText(mult);
+        st.rounds++; st.matchSum += count; if (count) st.hits++;
+        renderStats();
+        const e = EMOJI[target];
+        if (count) say(zh() ? `兌獎符號 ${e}：盤面 ${count} 個 × 倍數 ${multText(mult)}（賠率待定）` : `Target ${e}: ${count} on board × ${multText(mult)} (paytable TBD)`, true);
+        else say(zh() ? `兌獎符號 ${e}：盤面沒有相同符號` : `Target ${e}: no match`);
+        st.busy = false; $("spinBtn").disabled = false;
+        if (st.auto) setTimeout(spin, 700 / speed());
+      }
+
+      function renderCredit(win) { $("balanceValue").textContent = fmt(st.balance); $("betValue").textContent = fmt(BETS[st.betIndex]); $("winValue").textContent = fmt(win); }
+      function renderStats() {
+        $("roundCountValue").textContent = st.rounds.toLocaleString("en-US");
+        $("hitRateValue").textContent = st.rounds ? (st.hits / st.rounds * 100).toFixed(2) + "%" : "0.00%";
+        $("avgMatchValue").textContent = st.rounds ? (st.matchSum / st.rounds).toFixed(2) : "—";
+      }
+      function setBet(i) {
+        st.betIndex = Math.max(0, Math.min(BETS.length - 1, i));
+        $("betBtn").textContent = `Bet ${fmt(BETS[st.betIndex])}`;
+        document.querySelectorAll("#betMenu button").forEach((b, k) => b.classList.toggle("is-active", k === st.betIndex));
+        renderCredit(0);
+        window.dispatchEvent(new Event("dg-jp-refresh"));
+      }
+      function buildBetMenu() {
+        $("betMenu").replaceChildren(...BETS.map((b, i) => { const btn = document.createElement("button"); btn.type = "button"; btn.textContent = fmt(b); btn.onclick = (e) => { e.stopPropagation(); setBet(i); $("betMenu").classList.add("hidden"); }; return btn; }));
+      }
+      function applyLanguage() {
+        document.querySelectorAll("#board [data-zh], #strip-bar [data-zh], #simulation-stats [data-zh]").forEach((n) => { if (!n.classList.contains("is-val")) n.textContent = zh() ? n.dataset.zh : n.dataset.en; });
+        $("gameName").textContent = zh() ? "幸運對獎" : "Lucky Match";
+      }
+
+      window.lmBindCommonControls = () => {
+        if (typeof window.slotBindCommonControls !== "function") return;
+        window.slotBindCommonControls({
+          spin,
+          toggleAuto: () => { st.auto = !st.auto; $("autoBtn").classList.toggle("is-active", st.auto); if (st.auto && !st.busy) spin(); },
+          normalMode: () => {},
+          betMinus: () => setBet(st.betIndex - 1),
+          betPlus: () => setBet(st.betIndex + 1),
+          toggleBetMenu: (e) => { e.stopPropagation(); $("betMenu").classList.toggle("hidden"); },
+          documentClick: (e) => { if (!$("betMenu").contains(e.target) && e.target !== $("betBtn")) $("betMenu").classList.add("hidden"); },
+          speedChange: () => { $("speedValue").textContent = `x${$("speedRange").value}`; },
+          languageChange: applyLanguage,
+          reset: () => { st.balance = 100000; st.rounds = st.hits = st.matchSum = 0; renderStats(); renderCredit(0); clearJudge(); say("Ready — press Spin"); },
+        });
+      };
+
+      for (let c = 0; c < 5; c++) setCol(c, genCol(c));
+      buildBetMenu(); setBet(0); renderStats(); applyLanguage();
+    })();
+  </script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-03 11:30"; window.DEMOGAME_TUNING_CODE = "A578HM";   // 最後更新（Get-Date）與唯一碼，每次更新都換</script>
+  <script>window.DEMOGAME_HISTORY = false; window.DEMOGAME_WIN_DETAIL = false; window.DEMOGAME_INFO_BAR = false;</script>
+  <script>window.DEMOGAME_OVERVIEW = { expect: "R1 中間格是本局兌獎符號；R2～R4 的 3×3 盤面數有幾個相同符號，依數量給該符號的賠率；R5 中間格是倍數，乘上得分。", changes: ["畫面示意版：只看版面與停輪演出，賠率未定。"] };</script>
+  <script src="../../../demogame_common.js?v=20261203-114416"></script>
+  <script>window.lmBindCommonControls();</script>
+</body>
+</html>

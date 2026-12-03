@@ -34040,7 +34040,7 @@ window.H026_CONFIG_99A = {
       "BF"
     ],
     "frame_bg": "Source/Image/goldtouch_frame_bg.svg",
-    "frame_top": "Source/Image/goldtouch_frame.svg",
+    "frame_top": "Source/Image/goldtouch_frame_bg.svg",
     "asset_map": {
       "WW": "Source/Image/goldtouch_symbol_s_wild_king.svg",
       "C1": "Source/Image/goldtouch_symbol_s_scatter_scepter.svg",

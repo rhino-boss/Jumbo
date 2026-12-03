@@ -6,14 +6,14 @@
 | 規則說明 | ▪ 盤面為 {5} 軸 × {5} 列轉輪，正中央是玉蛙嘴，固定不轉。 | ▪ {5} REELS × {5} ROWS. THE CENTRE POSITION IS THE JADE FROG'S MOUTH AND DOES NOT SPIN. |
 | 規則說明 | ▪ 盤面底下刻著一條螺旋石槽：從左上石洞口出發，順時針往內繞過第 {1}～{24} 格，最後通到玉蛙嘴。 | ▪ A SPIRAL TRACK RUNS FROM THE TOP-LEFT TUNNEL CLOCKWISE THROUGH POSITIONS {1}-{24} INTO THE FROG'S MOUTH. |
 | 規則說明 | ▪ 沿石槽順序連續 {3} 顆以上相同符號即得獎，不看橫線；賠付值再乘上當下的連鎖倍數。 | ▪ {3} OR MORE IDENTICAL SYMBOLS IN A ROW ALONG THE TRACK WIN. PAYOUTS ARE MULTIPLIED BY THE CURRENT CHAIN MULTIPLIER. |
-| 規則說明 | ▪ [C1] 與 [C2] 會把珠鏈斷開。 | ▪ [C1] AND [C2] BREAK A CHAIN. |
+| 規則說明 | ▪ [C1] 會把珠鏈斷開。 | ▪ [C1] BREAKS A CHAIN. |
 
 ### WILD SYMBOL
 
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
 | 副標題 | 彩虹珠（百搭） | RAINBOW BEAD (WILD) |
-| 規則說明 | ▪ [WW] 可替代 [C1]、[C2] 以外的所有符號。 | ▪ [WW] SUBSTITUTES FOR ALL SYMBOLS EXCEPT [C1] AND [C2]. |
+| 規則說明 | ▪ [WW] 可替代 [C1] 以外的所有符號。 | ▪ [WW] SUBSTITUTES FOR ALL SYMBOLS EXCEPT [C1]. |
 | 規則說明 | ▪ 全部由 [WW] 組成的珠鏈依 [M1] 的賠付值計算。 | ▪ A CHAIN MADE ONLY OF [WW] PAYS AS [M1]. |
 
 ### SCATTER SYMBOL
@@ -24,22 +24,16 @@
 | 規則說明 | ▪ 一轉內累計 {3} 朵以上 [C1]（停輪時看得到的＋連鎖中滾進來的，被吞掉或被推出石槽也算），進入金蓮祭典 {10} 轉，每多 {1} 朵再加 {2} 轉。 | ▪ COLLECT {3} OR MORE [C1] IN ONE SPIN (LANDED OR ROLLED IN DURING CHAINS) TO START THE LOTUS FESTIVAL WITH {10} SPINS, +{2} SPINS FOR EACH EXTRA [C1]. |
 | 規則說明 | ▪ 盤面上出現 [C1] 時，有機會觸發 OP JACKPOT 特色。 | ▪ [C1] ON THE REELS MAY TRIGGER THE OP JACKPOT FEATURE. |
 
-### GOLD COIN BEAD
-
-| Item | 繁中 | 英文 |
-| --- | --- | --- |
-| 副標題 | 金幣珠 | GOLD COIN BEAD |
-| 規則說明 | ▪ [C2] 帶有 {1}～{20} 倍押注的面額。 | ▪ [C2] CARRIES A VALUE OF {1}-{20}X BET. |
-| 規則說明 | ▪ [C2] 被推進玉蛙嘴時，贏得面額 × 當下連鎖倍數。 | ▪ WHEN [C2] IS PUSHED INTO THE FROG'S MOUTH, IT PAYS ITS VALUE × THE CURRENT CHAIN MULTIPLIER. |
-
 ## CHAIN MULTIPLIER
 
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
 | 主要標題 | 連鎖倍數 | CHAIN MULTIPLIER |
-| 規則說明 | ▪ 中獎的珠子消失，後面的珠子沿石槽往前補上缺口，新符號從石洞口滾進來；接著石洞再推一格，第 {24} 格的符號被推進玉蛙嘴。 | ▪ WINNING SYMBOLS ARE REMOVED, THE REST SLIDE FORWARD ALONG THE TRACK AND NEW SYMBOLS ROLL IN FROM THE TUNNEL. THE SYMBOL ON POSITION {24} IS THEN PUSHED INTO THE FROG'S MOUTH. |
+| 規則說明 | ▪ 中獎的珠子消失，每條珠鏈有機會在最後一格原地留下 1 顆 [WW]（整條都是 [WW] 的珠鏈不留；每一轉最多留 {1} 顆）；其餘缺口由後面的珠子沿石槽往前補上，新符號從開口滾進來；接著再推一格，第 {24} 格的符號被推進玉蛙嘴。 | ▪ WINNING BEADS ARE REMOVED; EACH CHAIN MAY LEAVE ONE [WW] ON ITS LAST POSITION (CHAINS MADE ONLY OF [WW] LEAVE NONE; AT MOST {1} PER SPIN). THE REST SLIDE FORWARD ALONG THE TRACK AND NEW SYMBOLS ROLL IN; THE SYMBOL ON POSITION {24} IS THEN PUSHED INTO THE FROG'S MOUTH. |
 | 規則說明 | ▪ 補位後又連成 {3} 顆以上就連鎖，直到沒有得獎為止。 | ▪ NEW CHAINS OF {3} OR MORE KEEP CASCADING UNTIL THERE ARE NO MORE WINS. |
-| 規則說明 | ▪ 主遊戲第 {1}～{5} 次消除依序乘 x1、x2、x3、x5、x8，之後維持 x8，每一轉重新開始。 | ▪ IN THE BASE GAME, CASCADES 1-5 ARE MULTIPLIED BY x1, x2, x3, x5, x8, THEN STAY AT x8. THE MULTIPLIER RESETS EVERY SPIN. |
+| 規則說明 | ▪ 倍數階梯為 x1、x2、x4、x8、x16、x32、x64、x128、x256、x512、x1024。 | ▪ THE MULTIPLIER LADDER IS x1, x2, x4, x8, x16, x32, x64, x128, x256, x512, x1024. |
+| 規則說明 | ▪ 每次消除前可能出現 {1}～{2} 顆炸彈，倍數往上推進相同階數；消除後倍數再往上 {1} 階，到 x1024 為止。 | ▪ BEFORE EACH CASCADE, {1}-{2} BOMBS MAY APPEAR AND ADVANCE THE MULTIPLIER BY THAT MANY STEPS. AFTER EACH CASCADE IT ADVANCES ONE MORE STEP, UP TO x1024. |
+| 規則說明 | ▪ 主遊戲每一轉從 x1 開始。 | ▪ IN THE BASE GAME, EVERY SPIN STARTS AT x1. |
 
 ## FROG SHOT
 
@@ -54,9 +48,9 @@
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
 | 主要標題 | 金蓮祭典 | LOTUS FESTIVAL |
-| 規則說明 | ▪ 連鎖倍數整場不歸零，依序 x1、x2、x3、x5、x8、x10、x12、x15、x20，到頂停住。 | ▪ THE CHAIN MULTIPLIER NEVER RESETS: x1, x2, x3, x5, x8, x10, x12, x15, x20, THEN STAYS AT x20. |
-| 規則說明 | ▪ 單轉連鎖 {3} 次以上點亮一個玉石符文；{4} 個全亮再加 {3} 轉，之後吞金幣獎金 × {2}。 | ▪ {3} OR MORE CASCADES IN ONE SPIN LIGHT A JADE RUNE. LIGHTING ALL {4} RUNES AWARDS {3} EXTRA SPINS AND DOUBLES COIN WINS. |
-| 規則說明 | ▪ 祭典中不會出現 [C1]，[C2] 較常出現。 | ▪ [C1] DOES NOT APPEAR DURING THE FESTIVAL; [C2] APPEARS MORE OFTEN. |
+| 規則說明 | ▪ 金蓮祭典每一轉從 x8 開始，其中一轉保證第一次消除就出現炸彈。 | ▪ EVERY FESTIVAL SPIN STARTS AT x8, AND ONE FESTIVAL SPIN GUARANTEES A BOMB ON ITS FIRST CASCADE. |
+| 規則說明 | ▪ 單轉連鎖 {3} 次以上點亮一個玉石符文；{4} 個全亮再加 {3} 轉。 | ▪ {3} OR MORE CASCADES IN ONE SPIN LIGHT A JADE RUNE. LIGHTING ALL {4} RUNES AWARDS {3} EXTRA SPINS. |
+| 規則說明 | ▪ 祭典中不會出現 [C1]。 | ▪ [C1] DOES NOT APPEAR DURING THE FESTIVAL. |
 | 規則說明 | ▪ 單一回合（含金蓮祭典）最高贏 {5000} 倍押注。 | ▪ THE MAXIMUM WIN PER ROUND (INCLUDING THE FESTIVAL) IS {5000}X BET. |
 
 ## BUY FEATURE

@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>賞金通緝令 — Demo Game</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='10' y='6' width='44' height='52' rx='5' fill='%23140a24' stroke='%23ff3fae' stroke-width='4'/%3E%3Ccircle cx='32' cy='28' r='9' fill='%2336e0ff'/%3E%3Crect x='18' y='42' width='28' height='6' rx='3' fill='%23ff3fae'/%3E%3C/svg%3E">
+  <!-- 共用 CSS 載入前／載入失敗時不顯示未套樣式的畫面，只顯示載入提示 -->
+  <style id="dg-boot">
+    html:not(.dg-css-ok) { background:#0b1424; }
+    #dgBootMsg { animation:dgBootIn .2s 1.5s both; }
+    @keyframes dgBootIn { from { opacity:0; } to { opacity:1; } }
+    html:not(.dg-css-ok) body > *:not(#dgBootMsg) { visibility:hidden !important; }
+    #dgBootMsg { position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:24px; text-align:center;
+      background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
+    html.dg-css-ok #dgBootMsg { display:none; }
+  </style>
+  <link rel="stylesheet" href="../../../demogame_common.css?v=20261203-113358zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <style id="bw-by-game">
+    /* By Game：標題、Feature Status、盤面（上方累積賞金倍數 HUD；R1 通緝令｜R2～R4 3×3 人群｜R5 賞金倍數，三塊各自一塊面板、中間留縫）、動畫、訊息 */
+    *, *::before, *::after { box-sizing:border-box; }
+    #feature-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 14px; }
+    #strip-bar { margin-top:10px; padding:8px 12px; }
+    .feature-strip { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:12px; }
+    #modeText { color:#36e0ff; font-weight:800; }
+    .feature-pill { display:inline-flex; gap:6px; align-items:center; padding:4px 9px; border-radius:999px; background:#0c2240; }
+    .feature-pill .k { color:#5a88aa; }
+    .feature-pill .v { color:#e8f4ff; font-weight:700; }
+
+    #grid-panel { position:relative; padding:12px; overflow:hidden; container-type:inline-size; }
+    /* 版面尺寸：5 欄格寬依面板寬度縮放（上限 84px）；三塊面板各 padding 6px＋框 1.5px，塊與塊之間 10px */
+    #boardWrap { --gap:10px; --pp:7.5px; --cell:min(92px, calc((100cqw - var(--gap) - 4 * var(--pp) - 8px) / 4)); --pad:4px;
+      --rowh:calc((var(--cell) - var(--pad) * 2) * 0.8 + var(--pad) * 2); --H:calc(var(--rowh) * 3);
+      display:flex; flex-direction:column; align-items:center; gap:10px; }
+    #board { position:relative; display:flex; gap:var(--gap); justify-content:center; }
+    #board .side-col, #board .main-block { position:relative; }
+    #board .main-block { display:grid; grid-template-columns:repeat(3, var(--cell)); }
+    #board .side-col { width:var(--cell); }
+    #board .reel { position:relative; height:var(--H); overflow:hidden; }
+    #board .reel-strip { position:absolute; left:0; right:0; top:0; will-change:transform; }
+    #board .cell { position:relative; height:var(--rowh); padding:var(--pad); will-change:transform; }
+    #board .cell .tile { position:relative; width:100%; height:100%; display:grid; place-items:center; border-radius:10px; overflow:hidden; transition:opacity .2s, filter .2s; }
+    /* 中間格框：位置與格子完全重疊（同 R2～R4 列位置）；框線粗細與光暈由 Gemini 樣式決定（2～3px＋box-shadow，2026-12-03 使用者「框太粗」） */
+    #board .mid-frame { position:absolute; left:var(--pad); right:var(--pad); top:calc(var(--rowh) + var(--pad)); height:calc(var(--rowh) - var(--pad) * 2); z-index:4; pointer-events:none;
+      border:2.5px solid #36e0ff; border-radius:10px; }
+    #board .r1 .wanted-tag { position:absolute; top:-8px; left:50%; transform:translateX(-50%); white-space:nowrap; line-height:12px; z-index:5; }
+    /* 嫌犯 emoji：放大、提亮（使用者：符號偏暗偏小）；以整格中心絕對置中——停輪後格子套上中獎框（共用把格框 0.8→1.6px）時符號不會被擠偏（使用者：停輪後符號不能再位移） */
+    #board .cell .emo { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:calc(var(--rowh) * .8); line-height:1; font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;
+      filter:drop-shadow(0 2px 3px rgba(0,0,0,.55)) brightness(1.08) saturate(1.1); }
+    /* 盤面重新設計：Gemini（gemini-2.5-flash）設計（2026-12-03）——三塊各自霓虹面板（R1 桃紅、人群青、R5 紫）＋四角 HUD 括角；格子底提亮；中間框 2.5px 細線＋外／內光暈；R1 中間 WANTED 標籤；上方切角 HUD 累積倍數條 */
+    .bw-panel {
+      padding: 6px;
+      border-radius: 14px;
+      position: relative;
+    }
+    .bw-panel.p-r1 {
+      background: linear-gradient(135deg, rgba(255, 63, 174, 0.08), rgba(10, 13, 31, 0.95));
+      border: 1.5px solid rgba(255, 63, 174, 0.45);
+      box-shadow: 0 0 18px rgba(255, 63, 174, 0.18), inset 0 0 15px rgba(255, 63, 174, 0.08);
+    }
+    .bw-panel.p-main {
+      background: linear-gradient(135deg, rgba(54, 224, 255, 0.08), rgba(10, 13, 31, 0.95));
+      border: 1.5px solid rgba(54, 224, 255, 0.45);
+      box-shadow: 0 0 18px rgba(54, 224, 255, 0.18), inset 0 0 15px rgba(54, 224, 255, 0.08);
+    }
+    .bw-panel::before {
+      content: "";
+      pointer-events: none;
+      inset: 0;
+      position: absolute;
+      border-radius: inherit;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M3 14 V5 A2 2 0 0 1 5 3 H14 M86 3 H95 A2 2 0 0 1 97 5 V14 M97 86 V95 A2 2 0 0 1 95 97 H86 M14 97 H5 A2 2 0 0 1 3 95 V86' fill='none' stroke='%2336e0ff' stroke-width='2' vector-effect='non-scaling-stroke' opacity='0.65'/%3E%3C/svg%3E") no-repeat center;
+      background-size: 100% 100%;
+    }
+    .bw-panel.p-r1::before {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M3 14 V5 A2 2 0 0 1 5 3 H14 M86 3 H95 A2 2 0 0 1 97 5 V14 M97 86 V95 A2 2 0 0 1 95 97 H86 M14 97 H5 A2 2 0 0 1 3 95 V86' fill='none' stroke='%23ff3fae' stroke-width='2' vector-effect='non-scaling-stroke' opacity='0.7'/%3E%3C/svg%3E");
+    }
+    #board .r1 .cell .tile {
+      background: radial-gradient(circle, rgba(255, 63, 174, 0.16) 0%, rgba(14, 18, 42, 0.9) 75%);
+      border: 1px solid rgba(255, 63, 174, 0.35);
+      border-radius: 10px;
+    }
+    #board .main-block .cell .tile {
+      background: radial-gradient(circle, rgba(54, 224, 255, 0.14) 0%, rgba(14, 18, 42, 0.9) 75%);
+      border: 1px solid rgba(54, 224, 255, 0.3);
+      border-radius: 10px;
+    }
+    #board .r1 .mid-frame {
+      border: 2.5px solid #ff3fae;
+      border-radius: 10px;
+      background: rgba(255, 63, 174, 0.08);
+      box-shadow: 0 0 14px rgba(255, 63, 174, 0.6), inset 0 0 10px rgba(255, 63, 174, 0.35);
+    }
+    #board .r1 .wanted-tag {
+      padding: 1px 5px;
+      font: bold 9px sans-serif;
+      letter-spacing: 1.2px;
+      color: #0a0d1f;
+      background: #ff3fae;
+      border: 1px solid #ffd34a;
+      border-radius: 4px;
+      box-shadow: 0 0 8px #ff3fae;
+      text-shadow: none;
+    }
+    /* 倍數數列條：樣式與捲動動畫照 H015 賞金列車（5 格窗、中間高亮、左兩格走過的），配色換成本作霓虹青；手機版共用版型會把它移到盤面正上方 */
+    .multiplier-track { width:min(100%, 380px); height:36px; margin:0 auto; overflow:hidden; border-radius:7px;
+      background:linear-gradient(90deg, rgba(4,14,26,.92), rgba(12,34,64,.7), rgba(4,14,26,.92)); border:1px solid rgba(54,224,255,.25);
+      mask-image:linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+    .multiplier-window { height:100%; display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); align-items:center; will-change:transform, opacity, filter; }
+    .multiplier-window.roll-one { animation:bwLadderRoll 180ms cubic-bezier(.22,.72,.24,1); }
+    .multiplier-step { min-width:0; color:#5a88aa; font:800 14px/1 Consolas, "Courier New", monospace; text-align:center; opacity:.22; white-space:nowrap; }
+    .multiplier-step.is-previous { color:#b06a9a; opacity:.45; }
+    .multiplier-step.is-active { color:#36e0ff; opacity:1; font-size:18px; text-shadow:0 0 10px rgba(54,224,255,.65); }
+    @keyframes bwLadderRoll { from { transform:translateX(20%); opacity:.38; filter:blur(2px); } to { transform:translateX(0); opacity:1; filter:blur(0); } }
+    /* 結果：相同符號高亮、其餘變暗 */
+    #board.judged .main-block .cell:not(.hit):not(.pop) .tile { opacity:.38; filter:grayscale(.55); }
+    #board .side-col .reel.done .cell:not(.hit) .tile { opacity:.45; filter:grayscale(.45); }   /* 側軸停輪後只留中間格 */
+    /* 消失：縮小＋閃光＋碎片（--pop-ms 依 Speed／Turbo） */
+    #board .cell.pop .tile { animation:bwShatter var(--pop-ms,340ms) ease-in forwards; }
+    @keyframes bwShatter { 0%{transform:scale(1);filter:brightness(1);opacity:1} 30%{transform:scale(1.12);filter:brightness(2.6) drop-shadow(0 0 10px #ff3fae);opacity:1}
+      100%{transform:scale(0) rotate(12deg);filter:brightness(3);opacity:0} }
+    #board .cell .spark { position:absolute; left:50%; top:50%; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; z-index:6; pointer-events:none;
+      background:radial-gradient(circle,#fff 0,#ff8fd6 45%,rgba(255,63,174,0) 70%); animation:bwSpark var(--pop-ms,340ms) ease-out forwards; }
+    @keyframes bwSpark { 0%{transform:translate(0,0) scale(1.4);opacity:1} 100%{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0} }
+    #board .cell .cnt { position:absolute; right:3px; bottom:3px; z-index:3; padding:0 5px; border-radius:6px; font:800 10px/15px system-ui,sans-serif;
+      color:#3d2a05; background:linear-gradient(180deg,#fff1a8,#e0a91c); box-shadow:0 1px 3px rgba(0,0,0,.55); }
+
+    /* Help 賠率表：emoji 符號放大填滿 56px 符號框（共用預設 16px 太小；共用規則優先權高，這裡加 html 前綴＋!important） */
+    html body #helpDialog #helpContent .help-sym-tile { font-size:46px !important; line-height:1; font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif; }
+    .message-bar { margin-top:10px; padding:8px 10px; border-radius:6px; background:#0c2240; color:#b0d4f0; font-size:13px; text-align:center; min-height:20px; }
+    .message-bar.win { color:#ffe59a; font-weight:700; }
+    #messageBar.fx-bar-hit { animation:bwBarHit 420ms ease-out; }
+    @keyframes bwBarHit { from{transform:scale(1.08);filter:brightness(2)} to{transform:scale(1);filter:brightness(1)} }
+    .footer-note { margin-top:10px; color:#5a88aa; font-size:11px; text-align:center; }
+    #betMenu { position:absolute; display:grid; gap:4px; }
+    #betMenu button { width:100% !important; }
+    #betMenu button.is-active { background:#0077cc !important; }
+    @media (max-width:420px) { #boardWrap { --pad:3px; --gap:6px; --pp:5px; } }
+  </style>
+</head>
+
+<body class="slot-simulator bw">
+  <div id="dgBootMsg">Demo 載入中…<br>若一直停在這個畫面，請確認 Slots/demogame_common.css 存在</div>
+  <main class="phone">
+    <div id="feature-bar">
+      <span id="game-title"><span id="gameName">賞金通緝令</span></span>
+    </div>
+
+    <div id="strip-bar" aria-label="Feature status">
+      <div class="feature-strip">
+        <span id="modeText">Base Game</span>
+        <span class="feature-pill"><span class="k" data-zh="通緝" data-en="Wanted">通緝</span><span class="v" id="targetValue">—</span></span>
+        <span class="feature-pill"><span class="k" data-zh="抓到" data-en="Caught">抓到</span><span class="v" id="countValue">—</span></span>
+        <span class="feature-pill"><span class="k" data-zh="倍數" data-en="Mult">倍數</span><span class="v" id="multValue">—</span></span>
+      </div>
+    </div>
+
+    <div id="app-shell">
+      <section id="grid-panel">
+        <div id="boardWrap">
+          <div class="multiplier-track" aria-label="Multiplier progression"><div class="multiplier-window" id="multiplierWindow"></div></div>
+          <div id="board" aria-label="Reels">
+            <div class="bw-panel p-r1">
+              <div class="side-col r1">
+                <div class="reel" data-col="0"><div class="reel-strip"></div><div class="mid-frame" aria-hidden="true"><span class="wanted-tag">WANTED</span></div></div>
+              </div>
+            </div>
+            <div class="bw-panel p-main">
+              <div class="main-block">
+                <div class="reel" data-col="1"><div class="reel-strip"></div></div>
+                <div class="reel" data-col="2"><div class="reel-strip"></div></div>
+                <div class="reel" data-col="3"><div class="reel-strip"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="message-bar" id="messageBar">Ready — press Spin</div>
+      </section>
+
+      <aside id="right-panel">
+        <section id="credit-bar" aria-label="Player values">
+          <div class="credit-cell"><span class="i-label">Credit</span><span class="i-value hi" id="balanceValue">0</span></div>
+          <div class="credit-cell"><span class="i-label">Bet</span><span class="i-value" id="betValue">0</span></div>
+          <div class="credit-cell"><span class="i-label">Win</span><span class="i-value hi" id="winValue">0</span></div>
+        </section>
+
+        <section id="play-panel" class="control-zone action-zone">
+          <span class="zone-label">Play</span>
+          <div class="zone-body play-main-controls">
+            <button id="spinBtn" type="button">Spin</button>
+            <button id="autoBtn" type="button">Auto</button>
+            <div class="bet-stepper">
+              <button id="betMinusBtn" type="button" aria-label="Decrease bet">&minus;</button>
+              <button id="betBtn" type="button" aria-haspopup="listbox" aria-expanded="false">Bet 1.00</button>
+              <button id="betPlusBtn" type="button" aria-label="Increase bet">+</button>
+              <div class="bet-menu hidden" id="betMenu" role="listbox" aria-label="Bet levels"></div>
+            </div>
+            <label class="speed-control" for="speedRange">
+              Speed
+              <input id="speedRange" type="range" min="1" max="5" step="1" value="1">
+              <span id="speedValue">x1</span>
+            </label>
+          </div>
+          <div id="play-debug-controls" class="zone-body play-debug-controls debug-hidden">
+            <button id="previousStepBtn" type="button" disabled>&#9664;&#9664; Previous</button>
+            <button id="nextStepBtn" type="button" disabled>Next &#9654;&#9654;</button>
+          </div>
+        </section>
+
+        <section id="bet-mode-panel" class="control-zone mode-zone">
+          <span class="zone-label">Bet Mode</span>
+          <div class="zone-body">
+            <button class="mode-btn is-active" id="normalBetBtn" type="button">Normal Bet</button>
+          </div>
+        </section>
+
+        <section id="simulation-stats">
+          <h3>Stats</h3>
+          <div class="simulation-row"><span class="s-label">Total Rounds</span><span class="s-value" id="roundCountValue">0</span></div>
+          <div class="simulation-row"><span class="s-label">RTP</span><span class="s-value" id="rtpValue">—</span></div>
+          <div class="simulation-row"><span class="s-label">Hit Rate</span><span class="s-value" id="hitRateValue">0.00%</span></div>
+          <div class="simulation-row" data-by-game><span class="s-label" data-zh="平均抓到數" data-en="Avg Caught">平均抓到數</span><span class="s-value" id="avgMatchValue">—</span></div>
+          <div class="simulation-row" data-by-game><span class="s-label" data-zh="平均消除次數" data-en="Avg Cascades">平均消除次數</span><span class="s-value" id="avgStepValue">—</span></div>
+        </section>
+      </aside>
+    </div>
+
+    <section id="controls" class="debug-off">
+      <div id="set-rng-panel" class="control-zone set-rng-zone debug-hidden">
+        <span class="zone-label">Set RNG</span>
+        <div class="zone-body set-rng-controls" aria-label="RNG overrides">
+          <label class="debug-rng-field" for="scriptSelect"><span data-zh="腳本" data-en="Script">腳本</span>
+            <select id="scriptSelect">
+              <option value="" data-zh="無" data-en="None">無</option>
+              <option value="c3" data-zh="消除 3 次以上" data-en="3+ cascades">消除 3 次以上</option>
+              <option value="c5" data-zh="消除 5 次以上" data-en="5+ cascades">消除 5 次以上</option>
+              <option value="m16" data-zh="倍數到 ×16 以上" data-en="Multiplier ×16+">倍數到 ×16 以上</option>
+              <option value="win100" data-zh="得分 100x 以上" data-en="Win 100x+">得分 100x 以上</option>
+            </select>
+          </label>
+          <label class="debug-rng-field" for="rngInput">RNG<input id="rngInput" type="text" autocomplete="off" spellcheck="false" placeholder="99-A/NB/off/-/8f3a21b0"></label>
+          <button id="setRngResetBtn" type="button">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="live-log-wrap" class="diagnostic-region debug-only debug-hidden">
+      <div class="live-log-header diagnostic-header">
+        <span>Log</span>
+        <button id="clearLogBtn" type="button">Clear</button>
+      </div>
+      <div id="liveLogBody" role="log" aria-live="polite" aria-label="Game log"></div>
+    </section>
+
+    <section id="change-log-wrap" class="diagnostic-region debug-only debug-hidden">
+      <div class="diagnostic-header">版本紀錄</div>
+      <div id="changeLogBody">
+        <article class="change-log-entry">
+          <h4>v0（0.0.0.1）</h4>
+          <ol>
+            <li>發想初版：R1 通緝令、R2～R4 人群（Ways 判法消除、掉落補人、R1 換通緝對象再判定）、倍數數列 ×1～×2048（同 H015，每消除一次往後一格）；賠率平移 H039 急速糖果 2（抓到 n 名＝H039 的 n＋4 個）；未調 RTP。（12/03）</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <section id="settings-wrap" class="diagnostic-region">
+      <div class="setting-header diagnostic-header">Setting</div>
+      <div class="setting-body">
+        <label class="setting-toggle" for="debugModeInput"><input id="debugModeInput" type="checkbox"> Debug Mode</label>
+        <label class="config-control" for="versionSelect">Version <select id="versionSelect"><option>0.0.0.1</option></select></label>
+        <label class="config-control" for="configSelect">Config <select id="configSelect"><option value="99-A">99-A</option></select></label>
+        <label class="config-control" for="languageSelect"><span>Language</span>
+          <select id="languageSelect"><option value="zh">繁中</option><option value="en">English</option></select></label>
+        <button id="helpBtn" type="button">Help</button>
+        <button id="resetBtn" type="button">Reset</button>
+      </div>
+    </section>
+
+    <div class="footer-note">發想版：賠率平移 H039 急速糖果 2，未調 RTP；嫌犯用 emoji。</div>
+  </main>
+
+  <dialog id="helpDialog" aria-labelledby="helpDialogTitle">
+    <div class="help-dialog-shell">
+      <div class="help-dialog-header">
+        <h2 id="helpDialogTitle">Game Help</h2>
+        <button id="closeHelpBtn" type="button" aria-label="Close game help">Close</button>
+      </div>
+      <div id="helpContent" class="help-content"><div class="help-loading">Loading game rules...</div></div>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      // 嫌犯（emoji）6 種，依高分到低分對應 H039 急速糖果 2 的 M1～M6：怪盜 🦹、外星人 👽、機器人 🤖、吸血鬼 🧛、忍者 🥷、小丑 🤡
+      const EMOJI = { VIL: "🦹", ALN: "👽", BOT: "🤖", VMP: "🧛", NJA: "🥷", CLN: "🤡" };
+      const SYMS = ["VIL", "ALN", "BOT", "VMP", "NJA", "CLN"];
+      // 賠率（× 押注）：抓到 1～9 人各一層（R2～R4 最多 9 格）；照 H039 急速糖果 2 平移 4 格：本作 n 人＝H039 的 n＋4 個
+      //   H039 的表只有 4／5／6／7／8／9／10+ 連，所以 1～5 人對 H039 的 5～9，6～9 人（H039 的 10～13）都落在 10+ 那一段、取 10+ 的值
+      const PAY = {
+        VIL: [1.5, 1.75, 2, 7.5, 35, 150, 150, 150, 150],
+        ALN: [1, 1.25, 1.5, 5, 25, 100, 100, 100, 100],
+        BOT: [0.75, 1, 1.25, 4.5, 15, 60, 60, 60, 60],
+        VMP: [0.5, 0.75, 1, 3.5, 12.5, 40, 40, 40, 40],
+        NJA: [0.4, 0.5, 0.75, 2.5, 10, 30, 30, 30, 30],
+        CLN: [0.3, 0.4, 0.5, 1.5, 7.5, 25, 25, 25, 25],
+      };
+      const payOf = (sym, n) => PAY[sym][Math.min(n, 9) - 1];
+      const BOARD_W = [6, 8, 10, 12, 14, 16];               // R2～R4 開場與補牌示意權重（未調 RTP）
+      const TARGET_W = [10, 12, 14, 16, 18, 20];            // R1 示意權重
+      // 倍數數列（同 H015 賞金列車）：每轉從 ×1 開始，每消除 1 次往後一格，到 ×2048 停住
+      const LADDER = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048];
+      const ladderAt = (i) => LADDER[Math.min(i, LADDER.length - 1)];
+      const MAX_CASCADE = 50;
+      const CONFIG_NAME = "99-A", VERSION = "0.0.0.1";
+      const BETS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 30, 40, 60, 100, 200, 300, 600, 1000, 1500, 2000, 3000, 5000];
+      const st = { betIndex: 0, balance: 100000, busy: false, auto: false, rounds: 0, hits: 0, caught: 0, steps: 0, bet: 0, win: 0, frames: [], frameIndex: -1 };
+      const zh = () => ($("languageSelect").value || "zh") !== "en";
+      const fmt = (v) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const debugOn = () => !!$("debugModeInput")?.checked;
+      const log = (t, type) => window.demogameLog?.(t, type);
+      const pick = (items, w, ex = []) => {
+        const it = items.filter((x) => !ex.includes(x)), ww = it.map((x) => w[items.indexOf(x)]);
+        let r = Math.random() * ww.reduce((a, b) => a + b, 0);
+        for (let i = 0; i < it.length; i++) { if ((r -= ww[i]) < 0) return it[i]; }
+        return it[it.length - 1];
+      };
+      const reels = [...document.querySelectorAll("#board .reel")];
+      // R1：上下相鄰不重複（每抽一格都排除相鄰那格），換上來的兌獎符號一定和上一個不同
+      const r1Next = (...ex) => pick(SYMS, TARGET_W, ex.filter(Boolean));
+      const genR1 = () => { const a = r1Next(); const b = r1Next(a); return [a, b, r1Next(b)]; };
+      const boardSym = () => pick(SYMS, BOARD_W);
+      const genCol = (c) => c === 0 ? genR1() : [0, 1, 2].map(() => boardSym());
+
+      // Ways 判法：從 R2 開始往右逐軸，每一軸都要有通緝對象才延伸，中間斷掉就停；連到的軸上所有通緝對象都抓走
+      function findWays(grid, target) {
+        const cells = [];
+        let reach = 0;
+        for (let c = 0; c < 3; c++) {
+          const rows = [0, 1, 2].filter((r) => grid[c][r] === target);
+          if (!rows.length) break;
+          reach++; rows.forEach((r) => cells.push([c, r]));
+        }
+        return { reach, cells };
+      }
+
+      // ── 整局結果（同步，在 demogameRng.run 內一次算完；演出只照這份結果播）──
+      //   第 k 次消除（k 從 0 起）：得分＝賠率 × 押注 × 數列第 k 格（目前倍數，先算分）→ 算完數列往後一格
+      //   （同 H015：本段結算用當下倍數，完成消除後再推進 1 階；本作沒有炸彈，所以第 1 次 ×1、第 2 次 ×2、第 3 次 ×4…）
+      //   R2～R4 被抓走的格子由上方補新嫌犯；R1 往下滾一格（新符號排除原最上格）
+      function computeRound(bet) {
+        const start = { r1: genR1(), grid: [0, 1, 2].map(() => [boardSym(), boardSym(), boardSym()]) };
+        let cur = start, total = 0, caught = 0;
+        const steps = [];
+        while (steps.length < MAX_CASCADE) {
+          const target = cur.r1[1], { reach, cells } = findWays(cur.grid, target);
+          if (!cells.length) break;
+          const idx = steps.length, n = cells.length, mul = ladderAt(idx), raw = payOf(target, n) * bet, win = raw * mul;
+          const gone = [[], [], []]; cells.forEach(([c, r]) => gone[c].push(r));
+          const fresh = gone.map((g) => g.map(() => boardSym()));
+          const grid = cur.grid.map((col, c) => [...fresh[c], ...[0, 1, 2].filter((r) => !gone[c].includes(r)).map((r) => col[r])]);
+          const r1new = r1Next(cur.r1[0]);
+          const after = { r1: [r1new, cur.r1[0], cur.r1[1]], grid };
+          steps.push({ before: cur, target, reach, cells, n, raw, idx, mul, win, gone, fresh, r1new, after, totalAfter: total + win });
+          total += win; caught += n; cur = after;
+        }
+        const endIdx = Math.min(steps.length, LADDER.length - 1);
+        return { start, steps, end: cur, total, caught, endIdx, endMul: LADDER[endIdx] };
+      }
+
+      // 腳本（同 H032）：用自然機率反覆重抽整局，直到結果符合條件（不改權重）；在 demogameRng.run 內執行，RNG 碼的選項欄記腳本名稱，重跑結果相同
+      const SCRIPT_RULES = {
+        c3: (r) => r.steps.length >= 3,
+        c5: (r) => r.steps.length >= 5,
+        m16: (r) => r.endIdx >= 4,   // 倍數數列走到 ×16 以上（＝消除 4 次以上）
+        win100: (r, bet) => r.total / bet >= 100,
+      };
+      const SCRIPT_TRIES = 300000;
+      function scriptedRound(script, bet) {
+        const rule = SCRIPT_RULES[script];
+        if (!rule) return { res: computeRound(bet), tries: 1, ok: true };
+        let last = null;
+        for (let t = 1; t <= SCRIPT_TRIES; t++) { last = computeRound(bet); if (rule(last, bet)) return { res: last, tries: t, ok: true }; }
+        return { res: last, tries: SCRIPT_TRIES, ok: false };
+      }
+
+      function cellEl(sym) {
+        const cell = document.createElement("div");
+        cell.className = "cell"; cell.dataset.sym = sym; cell.dataset.symbolId = sym;
+        const tile = document.createElement("div"); tile.className = "tile s-" + sym;
+        const s = document.createElement("span");
+        s.className = "emo"; s.textContent = EMOJI[sym];
+        tile.appendChild(s); cell.appendChild(tile);
+        return cell;
+      }
+      function setCol(c, syms) {
+        const strip = reels[c].querySelector(".reel-strip");
+        strip.style.transition = "none"; strip.style.transform = "none";
+        strip.replaceChildren(...syms.map(cellEl));
+      }
+      const colSyms = (c) => [...reels[c].querySelectorAll(".reel-strip > .cell")].slice(-3).map((n) => n.dataset.sym);
+      const colCells = (c) => [...reels[c].querySelectorAll(".reel-strip > .cell")];
+      const rowH = (c) => reels[c].getBoundingClientRect().height / 3;   // 用精確小數（clientHeight 會取整，捲動距離差次像素）
+      const speed = () => Number($("speedRange").value) || 1;
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms / speed()));
+      const renderState = (s) => { setCol(0, s.r1); s.grid.forEach((col, c) => setCol(c + 1, col)); };
+
+      // 捲輪（由上往下滾）：最終 3 格＋隨機 K 格＋目前 3 格，從底部往下捲到頂端，捲完只留最終 3 格（填充格只是演出）
+      function spinCol(c, final, ms) {
+        return new Promise((res) => {
+          const strip = reels[c].querySelector(".reel-strip");
+          const cur = colSyms(c), K = 10 + c * 2;
+          let filler;
+          if (c === 0) {   // R1 捲動中也保持相鄰不重複
+            filler = []; let prev = final[2];
+            for (let i = 0; i < K; i++) { prev = i === K - 1 ? r1Next(prev, cur[0]) : r1Next(prev); filler.push(prev); }
+          } else filler = Array.from({ length: K }, () => genCol(c)[0]);
+          strip.style.transition = "none";
+          strip.replaceChildren(...[...final, ...filler, ...cur].map(cellEl));
+          strip.style.transform = `translateY(${-(final.length + K) * rowH(c)}px)`;
+          void strip.offsetHeight;
+          strip.style.transition = `transform ${ms}ms cubic-bezier(.2,.7,.3,1)`;
+          strip.style.transform = "translateY(0)";
+          setTimeout(() => { setCol(c, final); res(); }, ms + 20);
+        });
+      }
+      // R1 往下滾一格：上方進新符號，原本最上格成為新的通緝對象
+      function rollR1(nu) {
+        return new Promise((res) => {
+          const [top, mid, bot] = colSyms(0);
+          const strip = reels[0].querySelector(".reel-strip");
+          strip.style.transition = "none";
+          strip.replaceChildren(...[nu, top, mid, bot].map(cellEl));
+          strip.style.transform = `translateY(${-rowH(0)}px)`;
+          void strip.offsetHeight;
+          const ms = 380 / speed();
+          strip.style.transition = `transform ${ms}ms cubic-bezier(.3,.6,.3,1)`;
+          strip.style.transform = "translateY(0)";
+          setTimeout(() => { setCol(0, [nu, top, mid]); res(); }, ms + 20);
+        });
+      }
+      // 掉落補位（R2～R4）：上方符號往下掉、新符號從盤面上方掉進來，落地回彈（節奏參考 H039）
+      function dropCol(reel, gone, fresh) {
+        if (!gone.length) return Promise.resolve();
+        const old = colSyms(reel), keep = [0, 1, 2].filter((r) => !gone.includes(r)), k = gone.length;
+        const next = [...fresh, ...keep.map((r) => old[r])], from = [...fresh.map((_, i) => i - k), ...keep];
+        setCol(reel, next);
+        const h = rowH(reel), ms = Math.max(60, 300 / speed());
+        colCells(reel).forEach((n, i) => {
+          const dy = (from[i] - i) * h;
+          if (!dy) return;
+          n.animate([
+            { transform: `translateY(${dy}px)` },
+            { transform: "translateY(0)", offset: 0.72 },
+            { transform: `translateY(${-h * 0.09}px)`, offset: 0.86 },
+            { transform: "translateY(0)" },
+          ], { duration: ms, easing: "ease-in" });
+          if (i < k) n.querySelector(".tile")?.animate([{ filter: "brightness(2)" }, { filter: "brightness(1)" }], { duration: ms * 1.4 });
+        });
+        return new Promise((r) => setTimeout(r, ms + 20));
+      }
+      // 消失：縮小＋閃光＋碎片四散
+      function shatter(els) {
+        const ms = Math.max(80, 340 / speed());
+        els.forEach((el) => {
+          el.classList.remove("hit"); el.querySelector(".cnt")?.remove();
+          el.style.setProperty("--pop-ms", `${ms}ms`); el.classList.add("pop");
+          for (let i = 0; i < 8; i++) {
+            const sp = document.createElement("i"), a = (Math.PI * 2 * i) / 8 + Math.random() * 0.5, d = 26 + Math.random() * 14;
+            sp.className = "spark"; sp.style.setProperty("--dx", `${Math.cos(a) * d}px`); sp.style.setProperty("--dy", `${Math.sin(a) * d}px`);
+            el.appendChild(sp);
+          }
+        });
+        return new Promise((r) => setTimeout(r, ms + 20));
+      }
+      // 倍數數列條（同 H015 賞金列車）：5 格窗，中間＝目前倍數（高亮）；數列頭尾相接成環，左右兩邊永遠有相鄰數字；往後一格時整排向左滑一格
+      let ladderIdx = 0;
+      function renderLadder(i, animate = false) {
+        ladderIdx = Math.max(0, Math.min(i, LADDER.length - 1));
+        const win = $("multiplierWindow");
+        win.classList.remove("roll-one");
+        win.innerHTML = [-2, -1, 0, 1, 2].map((o, slot) => {
+          const v = LADDER[(ladderIdx + o + LADDER.length) % LADDER.length];   // 閉環顯示：x1 左邊是 x2048、x2048 右邊是 x1（數值規則不繞回，到 x2048 就停）
+          const cls = ["multiplier-step", slot < 2 ? "is-previous" : "", slot === 2 ? "is-active" : ""].filter(Boolean).join(" ");
+          return `<span class="${cls}">${v == null ? "" : `x${v}`}</span>`;
+        }).join("");
+        if (animate) { void win.offsetWidth; win.classList.add("roll-one"); }
+        $("multValue").textContent = `×${LADDER[ladderIdx]}`;
+      }
+      async function rollLadderTo(i) {
+        const target = Math.min(i, LADDER.length - 1);
+        while (ladderIdx < target) { renderLadder(ladderIdx + 1, true); await sleep(180); }
+      }
+      const say = (t, win) => { const m = $("messageBar"); m.textContent = t; m.classList.toggle("win", !!win); if (win) { m.classList.remove("fx-bar-hit"); void m.offsetWidth; m.classList.add("fx-bar-hit"); } };
+      const markTarget = () => { reels[0].querySelectorAll(".cell").forEach((n, i) => n.classList.toggle("hit", i === 1)); reels[0].classList.add("done"); };
+      const markCells = (cells) => cells.forEach(([c, r], i) => { const el = reels[c + 1].querySelectorAll(".cell")[r]; el.classList.add("hit"); const b = document.createElement("span"); b.className = "cnt"; b.textContent = String(i + 1); el.appendChild(b); });
+      const spanText = (reach) => (reach > 1 ? `R2～R${reach + 1}` : "R2");
+      const stepText = (k, s) => zh()
+        ? `第 ${k} 抓 ${EMOJI[s.target]}×${s.n}（${spanText(s.reach)}）${fmt(s.raw)} × ${s.mul} ＝ ${fmt(s.win)}`
+        : `#${k} ${EMOJI[s.target]}×${s.n} (${spanText(s.reach)}) ${fmt(s.raw)} × ${s.mul} = ${fmt(s.win)}`;
+      const endText = (res) => res.total > 0
+        ? (zh() ? `抓 ${res.steps.length} 次 ${res.caught} 名，倍數到 ×${res.endMul}，得分 ${fmt(res.total)}` : `${res.steps.length} catches, ${res.caught} caught, up to ×${res.endMul}, win ${fmt(res.total)}`)
+        : (zh() ? `通緝 ${EMOJI[res.end.r1[1]]}：R2 沒有目標，抓不到` : `Wanted ${EMOJI[res.end.r1[1]]}: not on R2`);
+      function clearHits() {
+        $("board").classList.remove("judged");
+        document.querySelectorAll("#board .main-block .cell.hit").forEach((n) => n.classList.remove("hit"));
+        document.querySelectorAll("#board .cnt").forEach((n) => n.remove());
+      }
+      function clearJudge() {
+        clearHits();
+        reels.forEach((r) => r.classList.remove("done"));
+        document.querySelectorAll("#board .cell.hit").forEach((n) => n.classList.remove("hit"));
+        ["targetValue", "countValue"].forEach((id) => { $(id).textContent = "—"; });
+        renderLadder(0);
+      }
+
+      // ── Debug：Previous／Next 逐步看每一次消除（第 0 步＝停輪盤面，最後一步＝結算盤面）──
+      function buildFrames(res, bet) {
+        const f = [{ state: res.start, hits: [], idx: 0, win: 0, caught: 0, text: () => (zh() ? "停輪盤面" : "Stopped board") }];
+        let caught = 0;
+        res.steps.forEach((s, i) => { caught += s.n; f.push({ state: s.before, hits: s.cells, idx: s.idx, win: s.totalAfter, caught, text: () => stepText(i + 1, s), win$: true }); });
+        f.push({ state: res.end, hits: [], idx: res.endIdx, win: res.total, caught: res.caught, text: () => endText(res), final: true, win$: res.total > 0 });
+        return f;
+      }
+      function showFrame(i) {
+        if (!st.frames.length) return;
+        st.frameIndex = Math.max(0, Math.min(st.frames.length - 1, i));
+        const fr = st.frames[st.frameIndex];
+        clearJudge(); renderState(fr.state); markTarget();
+        if (fr.hits.length) { markCells(fr.hits); $("board").classList.add("judged"); }
+        renderLadder(fr.idx);
+        $("targetValue").textContent = EMOJI[fr.state.r1[1]]; $("countValue").textContent = String(fr.caught);
+        $("winValue").textContent = fmt(fr.win);
+        say(`[${st.frameIndex}/${st.frames.length - 1}] ${fr.text()}`, !!fr.win$);
+        updateControls();
+      }
+      // Debug Mode：切換 Previous／Next、Set RNG、Log、版本紀錄、批次模擬（同撲克連消做法；共用模組載入時預設勾選並觸發 change）
+      function toggleDebug(on) {
+        ["play-debug-controls", "set-rng-panel", "live-log-wrap", "change-log-wrap", "batch-simulation"].forEach((id) => $(id)?.classList.toggle("debug-hidden", !on));
+        $("controls").classList.toggle("debug-off", !on);
+        updateControls();
+      }
+      function updateControls() {
+        const on = debugOn() && !st.busy && st.frames.length > 0;
+        $("previousStepBtn").disabled = !on || st.frameIndex <= 0;
+        $("nextStepBtn").disabled = !on || st.frameIndex >= st.frames.length - 1;
+      }
+
+      async function spin() {
+        if (st.busy) return;
+        const bet = BETS[st.betIndex];
+        let code = null;
+        try { code = window.demogameRng?.takeInput() || null; } catch (e) { say(e.message); log(`Error | ${e.message}`, "error"); return; }
+        const script = code ? (SCRIPT_RULES[code.opts] ? code.opts : "") : $("scriptSelect").value;
+        const seed = code ? code.seed : (window.demogameRng?.newSeed() ?? (Math.random() * 2 ** 32) >>> 0);
+        const drawn = window.demogameRng ? window.demogameRng.run(seed, () => scriptedRound(script, bet)) : scriptedRound(script, bet);
+        const res = drawn.res;
+        st.busy = true; $("spinBtn").disabled = true; updateControls();
+        st.balance -= bet; st.bet += bet; renderCredit(0);
+        log(`#${st.rounds + 1} Normal Bet | Bet ${fmt(bet)}${script ? ` | Script ${script}` : ""}${code ? " | Replay" : ""}`, "mode");
+        log(`RNG ${window.demogameRng ? window.demogameRng.format({ config: CONFIG_NAME, mode: "NB", card: false, opts: script, seed }) : seed}`, "rng");
+        if (script) log(drawn.ok ? `Script ${script} | ${drawn.tries} draws` : `Error | Script ${script} 重抽 ${SCRIPT_TRIES} 次未符合，採用最後一把`, drawn.ok ? "info" : "error");
+        clearJudge(); say(zh() ? "轉動中…" : "Spinning…");
+        const s0 = res.start, sp = speed();
+        const T = [700, 1000, 1150, 1300].map((t) => t / sp);
+        const finals = [s0.r1, ...s0.grid];
+        const jobs = finals.map((col, c) => spinCol(c, col, T[c]));
+        await jobs[0];
+        markTarget(); $("targetValue").textContent = EMOJI[s0.r1[1]];
+        await Promise.all(jobs.slice(1, 4));
+
+        // 依結果逐次演出：高亮（以目前倍數計分）→ 消失 → 倍數數列往後一格＋R2～R4 掉落補位＋R1 往下滾一格
+        for (let k = 0; k < res.steps.length; k++) {
+          const s = res.steps[k];
+          markCells(s.cells);
+          $("board").classList.add("judged");
+          say(stepText(k + 1, s), true);
+          await sleep(520);
+          $("countValue").textContent = String(res.steps.slice(0, k + 1).reduce((a, x) => a + x.n, 0));
+          $("winValue").textContent = fmt(s.totalAfter);
+          const els = s.cells.map(([c, r]) => reels[c + 1].querySelectorAll(".cell")[r]);
+          await shatter(els);
+          clearHits();
+          await Promise.all([rollLadderTo(s.idx + 1), rollR1(s.r1new), ...s.gone.map((g, c) => dropCol(c + 1, g, s.fresh[c]))]);
+          markTarget();
+          $("targetValue").textContent = EMOJI[s.after.r1[1]];
+          await sleep(160);
+        }
+        renderState(res.end); markTarget(); renderLadder(res.endIdx);   // 結算盤面以結果為準
+        st.balance += res.total; st.win += res.total; st.rounds++; st.caught += res.caught; st.steps += res.steps.length; if (res.total > 0) st.hits++;
+        renderCredit(res.total); renderStats();
+        say(endText(res), res.total > 0);
+        log(`BG | Cascade ${res.steps.length} | Caught ${res.caught} | Mult x${res.endMul} | Win ${fmt(res.total)} (${(res.total / bet).toFixed(2)}x)`, "result");
+        st.frames = buildFrames(res, bet); st.frameIndex = st.frames.length - 1;
+        await (window.demogameRoundPause?.() ?? Promise.resolve());
+        st.busy = false; $("spinBtn").disabled = false; updateControls();
+        if (st.auto) setTimeout(spin, 300 / speed());
+      }
+
+      function renderCredit(win) { $("balanceValue").textContent = fmt(st.balance); $("betValue").textContent = fmt(BETS[st.betIndex]); $("winValue").textContent = fmt(win); }
+      function renderStats() {
+        $("roundCountValue").textContent = st.rounds.toLocaleString("en-US");
+        $("rtpValue").textContent = st.bet ? (st.win / st.bet * 100).toFixed(2) + "%" : "—";
+        $("hitRateValue").textContent = st.rounds ? (st.hits / st.rounds * 100).toFixed(2) + "%" : "0.00%";
+        $("avgMatchValue").textContent = st.rounds ? (st.caught / st.rounds).toFixed(2) : "—";
+        $("avgStepValue").textContent = st.rounds ? (st.steps / st.rounds).toFixed(2) : "—";
+      }
+      function setBet(i) {
+        st.betIndex = Math.max(0, Math.min(BETS.length - 1, i));
+        $("betBtn").textContent = `Bet ${fmt(BETS[st.betIndex])}`;
+        document.querySelectorAll("#betMenu button").forEach((b, k) => b.classList.toggle("is-active", k === st.betIndex));
+        renderCredit(0);
+        window.dispatchEvent(new Event("dg-jp-refresh"));
+      }
+      function buildBetMenu() {
+        $("betMenu").replaceChildren(...BETS.map((b, i) => { const btn = document.createElement("button"); btn.type = "button"; btn.textContent = fmt(b); btn.onclick = (e) => { e.stopPropagation(); setBet(i); $("betMenu").classList.add("hidden"); }; return btn; }));
+      }
+      function applyLanguage() {
+        document.querySelectorAll("#boardWrap [data-zh], #strip-bar [data-zh], #simulation-stats [data-zh], #set-rng-panel [data-zh]").forEach((n) => { n.textContent = zh() ? n.dataset.zh : n.dataset.en; });
+        $("gameName").textContent = zh() ? "賞金通緝令" : "Bounty Wanted";
+      }
+      function resetSession() {
+        Object.assign(st, { balance: 100000, rounds: 0, hits: 0, caught: 0, steps: 0, bet: 0, win: 0, frames: [], frameIndex: -1 });
+        renderStats(); renderCredit(0); clearJudge(); updateControls(); say("Ready — press Spin");
+      }
+
+      window.bwBindCommonControls = () => {
+        if (typeof window.slotBindCommonControls !== "function") return;
+        window.slotBindCommonControls({
+          spin,
+          toggleAuto: () => { st.auto = !st.auto; $("autoBtn").classList.toggle("is-active", st.auto); if (st.auto && !st.busy) spin(); },
+          normalMode: () => {},
+          betMinus: () => setBet(st.betIndex - 1),
+          betPlus: () => setBet(st.betIndex + 1),
+          toggleBetMenu: (e) => { e.stopPropagation(); $("betMenu").classList.toggle("hidden"); },
+          documentClick: (e) => { if (!$("betMenu").contains(e.target) && e.target !== $("betBtn")) $("betMenu").classList.add("hidden"); },
+          speedChange: () => { $("speedValue").textContent = `x${$("speedRange").value}`; },
+          previousStep: () => showFrame(st.frameIndex - 1),
+          nextStep: () => showFrame(st.frameIndex + 1),
+          debugChange: () => toggleDebug(debugOn()),
+          resetRng: () => { $("rngInput").value = ""; $("scriptSelect").value = ""; },
+          clearLog: () => { $("liveLogBody").innerHTML = ""; },
+          languageChange: applyLanguage,
+          reset: resetSession,
+          openHelp,
+          closeHelp: () => $("helpDialog").close(),
+        });
+        toggleDebug(debugOn());
+      };
+      // ── Help（共用 API：其他/game_help.md，離線讀內嵌副本；md 不寫賠率表，由共用 configPaytable 依 PAY 與目前押注產生）──
+      //   抓到人數 1～9 對應 PAY 的第 1～9 格，與計分 payOf 同一份資料
+      const HELP_CFG = {
+        base_bet: 1,
+        pay_table: Object.fromEntries(SYMS.map((k) => [EMOJI[k], PAY[k]])),
+        count_labels: ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
+      };
+      window.DEMOGAME_HELP_CONFIG = HELP_CFG; window.DEMOGAME_HELP_CONFIG_OPTIONS = { type: "count" };
+      function openHelp() {
+        if (window.demogameHelp?.open) window.demogameHelp.open({ config: HELP_CFG, configOptions: { type: "count" }, baseBet: 1, bet: () => BETS[st.betIndex], format: fmt });
+        else $("helpDialog").showModal();
+      }
+      window.bwDebug = { findWays, payOf, genR1, r1Next, computeRound, HELP_CFG, renderLadder, rollLadderTo };   // 驗證用
+      // 共用批次模擬：用與畫面相同的 computeRound 產生一局（只有一般押注、沒有 FG）
+      window.demogameSimulationModes = [{ value: "NB", label: "Normal Bet" }];
+      window.demogameSimulateRound = ({ bet } = {}) => {
+        const b = Number(bet) || BETS[st.betIndex], r = computeRound(b), m = r.total / b;
+        return { multiplier: m, lineMultiplier: m, fgTriggered: false, maxMultiplier: m, retryLimitExceeded: false, retryCount: 0, bgCascade: r.steps.length, fgCascades: [] };
+      };
+
+      for (let c = 0; c < 4; c++) setCol(c, genCol(c));
+      buildBetMenu(); setBet(0); renderStats(); applyLanguage(); renderLadder(0);
+      document.addEventListener("DOMContentLoaded", () => log(`Config ${CONFIG_NAME} loaded | Version ${VERSION} | Card System Off`, "result"));
+    })();
+  </script>
+  <!-- 其他/game_help.md 的內嵌副本（離線雙擊時使用；以 http 開啟時優先讀 ./其他/game_help.md；md 改了要同步）-->
+  <script id="embeddedGameHelpMarkdown" type="text/plain">
+## PAYTABLE
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 符號賠付值 | SYMBOL PAYOUT VALUES |
+| 規則說明 | ▪ 盤面左側為 {1} 輪通緝令（R1），右側為 {3}×{3} 的嫌犯牆（R2～R4）。 | ▪ THE LEFT REEL (R1) IS THE WANTED POSTER; THE RIGHT {3}×{3} AREA (R2-R4) IS THE SUSPECT LINE-UP. |
+| 規則說明 | ▪ 賠付值依「抓到人數」計算，所有得分相加為總獎金。 | ▪ PAYOUTS ARE BASED ON THE NUMBER OF SUSPECTS CAUGHT; ALL WINS ARE ADDED TO THE TOTAL WIN. |
+| 規則說明 | ▪ 抓到 {1}～{9} 人各有對應的賠付值（嫌犯牆最多 {9} 格）。 | ▪ EACH CATCH OF {1} TO {9} SUSPECTS HAS ITS OWN PAYOUT VALUE (THE LINE-UP HAS UP TO {9} POSITIONS). |
+
+## WANTED POSTER
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 通緝令 | WANTED POSTER |
+| 規則說明 | ▪ R1 中間格（WANTED 框）的嫌犯，就是本次的通緝對象。 | ▪ THE SUSPECT IN THE MIDDLE OF R1 (WANTED FRAME) IS THE CURRENT TARGET. |
+| 規則說明 | ▪ R1 上下相鄰的兩格不會是同一種嫌犯，每次換上來的通緝對象一定和上一個不同。 | ▪ ADJACENT POSITIONS ON R1 NEVER SHOW THE SAME SUSPECT, SO EACH NEW TARGET IS ALWAYS DIFFERENT FROM THE PREVIOUS ONE. |
+
+## CATCH RULE
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 抓捕判定 | CATCH RULE |
+| 規則說明 | ▪ 嫌犯牆從 R2 開始往右逐輪判定：R2 要有通緝對象才算抓到。 | ▪ CATCHES ARE CHECKED FROM R2 TO THE RIGHT; THE TARGET MUST APPEAR ON R2. |
+| 規則說明 | ▪ R3 也有通緝對象才延伸到 R3，R3、R4 都有才延伸到 R4；中間斷掉就停止延伸。 | ▪ THE CATCH EXTENDS TO R3 ONLY IF R3 ALSO HAS THE TARGET, AND TO R4 ONLY IF BOTH R3 AND R4 HAVE IT; IT STOPS AT THE FIRST REEL WITHOUT THE TARGET. |
+| 規則說明 | ▪ 連到的輪上，所有和通緝對象相同的嫌犯都會被抓走，抓到人數即為這些嫌犯的總數。 | ▪ ALL TARGET SUSPECTS ON THE CONNECTED REELS ARE CAUGHT; THE NUMBER CAUGHT IS THEIR TOTAL COUNT. |
+
+## CASCADE
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 消除與掉落 | CASCADE |
+| 規則說明 | ▪ 被抓走的嫌犯消除後，上方的嫌犯往下掉補位，空格由盤面上方補入新嫌犯。 | ▪ CAUGHT SUSPECTS ARE REMOVED; SUSPECTS ABOVE FALL DOWN AND NEW SUSPECTS DROP IN FROM THE TOP. |
+| 規則說明 | ▪ 同時 R1 往下滾 {1} 格，換上新的通緝對象。 | ▪ AT THE SAME TIME, R1 SCROLLS DOWN BY {1} POSITION TO SHOW A NEW TARGET. |
+| 規則說明 | ▪ 以新的通緝對象再判定一次，直到抓不到為止。 | ▪ THE NEW TARGET IS CHECKED AGAIN UNTIL NO MORE SUSPECTS CAN BE CAUGHT. |
+
+## MULTIPLIER
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | 賞金倍數 | BOUNTY MULTIPLIER |
+| 規則說明 | ▪ 倍數依序為 x1、x2、x4、x8、x16、x32、x64、x128、x256、x512、x1024、x2048。 | ▪ THE MULTIPLIER SEQUENCE IS x1, x2, x4, x8, x16, x32, x64, x128, x256, x512, x1024, x2048. |
+| 規則說明 | ▪ 每次抓捕的獎金乘以目前倍數，結算後倍數前進 {1} 格；到 x2048 後維持 x2048。 | ▪ EACH CATCH IS MULTIPLIED BY THE CURRENT MULTIPLIER, THEN THE MULTIPLIER ADVANCES BY {1} STEP; IT STAYS AT x2048 ONCE REACHED. |
+| 規則說明 | ▪ 例：第 {1} 次抓捕乘 x1、第 {2} 次乘 x2、第 {3} 次乘 x4。 | ▪ EXAMPLE: THE 1ST CATCH PAYS x1, THE 2ND x2, THE 3RD x4. |
+| 規則說明 | ▪ 每一局開始時倍數回到 x1。 | ▪ THE MULTIPLIER RESETS TO x1 AT THE START OF EVERY SPIN. |
+
+## OP JACKPOT
+
+| Item | 繁中 | 英文 |
+| --- | --- | --- |
+| 主要標題 | OP JACKPOT | OP JACKPOT |
+| 規則說明 | ▪ 在遊戲中，OP JACKPOT 特色隨機觸發。 | ▪ THE OP JACKPOT FEATURE IS TRIGGERED RANDOMLY DURING THE GAME. |
+| 規則說明 | ▪ OP JACKPOT 特色會在畫面中出現 {12} 個 [幣]，其中包括 [GRAND]、[MAJOR]、[MINOR] 及 [MINI]。 | ▪ DURING THE OP JACKPOT FEATURE, THERE ARE {12} [COIN], WHICH CONSIST OF [GRAND], [MAJOR], [MINOR], AND [MINI]. |
+| 規則說明 | ▪ 選擇 {1} 個 [幣] 以揭示 [GRAND]、[MAJOR]、[MINOR] 或 [MINI]。 | ▪ SELECT A [COIN] TO REVEAL [GRAND], [MAJOR], [MINOR], OR [MINI]. |
+| 規則說明 | ▪ 當玩家獲得 {3} 個相同的 OP JACKPOT 特色符號，即可獲得該 OP JACKPOT 並結算總獎金。 | ▪ IF THE PLAYER REVEALS {3} OF THE SAME JACKPOT SYMBOL, THE PLAYER WINS THAT JACKPOT AND IT IS ADDED TO THE TOTAL WIN. |
+| 規則說明 | ▪ [GRAND] 為連機累進彩金。單場遊戲中，投注選項選擇 {2.00} 以上即可解鎖 [GRAND]。 | ▪ [GRAND] IS A LINKED PROGRESSIVE JACKPOT. IF THE SINGLE GAME BET OPTION IS {2.00} OR ABOVE, [GRAND] WILL BE UNLOCKED. |
+| 規則說明 | ▪ [MAJOR] 為連機累進彩金。單場遊戲中，投注選項選擇 {2.00} 以上即可解鎖 [MAJOR]。 | ▪ [MAJOR] IS A LINKED PROGRESSIVE JACKPOT. IF THE SINGLE GAME BET OPTION IS {2.00} OR ABOVE, [MAJOR] WILL BE UNLOCKED. |
+| 規則說明 | ▪ [MINOR] 為紅利彩金，依照投注選項改變。 | ▪ [MINOR] WILL CHANGE IF THE PLAYER SELECTS A DIFFERENT BET OPTION. |
+| 規則說明 | ▪ [MINI] 為紅利彩金，依照投注選項改變。 | ▪ [MINI] WILL CHANGE IF THE PLAYER SELECTS A DIFFERENT BET OPTION. |
+| 規則說明 | ▪ 玩家投注越高，觸發 OP JACKPOT 特色的機會越高。 | ▪ THE HIGHER THE BET, THE HIGHER THE CHANCE TO TRIGGER THE OP JACKPOT FEATURE. |
+  </script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-03 13:16"; window.DEMOGAME_TUNING_CODE = "Y5HZ9H";   // 最後更新（Get-Date）與唯一碼，每次更新都換</script>
+  <script>window.DEMOGAME_PRODUCT_LINE = "99"; window.DEMOGAME_CARD_SYSTEM_SUPPORTED = false; window.DEMOGAME_VERSION_OVERRIDE = "0.0.0.1";</script>
+  <script>window.DEMOGAME_HISTORY = false; window.DEMOGAME_WIN_DETAIL = false; window.DEMOGAME_INFO_BAR = false;</script>
+  <script>window.DEMOGAME_OVERVIEW = { expect: "R1 通緝令中間格是本局通緝對象。R2～R4 用 Ways 判法：R2 要有通緝對象，往右逐軸都有才延伸，斷掉就停，連到的軸上所有通緝對象一起抓走，依抓到人數給賠率。倍數數列同 H015 賞金列車：×1、×2、×4…×2048，每轉從 ×1 開始，每次消除以目前倍數計分，算完往後一格（到 ×2048 停住）。消除後人群往下掉、上方補人，R1 往下滾一格換下一個通緝對象（一定和上一個不同），再抓一次，直到抓不到為止。", changes: ["改為消除玩法：R2 起逐軸相連（Ways）、掉落補人、R1 換通緝對象再判定。", "倍數改為 H015 數列（×1～×2048，每消除一次往後一格），拿掉 R5 倍數軸。", "賠率平移 H039 急速糖果 2：抓到 1～9 人各一層，n 人＝H039 的 n＋4 個（6～9 人取 10+）；未調 RTP。"] };</script>
+  <script src="../../../demogame_common.js?v=20261203-114416"></script>
+  <script>window.bwBindCommonControls();</script>
+</body>
+</html>

@@ -6289,8 +6289,9 @@
   #m2:not(.dv) #m2-zeus { display: none; }
   ${P} #m2-jp { flex: 1 1 auto !important; min-height: auto; align-content: start; }
   /* 意象區不設最小高度：盤面先貼齊左右（版面程式 fitBoard），剩下的高度才給宙斯（2026-12-03 使用者） */
-  /* 訊息緞帶跟押注模式按鈕幾乎貼齊（同 dev） */
-  ${P} #messageBar { margin-bottom: -18px !important; }
+  /* 盤面框 → 緞帶 → 押注模式按鈕 → 餘額列：看得到的間距一樣（約 5px，扣掉圖片透明邊；2026-12-03 使用者「間格平均」） */
+  ${P} #messageBar { margin-top: -6px !important; margin-bottom: -7px !important; }
+  ${P} #bet-mode-panel { margin-bottom: -6px !important; }
   ${P}:has(> #feature-bar) #m2-jp { padding-top: 54px !important; }
   /* 觸控手機：標題列疊在意象區上、不另佔一排；意象區可縮，確保下面操作列（SPIN）在畫面內（2026-11-27 使用者） */
   ${P} > #feature-bar { position: absolute !important; left: 8px !important; right: 8px !important; top: 6px !important; z-index: 30; min-height: 32px !important; padding: 2px 10px !important;

@@ -111,7 +111,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../../../demogame_common.css?v=20261203-113358zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../../../demogame_common.css?v=20261201-172116zt" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator hp">
@@ -220,6 +220,7 @@
             <li>大改：拿掉 Extra Reel 與磚塊框，回到 H026 彩罐熱舞規格（恢復 peek 列、金框 R2～R4，BG 10%／FG 14%），沒有 R3 整條金框、金框不帶倍數、沒有累積倍數。金框中獎原位變 WW（x1），WW 參與得分不消失、不隨連消掉落；之後每一段消除，舊 WW 往右移一格、倍數 ×2（與右邊那格交換位置；撞到同段新 WW 則合併、倍數相加），R5 的 WW 再消除一次就消失；Spin 結束清空。得分線經過 WW 時乘 WW 倍數（多個相乘）。FG 暫同 BG（待討論）；Extra Bet 玩法差異待定。RTP 未校準。（12/02）</li>
             <li>主題改成叢林動物（金框畫成草叢框、裡面躲著猴子；符號改老虎、大象、犀牛、鱷魚、鸚鵡與香蕉、椰子、芒果、鳳梨；WW＝受驚的猴子、C1＝叢林圖騰）。草叢框改回同 H026 隨機帶倍數（35%，EB／FG 45%，x2～x1000，權重同 H026 nb／eb／fg），帶倍數的草叢框中獎後直接變成同倍數的 WW、沒有倍數的為 x1；WW 右移改成直接覆蓋右邊那格（一般符號、C1、同段新 WW 都會被蓋掉）；Extra Bet 改用 eb 倍數權重。RTP 未校準。（12/02）</li>
             <li>倍數改成每段消除累加：得分線用到的 WW 倍數相加成為該段消除倍數（同一隻只算一次，沒用到＝x1），該段所有得分 × 消除倍數，下一段重新算；線獎本身不再乘 WW 倍數。演出改成消除時倍數飛到上方 Mult 累加，再作用到這段贏分。RTP 未校準。（12/03）</li>
+            <li>倍數改成階梯 x1→x2→x4→…→x2048：珊瑚框帶的倍數改為 x2～x2048（2 的次方，權重由原 H026 x2～x1000 併到最接近的一階，x256／x2048 給小權重，暫定），WW 每往右移一格升一階、到 x2048 不再升。RTP 未校準。（12/03）</li>
           </ol>
         </article>
       </div>
@@ -251,7 +252,7 @@
     </div>
   </dialog>
 
-  <script src="./config_99A.js?v=0.1.0.0&c=20261203d"></script>
+  <script src="./config_99A.js?v=0.1.0.0&c=20261203e"></script>
   <script>
     // ══ 數學核心（整局在 demogameRng.run(seed, …) 內一次算完；抽樣一律用 Math.random）══════════
     window.createBrickMath = function (CFG) {
@@ -260,7 +261,9 @@
       const NF = CFG.food_count, WW = CFG.wild_index, C1 = CFG.scatter_index;
       const ROWS = CFG.window_size, NREEL = CFG.reel_num;
       const PAY = CFG.pay_table, LINES = CFG.paylines, STRIPS = CFG.reel_strips, GOLD = CFG.gold;
-      const START = Number(CFG.moving_wild.start_mult), STEP = Number(CFG.moving_wild.step_factor);
+      const START = Number(CFG.moving_wild.start_mult), LADDER = CFG.moving_wild.ladder.map(Number);
+      // WW 往右移一格＝倍數升一階（x1→x2→x4…→x2048），到頂不再升
+      const stepUp = (m) => { const i = LADDER.indexOf(m); return i < 0 ? Math.min(m * 2, LADDER[LADDER.length - 1]) : LADDER[Math.min(i + 1, LADDER.length - 1)]; };
       const FS = CFG.free_spins, FG_CAP = Number(CFG.fg_max_spins), MAX_WIN = Number(CFG.max_win);
       const GUARD = Number(CFG.cascade_guard || 100);
       const r2 = (v) => Math.round(v * 1e6) / 1e6;
@@ -268,7 +271,7 @@
       const copy = (g) => g.map((col) => col.map((c) => (c ? { ...c } : null)));
       function pickW(weights) { const t = weights.reduce((a, b) => a + b, 0); let r = rand() * t; for (let i = 0; i < weights.length; i++) { r -= weights[i]; if (r < 0) return i; } return weights.length - 1; }
       // ctx：{ scene: "bg"|"fg"（金框機率）, mw: "nb"|"eb"|"fg"（金框倍數權重）, noGold }
-      // 一格：{ s, g（金框）, m（金框倍數／WW 倍數，0＝無） }；金框只出現在 R2～R4 的一般符號，依機率帶倍數 x2～x1000（同 H026）
+      // 一格：{ s, g（金框）, m（金框倍數／WW 倍數，0＝無） }；金框只出現在 R2～R4 的一般符號，依機率帶倍數 x2～x2048（2 的次方）
       function mk(s, ri, ctx) {
         if (s < NF && !ctx.noGold && GOLD.reels.includes(ri) && rand() < GOLD.prob[ctx.scene]) {
           const m = rand() < GOLD.mult_prob[ctx.mw] ? GOLD.mult_values[pickW(GOLD.mult_weights[ctx.mw])] : 0;
@@ -311,7 +314,7 @@
       }
       // 一轉（連消）：
       //   20 線判獎；該段倍數＝得分線用到的 WW 倍數相加（同一隻只算一次，沒用到＝x1），該段所有線獎 × 該段倍數，下一段重新算 → 消除：一般得分格消掉、金框得分格原位變 WW（倍數＝金框倍數，沒有則 start_mult）、得分的 WW 留著
-      //   → 舊的 WW（不含這一段剛產生的）由右往左依序往右移一格、倍數 × step_factor；R5 的 WW 消失；
+      //   → 舊的 WW（不含這一段剛產生的）由右往左依序往右移一格、倍數升一階（到 x2048 不再升）；R5 的 WW 消失；
       //     右移＝直接覆蓋右邊那格（一般符號、C1、同段新 WW 都被蓋掉），WW 原位空出
       //   → 補位：WW 固定不動，其他符號往下落、空格由輪帶接續補入（peek 列先掉）→ 重複到沒有得分；Spin 結束 WW 清空
       function resolveSpin(ctx, strips = STRIPS[ctx.scene]) {
@@ -359,7 +362,7 @@
               const c = g[ri][row];
               if (!c || c.s !== WW || fresh.has(`${ri}:${row}`)) continue;
               if (ri === NREEL - 1) { g[ri][row] = null; exited.push([ri, row, c.m]); continue; }
-              const m = c.m * STEP, t = g[ri + 1][row];
+              const m = stepUp(c.m), t = g[ri + 1][row];
               g[ri + 1][row] = { s: WW, g: 0, m };
               g[ri][row] = null;
               moved.push({ from: [ri, row], to: [ri + 1, row], m, over: t ? t.s : -1 });
@@ -569,11 +572,9 @@
           ${EMOJI("🐙", 62, 48)}
           <rect x='9' y='69' width='82' height='23' rx='8' fill='#06284a' fill-opacity='.92' stroke='#ffd54a' stroke-width='1.5'/>
           ${LABEL("WILD", 20, "#ffffff", "#06284a", 87)}`),
-        C1: svgUri(`<defs><linearGradient id='t' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ffcf6a'/><stop offset='1' stop-color='#9a5a12'/></linearGradient>
-          <radialGradient id='g' cx='.5' cy='.42' r='.55'><stop offset='0' stop-color='#fff2a8'/><stop offset='1' stop-color='#ffb43a' stop-opacity='0'/></radialGradient></defs>
+        C1: svgUri(`<defs><radialGradient id='g' cx='.5' cy='.42' r='.55'><stop offset='0' stop-color='#fff2a8'/><stop offset='1' stop-color='#ffb43a' stop-opacity='0'/></radialGradient></defs>
           <circle cx='50' cy='42' r='44' fill='url(#g)'/>
-          <rect x='18' y='8' width='64' height='64' rx='12' fill='url(#t)' stroke='#5a2e00' stroke-width='3'/>
-          ${EMOJI("💰", 60, 46)}
+          ${EMOJI("💰", 64, 58)}
           <rect x='7' y='72' width='86' height='22' rx='8' fill='#06284a' stroke='#ffd54a' stroke-width='2'/>
           ${LABEL("SCATTER", 15, "#ffe27a", "#021a30", 88.5)}`)
       };
@@ -777,7 +778,7 @@
         el.remove();
       }
       // 連消一段：標出得分格與得分線 → 消除（珊瑚框原位變章魚、章魚留著），同時：用到的章魚倍數飛到上方累加、算這段的分
-      //   → 上方 Mult 的累加倍數丟到下方贏分列、作用到這段所有得分 → 舊章魚往右移一格 ×2（R5 的消失）→ 同輪上方落下、輪帶補入；下一段倍數重新算
+      //   → 上方 Mult 的累加倍數丟到下方贏分列、作用到這段所有得分 → 舊章魚往右移一格、倍數升一階（R5 的消失）→ 同輪上方落下、輪帶補入；下一段倍數重新算
       async function playWin(ev, winBase, paidBefore) {
         setMeter(1);
         renderGrid(ev.before, ev.cells, ev.lines, ev.beforePeek);
@@ -807,12 +808,13 @@
           await sleep(delay() * 2);
         } else setWinShown(winBase + paid * bet());
         if (ev.created.length) { sayHit(() => tr("wwNew")(ev.created.map((c) => `${posText(c)} x${c[2]}`).join(" "))); await sleep(Math.max(160, 300 / speed())); }
-        // 百搭往右移一格（×2）；R5 的百搭消失
+        // 百搭往右移一格（倍數升一階）；R5 的百搭消失
         if (ev.moved.length || ev.exited.length) {
           const px = reelEls[1].offsetLeft - reelEls[0].offsetLeft;
           const ms = Math.max(180, 420 / speed());
-          ev.exited.forEach(([ri, row]) => cellEl(ri, row).animate([{ transform: "translateX(0)", opacity: 1 }, { transform: `translateX(${px * 0.7}px) scale(.6)`, opacity: 0 }], { duration: ms, easing: "ease-in", fill: "forwards" }));
+          const exitAnims = ev.exited.map(([ri, row]) => cellEl(ri, row).animate([{ transform: "translateX(0)", opacity: 1 }, { transform: `translateX(${px * 0.7}px) scale(.6)`, opacity: 0 }], { duration: ms, easing: "ease-in", fill: "forwards" }));
           if (ev.exited.length) await sleep(ms * 0.6);
+          exitAnims.forEach((a) => a.cancel());   // 離開動畫停在透明，不取消的話這格之後補進的符號會一直看不見
           renderGrid(ev.mid, null, null, ev.beforePeek);
           ev.moved.forEach((m) => {
             const to = cellEl(m.to[0], m.to[1]);
@@ -903,8 +905,7 @@
         $("wwRateValue").textContent = pct(st.wwRounds);
         $("wwUseRateValue").textContent = pct(st.wwUseRounds);
         $("fgLeftPill").classList.toggle("hidden", !inFg);
-        // 共用約定（demogame_common.js Free Spins 框）：#fgLeftValue＝「這一局轉完後剩餘局數/總局數」，共用程式換算成「第幾局/總局數」遞增顯示
-        $("fgLeftValue").textContent = `${st.fgLeft}/${st.fgTotal}`;
+        $("fgLeftValue").textContent = `${Math.max(0, st.fgTotal - st.fgLeft + (inFg ? 1 : 0))}/${st.fgTotal}`;
         $("modeText").textContent = tr(inFg ? "freeGame" : "baseGame");
         document.body.classList.toggle("fg-mode", inFg);
       }
@@ -1025,12 +1026,12 @@
           let fgPaid = 0, fgJp = 0;
           for (const [i, sp] of round.fg.spins.entries()) {
             await window.demogameRoundPause?.();
-            st.fgLeft--;   // 開轉就扣：這一局轉完後的剩餘局數（Free Spins 框顯示第 i+1 局）
             updateStats();
             const base = bgMoney + jpMoney + fgPaid * b;
             captureFrames(sp, base);
             await playSpin(sp, { isFg: true, winBase: base });
             fgPaid = r2(fgPaid + sp.win);
+            st.fgLeft--;
             if (sp.retrigger) { st.fgTotal += sp.retrigger; st.fgLeft += sp.retrigger; }
             setWinShown(bgMoney + jpMoney + fgPaid * b);
             appendLog(`FG ${i + 1}/${st.fgTotal} | Cascade ${sp.cascades} | C1 ${sp.c1}${wwLog(sp)} | Win ${fmt(sp.win * b)}${sp.retrigger ? ` | Retrigger +${sp.retrigger}` : ""}`, sp.win > 0 ? "cascade" : "info");
@@ -1184,7 +1185,7 @@
 | 規則說明 | ▪ [WW] 可替代所有符號，不替代 [C1]。 | ▪ [WW] SUBSTITUTES FOR ALL SYMBOLS EXCEPT [C1]. |
 | 規則說明 | ▪ [WW] 不會自然出現：珊瑚框符號中獎後，躲在裡面的章魚游出來，成為 [WW]。 | ▪ [WW] ONLY APPEARS WHEN A CORAL SYMBOL WINS AND THE OCTOPUS HIDING INSIDE SWIMS OUT. |
 | 規則說明 | ▪ 珊瑚框帶有倍數時，[WW] 的倍數就是珊瑚框的倍數；沒有倍數時為 {x1}。 | ▪ IF THE CORAL HAS A MULTIPLIER, [WW] TAKES THAT MULTIPLIER; OTHERWISE IT STARTS AT {x1}. |
-| 規則說明 | ▪ [WW] 中獎後不會消失；之後每次消除，[WW] 往右游一格並覆蓋該格符號，倍數 {×2}。 | ▪ [WW] STAYS AFTER WINNING; ON EACH LATER CASCADE IT JUMPS ONE REEL TO THE RIGHT, REPLACING THAT SYMBOL, AND ITS MULTIPLIER IS DOUBLED. |
+| 規則說明 | ▪ [WW] 中獎後不會消失；之後每次消除，[WW] 往右游一格並覆蓋該格符號，倍數升一階（{x1}→{x2}→{x4}→…→{x2048}，最高 {x2048}）。 | ▪ [WW] STAYS AFTER WINNING; ON EACH LATER CASCADE IT SWIMS ONE REEL TO THE RIGHT, REPLACING THAT SYMBOL, AND ITS MULTIPLIER RISES ONE STEP ({x1}→{x2}→{x4}→…→{x2048}, UP TO {x2048}). |
 | 規則說明 | ▪ [WW] 在第 {5} 輪時，再消除一次就會離開；每局結束時清除所有 [WW]。 | ▪ A [WW] ON REEL {5} LEAVES ON THE NEXT CASCADE. ALL [WW] ARE CLEARED AT THE END OF EACH SPIN. |
 | 規則說明 | ▪ 每次消除時，得分線用到的 [WW] 倍數相加，成為該次消除的倍數；該次消除的所有獎金乘上此倍數，沒有用到 [WW] 時為 {x1}。 | ▪ ON EACH CASCADE, THE MULTIPLIERS OF ALL [WW] USED IN WINNING LINES ARE ADDED UP, AND ALL WINS OF THAT CASCADE ARE MULTIPLIED BY THE TOTAL; IT IS {x1} IF NO [WW] IS USED. |
 | 規則說明 | ▪ 同一個 [WW] 在多條得分線上只計算一次；下一次消除重新計算倍數。 | ▪ EACH [WW] COUNTS ONLY ONCE PER CASCADE, EVEN ON SEVERAL WINNING LINES. THE MULTIPLIER IS RECALCULATED ON EVERY CASCADE. |
@@ -1203,7 +1204,7 @@
 | --- | --- | --- |
 | 主要標題 | 珊瑚框符號 | CORAL SYMBOL |
 | 規則說明 | ▪ 第 {2}～{4} 輪的符號有機會帶珊瑚框，裡面躲著章魚；珊瑚框符號的賠率與原符號相同。 | ▪ SYMBOLS ON REELS {2}-{4} MAY HAVE A CORAL FRAME WITH AN OCTOPUS HIDING INSIDE; CORAL SYMBOLS PAY THE SAME AS THE ORIGINAL SYMBOLS. |
-| 規則說明 | ▪ 珊瑚框可能帶倍數：x2、x3、x5、x8、x10、x15、x20、x25、x50、x100、x500、x1000。 | ▪ A CORAL FRAME MAY CARRY A MULTIPLIER: x2, x3, x5, x8, x10, x15, x20, x25, x50, x100, x500, x1000. |
+| 規則說明 | ▪ 珊瑚框可能帶倍數：x2、x4、x8、x16、x32、x64、x128、x256、x512、x1024、x2048。 | ▪ A CORAL FRAME MAY CARRY A MULTIPLIER: x2, x4, x8, x16, x32, x64, x128, x256, x512, x1024, x2048. |
 | 規則說明 | ▪ 珊瑚框符號中獎後，章魚在原位游出來成為 [WW]。 | ▪ WHEN A CORAL SYMBOL WINS, THE OCTOPUS SWIMS OUT IN PLACE AS [WW]. |
 
 ## FREE GAME
@@ -1259,21 +1260,21 @@
 | 規則說明 | ▪ 遊戲故障時，所有派彩與遊戲無效。 | ▪ MALFUNCTION VOIDS ALL PAYS AND PLAYS. |
   </script>
   <script>window.DEMOGAME_HISTORY = true; window.DEMOGAME_WIN_DETAIL = false;   // 消除倍數用共用盤面上方資訊條（#multPill 鏡射，同 H026 Mult 膠囊）</script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-03 10:32"; window.DEMOGAME_TUNING_CODE = "G5C8S3";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
-  <script>window.DEMOGAME_OVERVIEW = { competitor: "H026 彩罐熱舞 1000", label: "base", expect: "海底尋寶版彩罐：珊瑚框裡躲著章魚，珊瑚一被消掉，章魚游出來變百搭，之後每次消除就往右游一格、倍數翻倍，得分線用到牠，倍數就飛到上方加總、乘這次消除的所有得分。", changes: [
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-03 12:27"; window.DEMOGAME_TUNING_CODE = "NNXBRZ";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_OVERVIEW = { competitor: "H026 彩罐熱舞 1000", label: "base", expect: "海底尋寶版彩罐：珊瑚框裡躲著章魚，珊瑚一被消掉，章魚游出來變百搭，之後每次消除就往右游一格、倍數升一階，得分線用到牠，倍數就飛到上方加總、乘這次消除的所有得分。", changes: [
     "盤面、賠付線、連消與賠率同彩罐熱舞，拿掉第三輪整條金框與累積倍數；主題是海底尋寶。",
-    "中間三輪的符號可能帶珊瑚框，珊瑚框可能帶倍數。",
+    "中間三輪的符號可能帶珊瑚框，珊瑚框可能帶倍數（2 的次方，最高 2048）。",
     "珊瑚框中獎後，章魚游出來變百搭，倍數就是珊瑚框的倍數，沒有倍數的從一倍開始。",
-    "章魚參與得分不會消失；之後每一段消除，章魚往右游一格、直接蓋掉那格符號、倍數翻倍，游到第五輪後再消除一次就離開。",
+    "章魚參與得分不會消失；之後每一段消除，章魚往右游一格、直接蓋掉那格符號、倍數升一階（一、二、四、八…最高 2048），游到第五輪後再消除一次就離開。",
     "每次消除時，得分線用到的章魚倍數加總飛到上方，這次消除的所有得分都乘上這個倍數，下一次消除重新算；每局結束章魚清空。"
-  ], en: { expect: "An undersea treasure-hunt take on Pinata Party: octopuses hide in coral frames; when a coral symbol wins, the octopus swims out as a wild and moves one reel right on every cascade, doubling its multiplier; octopus multipliers used in a cascade add up and multiply that cascade's wins.", changes: [
+  ], en: { expect: "An undersea treasure-hunt take on Pinata Party: octopuses hide in coral frames; when a coral symbol wins, the octopus swims out as a wild and moves one reel right on every cascade, stepping up its multiplier; octopus multipliers used in a cascade add up and multiply that cascade's wins.", changes: [
     "Same board, paylines, cascades and pays as Pinata Party, without the full golden reel 3 or the collected multiplier; undersea treasure-hunt theme.",
-    "Symbols on the middle three reels may sit in a coral frame, which may carry a multiplier.",
+    "Symbols on the middle three reels may sit in a coral frame, which may carry a power-of-two multiplier up to x2048.",
     "When a coral symbol wins, the octopus swims out as a wild with the coral multiplier, or x1 if there is none.",
-    "Octopuses stay after winning; on every later cascade they swim one reel right, replacing that symbol and doubling, and leave after one more cascade on reel 5.",
+    "Octopuses stay after winning; on every later cascade they swim one reel right, replacing that symbol and stepping up the multiplier ladder (x1, x2, x4 … up to x2048), and leave after one more cascade on reel 5.",
     "On each cascade, the multipliers of octopuses used in winning lines add up at the top and multiply all wins of that cascade, then reset; octopuses clear at the end of each spin."
   ] } };</script>
-  <script src="../../../demogame_common.js?v=20261203-113847"></script>
+  <script src="../../../demogame_common.js?v=20261202-105059"></script>
   <script>window.hpBindCommonControls();</script>
 </body>
 </html>

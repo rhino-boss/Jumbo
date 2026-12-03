@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Golden Touch King — Demo Game</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='32' y='54' font-size='56' text-anchor='middle'%3E%F0%9F%AA%85%3C/text%3E%3C/svg%3E">   <!-- 分頁圖示（依遊戲主題） -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='32' y='54' font-size='56' text-anchor='middle'%3E%F0%9F%91%91%3C/text%3E%3C/svg%3E">   <!-- 分頁圖示（依遊戲主題） -->
   <style>
     :root {
       --bg-a: #130722;
@@ -556,6 +556,14 @@
        與滾輪複本（整格、底邊對齊、上半截被盤面上緣遮住）一致；--full-cell-ph 由 renderBoard 寫入整格內高 */
     #board .cell.peek-row .symbol-wrap { top: auto; bottom: calc(var(--full-cell-ph, 72px) * 0.03); height: calc(var(--full-cell-ph, 72px) * 0.94); }
     #board .cell.peek-row .multi-badge { min-width: 28px; padding: 2px 5px; font-size: 11px; }
+    /* 倍數標籤：同 H026 彩罐熱舞（2026-12-03 使用者）——金色小圓角標籤、深色字、寫 ×N，位置在格子下方正中間 */
+    #board .cell .multi-badge, #board .cell.peek-row .multi-badge {
+      top: auto; bottom: 2px; left: 0; right: 0; margin: 0 auto; width: max-content; min-width: 0; z-index: 4;
+      padding: 0 4px; border-radius: 5px;
+      font: 700 11px/15px system-ui, sans-serif; color: #0b1020;
+      background: linear-gradient(180deg, #ffe89a, #ffb347);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .55);
+    }
     /* 金框（2026-10-21）：框放大 1.2 倍、符號縮成 0.9，框要完整框住符號；特殊金框不變色，一律原本的黃色金框 */
     #board .cell.gold .frame-bg, #board .cell.gold .frame-top { transform: scale(1.2); }
     #board .cell.gold .symbol-img { transform: scale(0.9); }
@@ -586,10 +594,12 @@
     #board .cell.gold .frame-bg { opacity: 0; }   /* 底色改用下面的金色底（frame_bg 只給 Image 預載） */
     #board .cell.gold .frame-top { transform: scale(1.2); }
     #board .cell.gold .symbol-wrap::before {
-      content: ""; position: absolute; inset: 5% 8.5%; z-index: 0; border-radius: 24%;   /* 圓角藏在波浪金框內，四角不外露 */
-      background: radial-gradient(120% 90% at 50% 30%, #fff3b8 0%, #f2c14a 40%, #b87510 78%, #6e4206 100%);
+      content: ""; position: absolute; inset: 5% 8.5%; z-index: 0; border-radius: 24%; box-sizing: border-box;   /* 圓角藏在波浪金框內，四角不外露 */
+      background: radial-gradient(120% 90% at 50% 30%, #e9b43a 0%, #b9800f 45%, #7a4a07 80%, #4a2a03 100%);
       box-shadow: inset 0 0 12px rgba(255, 250, 220, .55), inset 0 -6px 12px rgba(90, 50, 0, .45);
+      border: 3px solid #ffd54a; outline: 1px solid #6b3f08;   /* 金框：剛好框住金色底（12/03 使用者：不用 Gemini 框圖） */
     }
+    #board .cell.gold .frame-top { display: none; }
     #board .cell.gold .symbol-wrap::after {
       content: ""; position: absolute; inset: 5% 8.5%; z-index: 3; border-radius: 24%; pointer-events: none;
       background: linear-gradient(115deg, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 240, .55) 48%, rgba(255, 255, 255, 0) 60%) no-repeat;
@@ -1861,7 +1871,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../../../demogame_common.css?v=20261203-110143zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../../../demogame_common.css?v=20261203-113358zt" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator">
@@ -2036,6 +2046,8 @@
           <li>主題改國王點金術：Wild＝黃金國王、Scatter＝金權杖、M1～M5＝金蘋果／金天鵝／金酒杯／王冠／金玫瑰、A K Q J 金色雕紋；金框改稱黃金格（被點成黃金的格子）、金框擴散改稱金光蔓延，FG 名稱「黃金寶庫」。符號圖暫用 emoji／文字 SVG，正式美術之後交 Gemini。（12/03）</li>
           <li>擴散演出由射擊動畫改金光蔓延：金光從用掉的黃金格沿直線蔓延到選中格，命中後金色漣漪＋金粉再亮出結果；黃金格底色由藍底改金色並加流光。只做畫面、不改結果。（12/03）</li>
           <li>黃金格框改用 Gemini（gemini-2.5-flash）設計：拋光金框帶斜紋雕刻、四角金釘、上方小王冠尖；Scatter 金權杖改用 emoji（🪄 金色化）暫代，符號本體一律 emoji。（12/03）</li>
+          <li>符號改回原色：取消金色濾鏡，Wild 🤴、Scatter 🪄、M1～M5 🍎🦢🍷👑🌹 用 emoji 原本顏色，A K Q J 改各自顏色的字母（同太空發射站）；分頁圖示由彩罐 🪅 改 👑。（12/03）</li>
+          <li>金框改成直接框住金色底的金邊（不用 Gemini 框圖，移除 goldtouch_frame.svg）；倍數標籤改同 H026 彩罐熱舞：金色、格子下方正中間、寫 ×N。（12/03）</li>
         </ol>
       </article>
       </div>
@@ -4192,7 +4204,7 @@
           if (cell.is_gold && cell.multiplier > 0) {
             const multi = document.createElement("div");
             multi.className = "multi-badge";
-            multi.textContent = `x${cell.multiplier}`;
+            multi.textContent = `×${cell.multiplier}`;
             cellEl.appendChild(multi);
           }
           boardEl.appendChild(cellEl);
@@ -4980,10 +4992,10 @@
       appendLiveLog(`Config ${Box.rtp_label || "DRAFT"} loaded | Version ${Box.excel_version || "--"} | Card System ${CARD_SYSTEM_ENABLED ? "On" : "Off"}`, "result");
     });
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-03 10:53"; window.DEMOGAME_TUNING_CODE = "XEBBZK";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-03 11:14"; window.DEMOGAME_TUNING_CODE = "Q5CNVX";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "彩罐熱舞 1000（H026）", "expect": "國王的點金術：用掉的黃金格放出金光，把更多格子點成黃金，連續轉成黃金國王 Wild 收集倍數。", "changes": ["中間三軸的符號可能被點成黃金格，中獎後原位變成黃金國王 Wild，其餘中獎符號消除掉落。", "黃金格可帶倍數，消除時收集累積，Spin 結束乘上總得分。", "黃金格用掉後放出金光，蔓延到後四軸隨機幾格點成黃金；點到已是黃金格的位置直接消除並收集倍數。", "金權杖 Scatter 觸發免費遊戲「黃金寶庫」，累積倍數整段不重置。", "提供 Extra Bet 與 Buy Feature。"]};</script>
-  <script src="../../../demogame_common.js?v=20261203-110143"></script>
+  <script src="../../../demogame_common.js?v=20261203-114416"></script>
 </body>
 
 </html>
