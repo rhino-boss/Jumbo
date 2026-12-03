@@ -1,5 +1,5 @@
 {
-  "current": "3.5.1.0",
+  "current": "3.5.0.2",
   "version_rule": {
     "main_model": "H0281.xlsx 共用數學參數有變更：第一碼 +1，後三碼歸零。",
     "multiplier_weights": "只調整卡片／倍率權重：第二碼 +1，後兩碼歸零。",
@@ -7,8 +7,8 @@
   },
   "versions": [
     {
-      "version": "3.5.1.0",
-      "date": "2026-12-01",
+      "version": "3.5.0.2",
+      "date": "2026-12-02",
       "configs": {
         "A": "config_01A.js",
         "B": "config_01B.js"
@@ -33,6 +33,38 @@
         "97B_Bet1": "Source/H028197B_Bet1.xlsx",
         "97B_Bet2": "Source/H028197B_Bet2.xlsx",
         "97B_Bet300": "Source/H028197B_Bet300.xlsx"
+      },
+      "changes": [
+        "還原至 SVN 3.5.0.2（使用者 12/02，雷神爆金從本輪大 Bet／天花板任務移除）：Source 六本 97 命名工作簿內容換回 SVN 3.5.0.2（H028194A→97A_Bet1、192A→97A_Bet2、192A_Bet100→97A_Bet300、190B→97B_Bet1、188B→97B_Bet2、188B_Bet100→97B_Bet300，只改 Overview Model 名稱為新檔名），H0281.xlsx 同 SVN；PARsheet 換回 SVN Math_Release 3.5.0.2 R 檔（同上改名），H0281R 用 SVN old/H0281R.xlsx（與 H0281 相符）；撤銷 3.5.0.3 A 版老手配平（BG (60,70] Fix Num、Free Game 列平均倍率、94A FG ±996、92A_Bet100 FG Fix Num）、3.5.1.0 大 Bet FG 3000x、天花板重骰與 Bet1／Bet300 刪新手欄；config_01A 三層老手 normal_bet weight_bg／weight_fg 由 SVN A 版工作簿 Detail K 欄縮放至 1e9 重產（同 B 版 3.5.0.2 作法），config_01B 回 3.5.0.2 原值，excel_version 全部 3.5.0.2，不含 ceiling；simulator.py 與 Demo 拿掉天花板重骰，保留 97 層級、$1／$300 押注分級、彩金列與版本選單；Source/version.txt 3.5.0.2。改動前狀態封存 Versions/3.5.1.0/。未跑模擬（驗證沿用 3.5.0.2 原結果）。"
+      ]
+    },
+    {
+      "version": "3.5.1.0",
+      "date": "2026-12-01",
+      "configs": {
+        "A": "Versions/3.5.1.0/config_01A.js",
+        "B": "Versions/3.5.1.0/config_01B.js"
+      },
+      "tiers": {
+        "A": [
+          "97A_Bet1",
+          "97A_Bet2",
+          "97A_Bet300"
+        ],
+        "B": [
+          "97B_Bet1",
+          "97B_Bet2",
+          "97B_Bet300"
+        ]
+      },
+      "sources": {
+        "base": "Versions/3.5.1.0/Source/H0281.xlsx",
+        "97A_Bet1": "Versions/3.5.1.0/Source/H028197A_Bet1.xlsx",
+        "97A_Bet2": "Versions/3.5.1.0/Source/H028197A_Bet2.xlsx",
+        "97A_Bet300": "Versions/3.5.1.0/Source/H028197A_Bet300.xlsx",
+        "97B_Bet1": "Versions/3.5.1.0/Source/H028197B_Bet1.xlsx",
+        "97B_Bet2": "Versions/3.5.1.0/Source/H028197B_Bet2.xlsx",
+        "97B_Bet300": "Versions/3.5.1.0/Source/H028197B_Bet300.xlsx"
       },
       "changes": [
         "大 Bet FG 上限放寬（新天花板 BG $5,000,000／FG $15,000,000，數學模型規範 §1.7.2／§1.7.3）：97A_Bet300／97B_Bet300 老手 NB FG 與 BF 卡組改與 97A_Bet2／97B_Bet2 逐格相同——97A NB／BF 上限 2000x → 3000x、97B BF 2000x → 3000x（97B NB 維持 2000x，同 97B_Bet2，使用者 12/01 確認）；Source 與 PARsheet 的 _Bet300 工作簿改為 _Bet2 複本（只差 Overview Model 名稱）。",
