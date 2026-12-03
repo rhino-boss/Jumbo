@@ -258,7 +258,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../demogame_common.css?v=20261201-172116zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../demogame_common.css?v=20261203-110143zt" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator tc2">
@@ -1261,7 +1261,7 @@
         $("fgTriggerValue").textContent = st.normalRounds ? `${(st.naturalFg / st.normalRounds * 100).toFixed(3)}% (${st.naturalFg})` : "0.000% (0)";
         $("maxMultiplierValue").textContent = `x${st.maxSum}`;
         $("fgLeftPill").classList.toggle("hidden", st.fg.remaining <= 0);
-        $("fgLeftValue").textContent = `${st.fg.remaining}/${st.fg.total}`;
+        $("fgLeftValue").textContent = `${Math.max(0, st.fg.remaining - (st.fg.spinning ? 1 : 0))}/${st.fg.total}`;   // 共用 Free Spins 框約定：這一局轉完後剩餘/總局數（開轉就扣，只改顯示）
         $("modeText").textContent = tr(st.fg.remaining ? "freeGame" : "baseGame");
         $("spinBtn").textContent = tr(st.fg.remaining ? "nextFg" : "spin");
         document.body.classList.toggle("fg-mode", st.fg.remaining > 0);
@@ -1643,9 +1643,10 @@
         // FG 每局結果已在觸發當局的 demogameRng.run() 內算好，這裡只播放
         const spin = st.fg.spins[st.fg.played];
         const fgBase = (st.fg.base || 0) + (st.fg.win || 0) + (st.fg.jp || 0);   // FG 期間 Win＝觸發局 BG 得分＋FG 累計（只影響顯示）
+        st.fg.spinning = true; $("fgLeftValue").textContent = `${Math.max(0, st.fg.remaining - 1)}/${st.fg.total}`;   // 開轉就扣（只改顯示）
         finishSpin(spin, fgBase);
         await playSpin(spin, fgBase);
-        st.fg.remaining--; st.fg.played++;
+        st.fg.spinning = false; st.fg.remaining--; st.fg.played++;
         st.lastWin = spin.total; st.totalWin += spin.total; st.balance += spin.total;
         if (spin.retrigger) {
           st.fg.remaining += spin.retrigger; st.fg.total += spin.retrigger;
@@ -1928,7 +1929,7 @@
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 13:42"; window.DEMOGAME_TUNING_CODE = "2YD4ZK";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "糖果轟炸 1000（H022）", "expect": "同一格反覆消除讓位置倍數累加，整盤得分一起放大。", "changes": ["5×5 盤面 Cluster，上下左右相連 4 個以上即中獎，中獎消除掉落", "中獎時盤面上所有相同符號一併消除", "每格每消除一次位置倍數 +1，群集得分乘上全盤位置倍數總和；FG 中位置倍數整場保留", "3／4／5 個 C1 觸發 10／15／20 場免費遊戲，FG 中可再加局", "Extra Bet 為 10 倍押注，開場隨機 3 格放 5～50 倍數底板；另有 Buy Feature"]};</script>
-  <script src="../demogame_common.js?v=20261202-113322"></script>
+  <script src="../demogame_common.js?v=20261203-110143"></script>
   <script>window.tc2BindCommonControls();</script>
 </body>
 

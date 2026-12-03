@@ -1897,7 +1897,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../demogame_common.css?v=20261201-172116zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../demogame_common.css?v=20261203-110143zt" onload="document.documentElement.classList.add('dg-css-ok')">
   <style id="symbol-size-fix">
     /* 符號圖放大（2026-10-19）：圖填滿整格；A／K／Q／J 素材留白多再放大 1.25 倍 */
     #board .cell .h015-symbol-img { width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; }
@@ -2856,7 +2856,7 @@
     el.hitRateValue.textContent = state.rounds ? `${(state.hitRounds / state.rounds * 100).toFixed(2)}%` : "0.00%";
     el.fgTriggerValue.textContent = state.normalRounds ? `${(state.naturalFg / state.normalRounds * 100).toFixed(3)}% (${state.naturalFg})` : "0.000% (0)";
     el.maxMultiplierValue.textContent = `x${state.maxMultiplier}`; el.betBtn.textContent = `${text("bet")} ${formatBet(activeBet())}`;
-    el.fgLeftPill.classList.toggle("hidden", state.fg.remaining <= 0); el.fgLeftValue.textContent = `${state.fg.remaining}/${state.fg.total}`;
+    el.fgLeftPill.classList.toggle("hidden", state.fg.remaining <= 0); el.fgLeftValue.textContent = `${Math.max(0, state.fg.remaining - (state.fg.spinning ? 1 : 0))}/${state.fg.total}`;   // 共用 Free Spins 框約定：這一局轉完後剩餘/總局數（開轉就扣，只改顯示）
     el.modeText.textContent = state.fg.remaining ? text("free") : text("base"); el.spinBtn.textContent = state.fg.remaining ? text("nextFg") : text("spin");
     jpView();   // 彩金列跟著押注模式／底注／系列更新
   }
@@ -3022,10 +3022,11 @@
   async function playFreeSpin() {
     const spin = state.fg.spins?.[state.fg.played];
     if (!spin) { state.fg.remaining = 0; return; }
+    state.fg.spinning = true; el.fgLeftValue.textContent = `${Math.max(0, state.fg.remaining - 1)}/${state.fg.total}`;   // 開轉就扣（只改顯示）
     await animateSpin(spin, (state.fg.bgWin || 0) + (state.fg.win || 0));   // Win＝觸發局 BG 得分＋FG 已得分（Previous／Next 同基準）
     const jpWin = await jpSettle(spin, state.fg.mode);   // OP Jackpot：FG 每轉所有消除結束後有 C1 也判一次（盤面還原前）
     state.fg.jpWin = (state.fg.jpWin || 0) + jpWin; state.totalWin += jpWin; state.balance += jpWin;
-    state.fg.remaining--; state.fg.played++; state.totalWin += spin.total; state.balance += spin.total;   // FG 每轉得分加進 Credit
+    state.fg.spinning = false; state.fg.remaining--; state.fg.played++; state.totalWin += spin.total; state.balance += spin.total;   // FG 每轉得分加進 Credit
     let retrigger = 0;
     if (spin.scatter >= 3 && state.fg.played < Box.max_spin_free_game) {
       const award = Math.min(freeAward(spin.scatter), Box.max_spin_free_game - state.fg.played - state.fg.remaining);
@@ -3362,7 +3363,7 @@
   <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 14:04"; window.DEMOGAME_TUNING_CODE = "Y7RVA2";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"competitor": "PG Soft Wild Bounty Showdown", "expect": "金框中獎轉 Wild 接續連消，把乘數階梯一路推高。", "changes": ["6 輪 3-4-5-5-4-3 盤面、3,600 Ways，中獎消除掉落", "R3、R4 符號可帶金框，中獎後原位轉 Wild", "每次中獎連消倍數升一級（x1、x2、x4…最高 x1024），閃電可再額外升級", "3／4／5 個 C1 觸發 10／12／14 場免費遊戲，FG 倍數從 x8 起跳", "Buy Feature 為 75 倍押注"]};</script>
-  <script src="../demogame_common.js?v=20261202-113322"></script>
+  <script src="../demogame_common.js?v=20261203-110143"></script>
 </body>
 
 </html>

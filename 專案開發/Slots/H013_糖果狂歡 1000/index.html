@@ -1841,7 +1841,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../demogame_common.css?v=20261201-172116zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../demogame_common.css?v=20261203-110143zt" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator">
@@ -3050,6 +3050,12 @@
     await zeusDropSpin(columnsOf, render);
   }
 
+  // 共用 Free Spins 框（demogame_common.js）約定：#fgLeftValue＝「這一局轉完後剩餘/總局數」，開轉就扣；本局 Retrigger 等停輪後才加進總局數（只改顯示）
+  function renderFgLeft() {
+    const fg = state.pendingFg; if (!fg) return;
+    const total = fg.total - (fg.spinning?.retriggerAdded || 0);
+    setText(el.fgLeft, `${Math.max(0, total - fg.played)}/${total}`);
+  }
   function updateFeatureBar(spin = null) {
     const inFg = spin?.scene === "FG" || Boolean(state.pendingFg);
     document.body.classList.toggle("fg-mode", inFg);
@@ -3058,9 +3064,7 @@
     const multiplier = spin?.scene === "FG" ? spin.effectiveMultiplier : 1;
     setText(el.multiplier, `x${multiplier || 1}`);
     el.fgPill.classList.toggle("hidden", !state.pendingFg);
-    if (state.pendingFg) {
-      setText(el.fgLeft, `${Math.max(0, state.pendingFg.total - state.pendingFg.played)}/${state.pendingFg.total}`);
-    }
+    renderFgLeft();
     setText(el.featureStatus, state.pendingFg ? `${t("freeGame")} ${t("win")} ${money(state.pendingFg.win)}` : "");
   }
 
@@ -3362,7 +3366,9 @@
     fg.win += toMoney(spin.finalPay);
     state.maxMultiplier = Math.max(state.maxMultiplier, spin.effectiveMultiplier);
     if (spin.retriggerAdded > 0) fg.total += spin.retriggerAdded;
+    fg.spinning = spin; renderFgLeft();   // 開轉就扣（只改顯示）
     await playback(spin, state.lastWin + fg.win - toMoney(spin.finalPay));   // Win 顯示＝BG 得分＋本段 FG 累計
+    fg.spinning = null; renderFgLeft();
     const jpWin = await jpSettle(spin);   // OP Jackpot：FG 每轉所有消除結束後有 C1 也判一次；彩金併入 FG 得分（FG 結束一起入帳）
     if (jpWin > 0) fg.win += jpWin;
     state.winDisplay = state.lastWin + fg.win;
@@ -3844,7 +3850,7 @@
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代原 Reel RNG 面板</script>
   <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 14:04"; window.DEMOGAME_TUNING_CODE = "IY8CAJ";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_OVERVIEW={"expect": "免費遊戲中倍數糖果一次停出多顆，加總後把整局得分一起放大。", "changes": ["6×5 盤面，同一符號在任意位置出現 8 個以上即得分，中獎消除掉落", "主遊戲最終盤面 4 個以上 C1 觸發 10 場免費遊戲，FG 中 3 個以上 C1 加 5 場", "免費遊戲中倍數炸彈 x2～x1000，連消結束後盤面倍數相加乘上該局得分", "提供 Extra Bet（1.25 倍）、Buy Feature（100 倍）與 Super Feature（500 倍）"]};</script>
-  <script src="../demogame_common.js?v=20261202-113322"></script>
+  <script src="../demogame_common.js?v=20261203-110143"></script>
   <script>
     (() => {
       "use strict";

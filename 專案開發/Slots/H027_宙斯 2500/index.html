@@ -237,7 +237,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../demogame_common.css?v=20261201-172116zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../demogame_common.css?v=20261203-110143zt" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator h027">
@@ -1731,6 +1731,12 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
     await zeusDropSpin(columnsOf, render);
   }
 
+  // 共用 Free Spins 框（demogame_common.js）約定：#fgLeftValue＝「這一局轉完後剩餘/總局數」，開轉就扣；本局 Retrigger 等停輪後才加進總局數（只改顯示）
+  function renderFgLeft() {
+    const fg = state.pendingFg; if (!fg) return;
+    const total = fg.total - [fg.spinning, ...(fg.preparedSpins || [])].reduce((sum, item) => sum + (item?.retrigger || 0), 0);
+    setText(el.fgLeft, `${Math.max(0, total - fg.played)}/${total}`);
+  }
   function updateFeatureBar(spin = null) {
     const inFg = spin?.scene === "FG" || Boolean(state.pendingFg);
     document.body.classList.toggle("fg-mode", inFg);
@@ -1740,8 +1746,7 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
     setText(el.multiplier, `x${multiplier || 1}`);
     el.fgPill.classList.toggle("hidden", !state.pendingFg);
     if (state.pendingFg) {
-      const remaining = state.pendingFg.preparedSpins?.length ?? state.pendingFg.queue.length;
-      setText(el.fgLeft, `${remaining}/${state.pendingFg.total}`);
+      renderFgLeft();
     }
     setText(el.featureStatus, state.pendingFg ? `${t("freeGame")} ${t("win")} ${money(state.pendingFg.win)}` : "");
   }
@@ -1949,7 +1954,9 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
       fg.total += extra.length;
       spin.retrigger = extra.length;
     }
+    fg.spinning = spin; renderFgLeft();   // 開轉就扣（只改顯示）
     await playback(spin);
+    fg.spinning = null; renderFgLeft();
     await jpSettle();   // OP Jackpot：FG 每轉停定後判定，中了立刻進選幣小遊戲
     appendLog(`FG ${fg.played}/${fg.total} | ${spin.tableName} | Cascade ${spin.steps.length} | C1 ${spin.scatterCount} | Multi x${spin.multiplier.total} | Win ${money(toMoney(spin.finalPay))}`, spin.steps.length ? "cascade" : "info");
     updateStats();
@@ -2699,7 +2706,7 @@ if (H027_MISSING_CONFIG_FIELDS.length) {
   <script>window.DEMOGAME_DEV_HERO = { img: "Zeus_Idle.webp", x0: -320, x1: 320, y0: 130, y1: 690, yBottom: 292, yTop: 660, width: 571, anims: { show: ["Zeus_Show.webp", 1167], win: ["Zeus_Win.webp", 667] } };   // Dev 模式的宙斯（dev 骨架動畫逐格算成的動畫圖：待機、舉手放雷電、握拳）
     window.DEMOGAME_DEV_FEATURE = { idle: ["GameIdle_MSG1", "GameIdle_MSG2"], idleFg: ["GameIdle_MSG1_FG", "GameIdle_MSG2_FG", "GameIdle_MSG3_FG"], heroWin: true };   // 買特色確認、進 FG 轉場、FG 結算、FG 自動接續（兩種模式都有）；Dev 模式另有緞帶待機圖、FG 下半部、宙斯動作（同 dev）</script>
   <script>window.DEMOGAME_OVERVIEW={"competitor": "Pragmatic Play Gates of Olympus 1000", "expect": "倍數球落下並在連消中升級，免費遊戲倍數越疊越高。", "changes": ["6×5 盤面，同一符號在任意位置出現 8 個以上即得分，中獎消除掉落", "倍數球 x2～x2500，連消結束後盤面倍數相加乘上該轉得分", "C3 超級倍數球每次中獎消除升一級，最高 2500X", "4 個以上 C1 觸發 15 場免費遊戲，倍數整場累積，FG 中 3 個以上 C1 加 5 場", "提供 Extra Bet（2 倍）與 Buy Feature（100 倍）"]};</script>
-  <script src="../demogame_common.js?v=20261202-113322"></script>
+  <script src="../demogame_common.js?v=20261203-110143"></script>
   <script>window.h027BindCommonControls();</script>
 </body>
 

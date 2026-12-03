@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 黃金格框：Gemini（gemini-2.5-flash）設計（2026-12-03） -->
+  <!-- Polished royal gold gilded cell frame with embossed crown and corner studs for the Golden Touch King theme. -->
+  <defs>
+    <mask id="m">
+      <rect width="100" height="100" fill="black"/>
+      <rect x="4" y="4" width="92" height="92" rx="12" fill="white"/>
+      <rect x="12" y="12" width="76" height="76" rx="6" fill="black"/>
+    </mask>
+    <linearGradient id="g" x1="0" y1="0" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF6C8"/>
+      <stop offset="30%" stop-color="#FFD54A"/>
+      <stop offset="70%" stop-color="#C98A14"/>
+      <stop offset="100%" stop-color="#7A4B0C"/>
+    </linearGradient>
+    <pattern id="p" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="4" stroke="#5A3306" stroke-width="0.6" opacity="0.4"/>
+    </pattern>
+    <filter id="shd">
+      <feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#3A1C00" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+  <g mask="url(#m)" filter="url(#shd)">
+    <rect width="100" height="100" fill="url(#g)"/>
+    <rect width="100" height="100" fill="url(#p)"/>
+  </g>
+  <rect x="4" y="4" width="92" height="92" rx="12" fill="none" stroke="#5A3306" stroke-width="1.2"/>
+  <rect x="12" y="12" width="76" height="76" rx="6" fill="none" stroke="#FFF6C8" stroke-width="1" opacity="0.85"/>
+  <path d="M50 4 L53 10 L50 8 L47 10 Z" fill="#FFD54A" stroke="#5A3306" stroke-width="0.8"/>
+  <circle cx="50" cy="3.5" r="1.5" fill="#FFF6C8" stroke="#5A3306" stroke-width="0.5"/>
+  <circle cx="8" cy="8" r="2.5" fill="#FFD54A" stroke="#5A3306" stroke-width="0.8"/>
+  <circle cx="8" cy="8" r="1" fill="#FFF6C8"/>
+  <circle cx="92" cy="8" r="2.5" fill="#FFD54A" stroke="#5A3306" stroke-width="0.8"/>
+  <circle cx="92" cy="8" r="1" fill="#FFF6C8"/>
+  <circle cx="8" cy="92" r="2.5" fill="#FFD54A" stroke="#5A3306" stroke-width="0.8"/>
+  <circle cx="8" cy="92" r="1" fill="#FFF6C8"/>
+  <circle cx="92" cy="92" r="2.5" fill="#FFD54A" stroke="#5A3306" stroke-width="0.8"/>
+  <circle cx="92" cy="92" r="1" fill="#FFF6C8"/>
+  <path d="M16 8 L17.5 9.5 L16 11 L14.5 9.5 Z" fill="#FFF6C8" opacity="0.9"/>
+  <path d="M84 8 L85.5 9.5 L84 11 L82.5 9.5 Z" fill="#FFF6C8" opacity="0.9"/>
+</svg>

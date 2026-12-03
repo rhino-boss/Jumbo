@@ -5166,6 +5166,11 @@
       border-radius: 14px; background: #02070f; box-shadow: inset 0 0 0 1px rgba(29, 70, 104, .35); pointer-events: none; }
     #m2::after { content: ""; position: absolute; bottom: 10px; left: 50%; width: 120px; height: 5px; transform: translateX(-50%);
       border-radius: 3px; background: var(--sim-border); pointer-events: none; }
+    /* 2026-12-03 使用者：網頁版手機框高度每款固定（不再跟盤面內容長高縮短）；彩金列、押注模式鈕、餘額／押注／得分、SPIN 區位置與大小固定，
+       只有特色區（#m2-top／#m2-mult）與盤面區（#m2-stage）會變，盤面區吃掉剩下的高度、盤面等比縮放填滿（Demogame規範 §2.1.1） */
+    html body.slot-simulator.m2 #m2 { height: 880px !important; }
+    html body.slot-simulator.m2 #m2 > #m2-stage { flex: 1 1 0 !important; min-height: 0 !important; overflow: visible; }
+    html body.slot-simulator.m2 #m2 #grid-panel { transform-origin: center center; }
   }
   @media (max-width: 760px) {
     #m2 { height: 100dvh; gap: clamp(6px, 0.9dvh, 9px); padding: max(6px, env(safe-area-inset-top)) 2px max(6px, env(safe-area-inset-bottom)); }

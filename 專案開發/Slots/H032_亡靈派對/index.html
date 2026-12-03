@@ -2086,7 +2086,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../demogame_common.css?v=20261201-172116zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../demogame_common.css?v=20261203-110143zt" onload="document.documentElement.classList.add('dg-css-ok')">
   <style id="h032-no-border">
     /* 2026-11-12 區域拿掉外框：區塊底色不變，改用更深的背景＋陰影把區塊和背景分開（放在共用 css 之後，只影響本款） */
     body.slot-simulator, body.slot-simulator.fg-mode { background: #010409; }
@@ -3711,7 +3711,7 @@
     $("scRateValue").textContent = rateCycle(s.sc, s.spins);
     const remaining = Math.max(0, state.fg.spins.length - state.fg.index);
     document.body.classList.toggle("fg-mode", remaining > 0); $("fgLeftPill").classList.toggle("hidden", remaining <= 0);
-    $("fgLeftValue").textContent = `${remaining}/${state.fg.total}`; $("modeText").textContent = tr(remaining ? "freeGame" : "baseGame");
+    $("fgLeftValue").textContent = fgLeftText(); $("modeText").textContent = tr(remaining ? "freeGame" : "baseGame");
     $("spinBtn").textContent = tr(remaining ? "nextFg" : "spin");
   }
   function setBusy(value) {
@@ -3767,10 +3767,17 @@
       if (state.auto) timer = setTimeout(done, 1000);
     });
   }
+  // 共用 Free Spins 框（demogame_common.js）約定：#fgLeftValue＝「這一局轉完後剩餘/總局數」，開轉就扣；總局數只加已轉完局的 Retrigger
+  function fgLeftText() {
+    const sp = state.fg.spins || [], played = state.fg.index + (state.fg.spinning ? 1 : 0);
+    const total = sp.length - sp.slice(state.fg.index).reduce((sum, x) => sum + (x.retrigger || 0), 0);
+    return `${Math.max(0, total - played)}/${total}`;
+  }
   async function playFeatureSpin() {
     const item = state.fg.spins[state.fg.index]; if (!item) return;
     const fgWinBase = Number(state.fg.win || 0), carry = Number(state.fg.carry || 0);
-    await animateSnapshots(item.snapshots, carry + fgWinBase); state.fg.index++;
+    state.fg.spinning = true; $("fgLeftValue").textContent = fgLeftText();   // 開轉就扣（只改顯示）
+    await animateSnapshots(item.snapshots, carry + fgWinBase); state.fg.index++; state.fg.spinning = false;
     state.fg.win = fgWinBase + item.pay; state.lastWin = carry + state.fg.win; state.totalWin += item.pay; state.balance += item.pay;
     await jpSettle(state.fg.mode, betUnit() * modeCost(state.fg.mode), item.snapshots?.at(-1)?.board);   // FG 每轉出現 C1 也判一次彩金（金幣飛向寶箱＋判定都在共用模板）
     tallySpin(item, true);
@@ -4037,7 +4044,7 @@
     })();
     });
   </script>
-  <script src="../demogame_common.js?v=20261202-113322"></script>
+  <script src="../demogame_common.js?v=20261203-110143"></script>
 </body>
 
 </html>

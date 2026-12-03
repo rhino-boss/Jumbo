@@ -159,7 +159,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../../../demogame_common.css?v=20261201-172116zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../../../demogame_common.css?v=20261203-110143zt" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator mm">
@@ -1033,7 +1033,7 @@
         $("fgTriggerValue").textContent = st.normalRounds ? `${(st.naturalFg / st.normalRounds * 100).toFixed(3)}% (${st.naturalFg})` : "0.000% (0)";
         $("maxWinValue").textContent = `x${st.maxWinX.toFixed(2)}`;
         $("fgLeftPill").classList.toggle("hidden", !inFg);
-        $("fgLeftValue").textContent = `${st.fg.remaining}/${st.fg.total}`;
+        $("fgLeftValue").textContent = `${Math.max(0, st.fg.remaining - (st.fg.spinning ? 1 : 0))}/${st.fg.total}`;   // 共用 Free Spins 框約定：這一局轉完後剩餘/總局數（開轉就扣，只改顯示）
         $("modeText").textContent = inFg ? fgName(st.fg.type) : tr("baseGame");
         $("spinBtn").textContent = tr(inFg ? "nextFg" : "spin");
         ["fg-skater", "fg-ink", "fg-tag"].forEach((c) => document.body.classList.remove(c));
@@ -1180,10 +1180,11 @@
       async function playFreeSpin() {
         const spin = st.fg.spins[st.fg.played];
         const fgBase = st.fg.base + st.fg.win;
+        st.fg.spinning = true; $("fgLeftValue").textContent = `${Math.max(0, st.fg.remaining - 1)}/${st.fg.total}`;   // 開轉就扣（只改顯示）
         finishSpin(spin, fgBase);
         await playSpin(spin, fgBase);
         const jpPrize = await jpSettleSpin(spin);   // FG 每轉出現 C1 也判一次彩金
-        st.fg.remaining--; st.fg.played++;
+        st.fg.spinning = false; st.fg.remaining--; st.fg.played++;
         if (spin.fs?.extra) { st.fg.remaining += spin.fs.extra; st.fg.total += spin.fs.extra; }
         const upgraded = spin.fgTypeAfter !== st.fg.type;
         st.fg.type = spin.fgTypeAfter;
@@ -1411,7 +1412,7 @@ Buy Feature（原 Buy Steezy Skater）50x；Super Feature（原 Buy Ink the City
   <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 14:04"; window.DEMOGAME_TUNING_CODE = "2U96O0";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_OVERVIEW={"competitor": "Hacksaw Gaming Minted Mike", "expect": "貼紙觸發 Hot Line 與 Wild 噴漆，升級到更高階的 Free Spins。", "changes": ["5×4 盤面 26 條線", "粉紅貼紙：畫出 Hot Lines 並抽共用乘數（2x～183x）後 Respin，Hot Line 上的中獎線乘上乘數", "藍貼紙：判獎前在盤面加入 3～20 個 Wild", "綠貼紙：加入 FS 與 FS 升級貼紙，依數量進三種免費遊戲之一，FG 中可再升級", "高階免費遊戲的 Hot Lines 與乘數整場累進", "提供 Extra Bet（3 倍）、Extra Bet 2（60 倍）、Buy Feature（50 倍）與 Super Feature（200 倍）"]};</script>
   <script>window.DEMOGAME_PHONE_TOP = ["#meter"];   // 手機版：計量條移到盤面上方</script>
-  <script src="../../../demogame_common.js?v=20261202-113322"></script>
+  <script src="../../../demogame_common.js?v=20261203-110143"></script>
   <script>window.mmBindCommonControls();</script>
 </body>
 

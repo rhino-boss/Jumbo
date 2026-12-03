@@ -1899,7 +1899,7 @@
     #multPill.pig-bump,#demogame-info-bar .dib-item.pig-bump{animation:pigBump 260ms ease-out}
     @keyframes pigBump{0%{transform:scale(1.25);filter:brightness(1.8)}100%{transform:scale(1);filter:brightness(1)}}
   </style>
-  <link rel="stylesheet" href="../../../demogame_common.css?v=20261201-172116zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../../../demogame_common.css?v=20261203-110143zt" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator">
@@ -4483,7 +4483,9 @@
       const fgTotal = round.free_spins_awarded + visibleSpins.reduce((sum, item) => sum + (item.retrigger_awarded || 0), 0);
       const cascadeCount = progress?.cascadeCount ?? spin.board_steps.length;
       const multiplier = progress?.multiplier ?? spin.multiplier_sum_after_spin;
-      const fgLeft = spin.scene_name === "FG" ? `${spin.remaining_free_spins_after || 0}/${fgTotal}` : "";
+      // 共用 Free Spins 框（demogame_common.js）：#fgLeftValue＝「這一局轉完後剩餘/總局數」；總局數＝本局第幾場＋剩餘（Retrigger 停輪後才加、含上限截斷）
+      const fgNo = Math.max(1, round.spins.indexOf(spin)), fgAfter = spin.remaining_free_spins_after || 0;
+      const fgLeft = spin.scene_name === "FG" ? `${fgAfter}/${fgNo + fgAfter}` : "";
       setText(modeTextEl, modeName);
       setText(featureStatusEl, "");
       setText(spinMultiValueEl, `x${Math.max(1, Number(multiplier) || 0)}`);   // 三隻小豬：Mult＝1＋框倍數，最低 x1
@@ -4947,6 +4949,10 @@
           const spin = round.spins[state.pendingSpinIndex];
           writeMessage("Free Spin");
           updateSceneTheme(spin);   // 進 FG 的每一轉（含第一轉）滾輪開始前就換 FG 背景
+          if (spin.scene_name === "FG") {   // 開轉就扣（共用 Free Spins 框）：滾輪開始前先顯示這一局轉完後的剩餘局數
+            const fgBefore = spin.remaining_free_spins_before || 1;
+            fgLeftPillEl.classList.remove("hidden"); setText(fgLeftValueEl, `${fgBefore - 1}/${state.pendingSpinIndex - 1 + fgBefore}`);
+          }
           await animateReels(spin.board_init, spin.frames_initial);
           await playbackSpin(round, spin);
           await jpSettleSpin(round, spin);   // FG 每轉出現 C1 也判一次彩金
@@ -5251,7 +5257,7 @@
   <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 14:04"; window.DEMOGAME_TUNING_CODE = "NH547G";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"label": "base", "competitor": "彩罐熱舞", "expect": "金色符號在同一格反覆中獎，框從茅草一路蓋成木頭、磚頭屋，框越堅固倍數越大。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 金色符號中獎後原位轉 Wild 並加茅草框，同格再有金色符號中獎就升級：茅草 → 木頭 → 磚頭", "連消結束框開出倍數（茅草 1x 起、木頭 3x 起、磚頭 15x 起，最高 2500x），1＋框倍數總和乘該局得分", "BG 每局重置框；FG 框整場保留、可繼續升級", "3／4／5 個 Scatter 觸發 10／15／20 場免費遊戲，FG 中 3 個以上 Scatter 加 5 場", "提供 Extra Bet（2 倍）與 Buy Feature（75 倍）"]};</script>
-  <script src="../../../demogame_common.js?v=20261202-113322"></script>
+  <script src="../../../demogame_common.js?v=20261203-110143"></script>
 </body>
 
 </html>

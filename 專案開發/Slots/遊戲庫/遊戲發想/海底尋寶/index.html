@@ -111,7 +111,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../../../demogame_common.css?v=20261201-172116zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../../../demogame_common.css?v=20261203-110143zt" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator hp">
@@ -903,7 +903,8 @@
         $("wwRateValue").textContent = pct(st.wwRounds);
         $("wwUseRateValue").textContent = pct(st.wwUseRounds);
         $("fgLeftPill").classList.toggle("hidden", !inFg);
-        $("fgLeftValue").textContent = `${Math.max(0, st.fgTotal - st.fgLeft + (inFg ? 1 : 0))}/${st.fgTotal}`;
+        // 共用約定（demogame_common.js Free Spins 框）：#fgLeftValue＝「這一局轉完後剩餘局數/總局數」，共用程式換算成「第幾局/總局數」遞增顯示
+        $("fgLeftValue").textContent = `${st.fgLeft}/${st.fgTotal}`;
         $("modeText").textContent = tr(inFg ? "freeGame" : "baseGame");
         document.body.classList.toggle("fg-mode", inFg);
       }
@@ -1024,12 +1025,12 @@
           let fgPaid = 0, fgJp = 0;
           for (const [i, sp] of round.fg.spins.entries()) {
             await window.demogameRoundPause?.();
+            st.fgLeft--;   // 開轉就扣：這一局轉完後的剩餘局數（Free Spins 框顯示第 i+1 局）
             updateStats();
             const base = bgMoney + jpMoney + fgPaid * b;
             captureFrames(sp, base);
             await playSpin(sp, { isFg: true, winBase: base });
             fgPaid = r2(fgPaid + sp.win);
-            st.fgLeft--;
             if (sp.retrigger) { st.fgTotal += sp.retrigger; st.fgLeft += sp.retrigger; }
             setWinShown(bgMoney + jpMoney + fgPaid * b);
             appendLog(`FG ${i + 1}/${st.fgTotal} | Cascade ${sp.cascades} | C1 ${sp.c1}${wwLog(sp)} | Win ${fmt(sp.win * b)}${sp.retrigger ? ` | Retrigger +${sp.retrigger}` : ""}`, sp.win > 0 ? "cascade" : "info");
@@ -1272,7 +1273,7 @@
     "Octopuses stay after winning; on every later cascade they swim one reel right, replacing that symbol and doubling, and leave after one more cascade on reel 5.",
     "On each cascade, the multipliers of octopuses used in winning lines add up at the top and multiply all wins of that cascade, then reset; octopuses clear at the end of each spin."
   ] } };</script>
-  <script src="../../../demogame_common.js?v=20261202-105059"></script>
+  <script src="../../../demogame_common.js?v=20261203-110143"></script>
   <script>window.hpBindCommonControls();</script>
 </body>
 </html>

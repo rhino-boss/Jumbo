@@ -1957,7 +1957,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../demogame_common.css?v=20261201-172116zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../demogame_common.css?v=20261203-110143zt" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator">
@@ -4157,7 +4157,7 @@
     $("fgTriggerValue").textContent = state.rounds ? `${(state.fgTriggers/state.rounds*100).toFixed(3)}% (${state.fgTriggers})` : "0.000% (0)"; $("maxMultiplierValue").textContent = `x${state.maxMultiplier}`;
     const remaining = Math.max(0, state.fg.spins.length - state.fg.index);
     document.body.classList.toggle("fg-mode", remaining > 0); $("fgLeftPill").classList.toggle("hidden", remaining <= 0);
-    $("fgLeftValue").textContent = `${remaining}/${state.fg.total}`; $("modeText").textContent = tr(remaining ? (state.fg.mode === 3 ? "Super Free Game" : "Free Game") : "Base Game");
+    $("fgLeftValue").textContent = fgLeftText(); $("modeText").textContent = tr(remaining ? (state.fg.mode === 3 ? "Super Free Game" : "Free Game") : "Base Game");
     $("spinBtn").textContent = remaining ? tr("Next FG") : "Spin";
     jpView();   // OP Jackpot 彩金列：MINOR／MINI 跟底注、GRAND／MAJOR 鎖灰跟系列
   }
@@ -4187,10 +4187,17 @@
     };
   }
 
+  // 共用 Free Spins 框（demogame_common.js）約定：#fgLeftValue＝「這一局轉完後剩餘/總局數」，開轉就扣；總局數只加已轉完局的 Retrigger
+  function fgLeftText() {
+    const sp = state.fg.spins || [], played = state.fg.index + (state.fg.spinning ? 1 : 0);
+    const total = sp.length - sp.slice(state.fg.index).reduce((sum, x) => sum + (x.retrigger || 0), 0);
+    return `${Math.max(0, total - played)}/${total}`;
+  }
   async function playFeatureSpin() {
     const item = state.fg.spins[state.fg.index]; if (!item) return;
     const fgWinBase = Number(state.fg.win || 0), carry = Number(state.fg.carry || 0);
-    await animateSnapshots(item.snapshots, true, carry + fgWinBase); state.fg.index++;   // Win 顯示＝觸發局 BG 得分＋FG 累計（Previous／Next 同一起點）
+    state.fg.spinning = true; $("fgLeftValue").textContent = fgLeftText();   // 開轉就扣（只改顯示）
+    await animateSnapshots(item.snapshots, true, carry + fgWinBase); state.fg.index++; state.fg.spinning = false;   // Win 顯示＝觸發局 BG 得分＋FG 累計（Previous／Next 同一起點）
     const fgJp = await jpSettle(state.fg.mode);   // OP Jackpot：FG 每一轉盤面有 C1 也判一次（中途中彩金立刻進選幣小遊戲）
     if (fgJp > 0) { state.totalWin += fgJp; state.balance += fgJp; }
     state.fg.win = fgWinBase + item.pay + fgJp; state.lastWin = carry + state.fg.win; state.totalWin += item.pay; state.balance += item.pay; state.maxMultiplier = Math.max(state.maxMultiplier, item.maxMultiplier);
@@ -4428,7 +4435,7 @@
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 14:03"; window.DEMOGAME_TUNING_CODE = "CW1Q0T";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_OVERVIEW={"competitor": "JILI Super Ace", "expect": "金框中獎翻成大鬼，複製 Wild 帶出一波接一波的連消。", "changes": ["5×4 盤面、1,024 Ways，中獎消除掉落", "連消倍數：主遊戲 x1→x2→x3→x5，免費遊戲 x2→x4→x6→x10", "R2～R4 金框符號中獎轉 Wild，有機會變大鬼，再複製 2～4 顆 Wild 到 R2～R5", "3 個以上 C1 觸發 10 場免費遊戲，FG 中 3 個以上 C1 加 5 場，免費遊戲中也會出大鬼", "提供 Buy Feature（40.5 倍）與 Buy Super Feature（250 倍，金框轉換必出大鬼）"]};</script>
-  <script src="../demogame_common.js?v=20261202-113322"></script>
+  <script src="../demogame_common.js?v=20261203-110143"></script>
 </body>
 
 </html>

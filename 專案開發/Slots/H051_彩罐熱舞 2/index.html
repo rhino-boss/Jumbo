@@ -1837,7 +1837,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../demogame_common.css?v=20261201-172116zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../demogame_common.css?v=20261203-110143zt" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator">
@@ -4330,7 +4330,9 @@
       const fgTotal = round.free_spins_awarded + visibleSpins.reduce((sum, item) => sum + (item.retrigger_awarded || 0), 0);
       const cascadeCount = progress?.cascadeCount ?? spin.board_steps.length;
       const multiplier = progress?.multiplier ?? spin.multiplier_sum_after_spin;
-      const fgLeft = spin.scene_name === "FG" ? `${spin.remaining_free_spins_after || 0}/${fgTotal}` : "";
+      // 共用 Free Spins 框（demogame_common.js）：#fgLeftValue＝「這一局轉完後剩餘/總局數」；總局數＝本局第幾場＋剩餘（Retrigger 停輪後才加、含上限截斷）
+      const fgNo = Math.max(1, round.spins.indexOf(spin)), fgAfter = spin.remaining_free_spins_after || 0;
+      const fgLeft = spin.scene_name === "FG" ? `${fgAfter}/${fgNo + fgAfter}` : "";
       setText(modeTextEl, modeName);
       setText(featureStatusEl, "");
       setText(spinMultiValueEl, `x${multiplier}`);
@@ -4823,6 +4825,10 @@
           const spin = round.spins[state.pendingSpinIndex];
           writeMessage("Free Spin");
           updateSceneTheme(spin);   // 進 FG 的每一轉（含第一轉）滾輪開始前就換 FG 背景
+          if (spin.scene_name === "FG") {   // 開轉就扣（共用 Free Spins 框）：滾輪開始前先顯示這一局轉完後的剩餘局數
+            const fgBefore = spin.remaining_free_spins_before || 1;
+            fgLeftPillEl.classList.remove("hidden"); setText(fgLeftValueEl, `${fgBefore - 1}/${state.pendingSpinIndex - 1 + fgBefore}`);
+          }
           await animateReels(spin.board_init);
           await playbackSpin(round, spin);
           await jpSettleSpin(round, spin);   // FG 每轉出現 C1 也判一次彩金
@@ -5125,7 +5131,7 @@
   <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 13:46"; window.DEMOGAME_TUNING_CODE = "5VWFXN";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"label":"base","competitor":"彩罐熱舞 1000（H026）","expect":"盤面倍數越堆越多，等消到「收集」金框時一次全部收走。","changes":["5×3、20 線，R2～R4 金框符號中獎後原位轉 Wild，中獎消除掉落", "金框帶 x2～x1000 倍數，消除時收集累積，Spin 結束乘上總得分（FG 不重置）", "盤面有 2 個以上倍數金框時可能出現「收集」（最多同時 1 個），消到時把整個盤面的倍數收起來", "主遊戲 R3 有機會整輪金框；免費遊戲 R3 必定整輪金框", "3／4／5 個 Scatter 觸發 12／14／16 場免費遊戲", "提供 Extra Bet（2 倍）與 Buy Feature（75 倍）"]};</script>
-  <script src="../demogame_common.js?v=20261202-113322"></script>
+  <script src="../demogame_common.js?v=20261203-110143"></script>
 </body>
 
 </html>

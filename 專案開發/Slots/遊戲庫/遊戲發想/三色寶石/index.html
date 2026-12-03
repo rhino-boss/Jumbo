@@ -7,95 +7,111 @@
   <title>三色寶石 — Demo Game</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Ctext%20x%3D%2732%27%20y%3D%2754%27%20font-size%3D%2756%27%20text-anchor%3D%27middle%27%3E%F0%9F%92%8E%3C/text%3E%3C/svg%3E">
   <style id="tg-by-game">
-    /* By Game 樣式（規範 2.1）：盤面、符號、寶石、倍數輪、彩金列、盤面訊息。共用區樣式由 demogame_common.css 提供。 */
+    /* 盤面配色：Gemini（gemini-2.5-flash）設計（2026-12-03）——深青玉石神廟底、古金鑲邊、紅寶石／藍寶石／祖母綠寶石光；不露出上下半格（2026-12-03 使用者） */
+    /* 以深青玉石神廟背景與古金鑲邊交織的三色寶石古文明藏寶風格。 */
     body.tg, body.tg * { box-sizing: border-box; }
-    body.tg { --tg-gap: 6px; --tg-board-w: min(360px, 100cqw - 18px); --tg-cell: calc((var(--tg-board-w) - 3 * var(--tg-gap) - 6px) / 4); }
+    body.tg { --tg-gap: 10px; --tg-board-w: min(380px, 100cqw - 26px); --tg-cell: calc((var(--tg-board-w) - 3 * var(--tg-gap)) / 4); }
 
     body.tg #feature-bar { display: flex; align-items: center; min-height: 38px; padding: 8px 12px; }
-    body.tg #game-title { color: #5a88aa; font-size: 13px; font-weight: 700; }
-    body.tg #gameName { color: #b0d4f0; }
+    body.tg #game-title { color: #8ab8c6; font-size: 13px; font-weight: 700; }
+    body.tg #gameName { color: #f0e6d2; }
     body.tg .feature-pill.hidden { display: none; }
-    body.slot-simulator.tg #grid-panel { container-type: inline-size; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; overflow: hidden; }
+    body.slot-simulator.tg #grid-panel { container-type: inline-size; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; overflow: hidden;
+      background: radial-gradient(circle at 50% 30%, #0d2127, #071216); }
 
-    /* 彩金列：四個彩金池，每池 3 個洞（紅寶石重轉中集滿 3 顆同色彩金寶石拉下） */
-    body.tg #jpBar { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 5px 6px; border-radius: 12px;
-      background: linear-gradient(180deg, #0d1b2c, #0a1522); border: 1px solid rgba(120, 170, 220, .18); transition: box-shadow .3s, border-color .3s; }
-    body.tg #jpBar.live { border-color: rgba(255, 90, 100, .6); box-shadow: 0 0 14px rgba(255, 70, 90, .35); }
-    body.tg .pool { min-width: 0; text-align: center; padding: 2px 0; border-radius: 8px; }
-    body.tg .pool b { display: block; font: 800 11px/1.2 "Segoe UI", system-ui, sans-serif; color: var(--pc); letter-spacing: .3px; }
-    body.tg .pool span { display: block; font: 800 12px/1.3 "Segoe UI", system-ui, sans-serif; color: #f2f6fb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    body.tg .pool .holes { display: flex; justify-content: center; gap: 4px; margin-top: 2px; }
-    body.tg .pool .holes i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--pc); opacity: .45; transition: background .2s, opacity .2s, box-shadow .2s; }
-    body.tg .pool .holes i.on { background: var(--pc); opacity: 1; box-shadow: 0 0 6px var(--pc); }
-    body.tg .pool.locked b, body.tg .pool.locked span { color: #5d6672; }
-    body.tg .pool.locked .holes i { border-color: #5d6672; }
+    /* 彩金池（來源樣式）：深底、彩金色框，3 個洞；紅寶石重轉中亮起 */
+    body.tg #jpBar { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    body.tg .pool { min-width: 0; text-align: center; padding: 5px 2px 6px; border-radius: 10px; background: rgba(8, 24, 28, .92); border: 2px solid var(--pc); }
+    body.tg .pool b { display: block; font: 900 11px/1.2 "Segoe UI", system-ui, sans-serif; letter-spacing: 1px; color: var(--pc); text-shadow: 0 0 8px var(--pc); }
+    body.tg .pool span { display: block; margin-top: 1px; font: 700 11px/1.3 "Segoe UI", system-ui, sans-serif; color: #e0d8c8; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    body.tg .pool .holes { display: flex; justify-content: center; gap: 5px; margin-top: 4px; }
+    body.tg .pool .holes i { width: 12px; height: 12px; border-radius: 50%; background: rgba(0, 0, 0, .7); border: 2px solid rgba(255, 255, 255, .12); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .9); transition: background .2s, box-shadow .2s; }
+    body.tg .pool .holes i.on { background: var(--pc); border-color: rgba(255, 255, 255, .6); box-shadow: 0 0 12px var(--pc), inset 0 -2px 3px rgba(0, 0, 0, .4); }
+    body.tg #jpBar.live .pool { box-shadow: 0 0 12px color-mix(in srgb, var(--pc) 45%, transparent); }
+    body.tg .pool.locked { border-color: #2b3b42; }
+    body.tg .pool.locked b, body.tg .pool.locked span { color: #465a63; text-shadow: none; }
     body.tg .pool.win { animation: tgPoolWin 900ms ease-in-out 2; }
-    @keyframes tgPoolWin { 50% { background: color-mix(in srgb, var(--pc) 35%, transparent); transform: scale(1.06); } }
+    @keyframes tgPoolWin { 50% { background: color-mix(in srgb, var(--pc) 40%, #08181c); transform: scale(1.06); } }
 
-    /* 累積倍數條（藍寶石／重轉時顯示；平時保留高度、不顯示） */
-    body.tg #accBar { visibility: hidden; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 16px; border-radius: 999px;
-      background: rgba(10, 30, 50, .85); border: 1px solid rgba(110, 220, 255, .45); color: #8fdcff; font: 700 12px/1 "Segoe UI", system-ui, sans-serif; }
+    /* 累積倍數框（來源 accBox 樣式；藍寶石／重轉時顯示，平時保留高度） */
+    body.tg #accBar { visibility: hidden; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 18px; border-radius: 12px;
+      background: rgba(8, 24, 28, .95); border: 3px solid #d4af37; box-shadow: 0 0 20px rgba(212, 175, 55, .45); color: #f3e5ab; font: 700 12px/1 "Segoe UI", system-ui, sans-serif; }
     body.tg #accBar.on { visibility: visible; }
-    body.tg #accBar b { color: #8ff0ff; font-size: 17px; text-shadow: 0 0 8px rgba(80, 220, 255, .8); }
-    body.tg #accBar.punch b { animation: tgLand 420ms ease-out; }
-    /* 盤面：第 1～3 輪符號輪＋第 4 輪倍數輪，3 列 */
-    body.tg .board-shell { position: relative; padding: 8px; border-radius: 14px; background: linear-gradient(180deg, #2a2316, #17130c);
-      border: 1px solid rgba(220, 180, 90, .45); box-shadow: 0 0 0 1px rgba(0, 0, 0, .6) inset, 0 8px 24px rgba(0, 0, 0, .4); }
-    body.tg #board { position: relative; display: grid; grid-template-columns: repeat(3, var(--tg-cell)) calc(var(--tg-cell) + 6px); gap: var(--tg-gap); }
-    body.tg #board .cell { position: relative; width: 100%; height: var(--m2-cell-h, var(--tg-cell)); }
-    body.tg .tgc { display: flex; align-items: center; justify-content: center; border-radius: 10px; overflow: visible;
-      background: linear-gradient(180deg, #3a3222, #2a2418); border: 1px solid rgba(255, 220, 150, .12); }
-    body.tg .tgc .sym-icon { font-size: calc(var(--tg-cell) * .56); line-height: 1; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .5)); pointer-events: none; }
-    body.tg #board .cell.m4 { width: calc(100% - 6px); }
-    body.tg .tgc.m4 { margin-left: 6px; background: linear-gradient(180deg, #3b1d1d, #241010); border-color: rgba(255, 150, 120, .18); }
-    body.tg .tgc.m4 .m4-text { font: 900 calc(var(--tg-cell) * .26)/1 "Segoe UI", system-ui, sans-serif; color: #ffd76a; text-shadow: 0 0 6px rgba(255, 190, 60, .6); white-space: nowrap; }
-    body.tg .tgc.m4.respin .m4-text { font-size: calc(var(--tg-cell) * .17); color: #7ff0ff; text-shadow: 0 0 8px rgba(80, 220, 255, .8); letter-spacing: .5px; }
-    body.tg .tgc.m4.featured { border: 2px solid #ffcf4a; box-shadow: 0 0 10px rgba(255, 200, 60, .55) inset; }
-    body.tg .tgc.m4.jp { border: 2px solid var(--pc); background: radial-gradient(circle, color-mix(in srgb, var(--pc) 30%, #1a1010), #1a1010); }
-    body.tg .tgc.m4.jp .m4-text { color: var(--pc); font-size: calc(var(--tg-cell) * .18); text-shadow: 0 0 8px var(--pc); }
+    body.tg #accBar b { color: #f3e5ab; font-size: 20px; font-weight: 900; text-shadow: 0 0 8px rgba(212, 175, 55, .6); }
+    body.tg #accBar.punch { animation: tgPunch 300ms ease-out; }
+    @keyframes tgPunch { 40% { transform: scale(1.18); } }
+
+    /* 機台：深色底＋金框；上下各露半格，遮罩漸層蓋住頭尾 */
+    body.tg .board-shell { position: relative; padding: 12px; border-radius: 16px; background: #08181c url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h100v100H0z' fill='%2308181c'/%3E%3Cpath d='M10 10h80v80H10z' fill='none' stroke='%23d4af37' stroke-width='1' stroke-opacity='.12'/%3E%3Cpath d='M20 20h60v60H20z' fill='none' stroke='%23d4af37' stroke-width='.5' stroke-opacity='.08'/%3E%3C/svg%3E") center/100% 100% no-repeat; border: 3px solid #d4af37; box-shadow: 0 8px 32px rgba(0, 0, 0, .75), inset 0 0 20px rgba(212, 175, 55, .15); }
+    body.tg #board { --tg-h: var(--m2-cell-h, calc(var(--tg-cell) * .86)); position: relative; display: grid;
+      grid-template-columns: repeat(4, var(--tg-cell)); grid-template-rows: repeat(3, var(--tg-h)); column-gap: var(--tg-gap); row-gap: 0; }
+    body.tg .tg-colbg { position: absolute; inset: 0; grid-row: 1 / -1; border-radius: 8px; z-index: 0; pointer-events: none;
+      background: linear-gradient(#1c2d33, #121e23 20%, #121e23 80%, #1c2d33); }
+    body.tg .tg-colbg.m4 { background: linear-gradient(#261619, #1a0f11 20%, #1a0f11 80%, #261619); }
+    body.tg.fg-mode .tg-colbg.m4 { animation: tgReelPulse .8s ease-in-out infinite alternate; }
+    @keyframes tgReelPulse { from { box-shadow: 0 0 6px 1px rgba(212, 175, 55, .25), 0 0 12px rgba(212, 175, 55, .15) inset; } to { box-shadow: 0 0 14px 3px rgba(212, 175, 55, .5), 0 0 20px rgba(212, 175, 55, .3) inset; } }
+    body.tg #board .cell { position: relative; z-index: 1; width: 100%; height: var(--tg-h); }
+
+    /* 符號：第 1～3 輪鑲在石板凹槽裡（::before）；第 4 輪是倍數文字 */
+    body.tg .tgc { position: relative; display: flex; align-items: center; justify-content: center; border-radius: 8px; isolation: isolate; }
+    body.tg .tgc:not(.m4)::before { content: ""; position: absolute; inset: 5px; z-index: -1; border-radius: 12px;
+      background: radial-gradient(circle at 50% 46%, rgba(0, 0, 0, .45), rgba(0, 0, 0, 0) 65%), linear-gradient(150deg, #2b393f 0%, #1a2429 45%, #10161a 100%), url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M35 35h30v30H35z' fill='none' stroke='%23d4af37' stroke-width='.6' stroke-opacity='.1' transform='rotate(45 50 50)'/%3E%3C/svg%3E");
+      background-size: auto, auto, 100% 100%;
+      border: 1px solid rgba(212, 175, 55, 0.3); box-shadow: inset 0 2px 3px rgba(243, 229, 171, .2), inset 0 -4px 8px rgba(0, 0, 0, .8), 0 1px 3px rgba(0, 0, 0, .5); }
+    body.tg .tgc .sym-icon { font-size: calc(var(--tg-h) * .52); line-height: 1; text-shadow: 0 3px 6px rgba(0, 0, 0, .85); pointer-events: none; }
+    body.tg .tgc.m4 .m4-text { font: 800 calc(var(--tg-cell) * .27)/1 "Segoe UI", system-ui, sans-serif; color: #f3e5ab; text-shadow: 0 0 10px rgba(243, 229, 171, .7); white-space: nowrap; }
+    body.tg .tgc.m4.respin .m4-text { font-size: calc(var(--tg-cell) * .18); letter-spacing: 1px; color: #5ce6b0; text-shadow: 0 0 10px rgba(92, 230, 176, .8); }
+    body.tg .tgc.m4.featured { margin: 4px; background: linear-gradient(rgba(20, 36, 32, .96), rgba(20, 36, 32, .96)) padding-box, linear-gradient(135deg, #d4af37, #5ce6b0, #d4af37) border-box;
+      border: 3px solid transparent; box-shadow: 0 0 12px rgba(212, 175, 55, .4); }
+    body.tg .tgc.m4.jp .m4-text { font-size: calc(var(--tg-cell) * .15); font-weight: 900; letter-spacing: 1px; color: var(--pc); text-shadow: 0 0 10px var(--pc); }
+    body.tg .tgc.m4.jp { background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--pc) 22%, transparent), transparent 70%); }
+    body.tg .tgc.m4.saved { margin: 4px; background: linear-gradient(rgba(18, 38, 28, .96), rgba(18, 38, 28, .96)) padding-box, linear-gradient(135deg, #5ce6b0, #2ea872, #5ce6b0) border-box;
+      border: 3px solid transparent; box-shadow: 0 0 10px rgba(92, 230, 176, .4); }
     body.tg .tgc.m4.land { animation: tgLand 520ms ease-out; }
-    body.tg .tgc.m4.saved { border: 2px solid #4dff8a; box-shadow: 0 0 12px rgba(77, 255, 138, .6); }
     @keyframes tgLand { 40% { transform: scale(1.14); filter: brightness(1.7); } }
 
-    /* 超級寶石：符號外框＋右上角寶石點（紅／藍／綠互斥） */
-    body.tg .tgc.gem-red { --gc: #ff4d5e; } body.tg .tgc.gem-blue { --gc: #3aa2ff; } body.tg .tgc.gem-green { --gc: #3ee07a; }
-    body.tg #board .tgc.gem-red, body.tg #board .tgc.gem-blue, body.tg #board .tgc.gem-green,
-    body.tg .tg-reelwin .tgc.gem-red, body.tg .tg-reelwin .tgc.gem-blue, body.tg .tg-reelwin .tgc.gem-green {
-      border: 2px solid var(--gc) !important; box-shadow: 0 0 10px var(--gc), 0 0 6px var(--gc) inset !important; }
-    body.tg .tgc[class*="gem-"]::after { content: ""; position: absolute; top: 4px; right: 4px; width: 11px; height: 11px; border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #fff, var(--gc) 45%, #000 120%); box-shadow: 0 0 6px var(--gc); }
+    /* 超級寶石（來源樣式）：石板凹槽泛紅／藍／綠光，符號也帶同色光 */
+    body.tg .tgc.gem-red { --gc: 255, 50, 80; --gb: rgba(255, 75, 105, .9); }
+    body.tg .tgc.gem-blue { --gc: 50, 130, 255; --gb: rgba(75, 155, 255, .9); }
+    body.tg .tgc.gem-green { --gc: 40, 220, 110; --gb: rgba(65, 235, 130, .9); }
+    body.tg .tgc[class*="gem-"]::before { border-color: var(--gb); animation: tgGemPulse 1s ease-in-out infinite alternate; }
+    body.tg .tgc[class*="gem-"] .sym-icon { text-shadow: 0 0 14px rgba(var(--gc), .95), 0 3px 6px rgba(0, 0, 0, .8); }
+    body.tg .tgc.hit[class*="gem-"]::before { border-width: 4px; }
+    @keyframes tgGemPulse { from { box-shadow: inset 0 0 12px rgba(var(--gc), .5), inset 0 2px 3px rgba(255, 255, 255, .25), 0 0 8px rgba(var(--gc), .35); }
+      to { box-shadow: inset 0 0 22px rgba(var(--gc), .8), inset 0 2px 3px rgba(255, 255, 255, .25), 0 0 16px rgba(var(--gc), .7); } }
     body.tg .tgc.gem-fire { animation: tgGemFire 700ms ease-out; }
     @keyframes tgGemFire { 30% { transform: scale(1.18); filter: brightness(2); } }
 
-    /* 指定框（第 4 輪，常駐中線；藍寶石放大） */
-    body.tg #selFrame { position: absolute; pointer-events: none; z-index: 4; transition: top .35s ease, height .35s ease; }
-    body.tg #selFrame i { position: absolute; width: 16px; height: 16px; border: 3px solid #ffe08a; filter: drop-shadow(0 0 4px rgba(255, 210, 90, .9)); }
-    body.tg #selFrame i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-radius: 6px 0 0 0; }
-    body.tg #selFrame i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-radius: 0 6px 0 0; }
-    body.tg #selFrame i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 6px; }
-    body.tg #selFrame i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; border-radius: 0 0 6px 0; }
-    body.tg #selFrame.blue i { border-color: #7cc4ff; filter: drop-shadow(0 0 6px rgba(80, 170, 255, 1)); }
+    /* 指定框（來源：金色四角瞄準框、呼吸；藍寶石放大時變藍） */
+    body.tg #selFrame { position: absolute; pointer-events: none; z-index: 4; transition: top .35s ease, height .35s ease; animation: tgSelBreath 1s ease-in-out infinite alternate; }
+    @keyframes tgSelBreath { to { transform: scale(1.05); } }
+    body.tg #selFrame i { position: absolute; width: 20px; height: 20px; border: 4px solid #d4af37; filter: drop-shadow(0 0 6px rgba(212, 175, 55, .9)); }
+    body.tg #selFrame i:nth-child(1) { left: -3px; top: -3px; border-right: 0; border-bottom: 0; border-top-left-radius: 8px; }
+    body.tg #selFrame i:nth-child(2) { right: -3px; top: -3px; border-left: 0; border-bottom: 0; border-top-right-radius: 8px; }
+    body.tg #selFrame i:nth-child(3) { left: -3px; bottom: -3px; border-right: 0; border-top: 0; border-bottom-left-radius: 8px; }
+    body.tg #selFrame i:nth-child(4) { right: -3px; bottom: -3px; border-left: 0; border-top: 0; border-bottom-right-radius: 8px; }
+    body.tg #selFrame.blue i { border-color: #5ce6b0; filter: drop-shadow(0 0 7px rgba(92, 230, 176, 1)); }
     body.tg #selFrame.burst { animation: tgBurst 500ms ease-out; }
-    @keyframes tgBurst { 40% { transform: scale(1.12); filter: brightness(2); } }
+    @keyframes tgBurst { 0% { filter: brightness(3); transform: scale(1.4); } 100% { filter: none; transform: scale(1); } }
 
-    /* 綠寶石救援次數 */
-    body.tg #greenBadge { position: absolute; z-index: 5; right: -4px; top: -14px; padding: 2px 7px; border-radius: 999px; font: 800 11px/1.3 "Segoe UI", system-ui, sans-serif;
-      color: #062b14; background: #4dff8a; box-shadow: 0 0 10px rgba(77, 255, 138, .8); }
+    /* 綠寶石救援次數（來源 greenBox 樣式，放在第 4 輪下緣） */
+    body.tg #greenBadge { position: absolute; z-index: 5; right: 0; bottom: -8px; padding: 3px 10px; border-radius: 10px; font: 900 13px/1.3 "Segoe UI", system-ui, sans-serif;
+      color: #5ce6b0; background: rgba(8, 24, 28, .95); border: 2px solid #5ce6b0; box-shadow: 0 0 16px rgba(92, 230, 176, .55); }
     body.tg #greenBadge.hidden { display: none; }
-    body.tg #greenBadge.punch { animation: tgLand 500ms ease-out; }
+    body.tg #greenBadge.punch { animation: tgPunch 300ms ease-out; }
 
-    /* 輪帶滾動（結果先畫好，滾動只是蓋在上面的表演） */
-    body.tg .tg-reelwin { position: absolute; overflow: hidden; z-index: 3; pointer-events: none; }
-    body.tg .tg-reelwin .tg-strip { position: absolute; left: 3px; top: 0; will-change: transform; }
-    body.tg .tg-reelwin .tgc { position: relative; }
-    body.tg #board .cell.tg-hide { visibility: hidden; }
-    body.tg #board.shake { animation: tgShake 520ms ease-in-out; }
-    @keyframes tgShake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+    /* 輪帶滾動（結果先畫好，滾動只是蓋在上面的表演；視窗含上下半格） */
+    body.tg .tg-reelwin { position: absolute; overflow: hidden; z-index: 1; pointer-events: none; }
+    body.tg .tg-reelwin .tg-strip { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+    body.tg #board .tg-hide { visibility: hidden; }
+    body.tg #board.shake { animation: tgShake 550ms ease-in-out; }
+    @keyframes tgShake { 10% { transform: translate(-7px, -4px); } 22% { transform: translate(6px, 5px); } 34% { transform: translate(-5px, 6px); } 46% { transform: translate(7px, -5px); }
+      58% { transform: translate(-6px, -6px); } 70% { transform: translate(5px, 4px); } 82% { transform: translate(-4px, 3px); } 92% { transform: translate(3px, -2px); } }
 
-    /* 飛行數字 */
-    .tg-flyer { position: fixed; z-index: 60; pointer-events: none; transform: translate(-50%, -50%); font: 900 18px/1 "Segoe UI", system-ui, sans-serif;
-      color: #ffe27a; text-shadow: 0 0 8px rgba(255, 190, 60, .9), 0 2px 3px #000; transition: left .4s ease-in, top .4s ease-in, transform .4s ease-in, opacity .4s; white-space: nowrap; }
-    .tg-flyer.cyan { color: #8ff0ff; text-shadow: 0 0 8px rgba(80, 220, 255, .9), 0 2px 3px #000; }
+    /* 飛行數字（來源 flyer 樣式） */
+    .tg-flyer { position: fixed; z-index: 60; pointer-events: none; transform: translate(-50%, -50%); font: 900 24px/1 "Segoe UI", system-ui, sans-serif;
+      color: #f3ab5e; text-shadow: 0 0 14px rgba(243, 171, 94, .85), 0 2px 3px #000; transition: left .4s cubic-bezier(.4, 0, .9, .6), top .4s cubic-bezier(.4, 0, .9, .6), transform .4s ease-in; white-space: nowrap; }
+    .tg-flyer.cyan { color: #5ce6b0; text-shadow: 0 0 14px rgba(92, 230, 176, .85), 0 2px 3px #000; }
 
     body.tg .message-bar.error { color: #ff8aa5; }
     #messageBar.fx-bar-hit { animation: tgBarHit 420ms ease-out; }
@@ -110,7 +126,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../../../demogame_common.css?v=20261201-172116zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../../../demogame_common.css?v=20261203-110143zt" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator tg">
@@ -340,9 +356,10 @@
 
       // 一轉的盤面：第 1～3 輪均勻停輪（顯示停點起 3 格）；寶石每格獨立抽、同色保留第一顆；第 4 輪依 land_weights 停中線
       function rollBoard() {
-        const syms = [], gems = [];
+        const syms = [], gems = [], tops = [];
         for (let c = 0; c < NREEL; c++) {
           const s = STRIPS[c], top = Math.floor(rand() * s.length);
+          tops.push(top);
           syms.push([0, 1, 2].map((r) => s[(top + r) % s.length]));
         }
         const used = new Set();
@@ -356,7 +373,7 @@
           }));
         }
         const mid = pickLand(M_ITEMS, M_ITEMS.map((_, i) => i));
-        return { syms, gems, m4: { items: M_ITEMS, mid, featured: [], jp: [] } };
+        return { syms, gems, tops, m4: { items: M_ITEMS, mid, featured: [], jp: [] } };
       }
       function evalLines(syms) {
         const wins = [];
@@ -495,17 +512,25 @@
       }
 
       // ══ 畫面 ══════════════════════════════════════════════════════════
+      // 盤面格線：每輪 1 條輪帶底色（.tg-colbg）＋3 格（不露出上下半格，2026-12-03 使用者）
       let useIcons = true;
       const cells = [];   // cells[c][row]
       function buildBoard() {
         const board = $("board");
         board.innerHTML = "";
-        for (let c = 0; c <= NREEL; c++) cells.push([]);
-        for (let row = 0; row < NROW; row++) for (let c = 0; c <= NREEL; c++) {
-          const el = document.createElement("div");
-          el.className = "cell tgc" + (c === NREEL ? " m4" : "");
-          board.appendChild(el);
-          cells[c][row] = el;
+        for (let c = 0; c <= NREEL; c++) {
+          const bg = document.createElement("div");
+          bg.className = "tg-colbg" + (c === NREEL ? " m4" : "");
+          bg.style.gridColumn = String(c + 1);
+          board.appendChild(bg);
+          cells.push([]);
+          for (let row = 0; row < NROW; row++) {
+            const el = document.createElement("div");
+            el.className = "cell tgc" + (c === NREEL ? " m4" : "");
+            el.style.gridColumn = String(c + 1); el.style.gridRow = String(row + 1);
+            board.appendChild(el);
+            cells[c][row] = el;
+          }
         }
         const sel = document.createElement("div");
         sel.id = "selFrame"; sel.innerHTML = "<i></i><i></i><i></i><i></i>";
@@ -518,31 +543,40 @@
       }
       // 第 1～3 輪格子內容
       function fillSym(el, sym, gem) {
-        el.className = el.className.replace(/\b(gem-\w+|has-symbol-art|keep-symbol-frame|hit|gem-fire)\b/g, "").replace(/\s+/g, " ").trim();
+        el.className = el.className.replace(/\b(gem-\w+|has-symbol-art|hit|gem-fire)\b/g, "").replace(/\s+/g, " ").trim();
         el.dataset.symbolId = CODES[sym];
         if (useIcons) { el.innerHTML = `<span class="sym-icon">${ICONS[sym]}</span>`; el.classList.add("has-symbol-art"); }
         else el.innerHTML = `<span class="slot-symbol-label">${CODES[sym]}</span>`;
-        if (gem) el.classList.add(`gem-${gem}`, "keep-symbol-frame");
+        if (gem) el.classList.add(`gem-${gem}`);
       }
       // 第 4 輪格子內容（倍數／RESPIN／彩金寶石；特色框）
       function fillM4(el, item, { featured = false, tier = null } = {}) {
-        el.className = el.className.replace(/\b(respin|featured|jp|land|saved|hit|has-symbol-art|keep-symbol-frame)\b/g, "").replace(/\s+/g, " ").trim();
+        el.className = el.className.replace(/\b(respin|featured|jp|land|saved|hit|has-symbol-art)\b/g, "").replace(/\s+/g, " ").trim();
         el.classList.add("has-symbol-art");   // 倍數格是文字，不走共用代號配色
         el.style.removeProperty("--pc");
-        if (tier) { el.classList.add("jp", "keep-symbol-frame"); el.style.setProperty("--pc", JP_COLOR[tier]); el.dataset.symbolId = tier; el.innerHTML = `<span class="m4-text">◆ ${tier}</span>`; return; }
+        if (tier) { el.classList.add("jp"); el.style.setProperty("--pc", JP_COLOR[tier]); el.dataset.symbolId = tier; el.innerHTML = `<span class="m4-text">◆ ${tier}</span>`; return; }
         el.dataset.symbolId = item === "RESPIN" ? "RS" : item;
         el.innerHTML = `<span class="m4-text">${item}</span>`;
         if (item === "RESPIN") el.classList.add("respin");
-        if (featured) el.classList.add("featured", "keep-symbol-frame");
+        if (featured) el.classList.add("featured");
       }
-      // view：{ syms, gems, m4:{items, mid, featured, jp}, hits:[[c,row]], lines:[li], frame:[rows], frameBlue, save }
+      // 一輪由上到下 5 格（上半格、3 格、下半格）的內容
+      function colItems(view, c) {
+        if (c < NREEL) {
+          const s = STRIPS[c], n = s.length, top = view.tops?.[c];
+          const edge = (k) => (top == null ? s[Math.floor(Math.random() * n)] : s[((top + k) % n + n) % n]);
+          return [{ sym: edge(-1) }, ...[0, 1, 2].map((row) => ({ sym: view.syms[c][row], gem: view.gems?.[c]?.[row] || null })), { sym: edge(NROW) }];
+        }
+        const m4 = view.m4, n = m4.items.length, fset = new Set(m4.featured || []), jmap = new Map(m4.jp || []);
+        return [-2, -1, 0, 1, 2].map((d) => { const i = ((m4.mid + d) % n + n) % n; return { item: m4.items[i], featured: fset.has(i), tier: jmap.get(i) || null }; });
+      }
+      function fillItem(el, c, it) { if (c === NREEL) fillM4(el, it.item, it); else fillSym(el, it.sym, it.gem || null); }
+      // view：{ syms, gems, tops, m4:{items, mid, featured, jp}, hits:[[c,row]], lines:[li], frame:[rows], frameBlue, save }
       function render(view) {
         st.view = view;
-        for (let c = 0; c < NREEL; c++) for (let row = 0; row < NROW; row++) fillSym(cells[c][row], view.syms[c][row], view.gems?.[c]?.[row]);
-        const fset = new Set(view.m4.featured || []), jmap = new Map(view.m4.jp || []);
-        for (let row = 0; row < NROW; row++) {
-          const i = m4At(view.m4, row);
-          fillM4(cells[NREEL][row], view.m4.items[i], { featured: fset.has(i), tier: jmap.get(i) || null });
+        for (let c = 0; c <= NREEL; c++) {
+          const items = colItems(view, c);
+          for (let row = 0; row < NROW; row++) fillItem(cells[c][row], c, items[row + 1]);
         }
         if (view.save) cells[NREEL][1].classList.add("saved");
         (view.hits || []).forEach(([c, row]) => cells[c][row].classList.add("hit"));
@@ -555,10 +589,10 @@
       function placeFrame(rows, blue = false) {
         const f = $("selFrame"), a = cells[NREEL][rows[0]], b = cells[NREEL][rows[rows.length - 1]];
         if (!f || !a) return;
-        f.style.left = (a.offsetLeft - 3) + "px";
-        f.style.width = (a.offsetWidth + 6) + "px";
-        f.style.top = (a.offsetTop - 3) + "px";
-        f.style.height = (b.offsetTop + b.offsetHeight - a.offsetTop + 6) + "px";
+        f.style.left = (a.offsetLeft + 2) + "px";
+        f.style.width = (a.offsetWidth - 4) + "px";
+        f.style.top = (a.offsetTop + 3) + "px";
+        f.style.height = (b.offsetTop + b.offsetHeight - a.offsetTop - 6) + "px";
         f.classList.toggle("blue", blue);
       }
       function setGreen(n) { const g = $("greenBadge"); g.textContent = `🟢 ×${n}`; g.classList.toggle("hidden", !(n > 0)); }
@@ -571,39 +605,45 @@
         });
         $("jpBar").classList.toggle("live", live);
       }
-      function setMult(v) { const a = $("accBar"); a.classList.toggle("on", v != null); if (v != null) { $("accValue").textContent = `x${v}`; $("multValue").textContent = `x${v}`; pulse(a, "punch", 440); } }
+      function setMult(v) { const a = $("accBar"); a.classList.toggle("on", v != null); if (v != null) { $("accValue").textContent = `x${v}`; $("multValue").textContent = `x${v}`; pulse(a, "punch", 320); } }
 
       // 輪帶滾動（同規範第 4 節做法）：結果先畫進盤面，再把前一盤由上往下捲走、新盤捲進來；第 n 輪時間＝reelSpinMs＋stopStaggerMs×n
-      function randomClone(c) {
+      function stripCell(c, it) {
         const el = document.createElement("div");
         el.className = "tgc" + (c === NREEL ? " m4" : "");
-        if (c === NREEL) fillM4(el, M_ITEMS[Math.floor(Math.random() * M_ITEMS.length)]);
-        else { const s = STRIPS[c]; fillSym(el, s[Math.floor(Math.random() * s.length)], null); }
+        fillItem(el, c, it);
         return el;
       }
-      const cloneCell = (el) => { const k = el.cloneNode(true); k.classList.remove("cell", "hit", "tg-hide", "land", "saved"); k.removeAttribute("id"); return k; };
-      async function spinCols(cols, renderResult, extraMs = 0) {
+      function randomItem(c) {
+        if (c === NREEL) return { item: M_ITEMS[Math.floor(Math.random() * M_ITEMS.length)] };
+        const s = STRIPS[c]; return { sym: s[Math.floor(Math.random() * s.length)] };
+      }
+      const noEdgeGem = (list) => list.map((it, k) => (k === 0 || k === NROW + 1 ? { ...it, gem: null } : it));
+      async function spinCols(cols, view, extraMs = 0) {
         window.demogameWinLines?.clear($("board"));
-        const prev = cols.map((c) => cells[c].map(cloneCell));
-        renderResult();
-        const lvl = motion()?.level?.() ?? 1, pitch = cells[0][1].offsetTop - cells[0][0].offsetTop;
+        const prevView = st.view;
+        render({ ...view, hits: [], lines: [], midHit: false });
+        const lvl = motion()?.level?.() ?? 1;
         const jobs = cols.map((c, n) => {
-          const col = cells[c], first = col[0], h = first.offsetHeight, w = first.offsetWidth;
+          const col = cells[c], first = col[0], h = first.offsetHeight, w = first.offsetWidth, pitch = col[1].offsetTop - first.offsetTop;
           const dur = spinMs() + (lvl >= 5 ? 0 : staggerMs() * n) + extraMs;
-          const extra = Math.max(NROW + 3, Math.round(dur / 60), lvl < 5 ? 10 : 0);
+          const extra = Math.max(NROW + 5, Math.round(dur / 60), lvl < 5 ? 10 : 0);
           const win = document.createElement("div");
           win.className = "tg-reelwin";
-          Object.assign(win.style, { left: (first.offsetLeft - 3) + "px", top: first.offsetTop + "px", width: (w + 6) + "px", height: (col[NROW - 1].offsetTop + h - first.offsetTop) + "px" });
+          Object.assign(win.style, { left: first.offsetLeft + "px", top: first.offsetTop + "px", width: w + "px", height: (col[NROW - 1].offsetTop + h - first.offsetTop) + "px" });
           const strip = document.createElement("div");
           strip.className = "tg-strip";
-          const items = [randomClone(c), ...col.map(cloneCell)];
-          for (let i = 0; i < extra - NROW; i++) items.push(randomClone(c));
-          items.push(...prev[cols.indexOf(c)]);
-          items.forEach((k) => { k.style.width = w + "px"; k.style.height = h + "px"; k.style.marginBottom = (pitch - h) + "px"; strip.appendChild(k); });
+          // 由上到下：墊 1 格 → 新盤上一格＋3 格＋下一格 → 隨機輪帶 → 前一盤 5 格（動畫起點對到視窗）
+          const now = noEdgeGem(colItems(view, c)), prev = prevView ? noEdgeGem(colItems(prevView, c)) : now;
+          const items = [randomItem(c), ...now];
+          for (let i = 0; i < extra; i++) items.push(randomItem(c));
+          items.push(...prev);
+          items.forEach((it) => { const k = stripCell(c, it); k.style.height = h + "px"; k.style.marginBottom = (pitch - h) + "px"; strip.appendChild(k); });
           win.appendChild(strip);
           $("board").appendChild(win);
           col.forEach((el) => el.classList.add("tg-hide"));
-          const from = -(extra + 1) * pitch, to = -pitch, over = to + pitch * 0.18;
+          // 新盤第 1 格（index 2）停在視窗頂端；前一盤第 1 格（倒數第 4 個）是起點
+          const to = -2 * pitch, from = -(items.length - 4) * pitch, over = to + pitch * 0.18;
           strip.style.transform = `translateY(${from}px)`;
           const anim = strip.animate([
             { transform: `translateY(${from}px)`, easing: "cubic-bezier(.25,.1,.45,1)" },
@@ -615,6 +655,7 @@
           return done.then(() => { anim.cancel(); win.remove(); col.forEach((el) => el.classList.remove("tg-hide")); });
         });
         await Promise.all(jobs);
+        render(view);
       }
 
       // 飛行數字：from 元素中心 → to 元素中心
@@ -635,7 +676,7 @@
 
       // ── 一局演出 ─────────────────────────────────────────────────────
       function setWinShown(v) { st.winShown = v; $("winValue").textContent = fmt(v); }
-      const bgView = (r, extra = {}) => ({ syms: r.board.syms, gems: r.board.gems, m4: r.board.m4, ...extra });
+      const bgView = (r, extra = {}) => ({ syms: r.board.syms, gems: r.board.gems, tops: r.board.tops, m4: r.board.m4, ...extra });
       const winView = (r, extra = {}) => bgView(r, { hits: r.wins.flatMap((w) => w.cells), lines: r.wins.map((w) => w.li), ...extra });
       const respinView = (r, s, extra = {}) => winView(r, { hits: [], lines: [], m4: { items: M_ITEMS_R, mid: s.idx, featured: s.featured, jp: s.jp }, ...extra });
 
@@ -680,7 +721,7 @@
         for (const s of R.steps) {
           await window.demogameRoundPause?.();
           say(() => tr("freeSpin"));
-          await spinCols([NREEL], () => render(respinView(r, s)), spinMs() * 1.4);
+          await spinCols([NREEL], respinView(r, s), spinMs() * 1.4);
           const mid = cells[NREEL][1];
           pulse(mid, "land", 560);
           if (s.kind === "jp") {
@@ -805,7 +846,7 @@
 
         // BG 停輪
         say(() => tr("spin"));
-        await spinCols([0, 1, 2, NREEL], () => render(bgView(r)));
+        await spinCols([0, 1, 2, NREEL], bgView(r));
         const gemTxt = ["red", "blue", "green"].map((g) => r.board.gems.flat().includes(g) ? g[0].toUpperCase() : "-").join("");
         const bgLog = `BG | Lines ${r.wins.length} | Score ${r.score}x | Reel 4 ${M_ITEMS[r.board.m4.mid]} | Gems ${gemTxt}${r.gemCells.length ? ` (on line ${r.gemCells.map((g) => g.g).join(",")})` : ""}`;
         if (r.score <= 0) {
@@ -1052,15 +1093,16 @@
 | 規則說明 | ▪ 彩金另外加計，不乘累積倍數。 | ▪ JACKPOT PRIZES ARE PAID SEPARATELY AND ARE NOT MULTIPLIED. |
   </script>
   <script>window.DEMOGAME_HISTORY = true; window.DEMOGAME_WIN_DETAIL = false; window.DEMOGAME_INFO_BAR = false;   // 累積倍數由盤面上方的 #accBar 顯示</script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 14:43"; window.DEMOGAME_TUNING_CODE = "UZ6QMU";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-03 10:47"; window.DEMOGAME_TUNING_CODE = "3L7MXX";   // 最後調性更新（數學模型／權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_OVERVIEW = { competitor: "Slot Test（roadmap 試玩 Demo，jiahao-slot-v01）", expect: "連線後看第 4 輪倍數輪停在哪，三色寶石把一般得分變成放大指定框、重轉累積倍數或拉下彩金。", changes: [
     "第 1～3 輪 3×3、9 線，只算 3 連、沒有百搭；連線得分乘第 4 輪倍數輪中線的倍數（1x～1000x）。",
-    "倍數輪中線停到 RESPIN 且本轉有連線就進重轉：第 4 輪單獨重轉、累積倍數，停到一般格後結算。",
-    "連線上的藍寶石：指定框往上／下放大，框內倍數相加。",
-    "連線上的紅寶石：重轉中出現彩金寶石，同一彩金集滿 3 顆拉下。",
-    "連線上的綠寶石：重轉停到一般格時救援一次，再加 1～3 次重轉。"
+    "倍數輪中線停到 RESPIN 且本轉有連線 → 進重轉：第 4 輪單獨重轉，停在特色框就把倍數加進累積、繼續轉，停到一般格收最後一個倍數後結算（連線得分 × 累積倍數）。",
+    "連線上的藍寶石：指定框往上／下／上下放大，框內倍數相加；框到 RESPIN 就帶著倍數進重轉。",
+    "連線上的紅寶石：重轉中第 4 輪出現彩金寶石，同一彩金集滿 3 顆拉下（照 H032 亡靈派對，OP Jackpot 第 28 組：GRAND／MAJOR 起始 500,000／100,000、MINOR／MINI 押注 ×50／×10，押注未滿 2 鎖 GRAND／MAJOR；Demo 彩金只是示意），保底拉下 1 個。",
+    "連線上的綠寶石：重轉停到一般格時救援一次，不結算、再加 1～3 次重轉。",
+    "賠率＝來源 Demo 基礎分 ÷ 250（橙晶 0.04x～石像 0.8x）；重轉長短流程改每次獨立抽（來源為每 10 次固定 3 次長流程），才能用 RNG 碼重現。"
   ] };</script>
-  <script src="../../../demogame_common.js?v=20261202-113322"></script>
+  <script src="../../../demogame_common.js?v=20261203-110143"></script>
   <script>window.tgBindCommonControls();</script>
 </body>
 </html>

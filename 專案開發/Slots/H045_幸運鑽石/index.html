@@ -2082,7 +2082,7 @@
       background:#0b1424; color:#cfd8e3; font:14px/1.8 "Microsoft JhengHei",sans-serif; }
     html.dg-css-ok #dgBootMsg { display:none; }
   </style>
-  <link rel="stylesheet" href="../demogame_common.css?v=20261201-172116zt" onload="document.documentElement.classList.add('dg-css-ok')">
+  <link rel="stylesheet" href="../demogame_common.css?v=20261203-110143zt" onload="document.documentElement.classList.add('dg-css-ok')">
 </head>
 
 <body class="slot-simulator">
@@ -4012,7 +4012,7 @@
     $("scRateValue").textContent = rateCycle(s.sc, s.spins);
     const remaining = Math.max(0, state.fg.spins.length - state.fg.index);
     document.body.classList.toggle("fg-mode", remaining > 0); $("fgLeftPill").classList.toggle("hidden", remaining <= 0);
-    $("fgLeftValue").textContent = `${remaining}/${state.fg.total}`; $("modeText").textContent = tr(remaining ? "freeGame" : "baseGame");
+    $("fgLeftValue").textContent = fgLeftText(); $("modeText").textContent = tr(remaining ? "freeGame" : "baseGame");
     $("spinBtn").textContent = tr(remaining ? "nextFg" : "spin");
   }
   function setBusy(value) {
@@ -4067,12 +4067,19 @@
     }
   }
 
+  // 共用 Free Spins 框（demogame_common.js）約定：#fgLeftValue＝「這一局轉完後剩餘/總局數」，開轉就扣；總局數只加已轉完局的 Retrigger
+  function fgLeftText() {
+    const sp = state.fg.spins || [], played = state.fg.index + (state.fg.spinning ? 1 : 0);
+    const total = sp.length - sp.slice(state.fg.index).reduce((sum, x) => sum + (x.retrigger || 0), 0);
+    return `${Math.max(0, total - played)}/${total}`;
+  }
   async function playFeatureSpin() {
     const item = state.fg.spins[state.fg.index]; if (!item) return;
     showTable(item.tableName);
     const fgWinBase = Number(state.fg.win || 0);
     const carry = Number(state.fg.carry || 0);   // Win 顯示＝觸發局 BG 得分＋FG 累計（即時與 Previous／Next 同基準）
-    await animateSnapshots(item.snapshots, true, carry + fgWinBase, item.pay); state.fg.index++;
+    state.fg.spinning = true; $("fgLeftValue").textContent = fgLeftText();   // 開轉就扣（只改顯示）
+    await animateSnapshots(item.snapshots, true, carry + fgWinBase, item.pay); state.fg.index++; state.fg.spinning = false;
     state.fg.win = fgWinBase + item.pay; state.lastWin = carry + state.fg.win; state.totalWin += item.pay; state.balance += item.pay;
     state.maxMultiplier = Math.max(state.maxMultiplier, item.maxMultiplier);
     tallySpin(item);
@@ -4370,7 +4377,7 @@
   <script>window.DEMOGAME_LAST_CODE = "2026-12-02 12:01";   // 程式最後調整（index／Simulator／共用程式）
   window.DEMOGAME_LAST_UPDATE = "2026-12-02 14:32";   // 任何東西最後調整（數學、程式、文件）</script>
   <script>window.DEMOGAME_OVERVIEW={"competitor": "JILI Super Ace", "expect": "連消推高倍數階梯，金框翻出帶倍數的 Wild 接連得分。", "changes": ["5×4 盤面、1,024 Ways，中獎消除後原地補牌", "連消倍數：主遊戲 x1→x2→x3→x5→x10，免費遊戲 x2→x4→x6→x10→x20", "R2～R4 金框符號中獎轉 Wild 或大鬼（再複製 2～4 顆 Wild），Wild 可帶 x2／x3／x5 倍數", "3 個以上 C1 觸發 10 場免費遊戲，FG 中 3 個以上 C1 加 5 場，免費遊戲也會出大鬼", "Extra Bet 為 2 倍押注（FG 出現率 5 倍）；Buy Feature 為 50 倍押注"]};</script>
-  <script src="../demogame_common.js?v=20261202-113322"></script>
+  <script src="../demogame_common.js?v=20261203-110143"></script>
 </body>
 
 </html>
