@@ -5,7 +5,7 @@
 | 主要標題 | 符號賠付值 | SYMBOL PAYOUT VALUES |
 | 規則說明 | ▪ 盤面為 {5} 軸 × {5} 列轉輪，正中央是玉蛙嘴，固定不轉。 | ▪ {5} REELS × {5} ROWS. THE CENTRE POSITION IS THE JADE FROG'S MOUTH AND DOES NOT SPIN. |
 | 規則說明 | ▪ 盤面底下刻著一條螺旋石槽：從左上石洞口出發，順時針往內繞過第 {1}～{24} 格，最後通到玉蛙嘴。 | ▪ A SPIRAL TRACK RUNS FROM THE TOP-LEFT TUNNEL CLOCKWISE THROUGH POSITIONS {1}-{24} INTO THE FROG'S MOUTH. |
-| 規則說明 | ▪ 沿石槽順序連續 {3} 顆以上相同符號即得獎，不看橫線；賠付值再乘上當下的連鎖倍數。 | ▪ {3} OR MORE IDENTICAL SYMBOLS IN A ROW ALONG THE TRACK WIN. PAYOUTS ARE MULTIPLIED BY THE CURRENT CHAIN MULTIPLIER. |
+| 規則說明 | ▪ 沿石槽順序連續 {4} 顆以上相同符號即得獎，不看橫線；賠付值再乘上當下的連鎖倍數。 | ▪ {4} OR MORE IDENTICAL SYMBOLS IN A ROW ALONG THE TRACK WIN. PAYOUTS ARE MULTIPLIED BY THE CURRENT CHAIN MULTIPLIER. |
 | 規則說明 | ▪ [C1] 會把珠鏈斷開。 | ▪ [C1] BREAKS A CHAIN. |
 
 ### WILD SYMBOL
@@ -30,7 +30,7 @@
 | --- | --- | --- |
 | 主要標題 | 連鎖倍數 | CHAIN MULTIPLIER |
 | 規則說明 | ▪ 中獎的珠子消失，每一種中獎符號在它最長那條珠鏈的中間留下 1 顆 [WW]；其餘缺口由後面的珠子沿石槽往前補上，新符號從開口滾進來；接著再推一格，第 {24} 格的符號被推進玉蛙嘴。 | ▪ WINNING BEADS ARE REMOVED; EACH WINNING SYMBOL LEAVES ONE [WW] IN THE MIDDLE OF ITS LONGEST CHAIN. THE REST SLIDE FORWARD ALONG THE TRACK AND NEW SYMBOLS ROLL IN; THE SYMBOL ON POSITION {24} IS THEN PUSHED INTO THE FROG'S MOUTH. |
-| 規則說明 | ▪ 補位後又連成 {3} 顆以上就連鎖，直到沒有得獎為止。 | ▪ NEW CHAINS OF {3} OR MORE KEEP CASCADING UNTIL THERE ARE NO MORE WINS. |
+| 規則說明 | ▪ 補位後又連成 {4} 顆以上就連鎖，直到沒有得獎為止。 | ▪ NEW CHAINS OF {4} OR MORE KEEP CASCADING UNTIL THERE ARE NO MORE WINS. |
 | 規則說明 | ▪ 倍數階梯為 x1、x2、x4、x8、x16、x32、x64、x128、x256、x512、x1024。 | ▪ THE MULTIPLIER LADDER IS x1, x2, x4, x8, x16, x32, x64, x128, x256, x512, x1024. |
 | 規則說明 | ▪ 每次消除前可能出現 {1}～{2} 顆炸彈，倍數往上推進相同階數；消除後倍數再往上 {1} 階，到 x1024 為止。 | ▪ BEFORE EACH CASCADE, {1}-{2} BOMBS MAY APPEAR AND ADVANCE THE MULTIPLIER BY THAT MANY STEPS. AFTER EACH CASCADE IT ADVANCES ONE MORE STEP, UP TO x1024. |
 | 規則說明 | ▪ 主遊戲每一轉從 x1 開始。 | ▪ IN THE BASE GAME, EVERY SPIN STARTS AT x1. |
@@ -41,7 +41,7 @@
 | --- | --- | --- |
 | 主要標題 | 玉蛙吐珠 | FROG SHOT |
 | 規則說明 | ▪ 一轉停輪後沒有得獎時，玉蛙有機會吐出 {1}～{2} 顆 [WW] 射進石槽。 | ▪ WHEN A SPIN LANDS WITH NO WIN, THE FROG MAY SHOOT {1}-{2} [WW] INTO THE TRACK. |
-| 規則說明 | ▪ 玉蛙會瞄準已經 {2} 顆相連的同色珠旁邊；插入點前面的珠子往石洞口退，最前面一顆被推出石槽。 | ▪ THE FROG AIMS NEXT TO {2} MATCHING BEADS. BEADS IN FRONT OF THE SHOT MOVE BACK TOWARDS THE TUNNEL AND THE FIRST ONE IS PUSHED OUT. |
+| 規則說明 | ▪ 玉蛙會瞄準已經 {3} 顆相連的同色珠旁邊；插入點前面的珠子往石洞口退，最前面一顆被推出石槽。 | ▪ THE FROG AIMS NEXT TO {3} MATCHING BEADS. BEADS IN FRONT OF THE SHOT MOVE BACK TOWARDS THE TUNNEL AND THE FIRST ONE IS PUSHED OUT. |
 
 ## FREE GAME
 

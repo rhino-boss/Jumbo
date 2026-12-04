@@ -55,7 +55,7 @@
 | --- | --- | --- |
 | 主要標題 | 免費遊戲 | FREE GAME |
 | 規則說明 | ▪ 免費遊戲開場直接打開特色框 x20，特色框倍數整場累積。 | ▪ THE FEATURE FRAME OPENS AT x20 AND ACCUMULATES FOR THE WHOLE FREE GAME. |
-| 規則說明 | ▪ 每一場至少累積到 x40，總贏分至少 {25}～{30} 倍押注。 | ▪ EACH FREE GAME REACHES AT LEAST x40 AND PAYS AT LEAST {25}-{30}x BET. |
+| 規則說明 | ▪ 每一場特色框至少累積到 x40。 | ▪ THE FEATURE FRAME REACHES AT LEAST x40 IN EACH FREE GAME. |
 | 規則說明 | ▪ 免費遊戲中不會再觸發免費遊戲。 | ▪ FREE SPINS CANNOT BE RETRIGGERED. |
 
 ## BUY FEATURE

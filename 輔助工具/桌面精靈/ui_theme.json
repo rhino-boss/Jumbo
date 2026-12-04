@@ -1,0 +1,138 @@
+{
+ "_note": "介面主題 v4（B 分頁膠囊）：版型與配色依使用者選定的示意圖 B（暖灰、扁平、細框線），2026-12-04",
+ "colors": {
+  "bg": "#FFFFFF",
+  "surface": "#FFFFFF",
+  "border": "#E6E3DA",
+  "shadow": "#FFFFFF",
+  "text": "#2C2C2A",
+  "text_muted": "#888780",
+  "primary": "#FFB74D",
+  "primary_hover": "#FFA726",
+  "primary_text": "#4A2E00",
+  "danger": "#E24B4A",
+  "danger_hover": "#E53935",
+  "hover_bg": "#FFF8E1",
+  "separator": "#FCE4EC",
+  "header_bg": "#FFF3E0",
+  "header_text": "#5D4037",
+  "input_bg": "#FAFAFA",
+  "input_border": "#E0E0E0",
+  "input_focus": "#FFB74D",
+  "row_bg": "#FFFFFE",
+  "row_hover": "#F4F2EC",
+  "row_expanded_bg": "#FAF9F5",
+  "detail_bg": "#FFFDE7",
+  "text_faint": "#B4B2A9",
+  "hairline": "#EAE7DF",
+  "seg_bg": "#F1EFE8",
+  "seg_active_bg": "#FFFFFF",
+  "seg_active_text": "#2C2C2A",
+  "seg_text": "#888780",
+  "accent": "#BA7517",
+  "edit_underline": "#EF9F27",
+  "undo_bg": "#2C2C2A",
+  "undo_text": "#FFFFFF",
+  "undo_action": "#FAC775"
+ },
+ "status": {
+  "未開始": {
+   "color": "#888780",
+   "bg": "#ECEFF1",
+   "icon": "⏳"
+  },
+  "進行中": {
+   "color": "#BA7517",
+   "bg": "#FFF3E0",
+   "icon": "⚡"
+  },
+  "已完成": {
+   "color": "#3B6D11",
+   "bg": "#E8F5E9",
+   "icon": "✓"
+  }
+ },
+ "tags": {
+  "PHP": {
+   "bg": "#E3F2FD",
+   "fg": "#185FA5",
+   "bar": "#2F7FE0"
+  },
+  "SWS": {
+   "bg": "#F3E5F5",
+   "fg": "#534AB7",
+   "bar": "#E8762C"
+  },
+  "MEX": {
+   "bg": "#E8F5E9",
+   "fg": "#3B6D11",
+   "bar": "#2FA84F"
+  },
+  "其他": {
+   "bg": "#FFF3E0",
+   "fg": "#5F5E5A",
+   "bar": "#9C9A92"
+  }
+ },
+ "bubble": {
+  "width": 340,
+  "radius": 12,
+  "border_width": 1,
+  "padding": 14,
+  "row_height": 40,
+  "seg_height": 34,
+  "seg_radius": 8,
+  "arrow_size": 10,
+  "shadow_offset": 0,
+  "max_height": 480,
+  "title_size": 11,
+  "seg_size": 11,
+  "row_size": 11,
+  "detail_size": 11,
+  "tag_size": 11
+ },
+ "menu": {
+  "width": 140,
+  "radius": 10,
+  "item_height": 30,
+  "font": [
+   "Microsoft JhengHei UI",
+   11,
+   "normal"
+  ],
+  "icons": {
+   "看任務": "📋",
+   "新增任務": "➕",
+   "重新整理": "🔄",
+   "開啟清單檔": "📂",
+   "結束": "❌",
+   "編輯": "✏️",
+   "刪除": "🗑️"
+  }
+ },
+ "dialog": {
+  "width": 300,
+  "radius": 14,
+  "padding": 16,
+  "title_font": [
+   "Microsoft JhengHei UI",
+   11,
+   "bold"
+  ],
+  "label_font": [
+   "Microsoft JhengHei UI",
+   11,
+   "bold"
+  ],
+  "input_font": [
+   "Microsoft JhengHei UI",
+   11,
+   "normal"
+  ],
+  "button_height": 32,
+  "button_radius": 8,
+  "segment_radius": 6
+ },
+ "decorations": [],
+ "layout_notes": "頂部標題列採用溫暖柔和的黃色背景（header_bg），左側為萌寵小圖示與「任務清單」標題，右側配備精緻的「＋新增」與「關閉」按鈕。清單分為「進行中」、「未開始」、「已完成」三個段落，區段標題可點擊收合／展開，已完成預設收合。每筆任務在收合狀態下為單行精簡呈現（左側為狀態圓點色塊、中間為截斷標題、右側為產線標籤），點擊後在原地流暢展開詳細區塊，內含備註、建立與完成時間、狀態切換按鈕、編輯與刪除功能。底部顯示精緻的清單更新時間。整體風格與黃色Q版精靈完美契合，簡潔乾淨又好讀。"
+}

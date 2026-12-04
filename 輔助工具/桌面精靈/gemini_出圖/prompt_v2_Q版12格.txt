@@ -1,0 +1,19 @@
+===== 第 1 則（附 ref.png）：問題回饋＋Q版設計＋待機 =====
+Your last sprite strips had three problems: (1) the characters were packed so tightly that each tail overlapped the next frame, so when I cut the frames apart the tails got chopped off; (2) the motion was stiff and unnatural because there were only 4 frames with big jumps between them; (3) I want a cuter look. Please redo it like this.
+
+CHARACTER: the same character as in my attached image, redesigned in a cute CHIBI / SD (Q-version) style: very big round head (about half of the total height), small chubby rounded body, short stubby arms and legs, big sparkly eyes, same colors, same ears, same red cheeks and same tail shape as my image. Clean anime line art, flat colors. Keep this chibi design identical in every frame and in every later request.
+
+LAYOUT (very important): ONE image containing a GRID of 12 frames: 4 columns x 3 rows, read left-to-right, top-to-bottom. Every cell is the same size. The character is drawn at the same scale in every cell, centered, feet on the same ground line, and the WHOLE character including the full tail and both ear tips fits INSIDE its own cell with a wide empty margin (at least 15% of the cell) on all sides. Characters must never touch or overlap each other. Background: one flat solid pure magenta (#FF00FF) everywhere. No grid lines, no borders, no shadows, no text, no numbers.
+
+MOTION: smooth, natural animation like a real game sprite: each frame changes only a little from the previous one (proper in-between frames, ease-in/ease-out), secondary motion on ears and tail (they follow through and settle slightly later than the body), and the 12th frame flows seamlessly back into the 1st frame (loop).
+
+ACTION — IDLE: standing facing the viewer, gentle breathing: body slowly squashes down a little and stretches back up over the 12 frames, head bobs slightly, ears sway softly, tail wags gently side to side, calm happy smile.
+
+===== 第 2 則：眨眼 =====
+Great. Same chibi character, same 4x3 grid of 12 frames, same layout rules (whole character incl. full tail inside its own cell with wide magenta margins, never touching neighbors, flat #FF00FF background, no lines/text), same smooth natural motion rules. ACTION — BLINK while idling: frames 1-4 eyes open with tiny breathing motion, frames 5-8 a natural blink (eyes close quickly over 2 frames, stay closed 1 frame, open over 2 frames), frames 9-12 eyes open again with a small happy head tilt and ear twitch, ending in the same pose as frame 1.
+
+===== 第 3 則：開心跳 =====
+Great. Same chibi character, same 4x3 grid of 12 frames, same layout rules (whole character incl. full tail inside its own cell with wide magenta margins, never touching neighbors, flat #FF00FF background, no lines/text), same smooth natural motion rules. ACTION — HAPPY JUMP (played when the user clicks the pet), like the pose in my original image: frames 1-2 anticipation (squash down, knees bend), frames 3-4 take off (body stretches, arms swing up), frames 5-7 rising to the top with arms flung up and out, big open-mouth smile, eyes closed happily, ears and tail flowing, frame 8 top of the jump (exactly like my original image), frames 9-10 falling, frame 11 landing squash, frame 12 back to the normal standing pose. Keep the jump height moderate so the character always stays fully inside its cell.
+
+===== 第 4 則：走路 =====
+Great. Same chibi character, same 4x3 grid of 12 frames, same layout rules (whole character incl. full tail inside its own cell with wide magenta margins, never touching neighbors, flat #FF00FF background, no lines/text), same smooth natural motion rules. ACTION — WALK CYCLE, side view facing RIGHT, cute bouncy waddle on two short legs: a full smooth walk cycle over the 12 frames (contact, down, passing, up for each leg), body bobs up and down slightly, arms swing opposite to the legs, ears bounce and tail sways behind with a small delay, happy face. Frame 12 flows seamlessly into frame 1.
