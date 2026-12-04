@@ -7,7 +7,7 @@
 | 項目 | 內容 |
 | --- | --- |
 | Game ID | 101014 |
-| Math files | `H026197A_Bet2.xlsx`（RTP 92%）、`H026197A_Bet1.xlsx`（RTP 94%）、`H026197A_Bet300.xlsx`（大 Bet，RTP 92%） |
+| Math files | `H026197A_20000X.xlsx`（RTP 92%）、`H026197A_20000X_NP.xlsx`（RTP 94%）、`H026197A_1000X.xlsx`（大 Bet，RTP 92%） |
 | Version | 4.0.0.8 |
 | 對應程式 | `simulator.py` + `config_92.js` / `config_94.js` |
 | 盤面 | 5 輪 × 3 列記分（程式內部持有 4 列，最上列不記分） |
@@ -567,7 +567,7 @@ Free Game 卡組沒有 `free_game` 型別的卡片，因為進到 FG 判定時�
 | Item | Content |
 | --- | --- |
 | Game ID | 101014 |
-| Math files | `H026197A_Bet2.xlsx` (RTP 92%), `H026197A_Bet1.xlsx` (RTP 94%), `H026197A_Bet300.xlsx` (big bet, RTP 92%) |
+| Math files | `H026197A_20000X.xlsx` (RTP 92%), `H026197A_20000X_NP.xlsx` (RTP 94%), `H026197A_1000X.xlsx` (big bet, RTP 92%) |
 | Version | 4.0.0.8 |
 | Programs | `simulator.py` + `config_92.js` / `config_94.js` |
 | Layout | 5 reels × 3 scoring rows (the program holds 4 rows; the top row does not score) |

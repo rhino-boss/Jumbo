@@ -2053,7 +2053,18 @@
       <div class="diagnostic-header">版本紀錄</div>
       <div id="changeLogBody">
       <article class="change-log-entry">
-        <h4>02 Reskin v6（6.0.0.0）</h4>
+        <h4>02 Reskin v7（7.0.0.0）</h4>
+        <ol>
+          <li>02 升 7.0.0.0（使用者 12/04 選定候選 ④）：6.0.0.0 撤回（未完成正式驗證），config、Demo、規則、模擬程式、Source/02 封存在 Versions/6.0.0.0/。以 01A（＝02 的 4.0.0.9）為底重調、只調 BG；FG、觸發表、掉落權重、符號、輪帶、賠率、倍數權重都同 01A。Source/02 三份＝4.0.0.9 原檔改下列停輪權重與盤面表權重。（12/04）</li>
+          <li>BG_Symbol（一般表）：R1～R3 權重 1 或 10，偏向「中得少、一中容易接連消」：自然首轉中獎率 25.1% → 19.4%，中獎後接第 2 次消除 39.0% → 76.0%；R4、R5 同 01A。（12/04）</li>
+          <li>BG_Symbol (2)（R3 特色表）：R1～R3 權重 1 或 10，讓 R3 盤面最容易得分，自然首轉中獎率 43.0% → 75.8%；R4、R5 同 01A。（12/04）</li>
+          <li>盤面表權重 BG_Symbol:BG_Symbol (2):BG_Symbol (3) 由 7000:1000:2000 改為 7550:450:2000（R3 特色變少）；BG_Symbol (3)（觸發表）不動。（12/04）</li>
+          <li>試調（92A 老手 NB Card-On 2×10⁶，卡片沿用 4.0.0.9）：R3 特色週期 11.6 → 29.1 場、R3 特色 Hit Rate 35.8% → 70.6%；BG 有得分時 1～5+ 次消除 53.6／32.6／9.5／2.9／1.3% → 35.5／45.0／13.3／4.3／1.8%；BG Hit Rate 27.99%；重抽超上限每 10⁶ 局 3 次。卡片待依新自然機率（NB 10⁹、BF 10⁸）重解後正式驗證。（12/04）</li>
+          <li>卡片依 7.0.0.0 自然機率重解（模擬機 NB 10⁹＋BF 10⁸：自然 RTP NB 1,248.85%、BF 695.49%，FG 觸發率 1.3358%、BG 觸發 FG 平均 538.3x、BF 平均 6.95x）：92A／94A／96A 新手、老手各區塊目標 RTP 不變，權重最大相對變動 0.69%，沒有區間增減、沒有自然率 < 0.05% 的區間，FG 週期 238.34 不變；三層共用的 BG 欄逐格相同。config_02A.js 卡片與 PARsheet/02 三份重出；本機 92A 老手 NB Card-On 2×10⁶ 抽查 RTP 86.74%（目標 87%）、R3 特色週期 29.2 場、Hit Rate 70.6%、BG 有得分時 1～5+ 次消除 35.5／45.1／13.3／4.3／1.8%。正式驗證待使用者確認後排程。（12/04）</li>
+        </ol>
+      </article>
+      <article class="change-log-entry">
+        <h4>02 Reskin v6（6.0.0.0）【已撤回，見 7.0.0.0】</h4>
         <ol>
           <li>02 升 6.0.0.0（使用者 12/01 選定試調 x3＋P7）；5.0.0.0 的 config、Demo、規則、模擬程式、Source/02 封存在 Versions/5.0.0.0/。只改停輪權重、盤面表權重與 FG 掉落權重，符號、輪帶、賠率、倍數權重不變。</li>
           <li>BG_Symbol（一般表）：R1～R3 從 01A 的權重起，與「拉長連消」權重（獎勵接到第 3 次消除、扣分高派彩）各半混合，權重 1～10；R4、R5 改成容易把 3 連延伸成 4、5 連的權重（1 或 10）。</li>
@@ -2420,7 +2431,7 @@
       : { mid: `97${H026_ACTIVE_CONFIG}_Bet2`, small: `97${H026_ACTIVE_CONFIG}_Bet1`, big: `97${H026_ACTIVE_CONFIG}_Bet300` };
     window.DEMOGAME_PRODUCT_LINE = "01";   // 產線編號（說明書 ID 對照表：01＝菲律賓主流遊戲、02＝美國 Reskin，02 的選項帶 data-line）；Config 選單顯示 01-A-Base／01-A／01-B／02-A-Base／02-A
     window.DEMOGAME_SHARED_BASE = true;   // A、B 自然機率相同，只列 01-A-Base
-    document.write(`<script src="./config_${H026_CONFIG_KEY}.js?v=20261202c"><\/script>`);   // ?v=：2026-12-02 01A 權重還原 SVN、觸發轉上限只在 01 啟用；01A／01B Bet1、Bet300 拿掉新手卡組；01A 4.1.2.0 老手 BG 上限 250x；2026-12-01 02-A 6.0.0.0 卡片依新自然機率重解；4.1.0.1（01B NB／EB BG 重抽失敗補償、EB FG 最低區間、新手 FG 五格、天花板參數；2026-11-30 02A 停輪權重、5.0.0.0；2026-11-27 B 版權重、4.1.0.0）
+    document.write(`<script src="./config_${H026_CONFIG_KEY}.js?v=20261204c"><\/script>`);   // ?v=：2026-12-04 模型檔名改帶上限倍數（config source 欄）；02-A 7.0.0.0（01A 為底、BG 停輪與盤面表權重；卡片依新自然機率重解）；2026-12-02 01A 權重還原 SVN、觸發轉上限只在 01 啟用；01A／01B Bet1、Bet300 拿掉新手卡組；01A 4.1.2.0 老手 BG 上限 250x；2026-12-01 02-A 6.0.0.0 卡片依新自然機率重解；4.1.0.1（01B NB／EB BG 重抽失敗補償、EB FG 最低區間、新手 FG 五格、天花板參數；2026-11-30 02A 停輪權重、5.0.0.0；2026-11-27 B 版權重、4.1.0.0）
     document.write(`<script>
       (() => {
         const file = "config_" + H026_CONFIG_KEY + ".js";
@@ -5334,7 +5345,7 @@
       appendLiveLog(`Config ${H026_LINE}-${H026_LINE === "02" ? H026_TIER_CODE.mid : H026_ACTIVE_CONFIG} loaded（${H026_LINE === "02" ? "Reskin 平台指定版本，不分押注" : `依押注自動：${H026_TIER_CODE[H026_ACTIVE_TIER]}`}） | Version ${Box.excel_version || "--"} | Card System ${CARD_SYSTEM_ENABLED ? "On" : "Off"}`, "result");
     });
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-02 16:19"; window.DEMOGAME_TUNING_CODE = "GGRCOQ";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-04 15:31"; window.DEMOGAME_TUNING_CODE = "8LOW41";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_REPORT_URL = "./report.html";   // 設定彈窗的「報告」按鈕（共用 demogame_common.js；2026-11-30 補上）</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"expect": "消除到帶倍數的金框，倍數一路累積，Spin 結束時一次乘上總得分。", "changes": ["5×3、20 線，中獎消除掉落", "R2～R4 符號可帶金框，中獎後原位轉 Wild", "金框可帶 x2～x1000 倍數，消除時收集累積，Spin 結束乘上總得分", "主遊戲 R3 有機會整輪金框；免費遊戲 R3 必定整輪金框", "3／4／5 個 Scatter 觸發 12／14／16 場免費遊戲，FG 倍數不重置", "提供 Extra Bet（2 倍）與 Buy Feature（75 倍）"]};</script>

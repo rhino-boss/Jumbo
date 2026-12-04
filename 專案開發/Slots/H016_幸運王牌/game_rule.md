@@ -2,7 +2,7 @@
 
 > 文件版本：v0.5（草稿）
 > 對標玩法：101003 Lucky Ace / Super Ace
-> 撰寫依據：玩法邏輯以 `其他/模擬程式_Lin/101003/simulation_clean.py` 與 `data.js` 為主；遊戲設定與數值沿用 `Source/H016197A_Bet2.xlsx`、`Source/H016197A_Bet1.xlsx`；Help 文案參考 `其他/H5企劃書_101003_Lucky Ace_幸運王牌.xlsx`
+> 撰寫依據：玩法邏輯以 `其他/模擬程式_Lin/101003/simulation_clean.py` 與 `data.js` 為主；遊戲設定與數值沿用 `Source/H016197A_3000X.xlsx`、`Source/H016197A_3000X_NP.xlsx`；Help 文案參考 `其他/H5企劃書_101003_Lucky Ace_幸運王牌.xlsx`
 > 編號：H016
 > 撰寫日期：2026-08-11
 
@@ -46,7 +46,7 @@
 
 * 遊戲設定、賠率與購買價格沿用 H016；玩法執行順序、權重使用、消除補位與金框處理採 101003。
 * 來源中的 Coin / Credit 基準為 100；Help 顯示賠率亦以 100 Credit Bet 為基準。
-* H016197A_Bet2（中 Bet）與 H016197A_Bet1（小 Bet）分別提供 92% 與 94% 設定；押注 $1 以下用 97A_Bet1、其餘用 97A_Bet2。
+* H016197A_3000X（中 Bet）與 H016197A_3000X_NP（小 Bet）分別提供 92% 與 94% 設定；押注 $1 以下用 97A_Bet1、其餘用 97A_Bet2。
 
 ---
 
@@ -343,7 +343,7 @@
 * GRAND、MAJOR 為連機累進彩金；單場遊戲中，投注選項選擇 2.00 以上即可解鎖 GRAND、MAJOR。
 * MINOR、MINI 為紅利彩金，依照投注選項改變（NB 50／10 倍底注；Buy Feature 50／10 倍底注；Buy Super Feature 250／50 倍底注）。
 * 玩家投注越高，觸發 OP JACKPOT 特色的機會越高。
-* 彩金數學用 `Slots/OP Jackpot/JP0100A／B／C.xlsm` 第 28 組（押注鍵 NB 1、Buy Feature 40.5、Buy Super Feature 250）；SCR 取自 `Source/H016197A_Bet1／Bet2.xlsx` 的 OP Jackpot 頁；參數寫在 `config_01A.js` 各層級的 `jackpot`。
+* 彩金數學用 `Slots/OP Jackpot/JP0100A／B／C.xlsm` 第 28 組（押注鍵 NB 1、Buy Feature 40.5、Buy Super Feature 250）；SCR 取自 `Source/H016197A_3000X_NP／3000X.xlsx` 的 OP Jackpot 頁；參數寫在 `config_01A.js` 各層級的 `jackpot`。
 * 系列：卡片系統關閉用 JP0100A；底注未滿 $2 用 JP0100C（GRAND／MAJOR 不開放）；$2 以上用 JP0100B。
 
 ---
@@ -372,8 +372,8 @@
 
 * **玩法主來源**：`Project/Slots/其他/模擬程式_Lin/101003/simulation_clean.py`
 * **玩法權重資料參考**：`Project/Slots/其他/模擬程式_Lin/101003/data.js`
-* **設定與數值主來源**：`Project/Slots/H016_幸運王牌/Source/H016197A_Bet2.xlsx`
-* **設定與數值主來源**：`Project/Slots/H016_幸運王牌/Source/H016197A_Bet1.xlsx`
+* **設定與數值主來源**：`Project/Slots/H016_幸運王牌/Source/H016197A_3000X.xlsx`
+* **設定與數值主來源**：`Project/Slots/H016_幸運王牌/Source/H016197A_3000X_NP.xlsx`
 * **Help 文案主來源**：`Project/Slots/H016_幸運王牌/其他/H5企劃書_101003_Lucky Ace_幸運王牌.xlsx` 的 `7.Help`
 * **檔案架構參考**：`Project/Slots/H026_彩罐熱舞 1000`
 * **index 介面參考**：`Project/Slots/H015_賞金列車/index.html`

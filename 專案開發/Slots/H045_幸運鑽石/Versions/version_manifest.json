@@ -173,12 +173,12 @@
       "base_config": "config_01A.js",
       "sources": {
         "base": "Source/H0451.xlsx",
-        "97A_Bet1": "Source/H045197A_Bet1.xlsx",
-        "97A_Bet2": "Source/H045197A_Bet2.xlsx",
-        "97A_Bet300": "Source/H045197A_Bet300.xlsx",
-        "97B_Bet1": "Source/H045197B_Bet1.xlsx",
-        "97B_Bet2": "Source/H045197B_Bet2.xlsx",
-        "97B_Bet300": "Source/H045197B_Bet300.xlsx",
+        "97A_Bet1": "Source/H045197A_20000X_NP.xlsx",
+        "97A_Bet2": "Source/H045197A_20000X.xlsx",
+        "97A_Bet300": "Source/H045197A_3000X.xlsx",
+        "97B_Bet1": "Source/H045197B_20000X_NP.xlsx",
+        "97B_Bet2": "Source/H045197B_20000X.xlsx",
+        "97B_Bet300": "Source/H045197B_3000X.xlsx",
         "120A_Demo": "Source/H0451120_Demo.xlsx"
       },
       "configs": {
@@ -232,12 +232,12 @@
       "base_config": "config_01A.js",
       "sources": {
         "base": "Source/H0451.xlsx",
-        "97A_Bet1": "Source/H045197A_Bet1.xlsx",
-        "97A_Bet2": "Source/H045197A_Bet2.xlsx",
-        "97A_Bet300": "Source/H045197A_Bet300.xlsx",
-        "97B_Bet1": "Source/H045197B_Bet1.xlsx",
-        "97B_Bet2": "Source/H045197B_Bet2.xlsx",
-        "97B_Bet300": "Source/H045197B_Bet300.xlsx",
+        "97A_Bet1": "Source/H045197A_20000X_NP.xlsx",
+        "97A_Bet2": "Source/H045197A_20000X.xlsx",
+        "97A_Bet300": "Source/H045197A_3000X.xlsx",
+        "97B_Bet1": "Source/H045197B_20000X_NP.xlsx",
+        "97B_Bet2": "Source/H045197B_20000X.xlsx",
+        "97B_Bet300": "Source/H045197B_3000X.xlsx",
         "120A_Demo": "Source/H0451120_Demo.xlsx"
       },
       "configs": {

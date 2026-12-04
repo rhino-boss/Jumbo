@@ -42,7 +42,7 @@
 補充說明：
 
 - 衍生自 H020 超級寶石：R1～R3 輪帶、5 條線與賠率表相同；R4 的重轉球改為輪盤（§5.2），倍數只到 15X。
-- 數學模型來源：產線 01 `Source/01/H024197A_Bet2.xlsx`（原 SVN `H024192.xlsx`）與 PARsheet `對外文件/PARsheet/01/H024197AR_Bet1.xlsm`（原 `H024194R`）；產線 02 `Source/02/H024192A／194A／196A.xlsx`。
+- 數學模型來源：產線 01 `Source/01/H024197A_5000X.xlsx`（原 SVN `H024192.xlsx`）與 PARsheet `對外文件/PARsheet/01/H024197AR_5000X_NP.xlsm`（原 `H024194R`）；產線 02 `Source/02/H024192A_5000X／194A_5000X／196A_5000X.xlsx`。
 - Coin／Credit 基準為 100；Help 顯示賠率以 100 Credit Bet 為基準。
 
 ---
@@ -210,7 +210,7 @@
 - 每局先依卡片權重抽一個得分區間（以 Normal Bet 押注為單位的贏分，(下限, 上限]），再實際轉輪；贏分不落在區間內就整局重轉，最多 10,000 次（超過接受最後一次結果）。
 - 原作工作簿區間 58 段；Config 依《模擬程式規範》對到 64 段（多出的區間權重 0）。
 - 權重表：Oldhand `Multiplier Weight`、Newbie `Multiplier Weight (new_player)`，各含 Normal Bet、Extra Bet 兩段（Fixed Weight 欄）。
-- 產線 01：小 Bet（NB／EB 實際押注 ≤ $1）用 `97A_Bet1`、其餘用 `97A_Bet2`（無大 Bet 檔，> $300 也用 `97A_Bet2`）；Newbie 固定 `97A_Bet2`。新手卡片依 PARsheet `H024197AR_Bet2`（Game RTP 93%，2026-11-27 使用者定案，原 Source 為 92%）。
+- 產線 01：小 Bet（NB／EB 實際押注 ≤ $1）用 `97A_Bet1`、其餘用 `97A_Bet2`（無大 Bet 檔，> $300 也用 `97A_Bet2`）；Newbie 固定 `97A_Bet2`。新手卡片依 PARsheet `H024197AR_5000X`（Game RTP 93%，2026-11-27 使用者定案，原 Source 為 92%）。
 - 產線 02（Reskin）：不分押注層級，平台指定 92A／94A／96A；卡片只負責 Game RTP（Reskin 數學模型規範 §1.4.1）：老手 NB／EB ＝ 版本 − 5%（87／89／91%），新手 NB／EB ＝ 版本 − 4%（88／90／92%）；Bonus、Progressive 與機制由系統負責。降 RTP 只降 ≥ 10x 區間的權重、移到 (0, 5] 低倍區間，(−1, 0] 不動，Hit Rate 與 01 相同（2026-11-27 使用者定案）。
 
 ### 5.4 卡片倍率上限

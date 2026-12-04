@@ -297,7 +297,7 @@
 
 - 主要玩法依據：`文件/260630_Zeus 2500.pptx`。
 - 基礎數學：`Source/01/H0271A.xlsx`（A 版）、`Source/01/H0271B.xlsx`（B 版，倍數球每 10 轉一次、C3 平均倍數為 C2 一半；輪帶與 A 逐格相同）。
-- 倍率權重（卡片系統）：中 Bet `Source/01/H027197A_Bet2.xlsx`／`H027197B_Bet2.xlsx`、小 Bet `Source/01/H027197A_Bet1.xlsx`／`H027197B_Bet1.xlsx`、大 Bet `Source/01/H027197A_Bet300.xlsx`／`H027197B_Bet300.xlsx`（2026-11-26 改名，原 92／94／_Bet100 家族）。
+- 倍率權重（卡片系統）：中 Bet `Source/01/H027197A_20000X.xlsx`／`H027197B_20000X.xlsx`、小 Bet `Source/01/H027197A_20000X_NP.xlsx`／`H027197B_20000X_NP.xlsx`、大 Bet `Source/01/H027197A_3000X.xlsx`／`H027197B_3000X.xlsx`（2026-11-26 改名，原 92／94／_Bet100 家族；2026-12-04 檔名改帶上限倍數，層級代號仍為 97x_Bet1／97x_Bet2／97x_Bet300）。
 - 基本資訊依據：`../iGaming 遊戲代號一覽.xlsx`。
 - 目前程式：`simulator.py`、`index.html`；Config 一個市場一份（產線 01：`config_01A.js`、`config_01B.js`，2026-11-20 起）：`base` 為基礎數學（`source_xlsx` 標明基礎工作簿），`tiers` 的 97x_Bet1／97x_Bet2／97x_Bet300 各層以 `source`／`source_multiplier_xlsx` 標明倍率權重工作簿。
 - 待確認事項：`問題清單_H027.md`。

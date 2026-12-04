@@ -23,7 +23,7 @@
 | 押注模式 | **Normal Bet**：提供，一般押注；**Extra Bet**：不提供；**Buy Feature**：提供，75 × Bet |
 | Buy Feature | 有；價格為 75x Bet |
 | 共用數學版本 | `H0281.xlsx` / `config.js`：`3` |
-| RTP / Card 版本 | `H028197A_Bet1.xlsx`、`H028197A_Bet2.xlsx`、`H028197A_Bet300.xlsx`、`H028197B_Bet1.xlsx`、`H028197B_Bet2.xlsx`、`H028197B_Bet300.xlsx` / `config_01A.js`、`config_01B.js`（tiers 97A_Bet1／97A_Bet2／97A_Bet300、97B_Bet1／97B_Bet2／97B_Bet300）：`3.5.0.2`（2026-12-02 還原至 SVN 3.5.0.2；2026-11-26 菲律賓產線命名改 97，原 H028194A／92A／92A_Bet100、H028190B／88B／88B_Bet100；押注分級 `<= $1` 小 Bet、`$1 < x <= $300` 中 Bet、`> $300` 大 Bet） |
+| RTP / Card 版本 | `H028197A_3000X_NP.xlsx`、`H028197A_3000X.xlsx`、`H028197A_2000X.xlsx`、`H028197B_3000X_NP.xlsx`、`H028197B_3000X.xlsx`、`H028197B_2000X.xlsx` / `config_01A.js`、`config_01B.js`（tiers 97A_Bet1／97A_Bet2／97A_Bet300、97B_Bet1／97B_Bet2／97B_Bet300，依序對應前列檔名）：`3.5.0.2`（2026-12-04 檔名改帶上限倍數，原 H028197A／B_Bet1／_Bet2／_Bet300；2026-12-02 還原至 SVN 3.5.0.2；2026-11-26 菲律賓產線命名改 97，原 H028194A／92A／92A_Bet100、H028190B／88B／88B_Bet100；押注分級 `<= $1` 小 Bet、`$1 < x <= $300` 中 Bet、`> $300` 大 Bet） |
 
 ---
 
@@ -306,7 +306,7 @@ RTP FG    = FG Pay / Coin In
 | --- | --- | --- |
 | `Source/H0281.xlsx` | 自然機率、輪帶、掉落、版型、賠率、FG 場數 | 單一整數，目前 `3` |
 | `config.js` | `H0281.xlsx` 的執行版 | `excel_version` 必須為單一整數 |
-| `Source/H028197A_Bet1.xlsx` / `_Bet2` / `_Bet300`、`Source/H028197B_Bet1.xlsx` / `_Bet2` / `_Bet300` | 卡片區間、Fix Num、RTP 權重、OP Jackpot SCR 權重 | 四碼 `基礎.卡片.SCR.其他`，目前 `3.5.0.2` |
+| `Source/H028197A_3000X_NP.xlsx` / `_3000X` / `_2000X`、`Source/H028197B_3000X_NP.xlsx` / `_3000X` / `_2000X`（97A／97B_Bet1／_Bet2／_Bet300） | 卡片區間、Fix Num、RTP 權重、OP Jackpot SCR 權重 | 四碼 `基礎.卡片.SCR.其他`，目前 `3.5.0.2` |
 | `config_01A.js` / `config_01B.js`（tiers 各層級） | RTP / Card 執行資料 | 必須與 RTP XLSX 四碼版本一致 |
 | `game_help.md` | 玩家可見規則文案（Help.xlsx 前置確認稿） | 不得與本文件遊戲邏輯矛盾 |
 
@@ -336,7 +336,7 @@ Simulator 與 index 同時載入 base config 與 RTP config；自然機率以 ba
 * 遊戲名稱、Game ID、PARsheet ID：`../iGaming 遊戲代號一覽.xlsx`
 * 遊戲邏輯來源：`../其他遊戲/101016/101016 simulation.py`
 * 目前實作：`simulator.py`
-* 數學資料：`Source/H0281.xlsx`、`Source/H028197A_Bet1.xlsx`／`_Bet2`／`_Bet300`、`Source/H028197B_Bet1.xlsx`／`_Bet2`／`_Bet300`、`config_01A.js`、`config_01B.js`
+* 數學資料：`Source/H0281.xlsx`、`Source/H028197A_3000X_NP.xlsx`／`_3000X`／`_2000X`、`Source/H028197B_3000X_NP.xlsx`／`_3000X`／`_2000X`、`config_01A.js`、`config_01B.js`
 * 架構參考：`../H026_彩罐熱舞 1000/simulator.py`
 
 本文件為 H028《雷神爆金》規格說明。

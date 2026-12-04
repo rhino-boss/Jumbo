@@ -553,7 +553,7 @@
 
   // ===== OP Jackpot（2026-12-01 使用者：所有 Demo 統一用 demogame_common.js 共用模板，外觀＝H032；彩金列 #m2-jp、選幣小遊戲都由共用程式負責）=====
   // 觸發（Demogame規範 §9、game_rule §5.5）：特色轉輪 R4 可見 3 格出現 C2／C3（輪盤）時判一次（同一局多格也只判一次，與 SCR＝出現局數 ÷ 局數 × 10¹⁰ 口徑相同）。
-  // 參數一律讀目前層級 config 的 jackpot：01＝JP0100 第 28 組＋H024197A_Bet2 OP Jackpot SCR；02 Reskin＝Bonus 2%＋Progressive 2%（新手 Progressive 鎖住）＋02 工作簿 SCR。
+  // 參數一律讀目前層級 config 的 jackpot：01＝JP0100 第 28 組＋H024197A_5000X OP Jackpot SCR；02 Reskin＝Bonus 2%＋Progressive 2%（新手 Progressive 鎖住）＋02 工作簿 SCR。
   // 檔：卡片關（Base）不開彩金、彩金列隱藏；老手且 NB／EB 實際押注 <= unlock_bet（01＝$1，即 97A_Bet1）→ C（無 GRAND／MAJOR）；其餘 B。Demo 無新手。
   const JP_TRIGGER = new Set(BASE.jackpot_trigger_ids.map(Number));
   const jpCfg = (key) => { const [line, code] = key.split("|"); const j = SETS[line].tiers[code]?.jackpot; return j && j.enabled ? j : null; };

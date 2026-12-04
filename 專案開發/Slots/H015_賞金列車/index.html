@@ -2035,6 +2035,16 @@
       <div class="diagnostic-header">修改紀錄</div>
       <div id="changeLogBody">
       <article class="change-log-entry">
+        <h4>v2（2.1.0.0）</h4>
+        <ol>
+          <li>套用天花板新配置：單把 BG $5,000,000／單場 FG $15,000,000／單把總派彩 $20,000,000，超過就整把重骰；押注選項補 $2000／$3000／$5000。（12/04）</li>
+          <li>新增大 Bet 模型 H015197A_3000X（97A_Bet300，底注超過 $300）：老手 BG 最高 (100,120]、FG／BF 上限 3000x；NB 92.00%、BF 92.50%；新手同中 Bet。（12/04）</li>
+          <li>老手加觸發轉上限：觸發 FG 那一轉的 BG 不得超過最高有權重區間（三個層級都是 120x），超過重骰。（12/04）</li>
+          <li>小／中 Bet 老手權重照自然機率 0.05% 門檻重調：BG 最高 (100,120]、FG／BF 拿掉 8000～10000x 兩格（仍到 20000x）；NB 94.00%／92.00%、BF 92.50%。（12/04）</li>
+          <li>工作簿改名：H015197A_Bet1 → H015197A_20000X_NP、H015197A_Bet2 → H015197A_20000X、新增 H015197A_3000X；設定名稱不變。（12/04）</li>
+        </ol>
+      </article>
+      <article class="change-log-entry">
         <h4>v2（2.0.0.1）</h4>
         <ol>
           <li>命名改 97：工作簿改 H015197A_Bet1／H015197A_Bet2（原 H015194／H015192），設定名稱 94A → 97A_Bet1、92A → 97A_Bet2；押注層級改 $1 以下用 97A_Bet1、其餘用 97A_Bet2（原為未滿 $2）；權重不變。（11/26）</li>
@@ -2227,26 +2237,26 @@
 | --- | --- | --- |
 | 主要標題 | 遊戲規則 | GAME RULES |
 | 規則說明 | 所有獎金以遊戲點數顯示。基礎投注為 {100} 點，實際投注會依所選 Bet 倍率調整。 | ALL WINS ARE SHOWN IN GAME CREDITS. THE BASE WAGER IS {100} CREDITS AND IS ADJUSTED BY THE SELECTED BET MULTIPLIER. |
-| 規則說明 | H015197A_Bet2 理論返還率：一般投注 {92.00%}、購買特色 {92.50%}；H015197A_Bet1 理論返還率：一般投注 {94.00%}、購買特色 {92.50%}。 | H015197A_Bet2 THEORETICAL RTP: NORMAL BET {92.00%}, BUY FEATURE {92.50%}. H015197A_Bet1 THEORETICAL RTP: NORMAL BET {94.00%}, BUY FEATURE {92.50%}. |
+| 規則說明 | H015197A_20000X_NP 理論返還率：一般投注 {94.00%}、購買特色 {92.50%}；H015197A_20000X 理論返還率：一般投注 {92.00%}、購買特色 {92.50%}；H015197A_3000X 理論返還率：一般投注 {92.00%}、購買特色 {92.50%}。 | H015197A_20000X_NP THEORETICAL RTP: NORMAL BET {94.00%}, BUY FEATURE {92.50%}. H015197A_20000X THEORETICAL RTP: NORMAL BET {92.00%}, BUY FEATURE {92.50%}. H015197A_3000X THEORETICAL RTP: NORMAL BET {92.00%}, BUY FEATURE {92.50%}. |
   </script>
 
   <script>
-    // 2026-11-20 使用者：Config 選單只選系列（本作只有 A）；小／中 Bet 依押注自動切換（本作沒有 _Bet300：$1 以下用 97A_Bet1，其餘 97A_Bet2；2026-11-26 前為未滿 $2 用 94A、其餘 92A）。
-    // 所以兩個層級都展開（window.H015_RTP_SET = { small, mid }），執行時依押注換卡片權重；舊網址 ?config=config_92A.js／94A 與 localStorage 舊值一律對應系列 A。
+    // 2026-11-20 使用者：Config 選單只選系列（本作只有 A）；小／中／大 Bet 依押注自動切換（$1 以下 97A_Bet1、$1 < x <= $300 97A_Bet2、底注超過 $300 97A_Bet300（2026-12-04 新增）；2026-11-26 前為未滿 $2 用 94A、其餘 92A）。
+    // 所以三個層級都展開（window.H015_RTP_SET = { small, mid, big }），執行時依押注換卡片權重；舊網址 ?config=config_92A.js／94A 與 localStorage 舊值一律對應系列 A。
     // 2026-11-20：一個市場一份 config（config_01A.js）；各層級＝base 疊上 tiers[層級]（淺層覆蓋，source 不疊入）。
     window.DEMOGAME_PRODUCT_LINE = "01";   // 產線編號（說明書 ID 對照表：01＝菲律賓主流遊戲）；Config 選單顯示 01-A-Base／01-A
     window.H015_ACTIVE_SERIES = "A";
     window.H015_ACTIVE_CONFIG = "97A_Bet2";   // 目前套用的 RTP config（出局前依押注更新）
     window.H015_RTP_SET = {};
     try { localStorage.setItem("h015ConfigSeries", "A"); } catch (_) {}
-    document.write(`<script src="./config_01A.js?v=20261201jp"><\/script>`);   // ?v＝config 改版時換碼避免快取（2026-11-26 命名改 97）
+    document.write(`<script src="./config_01A.js?v=20261204c"><\/script>`);   // ?v＝config 改版時換碼避免快取（2026-11-26 命名改 97）
   </script>
   <script>
     (() => {
       const set = window.H015_CONFIG_01A;
       if (!set || !set.base || !set.tiers) throw new Error("H015 config_01A.js 未載入");
       // 每個層級展開後記進 H015_RTP_SET（demo_code＝層級代號）；97A_Bet2＝預設，Box 用其副本（換卡片權重時不動 RTP_SET）
-      for (const [tier, code] of [["small", "97A_Bet1"], ["mid", "97A_Bet2"]]) {
+      for (const [tier, code] of [["small", "97A_Bet1"], ["mid", "97A_Bet2"], ["big", "97A_Bet300"]]) {
         if (!set.tiers[code]) throw new Error("config_01A.js 缺少層級 " + code);
         const { source, ...override } = set.tiers[code];
         window.H015_RTP_SET[tier] = { ...set.base, ...override, demo_code: code };
@@ -2554,7 +2564,7 @@
   }
 
   // 2026-11-20：依押注自動套用 RTP config（同 Simulator／H032 規則）：NB 看實際押注、BF 看底注（本作沒有 EB，NB 實際押注＝底注）；
-  // $1 以下 → 小 Bet（97A_Bet1）；底注 > $300 → 大 Bet（_Bet300，本作沒有 → 97A_Bet2）；其餘中 Bet（97A_Bet2）。只換卡片權重，不動權重內容（2026-11-26 新分級，原未滿 $2／> $100）
+  // $1 以下 → 小 Bet（97A_Bet1）；底注 > $300 → 大 Bet（97A_Bet300，2026-12-04 新增）；其餘中 Bet（97A_Bet2）。只換卡片權重，不動權重內容（2026-11-26 新分級，原未滿 $2／> $100）
   const RTP_SET = window.H015_RTP_SET || {};
   Box.rtp_config = RTP_SET.mid || null;
   function h015RtpTier(mode = MODE_NORMAL) {
@@ -2571,7 +2581,7 @@
   function applyH015RtpTier(mode = MODE_NORMAL) { return applyH015Rtp(RTP_SET[h015RtpTier(mode)] || RTP_SET.mid); }
 
   // ===== OP Jackpot（2026-12-01）：接共用模板 window.demogameJackpot（彩金列 #m2-jp、四階寶箱、金幣飛行、選幣小遊戲都在 demogame_common.js）
-  // 參數讀 config_01A.js 各層級的 jackpot（JP0100 第 28 組＋Source/H015197A_Bet*.xlsx 的 OP Jackpot 頁 SCR，A 版）。Demo 彩金只是示意。
+  // 參數讀 config_01A.js 各層級的 jackpot（JP0100 第 28 組＋Source/H015197A_*.xlsx 的 OP Jackpot 頁 SCR，A 版）。Demo 彩金只是示意。
   // 觸發符號 C1：每一轉（BG／購買進場盤、FG 每轉）所有消除結束後，盤面（有效格）有 C1 就判一次。
   // 系列：卡片關或新手＝A；老手且押注（NB 實際押注、BF 底注，本作兩者都是 activeBet）< unlock_bet＝C；其餘＝B（只有 B 可中 GRAND／MAJOR）。
   // 共用模板金額單位＝元；本作內部是 credit（$1 ＝ default_coin_in × normalbet credit），傳入前換成元、回傳彩金換回 credit。
@@ -2629,17 +2639,40 @@
     return simulateScene("BG", mode, mode === MODE_BUY);
   }
 
-  // Buy Feature 卡片（同 simulator.py）：整局（BG＋FG）÷ 底注 落在 oldhand.buy_feature 卡片區間才收，否則整局重抽。
+  // 天花板重骰（天花板說明 §1.1，2026-12-04，同 simulator.py）：base.ceiling 的金額 ÷ 層級 ceiling_bet＝倍數上限（NB 基準成本為分母），
+  // 單把 BG、單場 FG、單把總派彩任一超過就整把重骰（等於上限可接受）
+  function h015CeilingOk(bgPay, fgPay) {
+    const ceiling = Box.rtp_config?.ceiling || Box.ceiling, bet = Number(Box.rtp_config?.ceiling_bet) || 0;
+    if (!ceiling || bet <= 0) return true;
+    const base = coinIn(MODE_NORMAL), eps = 1e-9;
+    return bgPay / base <= ceiling.bg_pay_limit / bet + eps && fgPay / base <= ceiling.fg_pay_limit / bet + eps
+      && (bgPay + fgPay) / base <= (ceiling.total_pay_limit || Infinity) / bet + eps;
+  }
+  const h015RoundCeilingOk = (round) => h015CeilingOk(round.base?.total ?? 0, (round.totalWin ?? 0) - (round.base?.total ?? 0));
+  // BG Trigger Cap（數學模型規範 2.3 節，2026-12-04，同 simulator.py）：free_game 卡觸發轉的 BG 倍數 ≤ 同卡組正權重 range 卡最大 max；
+  // config base.bg_trigger_cap 依新手／老手開關（本作新手暫不套用）
+  function h015TriggerCap(profileName, cards) {
+    if (!(Box.rtp_config?.bg_trigger_cap || Box.bg_trigger_cap)?.[profileName]) return Infinity;
+    const caps = (cards || []).filter((c) => c.type !== "free_game" && Number(c.weight) > 0).map((c) => Number(c.max));
+    return caps.length ? Math.max(...caps) : Infinity;
+  }
+
+  // Buy Feature 卡片（同 simulator.py）：整局（BG＋FG）÷ 底注 落在 oldhand.buy_feature 卡片區間才收，否則整局重抽；超過天花板也重骰。
   function simulateH015BuyRound() {
-    if (!h015CardSystemActive()) return { ...buildH015Round(simulateH015Base(MODE_BUY), MODE_BUY), retries: 0, retryLimitExceeded: false };
+    if (!h015CardSystemActive()) {
+      let round;
+      do { round = buildH015Round(simulateH015Base(MODE_BUY), MODE_BUY); } while (!h015RoundCeilingOk(round));
+      return { ...round, retries: 0, retryLimitExceeded: false };
+    }
     const cards = Box.card_system[h015CardProfile()]?.buy_feature?.weight_fg || Box.card_system.oldhand?.buy_feature?.weight_fg;
     const card = h015WeightedCard(cards);
     const retryLimit = Math.max(1, Number(Box.card_system.retry_limit) || 5000);
     let last = null;
     for (let retry = 0; retry < retryLimit; retry += 1) {
       last = buildH015Round(simulateH015Base(MODE_BUY), MODE_BUY);
-      if (h015CardMatches(card, last.totalWin / coinIn(MODE_NORMAL))) return { ...last, retries: retry, retryLimitExceeded: false };
+      if (h015CardMatches(card, last.totalWin / coinIn(MODE_NORMAL)) && h015RoundCeilingOk(last)) return { ...last, retries: retry, retryLimitExceeded: false };
     }
+    while (!h015RoundCeilingOk(last)) last = buildH015Round(simulateH015Base(MODE_BUY), MODE_BUY);
     return { ...last, retries: retryLimit, retryLimitExceeded: true };
   }
 
@@ -2658,8 +2691,17 @@
   // forcedBgCard：指定 Card BG Range 的卡（不論 Card System 開關都照該卡區間重抽）
   function simulateH015AcceptedRound(mode = MODE_NORMAL, forcedBgCard = null) {
     if (mode === MODE_BUY) return simulateH015BuyRound();
-    if (!h015CardSystemActive() && !forcedBgCard) return { ...buildH015Round(simulateScene("BG", MODE_NORMAL, false)), retries: 0, retryLimitExceeded: false };
-    const profile = Box.card_system[h015CardProfile()]?.normal_bet || Box.card_system.oldhand.normal_bet;
+    if (!h015CardSystemActive() && !forcedBgCard) {
+      let round;
+      do { round = buildH015Round(simulateScene("BG", MODE_NORMAL, false)); } while (!h015RoundCeilingOk(round));
+      return { ...round, retries: 0, retryLimitExceeded: false };
+    }
+    const result = simulateH015CardRound(forcedBgCard);
+    return h015RoundCeilingOk(result) ? result : simulateH015AcceptedRound(mode, result.card);   // 超過天花板：同一張卡整把重骰
+  }
+  function simulateH015CardRound(forcedBgCard) {
+    const profileName = Box.card_system[h015CardProfile()]?.normal_bet ? h015CardProfile() : "oldhand";
+    const profile = Box.card_system[profileName].normal_bet;
     const bgCard = forcedBgCard || h015WeightedCard(profile.weight_bg);
     const fgCard = bgCard?.type === "free_game" ? h015WeightedCard(profile.weight_fg) : null;
     const retryLimit = Math.max(1, Number(Box.card_system.retry_limit) || 5000);
@@ -2670,19 +2712,20 @@
         lastBase = base;
         const bgMultiplier = base.total / coinIn(MODE_NORMAL);
         if (base.scatter < 3 && h015CardMatches(bgCard, bgMultiplier)) {
-          return { ...buildH015Round(base, MODE_NORMAL, []), retries: retry, retryLimitExceeded: false };
+          return { ...buildH015Round(base, MODE_NORMAL, []), retries: retry, retryLimitExceeded: false, card: bgCard };
         }
       }
-      return { ...buildH015Round(lastBase, MODE_NORMAL, []), retries: retryLimit, retryLimitExceeded: true };
+      return { ...buildH015Round(lastBase, MODE_NORMAL, lastBase.scatter >= 3 ? null : []), retries: retryLimit, retryLimitExceeded: true, card: bgCard };
     }
 
+    const triggerCap = h015TriggerCap(profileName, profile.weight_bg);
     let bgRetries = 0;
     for (; bgRetries < retryLimit; bgRetries += 1) {
       lastBase = simulateScene("BG", MODE_NORMAL, false);
-      if (lastBase.scatter >= 3) break;
+      if (lastBase.scatter >= 3 && lastBase.total / coinIn(MODE_NORMAL) <= triggerCap + 1e-9) break;
     }
     if (lastBase?.scatter < 3) {
-      return { ...buildH015Round(lastBase, MODE_NORMAL, []), retries: bgRetries, retryLimitExceeded: true };
+      return { ...buildH015Round(lastBase, MODE_NORMAL, []), retries: bgRetries, retryLimitExceeded: true, card: bgCard };
     }
 
     let lastFreeSpins = [];
@@ -2690,13 +2733,14 @@
       lastFreeSpins = simulateFeaturePackage(MODE_NORMAL, lastBase.scatter);
       const fgMultiplier = lastFreeSpins.reduce((sum, spin) => sum + spin.total, 0) / coinIn(MODE_NORMAL);
       if (h015CardMatches(fgCard, fgMultiplier)) {
-        return { ...buildH015Round(lastBase, MODE_NORMAL, lastFreeSpins), retries: bgRetries + fgRetries, retryLimitExceeded: false };
+        return { ...buildH015Round(lastBase, MODE_NORMAL, lastFreeSpins), retries: bgRetries + fgRetries, retryLimitExceeded: false, card: bgCard };
       }
     }
     return {
       ...buildH015Round(lastBase, MODE_NORMAL, lastFreeSpins),
       retries: bgRetries + retryLimit,
-      retryLimitExceeded: true
+      retryLimitExceeded: true,
+      card: bgCard
     };
   }
 
@@ -3360,7 +3404,7 @@
   buildBetMenu(); buildCardRangeOptions(); setDebug(false); const initial = generateBoard(0); const initialGold = normalizeGold(initial.board); renderBoard(initial.board, initialGold); renderMultiplierTrack(0); applyLanguage();
 })();
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-01 14:04"; window.DEMOGAME_TUNING_CODE = "Y7RVA2";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-04 16:12"; window.DEMOGAME_TUNING_CODE = "6FN756";   // 最後調性更新（數學模型／倍率權重）；改調性時同步更新</script>
   <script>window.DEMOGAME_HISTORY = true;   // 共用歷史紀錄（BG／FG 最大倍數），取代 Reel RNG 面板</script>
   <script>window.DEMOGAME_OVERVIEW={"competitor": "PG Soft Wild Bounty Showdown", "expect": "金框中獎轉 Wild 接續連消，把乘數階梯一路推高。", "changes": ["6 輪 3-4-5-5-4-3 盤面、3,600 Ways，中獎消除掉落", "R3、R4 符號可帶金框，中獎後原位轉 Wild", "每次中獎連消倍數升一級（x1、x2、x4…最高 x1024），閃電可再額外升級", "3／4／5 個 C1 觸發 10／12／14 場免費遊戲，FG 倍數從 x8 起跳", "Buy Feature 為 75 倍押注"]};</script>
   <script src="../demogame_common.js?v=20261203-114416"></script>

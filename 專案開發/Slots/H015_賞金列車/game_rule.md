@@ -2,7 +2,7 @@
 
 > 文件版本：v1.3
 > 對標競品：PG - Wild Bounty Showdown
-> 撰寫依據：`Source/H015197A_Bet2.xlsx`、`Source/H015197A_Bet1.xlsx`、對應 config 與 `simulator.py`；競品資料僅作玩法參考
+> 撰寫依據：`Source/H015197A_20000X.xlsx`、`Source/H015197A_20000X_NP.xlsx`、對應 config 與 `simulator.py`；競品資料僅作玩法參考
 > 編號：H015
 > 撰寫日期：2026-05-29
 
@@ -20,13 +20,14 @@
 | 最小 / 最大 Ways | 固定 3600 Ways |
 | 押注規格 | `Normal Bet` |
 | Buy Feature | `Feature Buy = 75x Bet` |
-| H015197A_Bet2 RTP | Normal Bet 92.00%；Buy Feature 92.50% |
-| H015197A_Bet1 RTP | Normal Bet 94.00%；Buy Feature 92.50% |
+| H015197A_20000X RTP（中 Bet） | Normal Bet 92.00%；Buy Feature 92.50% |
+| H015197A_3000X RTP（大 Bet） | Normal Bet 92.00%；Buy Feature 92.50% |
+| H015197A_20000X_NP RTP（小 Bet） | Normal Bet 94.00%；Buy Feature 92.50% |
 
 補充說明：
 
 * 本作採固定有效格，不是每把改變高度的動態 Megaways。
-* 文件內容以所選的 `Source/H015197A_Bet2.xlsx` / `Source/H015197A_Bet1.xlsx`、生成後的 `config_01A.js`（層級 97A_Bet1／97A_Bet2）與 `simulator.py` 為準；若與競品資料不一致，採用本專案資料。
+* 文件內容以所選的 `Source/H015197A_20000X.xlsx` / `Source/H015197A_20000X_NP.xlsx`、生成後的 `config_01A.js`（層級 97A_Bet1／97A_Bet2／97A_Bet300）與 `simulator.py` 為準；若與競品資料不一致，採用本專案資料。
 
 ---
 
@@ -245,7 +246,7 @@
 
 * **觸發符號：[C1]**。每一轉（主遊戲、購買進場盤、FG 每一轉）所有消除結束後，最終盤面只要有 1 個以上 [C1] 就判定一次 OP JACKPOT；每顆 [C1] 各飛一顆金幣到彩金列中間的寶箱。
 * 中獎時進入選幣小遊戲：12 枚金幣，翻到 3 個相同即得該彩金（GRAND／MAJOR 為累進彩金，押注 ≥ $2.00 且老手才可中；MINOR／MINI 為底注倍數）。
-* 彩金數學用 `Slots/OP Jackpot/JP0100A／B／C.xlsm` 的**第 28 組**，SCR／Threshold 取自 `Source/H015197A_Bet1／Bet2.xlsx` 的 OP Jackpot 頁（NB／BF），寫在 `config_01A.js` 各層級的 `jackpot`。
+* 彩金數學用 `Slots/OP Jackpot/JP0100A／B／C.xlsm` 的**第 28 組**，SCR／Threshold 取自 `Source/H015197A_20000X_NP／H015197A_20000X／H015197A_3000X.xlsx` 的 OP Jackpot 頁（NB／BF），寫在 `config_01A.js` 各層級的 `jackpot`。
 * Demo 的彩金列、寶箱、選幣小遊戲用共用模板（`demogame_common.js` op-jackpot 段，外觀同 H032 亡靈派對）；Demo 彩金只是示意，批次模擬不含彩金。
 
 ---
@@ -271,9 +272,10 @@
 
 ### 主來源
 
-* `Source/H015197A_Bet2.xlsx`（中 Bet，原 H015192）
-* `Source/H015197A_Bet1.xlsx`（小 Bet，原 H015194）
-* `config_01A.js`（base＝基礎數學；tiers 97A_Bet1／97A_Bet2＝卡片權重與版本；小 Bet $1 以下用 97A_Bet1、其餘用 97A_Bet2，2026-11-26 由 94A／92A 改名）
+* `Source/H015197A_20000X.xlsx`（中 Bet，層級 97A_Bet2，原 H015192／H015197A_Bet2）
+* `Source/H015197A_20000X_NP.xlsx`（小 Bet，層級 97A_Bet1，原 H015194／H015197A_Bet1）
+* `Source/H015197A_3000X.xlsx`（大 Bet，層級 97A_Bet300，2026-12-04 新增）
+* `config_01A.js`（base＝基礎數學；tiers 97A_Bet1／97A_Bet2／97A_Bet300＝卡片權重與版本；小 Bet $1 以下用 97A_Bet1、$1 < x <= $300 用 97A_Bet2、底注超過 $300 用 97A_Bet300（2026-12-04 新增）；押注選項 $1～$5000（2026-12-04 補 $2000／$3000／$5000）；天花板新配置：單把 BG $5,000,000／單場 FG $15,000,000／單把總派彩 $20,000,000，超過整把重骰；老手觸發 FG 那一轉的 BG 不得超過同卡組最高有權重區間（三個層級都是 120x）；老手權重只配自然機率 ≥ 0.05% 的區間，超過重骰；2026-11-26 由 94A／92A 改名）
 * `simulator.py`
 
 ### 輔助參考
@@ -283,5 +285,5 @@
 
 ### 採信原則
 
-* 數學值依所選 RTP 版本，以 `Source/H015197A_Bet2.xlsx` 或 `Source/H015197A_Bet1.xlsx` 為主；程式行為須與對應 config、`index.html` 和 `simulator.py` 一致。
+* 數學值依所選 RTP 版本，以 `Source/H015197A_20000X.xlsx` 或 `Source/H015197A_20000X_NP.xlsx` 為主；程式行為須與對應 config、`index.html` 和 `simulator.py` 一致。
 * 競品資料僅用於輔助理解主題與驗證玩法脈絡，不覆蓋主來源的數學與流程定義。

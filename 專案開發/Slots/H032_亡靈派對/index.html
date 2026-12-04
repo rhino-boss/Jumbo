@@ -2886,7 +2886,7 @@
   // RTP 依押注模式的 Bet 欄（NB 1、EB 2、BF 75、SF 300）；GRAND／MAJOR 起始 $500,000／$100,000（共用模板第 28 組預設）並依 Increment 累積；MINOR／MINI 為底注倍數。
   // 2026-12-01：彩金列、四階寶箱、金幣飛行、選幣小遊戲改用共用模板（demogame_common.js「op-jackpot」段，window.demogameJackpot，彩金列 #m2-jp）；
   // 這裡只留參數與系列判定；批次模擬不含彩金（2026-12-01 使用者：Demo 彩金只是示意）
-  // 彩金參數全部讀 config（Source/01/H032197A_Bet*.xlsx 的 OP Jackpot 頁 → config_01A.js 各層級的 jackpot）
+  // 彩金參數全部讀 config（Source/01/H032197A_*X*.xlsx 的 OP Jackpot 頁 → config_01A.js 各層級的 jackpot）
   const JPC = cfg.rtp_config?.jackpot || cfg.jackpot || null;
   const JP_ON = Boolean(JPC?.enabled);
   const JP_UNLOCK_BET = JP_ON ? Number(JPC.unlock_bet) : 2;

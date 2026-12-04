@@ -27,12 +27,12 @@
       },
       "sources": {
         "base": "Source/H0281.xlsx",
-        "97A_Bet1": "Source/H028197A_Bet1.xlsx",
-        "97A_Bet2": "Source/H028197A_Bet2.xlsx",
-        "97A_Bet300": "Source/H028197A_Bet300.xlsx",
-        "97B_Bet1": "Source/H028197B_Bet1.xlsx",
-        "97B_Bet2": "Source/H028197B_Bet2.xlsx",
-        "97B_Bet300": "Source/H028197B_Bet300.xlsx"
+        "97A_Bet1": "Source/H028197A_3000X_NP.xlsx",
+        "97A_Bet2": "Source/H028197A_3000X.xlsx",
+        "97A_Bet300": "Source/H028197A_2000X.xlsx",
+        "97B_Bet1": "Source/H028197B_3000X_NP.xlsx",
+        "97B_Bet2": "Source/H028197B_3000X.xlsx",
+        "97B_Bet300": "Source/H028197B_2000X.xlsx"
       },
       "changes": [
         "還原至 SVN 3.5.0.2（使用者 12/02，雷神爆金從本輪大 Bet／天花板任務移除）：Source 六本 97 命名工作簿內容換回 SVN 3.5.0.2（H028194A→97A_Bet1、192A→97A_Bet2、192A_Bet100→97A_Bet300、190B→97B_Bet1、188B→97B_Bet2、188B_Bet100→97B_Bet300，只改 Overview Model 名稱為新檔名），H0281.xlsx 同 SVN；PARsheet 換回 SVN Math_Release 3.5.0.2 R 檔（同上改名），H0281R 用 SVN old/H0281R.xlsx（與 H0281 相符）；撤銷 3.5.0.3 A 版老手配平（BG (60,70] Fix Num、Free Game 列平均倍率、94A FG ±996、92A_Bet100 FG Fix Num）、3.5.1.0 大 Bet FG 3000x、天花板重骰與 Bet1／Bet300 刪新手欄；config_01A 三層老手 normal_bet weight_bg／weight_fg 由 SVN A 版工作簿 Detail K 欄縮放至 1e9 重產（同 B 版 3.5.0.2 作法），config_01B 回 3.5.0.2 原值，excel_version 全部 3.5.0.2，不含 ceiling；simulator.py 與 Demo 拿掉天花板重骰，保留 97 層級、$1／$300 押注分級、彩金列與版本選單；Source/version.txt 3.5.0.2。改動前狀態封存 Versions/3.5.1.0/。未跑模擬（驗證沿用 3.5.0.2 原結果）。"

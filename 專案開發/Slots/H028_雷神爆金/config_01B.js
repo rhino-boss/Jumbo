@@ -1,11 +1,11 @@
 // H028 雷神爆金 Config：產線 01（菲律賓主流遊戲）、系列 B。一個市場一個系列一份 config
-// 由 Source/H0281.xlsx（base）與 H028197B_Bet1.xlsx、H028197B_Bet2.xlsx、H028197B_Bet300.xlsx（tiers）轉出（2026-11-26 改名，原 H028190B／H028188B／H028188B_Bet100）；使用時 base 疊上 tiers[層級]
+// 由 Source/H0281.xlsx（base）與 H028197B_3000X_NP.xlsx、H028197B_3000X.xlsx、H028197B_2000X.xlsx（tiers，對應 97B_Bet1／_Bet2／_Bet300；2026-12-04 檔名改帶上限倍數）轉出（2026-11-26 改名，原 H028190B／H028188B／H028188B_Bet100）；使用時 base 疊上 tiers[層級]
 window.H028_CONFIG_01B = {
   "config_name": "01B",
   "product_line": "01",
   "series": "B",
   "game_id": "H028",
-  "description": "H028 雷神爆金（Thunder Boost）Config：產線 01（菲律賓主流遊戲）、系列 B。base＝基礎數學（原 config.js，由 Source/H0281.xlsx 轉出；online_game_id＝上線 Game ID，原 config 的 game_id 欄）；tiers＝各押注層級的卡片權重與四碼版本（原 config_<RTP>.js，由 Source/H0281<層級>.xlsx 轉出）。使用時 base 疊上 tiers[層級]（淺層覆蓋，source 不疊入）。2026-11-26 層級改名（菲律賓產線用 97）：90B → 97B_Bet1、88B → 97B_Bet2、88B_Bet100 → 97B_Bet300，工作簿同步改名 H028197B_Bet1／_Bet2／_Bet300，tiers.game_id 改 H028197B；押注分級改 $1 以下／超過 $1 到 $300／超過 $300；權重不變。；2026-12-01 各層級加 jackpot 區塊（OP Jackpot 共用模板用：JP0100 第 28 組＋Jackpot Game Script 籤箱＋各層級工作簿 OP Jackpot 頁 SCR；觸發符號＝Scatter，含 Extra Reel）。；2026-12-02 依使用者指示還原至 SVN 3.5.0.2（撤銷 3.5.0.3 A 版配平、3.5.1.0 大 Bet FG 3000x、天花板重骰與 Bet1／Bet300 刪新手欄），保留 97 層級命名、押注分級與 jackpot 區塊；excel_version 全部 3.5.0.2。",
+  "description": "H028 雷神爆金（Thunder Boost）Config：產線 01（菲律賓主流遊戲）、系列 B。base＝基礎數學（原 config.js，由 Source/H0281.xlsx 轉出；online_game_id＝上線 Game ID，原 config 的 game_id 欄）；tiers＝各押注層級的卡片權重與四碼版本（原 config_<RTP>.js，由 Source/H0281<層級>.xlsx 轉出）。使用時 base 疊上 tiers[層級]（淺層覆蓋，source 不疊入）。2026-11-26 層級改名（菲律賓產線用 97）：90B → 97B_Bet1、88B → 97B_Bet2、88B_Bet100 → 97B_Bet300，工作簿同步改名 H028197B_Bet1／_Bet2／_Bet300，tiers.game_id 改 H028197B；押注分級改 $1 以下／超過 $1 到 $300／超過 $300；權重不變。；2026-12-01 各層級加 jackpot 區塊（OP Jackpot 共用模板用：JP0100 第 28 組＋Jackpot Game Script 籤箱＋各層級工作簿 OP Jackpot 頁 SCR；觸發符號＝Scatter，含 Extra Reel）。；2026-12-02 依使用者指示還原至 SVN 3.5.0.2（撤銷 3.5.0.3 A 版配平、3.5.1.0 大 Bet FG 3000x、天花板重骰與 Bet1／Bet300 刪新手欄），保留 97 層級命名、押注分級與 jackpot 區塊；excel_version 全部 3.5.0.2。；2026-12-04 工作簿檔名改帶上限倍數（只改檔名，層級代號不變）：97B_Bet1 → H028197B_3000X_NP、97B_Bet2 → H028197B_3000X、97B_Bet300 → H028197B_2000X。",
   "default_tier": "97B_Bet2",
   "tier_rule": "小 Bet 97B_Bet1（bet_tier_amount <= $1）、中 Bet 97B_Bet2（$1 < x <= $300）、大 Bet 97B_Bet300（基礎押注 > $300）；NB 看實際押注、BF 看購買價 ÷ 75（判定見模擬程式規範 1.2.3）",
   "base": {
@@ -23894,7 +23894,7 @@ window.H028_CONFIG_01B = {
   },
   "tiers": {
     "97B_Bet1": {
-      "source": "Source/H028197B_Bet1.xlsx",
+      "source": "Source/H028197B_3000X_NP.xlsx",
       "game_id": "H028197B",
       "excel_version": "3.5.0.2",
       "card_system": {
@@ -25863,7 +25863,7 @@ window.H028_CONFIG_01B = {
       },
       "jackpot": {
         "enabled": true,
-        "source": "OP Jackpot/JP0100A／B／C.xlsm 第 28 組＋Jackpot Game Script.xlsx v1＋H028197B_Bet1.xlsx OP Jackpot SCR",
+        "source": "OP Jackpot/JP0100A／B／C.xlsm 第 28 組＋Jackpot Game Script.xlsx v1＋H028197B_3000X_NP.xlsx OP Jackpot SCR",
         "names": [
           "GRAND",
           "MAJOR",
@@ -26168,7 +26168,7 @@ window.H028_CONFIG_01B = {
       }
     },
     "97B_Bet2": {
-      "source": "Source/H028197B_Bet2.xlsx",
+      "source": "Source/H028197B_3000X.xlsx",
       "game_id": "H028197B",
       "excel_version": "3.5.0.2",
       "card_system": {
@@ -28137,7 +28137,7 @@ window.H028_CONFIG_01B = {
       },
       "jackpot": {
         "enabled": true,
-        "source": "OP Jackpot/JP0100A／B／C.xlsm 第 28 組＋Jackpot Game Script.xlsx v1＋H028197B_Bet2.xlsx OP Jackpot SCR",
+        "source": "OP Jackpot/JP0100A／B／C.xlsm 第 28 組＋Jackpot Game Script.xlsx v1＋H028197B_3000X.xlsx OP Jackpot SCR",
         "names": [
           "GRAND",
           "MAJOR",
@@ -28442,7 +28442,7 @@ window.H028_CONFIG_01B = {
       }
     },
     "97B_Bet300": {
-      "source": "Source/H028197B_Bet300.xlsx",
+      "source": "Source/H028197B_2000X.xlsx",
       "game_id": "H028197B",
       "excel_version": "3.5.0.2",
       "card_system": {
@@ -30411,7 +30411,7 @@ window.H028_CONFIG_01B = {
       },
       "jackpot": {
         "enabled": true,
-        "source": "OP Jackpot/JP0100A／B／C.xlsm 第 28 組＋Jackpot Game Script.xlsx v1＋H028197B_Bet300.xlsx OP Jackpot SCR",
+        "source": "OP Jackpot/JP0100A／B／C.xlsm 第 28 組＋Jackpot Game Script.xlsx v1＋H028197B_2000X.xlsx OP Jackpot SCR",
         "names": [
           "GRAND",
           "MAJOR",

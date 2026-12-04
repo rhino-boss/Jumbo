@@ -66,6 +66,9 @@ BATCH_RUNS = [
     # --- 3. 正式模擬：Card System On，92／94／96 × 新手／老手 × 四模式，各 10^8 ---
     # *[dict(m, **p, reskin_version=v, total_rounds=10**8, card_system_enabled=True, base_bet=2)
     #   for v in ("96", "94", "92") for p in ({}, _NEW) for m in (_NB, _E1, _E2, _SF)],
+    # --- 4. 產線 01 97A_Bet300（H020197A_3000X，2026-12-04 老手卡片上限降到 3000x）Card-On 驗證：老手四模式，先 10^6 再 10^8（2026-12-04 使用者：不跑，保留備用）---
+    # *[dict(m, config_file="config_01A.js", tier="97A_Bet300", total_rounds=n, card_system_enabled=True, base_bet=400)
+    #   for n in (10**6, 10**8) for m in (_NB, _E1, _E2, _SF)],
 ]
 WORKERS = max(1, min(24, os.cpu_count() or 1))
 OUTPUT_REPORT = True

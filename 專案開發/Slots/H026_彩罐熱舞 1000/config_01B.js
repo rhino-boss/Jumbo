@@ -5,7 +5,7 @@ window.H026_CONFIG_01B = {
   "product_line": "01",
   "series": "B",
   "game_id": "H026",
-  "description": "H026 彩罐熱舞 Config：產線 01（菲律賓主流遊戲）、系列 B。一個市場一份 config；base 為共用欄位（與系列 A 相同），tiers 只放各押注層級不同的欄位，使用時 base 疊上 tiers[層級]。由 Source/01/H026197B_Bet1.xlsx、H026197B_Bet2.xlsx、H026197B_Bet300.xlsx 轉出（AI 轉檔）。",
+  "description": "H026 彩罐熱舞 Config：產線 01（菲律賓主流遊戲）、系列 B。一個市場一份 config；base 為共用欄位（與系列 A 相同），tiers 只放各押注層級不同的欄位，使用時 base 疊上 tiers[層級]。由 Source/01/H026197B_20000X_NP.xlsx、H026197B_20000X.xlsx、H026197B_3000X.xlsx 轉出（AI 轉檔）。",
   "default_tier": "97B_Bet2",
   "tier_rule": "小 Bet 97B_Bet1（NB／EB 實際押注 $1 以下；BF 看底注）、大 Bet 97B_Bet300（底注超過 $300）、其餘中 Bet 97B_Bet2（2026-11-26 新分級與命名，原 94A／92A／92A_Bet100、門檻 未滿 $2／超過 $100）；新手（Newbie）卡組與新手 SCR 只放 97B_Bet2，小 Bet／大 Bet 層級不放，新手不分押注一律讀 97B_Bet2（2026-12-02，數學模型規範 1.8.1／2.2 節）",
   "newbie_tier": "97B_Bet2",
@@ -35273,7 +35273,7 @@ window.H026_CONFIG_01B = {
   },
   "tiers": {
     "97B_Bet1": {
-      "source": "Source/01/H026197B_Bet1.xlsx",
+      "source": "Source/01/H026197B_20000X_NP.xlsx",
       "game_id": "H026197B",
       "parsheet_id": "H026197",
       "config_code": "97B_Bet1",
@@ -37245,7 +37245,7 @@ window.H026_CONFIG_01B = {
       },
       "jackpot": {
         "enabled": true,
-        "source": "OP Jackpot/JP0100A／B／C.xlsm 第 28 組＋Jackpot Game Script.xlsx v1＋H026197B_Bet1.xlsx OP Jackpot SCR",
+        "source": "OP Jackpot/JP0100A／B／C.xlsm 第 28 組＋Jackpot Game Script.xlsx v1＋H026197B_20000X_NP.xlsx OP Jackpot SCR",
         "names": [
           "GRAND",
           "MAJOR",
@@ -37550,7 +37550,7 @@ window.H026_CONFIG_01B = {
       }
     },
     "97B_Bet2": {
-      "source": "Source/01/H026197B_Bet2.xlsx",
+      "source": "Source/01/H026197B_20000X.xlsx",
       "game_id": "H026197B",
       "parsheet_id": "H026197",
       "config_code": "97B_Bet2",
@@ -41088,7 +41088,7 @@ window.H026_CONFIG_01B = {
       },
       "jackpot": {
         "enabled": true,
-        "source": "OP Jackpot/JP0100A／B／C.xlsm 第 28 組＋Jackpot Game Script.xlsx v1＋H026197B_Bet2.xlsx OP Jackpot SCR",
+        "source": "OP Jackpot/JP0100A／B／C.xlsm 第 28 組＋Jackpot Game Script.xlsx v1＋H026197B_20000X.xlsx OP Jackpot SCR",
         "names": [
           "GRAND",
           "MAJOR",
@@ -41395,7 +41395,7 @@ window.H026_CONFIG_01B = {
       }
     },
     "97B_Bet300": {
-      "source": "Source/01/H026197B_Bet300.xlsx",
+      "source": "Source/01/H026197B_3000X.xlsx",
       "game_id": "H026197B",
       "parsheet_id": "H026197",
       "config_code": "97B_Bet300",
@@ -43367,7 +43367,7 @@ window.H026_CONFIG_01B = {
       },
       "jackpot": {
         "enabled": true,
-        "source": "OP Jackpot/JP0100A／B／C.xlsm 第 28 組＋Jackpot Game Script.xlsx v1＋H026197B_Bet300.xlsx OP Jackpot SCR",
+        "source": "OP Jackpot/JP0100A／B／C.xlsm 第 28 組＋Jackpot Game Script.xlsx v1＋H026197B_3000X.xlsx OP Jackpot SCR",
         "names": [
           "GRAND",
           "MAJOR",

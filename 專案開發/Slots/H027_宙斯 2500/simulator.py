@@ -247,7 +247,7 @@ if CONFIG_TIER not in CFG_SET["tiers"]:
     raise ValueError(f"{CONFIG_FILE} 沒有押注層級 {CONFIG_TIER}（可用：{', '.join(CFG_SET['tiers'])}）")
 CFG_BASE = CFG_SET["base"]
 CFG_RTP = {k: v for k, v in CFG_SET["tiers"][CONFIG_TIER].items() if k != "source"}   # 層級欄位（source 只作說明不疊入）
-TIER_SOURCE = str(CFG_SET["tiers"][CONFIG_TIER]["source"])   # 該層級來源 RTP／Variant XLSX（例 Source/01/H027197A_Bet2.xlsx）
+TIER_SOURCE = str(CFG_SET["tiers"][CONFIG_TIER]["source"])   # 該層級來源 RTP／Variant XLSX（例 Source/01/H027197A_20000X.xlsx）
 
 
 def validate_config(rtp, base):
@@ -1909,7 +1909,7 @@ def output_report(frames, record, bet_mode, total_round):
     if card_system_active:
         report_game_id = str(CFG_RTP.get("model") or CFG_RTP.get("parsheet_id") or GAME_ID)
         if str(CFG_SET.get("product_line")) == "02":
-            report_game_id = Path(str(CFG_RTP.get("source_multiplier_xlsx") or report_game_id)).stem + "-02"   # Reskin：H027196A-02
+            report_game_id = re.sub(r"_\d+X(_.*)?$", "", Path(str(CFG_RTP.get("source_multiplier_xlsx") or report_game_id)).stem) + "-02"   # Reskin：H027196A-02（2026-12-04 檔名帶上限倍數 H027196A_20000X，報表名去掉後綴維持不變）
         version_tag = format_rtp_version_tag(CONFIG_VERSION)
         # 模擬程式規範 §3.1.4：<rtp_tag>_<profile>[_<bet_tier>]；profile 為 newbie／oldhand，
         # Oldhand 再接 small_bet／medium_bet／big_bet，Newbie 省略；檔名不加 card 後綴。

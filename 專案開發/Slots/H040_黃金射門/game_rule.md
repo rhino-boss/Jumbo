@@ -27,7 +27,7 @@
 | --- | --- |
 | 遊戲名稱（內部代號） | 黃金射門（H040） |
 | `Game ID` | 101023 |
-| `PARsheet ID` | H0401；產線 01：H040197A（層級 `97A_Bet1`／`97A_Bet2`，`Source/01/H040197A_Bet1.xlsx`／`H040197A_Bet2.xlsx`） |
+| `PARsheet ID` | H0401；產線 01：H040197A（層級 `97A_Bet1`／`97A_Bet2`，`Source/01/H040197A_20000X_NP.xlsx`／`H040197A_20000X.xlsx`） |
 | `遊戲中文名稱` | 黃金射門 |
 | `遊戲英文名` | Goal Rush |
 | `遊戲類型` | Video Slot - 5 Lines / Football Feature / OP Jackpot |
@@ -40,7 +40,7 @@
 
 補充說明：
 
-- 數學模型來源：`Source/01/H040197A_Bet2.xlsx`（原 SVN `H040192_v8.xlsx`）、`Source/01/H040197A_Bet1.xlsx`（原 `H040194_v8.xlsx`）；兩檔 `Parameter` 逐格相同，只有 Normal Bet 老手卡片不同。
+- 數學模型來源：`Source/01/H040197A_20000X.xlsx`（原 SVN `H040192_v8.xlsx`）、`Source/01/H040197A_20000X_NP.xlsx`（原 `H040194_v8.xlsx`）；兩檔 `Parameter` 逐格相同，只有 Normal Bet 老手卡片不同。
 - Coin／Credit 基準為 100；Help 顯示賠率以 100 Credit Bet 為基準。
 - 原作 Overview 的 `Reel #` 列到 4，但盤面只有 3 輪（`Parameter` 只有 R1～R3），以 3 輪為準。
 

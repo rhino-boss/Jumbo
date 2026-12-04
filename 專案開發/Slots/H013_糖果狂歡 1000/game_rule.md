@@ -22,7 +22,7 @@
 | Buy Feature | 有，`Feature Buy = 100x Bet`；`Super Feature Buy = 500x Bet` |
 
 補充說明：
-* 本文件以 `H013197A_Bet2.xlsx`、`H013197A_Bet1.xlsx` 的主 `Overview` 數值，以及目前 `simulator.py`、`config_01A.js`（層級 97A_Bet1／97A_Bet2）的實際程式行為為主來源。
+* 本文件以 `H013197A_8000X.xlsx`、`H013197A_8000X_NP.xlsx` 的主 `Overview` 數值，以及目前 `simulator.py`、`config_01A.js`（層級 97A_Bet1／97A_Bet2）的實際程式行為為主來源。
 
 ---
 
@@ -206,7 +206,7 @@
 
 * **觸發符號：[C1]**。每一轉（主遊戲、購買進場盤、FG 每一轉）所有消除結束後，最終盤面只要有 1 個以上 [C1] 就判定一次 OP JACKPOT；每顆 [C1] 各飛一顆金幣到彩金列中間的寶箱。
 * 中獎時進入選幣小遊戲：12 枚金幣，翻到 3 個相同即得該彩金（GRAND／MAJOR 為累進彩金，押注 ≥ $2.00 且老手才可中；MINOR／MINI 為底注倍數）。
-* 彩金數學用 `Slots/OP Jackpot/JP0100A／B／C.xlsm` 的**第 28 組**，SCR／Threshold 取自 `Source/H013197A_Bet1／Bet2.xlsx` 的 OP Jackpot 頁（NB／EB／BF／SF），寫在 `config_01A.js` 各層級的 `jackpot`。
+* 彩金數學用 `Slots/OP Jackpot/JP0100A／B／C.xlsm` 的**第 28 組**，SCR／Threshold 取自 `Source/H013197A_8000X_NP／8000X.xlsx` 的 OP Jackpot 頁（NB／EB／BF／SF），寫在 `config_01A.js` 各層級的 `jackpot`。
 * Demo 的彩金列、寶箱、選幣小遊戲用共用模板（`demogame_common.js` op-jackpot 段，外觀同 H032 亡靈派對）；Demo 彩金只是示意，批次模擬不含彩金。
 
 ---
@@ -230,14 +230,14 @@
 
 ### 主來源
 
-* `Source/H013197A_Bet2.xlsx`（中 Bet，原 H013192）
-* `Source/H013197A_Bet1.xlsx`（小 Bet，原 H013194）
+* `Source/H013197A_8000X.xlsx`（中 Bet，原 H013192）
+* `Source/H013197A_8000X_NP.xlsx`（小 Bet，原 H013194）
 * `config_01A.js`（base＝基礎數學；tiers 97A_Bet1／97A_Bet2＝卡片權重與版本；小 Bet $1 以下用 97A_Bet1、其餘用 97A_Bet2，2026-11-26 由 94A／92A 改名）
 * `simulator.py`
 * `index.html`
 
 ### 採信原則
 
-* 數值以 `H013197A_Bet2.xlsx`、`H013197A_Bet1.xlsx` 主 `Overview` 與其生成 config 為準；同一 Excel 內的歷史 Description 若衝突，不覆蓋主 Overview。
+* 數值以 `H013197A_8000X.xlsx`、`H013197A_8000X_NP.xlsx` 主 `Overview` 與其生成 config 為準；同一 Excel 內的歷史 Description 若衝突，不覆蓋主 Overview。
 * Feature Buy 正式採主 Overview 的 **100x**；Description / Feature Buy Overview 中殘留的 **75x** 視為舊版文字。
 * 現行規格包含：FG 初始 **2 高表 + 8 低表**、FG retrigger **+1 高表 + 4 低表**、各組順序隨機、FG 上限 **50 場**。

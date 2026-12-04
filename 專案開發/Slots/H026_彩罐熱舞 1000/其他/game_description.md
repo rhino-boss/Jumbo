@@ -2,7 +2,7 @@
 
 > 文件目的：說明遊戲模型參數的使用方式與各參數對應的實際遊戲功能（依《數學文件規範》§2.1）。
 > 版本：`4.0.0.9`（`Source/01/version.txt`；模型與 Config 各層級 `excel_version` 同此版本）
-> 一致性來源：`game_rule.md`、`Source/01/H026197A_Bet2.xlsx`／`H026197A_Bet1.xlsx`／`H026197A_Bet300.xlsx`、`config_01A.js`、`math_document_description.md`
+> 一致性來源：`game_rule.md`、`Source/01/H026197A_20000X.xlsx`／`H026197A_20000X_NP.xlsx`／`H026197A_1000X.xlsx`、`config_01A.js`、`math_document_description.md`
 > 參數或選表邏輯更新時，本文件必須同步更新。
 
 ---
@@ -11,10 +11,10 @@
 
 | 檔案 | 押注層級 | 資料所有權 | Config |
 | --- | --- | --- | --- |
-| `Source/01/H026197A_Bet1.xlsx` | 小 Bet | 盤面參數（`Parameter`、六張 BG／FG 輪帶表、`BF_Symbol`）＋卡片權重（`Multiplier_Weight`）＋ SCR（`OP Jackpot`） | `config_01A.js` → `tiers.97A_Bet1` |
-| `Source/01/H026197A_Bet2.xlsx` | 中 Bet | 同上 | `config_01A.js` → `tiers.97A_Bet2`（`default_tier`） |
-| `Source/01/H026197A_Bet300.xlsx` | 大 Bet | 同上；與 97A_Bet2 只差老手 FG 卡與 BF 卡的上限 | `config_01A.js` → `tiers.97A_Bet300` |
-| `Source/01/H026197B_Bet2.xlsx`／`H026197B_Bet1.xlsx`／`H026197B_Bet300.xlsx` | — | B 版，凍結不再動 | 無（不載入） |
+| `Source/01/H026197A_20000X_NP.xlsx` | 小 Bet | 盤面參數（`Parameter`、六張 BG／FG 輪帶表、`BF_Symbol`）＋卡片權重（`Multiplier_Weight`）＋ SCR（`OP Jackpot`） | `config_01A.js` → `tiers.97A_Bet1` |
+| `Source/01/H026197A_20000X.xlsx` | 中 Bet | 同上 | `config_01A.js` → `tiers.97A_Bet2`（`default_tier`） |
+| `Source/01/H026197A_1000X.xlsx` | 大 Bet | 同上；與 97A_Bet2 只差老手 FG 卡與 BF 卡的上限 | `config_01A.js` → `tiers.97A_Bet300` |
+| `Source/01/H026197B_20000X.xlsx`／`H026197B_20000X_NP.xlsx`／`H026197B_3000X.xlsx` | — | B 版，凍結不再動 | 無（不載入） |
 
 - 本作沒有獨立的基礎數學檔（`H0261.xlsx`），每份 RTP 工作簿都含完整盤面參數。
 - **一個市場一份 Config**：`config_01A.js` 的 `base` 放三層共用欄位，`tiers[層級]` 只放該層不同的欄位（`card_system`、版本資訊；97A_Bet1 另含 `BF_Symbol` 的輪帶與補牌權重）。Simulator 與 Demogame 一律以 `base` 疊上 `tiers[層級]` 展開（淺層覆蓋、`source` 不疊入）；Simulator 以 `CONFIG_TIER`（或環境變數 `H026_CONFIG_TIER`）指定層級。
@@ -146,7 +146,7 @@
 
 1. 模型 `Description` 工作表 7.3、8.4 寫 FG 次數「15 + (scatter_count − 3) × 2」（15／17／19 場）；`Overview`、`game_rule.md`、`simulator.py` 皆為 12／14／16 場。
 2. `game_rule.md` §5A、§9.2.4 寫「Extra Bet 下金框倍數套用調整後的配置」；模型與 `config_01A.js` 沒有 EB 專用的倍數權重，`simulator.py` 的 EB 只換卡片組。
-3. `H026197A_Bet300.xlsx` 的 `Multiplier_Weight_Oldhand` 目標列寫 FG 上限 20000；該檔 `Multiplier_Weight` 與 `tiers.97A_Bet300` 實際最高有權重區間為 (950, 1000]。
+3. `H026197A_1000X.xlsx` 的 `Multiplier_Weight_Oldhand` 目標列寫 FG 上限 20000；該檔 `Multiplier_Weight` 與 `tiers.97A_Bet300` 實際最高有權重區間為 (950, 1000]。
 4. `config_01A.js` 的 `description` 與各層 `source` 寫 `Source/01/H026xxx.xlsx`；模型實際放在 `Source/`。
 5. `101014_Math Document Description` 1-9 寫 `BG_Symbol (3)`「金框倍數配置為零」；`Parameter` 中該表只有特殊池（與 R3 專用組，該表不使用）為 0，Before／After 組仍有 x2～x8。
 6. 同文件 4-3 寫重抽達上限時「放棄該局」；`simulator.py` 實作為保留最後一次結果並計數。

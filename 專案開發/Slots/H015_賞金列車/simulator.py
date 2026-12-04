@@ -19,7 +19,7 @@ if hasattr(sys.stdout, "reconfigure"):
 # ===== User Settings =====
 
 CONFIG_FILE = "config_01A.js"   # 一個市場一份 config：config_<產線><系列>.js
-CONFIG_TIER = "97A_Bet2"   # 層級：97A_Bet1＝小 Bet（$1 以下）、97A_Bet2＝中 Bet（本作無 _Bet300，大 Bet 也用 97A_Bet2）；2026-11-26 命名改 97（原 94A／92A）
+CONFIG_TIER = "97A_Bet2"   # 層級：97A_Bet1＝小 Bet（$1 以下）、97A_Bet2＝中 Bet（$1 < x <= $300）、97A_Bet300＝大 Bet（底注超過 $300，2026-12-04 新增）；2026-11-26 命名改 97（原 94A／92A）
 TOTAL_ROUNDS = 10**7
 BET_MULTI = 1
 BET_MODE = 0
@@ -42,6 +42,9 @@ BATCH_RUNS = [
     # {"config_file": "config_01A.js", "tier": "97A_Bet1", "bet_mode": 0, "total_rounds": 10**9, "card_system_is_newbie": True, "card_system_enabled": True},
     # {"config_file": "config_01A.js", "tier": "97A_Bet1", "bet_mode": 0, "total_rounds": 10**9, "card_system_is_newbie": False, "card_system_enabled": True},
     # {"config_file": "config_01A.js", "tier": "97A_Bet1", "bet_mode": 2, "total_rounds": 10**8, "card_system_is_newbie": False, "card_system_enabled": True},
+    # 97A_Bet300（大 Bet，2026-12-04 新增；新手卡組同 97A_Bet2）: NB Oldhand / BF
+    # {"config_file": "config_01A.js", "tier": "97A_Bet300", "bet_mode": 0, "total_rounds": 10**9, "card_system_is_newbie": False, "card_system_enabled": True},
+    # {"config_file": "config_01A.js", "tier": "97A_Bet300", "bet_mode": 2, "total_rounds": 10**8, "card_system_is_newbie": False, "card_system_enabled": True},
 ]
 
 # H015's card filtering can be memory-heavy. Keep the H026-style configurable
@@ -279,6 +282,17 @@ C1 = int(next(k for k, v in SYMBOL_STR.items() if v == "C1"))
 STRIP_BF = int(CFG["strip_bf"])
 SUPPORTED_BET_MODES = (MODE_NORMALBET, MODE_FEATUREBUY)
 
+# 天花板說明 §1.1 新配置（2026-12-04 套用）：金額上限在 config base 的 ceiling，驗算押注取層級的 ceiling_bet（該層最大基礎押注）；
+# 倍數以 NB 基準成本為分母，等於上限可接受、超過就整把重骰。config 沒有 ceiling 或 ceiling_bet 時不啟用（inf）。
+_CEILING = CFG.get("ceiling") or {}
+CEILING_BET = float(CFG.get("ceiling_bet", 0) or 0)
+if _CEILING and CEILING_BET > 0:
+    CEILING_BG_X = float(_CEILING["bg_pay_limit"]) / CEILING_BET
+    CEILING_FG_X = float(_CEILING["fg_pay_limit"]) / CEILING_BET
+    CEILING_TOTAL_X = float(_CEILING.get("total_pay_limit", math.inf)) / CEILING_BET
+else:
+    CEILING_BG_X = CEILING_FG_X = CEILING_TOTAL_X = math.inf
+
 CARD_SYSTEM = CFG.get("card_system", {})
 CARD_SYSTEM_ENABLED = CARD_SYSTEM_ENABLED and bool(CARD_SYSTEM.get("enabled", False))
 CARD_RETRY_LIMIT = max(1, int(CARD_SYSTEM.get("retry_limit", 5000)))
@@ -320,6 +334,21 @@ for profile_idx, cards in enumerate(CARD_PROFILE_LISTS):
         CARD_WEIGHT_CUM[profile_idx, card_idx] = running_weight
     CARD_COUNTS[profile_idx] = len(cards)
 
+# BG Trigger Cap（數學模型規範 2.3 節，2026-12-04）：free_game 卡觸發 FG 那一轉的 BG 倍數不得超過同卡組正權重 range 卡的最大 max；
+# config base.bg_trigger_cap 依新手／老手開關（本作新手暫不套用），沒開的 Profile 為 inf
+_TRIGGER_CAP_CFG = CFG.get("bg_trigger_cap") or {}
+
+
+def _trigger_cap(cards, enabled):
+    if not enabled:
+        return math.inf
+    caps = [float(c.get("max", 0)) for c in cards if c.get("type") != "free_game" and int(c.get("weight", 0)) > 0]
+    return max(caps) if caps else math.inf
+
+
+TRIGGER_CAP_NEWBIE = _trigger_cap(CARD_PROFILE_LISTS[CARD_PROFILE_NEWBIE_BG], bool(_TRIGGER_CAP_CFG.get("newbie", False)))
+TRIGGER_CAP_OLDHAND = _trigger_cap(CARD_PROFILE_LISTS[CARD_PROFILE_OLDHAND_BG], bool(_TRIGGER_CAP_CFG.get("oldhand", False)))
+
 SCORE_SYMBOL_MASK = np.zeros(SYMBOL_COUNT, dtype=np.int64)
 for symbol in SYMBOLS_SCORE:
     SCORE_SYMBOL_MASK[int(symbol)] = 1
@@ -351,6 +380,9 @@ SUMMARY_FIELDS = [
     "retry_fail_fg",
     "win_x_sum",
     "win_x_square",
+    "ceiling_reroll_bg",
+    "ceiling_reroll_fg",
+    "ceiling_reroll_total",
 ]
 SUMMARY_IDX = {name: idx for idx, name in enumerate(SUMMARY_FIELDS)}
 SUMMARY_SIZE = len(SUMMARY_FIELDS)
@@ -375,6 +407,9 @@ I_RETRY_FAIL_BG_FREEGAME = 17
 I_RETRY_FAIL_FG = 18
 I_WIN_X_SUM = 19
 I_WIN_X_SQUARE = 20
+I_CEILING_REROLL_BG = 21
+I_CEILING_REROLL_FG = 22
+I_CEILING_REROLL_TOTAL = 23
 
 SCENE_LABELS = ("BG", "FG")
 
@@ -720,7 +755,7 @@ def _run_free_game_session(scatter_bg, bet_mode, bet_multi, summary, hit_counts,
     return pay_fg
 
 
-@njit
+@njit(nogil=True)   # 讓 ThreadPool 真的平行（2026-12-04）
 def _simulate_chunk(total_rounds, bet_mode, bet_multi, seed):
     np.random.seed(seed)
 
@@ -738,6 +773,7 @@ def _simulate_chunk(total_rounds, bet_mode, bet_multi, seed):
     card_coin_in = bet_multi * DEFAULT_COIN_IN * NORMALBET
     bg_profile = CARD_PROFILE_NEWBIE_BG if CARD_SYSTEM_IS_NEWBIE else CARD_PROFILE_OLDHAND_BG
     fg_profile = CARD_PROFILE_NEWBIE_FG if CARD_SYSTEM_IS_NEWBIE else CARD_PROFILE_OLDHAND_FG
+    trigger_cap = TRIGGER_CAP_NEWBIE if CARD_SYSTEM_IS_NEWBIE else TRIGGER_CAP_OLDHAND
     accepted_rounds = 0
     retry_count = 0
     retry_total = 0
@@ -745,6 +781,9 @@ def _simulate_chunk(total_rounds, bet_mode, bet_multi, seed):
     retry_fail_bg_range = 0
     retry_fail_bg_freegame = 0
     retry_fail_fg = 0
+    ceiling_reroll_bg = 0
+    ceiling_reroll_fg = 0
+    ceiling_reroll_total = 0
     bg_card_idx = -1
     fg_card_idx = -1
     package_card_idx = -1
@@ -780,7 +819,12 @@ def _simulate_chunk(total_rounds, bet_mode, bet_multi, seed):
             summary[I_BOMB_USED_BG] += 1
 
         pay_fg = 0.0
-        if scatter_bg >= 3:
+        # BG Trigger Cap：free_game 卡的觸發轉超過上限時不跑 FG，直接整把重骰（與觸發重試合併判定，下方 fail_reason 2）
+        trigger_cap_fail = (
+            CARD_SYSTEM_ENABLED and bet_mode == MODE_NORMALBET and scatter_bg >= 3 and bg_card_idx >= 0
+            and CARD_TYPES[bg_profile, bg_card_idx] == CARD_TYPE_FREE_GAME and pay_bg / card_coin_in > trigger_cap + 1e-9
+        )
+        if scatter_bg >= 3 and not trigger_cap_fail:
             summary_after_bg = summary.copy()
             hit_counts_after_bg = hit_counts.copy()
             pay_amounts_after_bg = pay_amounts.copy()
@@ -820,7 +864,7 @@ def _simulate_chunk(total_rounds, bet_mode, bet_multi, seed):
         if CARD_SYSTEM_ENABLED:
             if bet_mode == MODE_NORMALBET:
                 if bg_card_idx >= 0 and CARD_TYPES[bg_profile, bg_card_idx] == CARD_TYPE_FREE_GAME:
-                    if triggered_free_game == 0:
+                    if triggered_free_game == 0 or trigger_cap_fail:
                         accepted = False
                         fail_reason = 2
                 elif triggered_free_game == 1 or not _is_card_match(bg_profile, bg_card_idx, pay_bg, card_coin_in, 0):
@@ -849,6 +893,27 @@ def _simulate_chunk(total_rounds, bet_mode, bet_multi, seed):
                 continue
             retry_limit_exceeded += 1
 
+        # 天花板重骰（天花板說明 §1.1）：卡片判定通過（或重抽超上限採用）的結果才檢查；超過上限整把重骰、保留同一張卡，
+        # 不計入卡片重抽次數；等於上限可接受
+        ceil_bg = pay_bg / card_coin_in > CEILING_BG_X + 1e-9
+        ceil_fg = pay_fg / card_coin_in > CEILING_FG_X + 1e-9
+        ceil_total = (pay_bg + pay_fg) / card_coin_in > CEILING_TOTAL_X + 1e-9
+        if ceil_bg or ceil_fg or ceil_total:
+            if ceil_bg:
+                ceiling_reroll_bg += 1
+            elif ceil_fg:
+                ceiling_reroll_fg += 1
+            else:
+                ceiling_reroll_total += 1
+            summary = summary_before
+            hit_counts = hit_counts_before
+            pay_amounts = pay_amounts_before
+            combo_counts = combo_counts_before
+            threshold_count = threshold_count_before
+            threshold_pay = threshold_pay_before
+            retry_count = 1
+            continue
+
         accepted_rounds += 1
         retry_count = 0
 
@@ -857,6 +922,9 @@ def _simulate_chunk(total_rounds, bet_mode, bet_multi, seed):
     summary[I_RETRY_FAIL_BG_RANGE] += retry_fail_bg_range
     summary[I_RETRY_FAIL_BG_FREEGAME] += retry_fail_bg_freegame
     summary[I_RETRY_FAIL_FG] += retry_fail_fg
+    summary[I_CEILING_REROLL_BG] += ceiling_reroll_bg
+    summary[I_CEILING_REROLL_FG] += ceiling_reroll_fg
+    summary[I_CEILING_REROLL_TOTAL] += ceiling_reroll_total
 
     return summary, hit_counts, pay_amounts, combo_counts, threshold_count, threshold_pay
 
@@ -895,7 +963,8 @@ def run_simulation(total_rounds=TOTAL_ROUNDS, bet_mode=BET_MODE, bet_multi=BET_M
     print("Numba ready. Simulation running...", flush=True)
 
     chunk_rounds = build_chunk_rounds(total_rounds, threads)
-    jobs = [(rounds, 20260529 + idx * 97) for idx, rounds in enumerate(chunk_rounds)]
+    seed_base = int(os.environ.get("H015_SEED_BASE", "20260529"))   # 換種子用（2026-12-04）
+    jobs = [(rounds, seed_base + idx * 97) for idx, rounds in enumerate(chunk_rounds)]
 
     results = []
     start = time.perf_counter()
@@ -1030,8 +1099,22 @@ def _build_summary_rows(result, bet_mode, bet_multi):
         ("retry_fail_bg_range", int(summary[SUMMARY_IDX["retry_fail_bg_range"]])),
         ("retry_fail_bg_freegame", int(summary[SUMMARY_IDX["retry_fail_bg_freegame"]])),
         ("retry_fail_fg", int(summary[SUMMARY_IDX["retry_fail_fg"]])),
+        ("bg_trigger_cap", "off" if not math.isfinite(TRIGGER_CAP_NEWBIE if CARD_SYSTEM_IS_NEWBIE else TRIGGER_CAP_OLDHAND) else f"{(TRIGGER_CAP_NEWBIE if CARD_SYSTEM_IS_NEWBIE else TRIGGER_CAP_OLDHAND):,.0f}x"),
+        ("ceiling", _ceiling_text()),
+        ("ceiling_reroll_bg", int(summary[SUMMARY_IDX["ceiling_reroll_bg"]])),
+        ("ceiling_reroll_fg", int(summary[SUMMARY_IDX["ceiling_reroll_fg"]])),
+        ("ceiling_reroll_total", int(summary[SUMMARY_IDX["ceiling_reroll_total"]])),
     ]
     return rows
+
+
+def _ceiling_text():
+    if not math.isfinite(CEILING_BG_X):
+        return "off"
+    return (
+        f"BG ${float(_CEILING['bg_pay_limit']):,.0f}（{CEILING_BG_X:,.2f}x）／FG ${float(_CEILING['fg_pay_limit']):,.0f}（{CEILING_FG_X:,.2f}x）"
+        f"／Total ${float(_CEILING.get('total_pay_limit', 0)):,.0f}（{CEILING_TOTAL_X:,.2f}x）@ bet ${CEILING_BET:,.0f}"
+    )
 
 
 def _build_detail_frames(result):

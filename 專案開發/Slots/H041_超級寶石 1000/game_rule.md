@@ -42,7 +42,7 @@
 補充說明：
 
 - 衍生自 H020 超級寶石：R1～R3 輪帶、5 條線與賠率表相同；R4 新增 BOOST（倍數升級到 5X～1000X），倍數最高 1000X。
-- 數學模型來源：`Source/01/H041197A_Bet2.xlsx`（原 SVN `H041192.xlsx`）、`Source/01/H041197A_Bet1.xlsx`（原 `H041194.xlsx`）；兩份的自然機率參數（`Parameter`）逐格相同，只差卡片權重。
+- 數學模型來源：`Source/01/H041197A_20000X.xlsx`（原 SVN `H041192.xlsx`）、`Source/01/H041197A_20000X_NP.xlsx`（原 `H041194.xlsx`）；兩份的自然機率參數（`Parameter`）逐格相同，只差卡片權重。
 - Coin／Credit 基準為 100；Help 顯示賠率以 100 Credit Bet 為基準。
 
 ---

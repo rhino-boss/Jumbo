@@ -2452,7 +2452,7 @@
   }
 
   // ===== OP Jackpot（2026-12-01）：接共用模板 window.demogameJackpot（彩金列 #m2-jp、四階寶箱、金幣飛行、選幣小遊戲都在 demogame_common.js）
-  // 參數讀 config_01A.js 各層級的 jackpot（JP0100 第 28 組＋Source/H013197A_Bet*.xlsx 的 OP Jackpot 頁 SCR）。
+  // 參數讀 config_01A.js 各層級的 jackpot（JP0100 第 28 組＋Source/H013197A_8000X*.xlsx 的 OP Jackpot 頁 SCR）。
   // 觸發符號 C1：每一轉（BG／購買進場盤、FG 每轉）所有消除結束後，盤面有 C1 就判一次（同 SCR 口徑）。
   // 系列：卡片關或新手＝A；老手且實際押注（BF／SF 用底注）< unlock_bet＝C；其餘＝B（只有 B 可中 GRAND／MAJOR）。本作金額單位即為元，不用換算。
   const jpConfig = () => { const J = RTP_SET[activeRtpCode]?.jackpot || Box.jackpot; return J && J.enabled ? J : null; };

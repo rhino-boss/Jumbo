@@ -1,4 +1,4 @@
-// 三隻小豬（Piggy Wins 2500）Config：產線 01、系列 A（基礎數學 Source/01/H0501.xlsx；層級 97A_Bet1／97A_Bet2／97A_Bet300 由 Source/01/H050197A_Bet1／Bet2／Bet300.xlsx 轉出）
+// 三隻小豬（Piggy Wins 2500）Config：產線 01、系列 A（基礎數學 Source/01/H0501.xlsx；層級 97A_Bet1／97A_Bet2／97A_Bet300 由 Source/01/H050197A_20000X_NP／H050197A_20000X／H050197A_3000X.xlsx 轉出）
 // 格式依模擬程式規範 §2.2：base 為共用欄位，tiers.<層級> 放層級欄位與 card_system.profiles；使用時 base 疊上 tiers[層級]（source 不疊入）
 // Game ID 101032、ParSheet ID H0501；輪帶、補牌、框等遊戲專屬欄位沿用引擎命名（arr_reels、pay_table…），對照見 game_rule.md
 window.H050_CONFIG_01A = {
@@ -6,7 +6,7 @@ window.H050_CONFIG_01A = {
   "product_line": "01",
   "series": "A",
   "game_id": "H050",
-  "description": "三隻小豬（Piggy Wins 2500）Config：產線 01、系列 A。base 為共用欄位（基礎數學 Source/01/H0501.xlsx，版本 1），tiers 分 97A_Bet1／97A_Bet2／97A_Bet300 三層（來源 Source/01/H050197A_Bet1／Bet2／Bet300.xlsx）；使用時 base 疊上 tiers[層級]（source 不疊入）。Game ID 101032、ParSheet ID H0501；新手卡組只在 97A_Bet2，新手買 BF 用該押注層級老手的 buy_feature。",
+  "description": "三隻小豬（Piggy Wins 2500）Config：產線 01、系列 A。base 為共用欄位（基礎數學 Source/01/H0501.xlsx，版本 1），tiers 分 97A_Bet1／97A_Bet2／97A_Bet300 三層（來源 Source/01/H050197A_20000X_NP／H050197A_20000X／H050197A_3000X.xlsx）；使用時 base 疊上 tiers[層級]（source 不疊入）。Game ID 101032、ParSheet ID H0501；新手卡組只在 97A_Bet2，新手買 BF 用該押注層級老手的 buy_feature。",
   "default_tier": "97A_Bet2",
   "tier_rule": "小 Bet 97A_Bet1（NB／EB 實際押注 $1 以下；BF 看底注）、大 Bet 97A_Bet300（底注超過 $300）、其餘中 Bet 97A_Bet2（數學模型規範 §1.7.1）；新手 NB／EB 一律用 97A_Bet2 的 newbie（模擬程式規範 §1.2.3 NEWBIE_TIER），新手 BF 照押注層級用 oldhand 的 buy_feature。",
   "base": {
@@ -16450,7 +16450,7 @@ window.H050_CONFIG_01A = {
   },
   "tiers": {
     "97A_Bet1": {
-      "source": "Source/01/H050197A_Bet1.xlsx",
+      "source": "Source/01/H050197A_20000X_NP.xlsx",
       "game_id": "H050197A",
       "parsheet_id": "H050197",
       "config_type": "rtp_variant",
@@ -18761,7 +18761,7 @@ window.H050_CONFIG_01A = {
       }
     },
     "97A_Bet2": {
-      "source": "Source/01/H050197A_Bet2.xlsx",
+      "source": "Source/01/H050197A_20000X.xlsx",
       "game_id": "H050197A",
       "parsheet_id": "H050197",
       "config_type": "rtp_variant",
@@ -22650,7 +22650,7 @@ window.H050_CONFIG_01A = {
       }
     },
     "97A_Bet300": {
-      "source": "Source/01/H050197A_Bet300.xlsx",
+      "source": "Source/01/H050197A_3000X.xlsx",
       "game_id": "H050197A",
       "parsheet_id": "H050197",
       "config_type": "rtp_variant",

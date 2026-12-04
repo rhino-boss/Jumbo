@@ -454,7 +454,7 @@ def load_jackpot_params():
     startup = [max(0.0, rtp[i] - incr[i]) for i in range(4)]
 
     # SCR（SC-spin 率）取自 RTP 工作簿 OP Jackpot 頁，依 Bet Mode / Profile 選欄
-    rtp_xlsx = BASE_DIR / TIER_DATA["source"]  # 該層級來源 RTP 工作簿，例 Source/H028197A_Bet1.xlsx
+    rtp_xlsx = BASE_DIR / TIER_DATA["source"]  # 該層級來源 RTP 工作簿，例 Source/H028197A_3000X_NP.xlsx（97A_Bet1）
     wb = _oxl.load_workbook(rtp_xlsx, read_only=True, data_only=True)
     scr_rows = {}
     for row in wb["OP Jackpot"].iter_rows(values_only=True):

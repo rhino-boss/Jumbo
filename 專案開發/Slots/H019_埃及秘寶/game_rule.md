@@ -3,7 +3,7 @@
 > 文件版本：v0.2（草稿）
 > 編號：H019  
 > 撰寫日期：2026-07-14  
-> **主要依據：`Source/H019197A_Bet2.xlsx`、`Source/H019197A_Bet1.xlsx`；數學值以 `Parameter` 工作表的實際權重表為準。**  
+> **主要依據：`Source/H019197A_10000X.xlsx`、`Source/H019197A_10000X_NP.xlsx`；數學值以 `Parameter` 工作表的實際權重表為準。**  
 > 次要參考：`../../../Project/Slots/H019_Simulator.py`（舊版流程參考，不作為新版數學值來源）。
 
 ---
@@ -19,7 +19,7 @@
 | 遊戲類型 | Video Slot - Pay Anywhere / Cascade |
 | 盤面規格 | 6 輪 × 5 列，共 30 格 |
 | 中獎方式 | 同一一般符號與 Wild 合計達 8 個以上即得獎 |
-| 數學版本 | H019197A_Bet2（92%）、H019197A_Bet1（94%） |
+| 數學版本 | H019197A_10000X（92%）、H019197A_10000X_NP（94%） |
 | 押注模式 | Normal Bet：1×；Buy Feature：100×；Super Feature：500× |
 
 ---
@@ -138,7 +138,7 @@ C2 可直接出現在輪帶，也可由參與中獎消除的 WW 轉換而來。�
 
 - 觸發符號：`C1`。每一轉（主遊戲、購買進場盤、FG 每一轉）所有消除結束後，只要最終盤面有 `C1` 就判定一次 OP JACKPOT；FG 中途也可能觸發。
 - 觸發後出現 12 枚金幣（GRAND、MAJOR、MINOR、MINI），翻到 3 個相同的即得該彩金；GRAND／MAJOR 為連機累進（投注 2.00 以上解鎖），MINOR／MINI 依投注改變（NB 50／10 倍底注、BF 100／20 倍、SF 500／100 倍）。
-- 彩金數學用 `Slots/OP Jackpot/JP0100A／B／C.xlsm` 第 28 組（押注鍵 NB 1、BF 100、SF 500）；SCR 取自 `Source/H019197A_Bet1／Bet2.xlsx` 的 OP Jackpot 頁；參數寫在 `config_01A.js` 各層級的 `jackpot`。
+- 彩金數學用 `Slots/OP Jackpot/JP0100A／B／C.xlsm` 第 28 組（押注鍵 NB 1、BF 100、SF 500）；SCR 取自 `Source/H019197A_10000X_NP／10000X.xlsx` 的 OP Jackpot 頁；參數寫在 `config_01A.js` 各層級的 `jackpot`。
 - Demo 只有自然機率（01-A-Base，沒有卡片 config），系列一律 A（JP0100A），GRAND／MAJOR 不開放；Demo 彩金僅示意。
 
 ---

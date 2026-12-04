@@ -5,7 +5,7 @@ RESPIN／綠 BONUS／紅 BONUS／空白）。玩法定義見 ``game_rule.md``；
 不在本程式內重複維護輪帶、權重或轉盤獎項。
 
 - 一個產線的一個系列一份 config：
-  ``config_01A.js``（產線 01 菲律賓）：``tiers.97A_Bet2``（Source/01/H014197A_Bet2*.xlsx；只有中 Bet 一份，小／大 Bet 也用它）。
+  ``config_01A.js``（產線 01 菲律賓）：``tiers.97A_Bet2``（Source/01/H014197A_10101X*.xlsx；只有中 Bet 一份，小／大 Bet 也用它）。
   ``config_02A.js``（產線 02 美國 Reskin）：``tiers.92A／94A／96A``（Source/02/H01419xA*.xlsx），
   ``card_system``＝老手（Oldhand），``card_system_newbie``＝新手（Newbie，BATCH_RUNS 的 ``card_system_is_newbie``）。
   ``base``＝自然機率（各押注 bet{n}p_{A,B,C} 頁的權重輪帶、R4 分組權重、Respin、轉盤），兩個產線相同；
