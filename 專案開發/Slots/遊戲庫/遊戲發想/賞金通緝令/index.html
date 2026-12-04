@@ -38,6 +38,9 @@
     #board .side-col { width:var(--cell); }
     #board .reel { position:relative; height:var(--H); overflow:hidden; }
     #board .reel-strip { position:absolute; left:0; right:0; top:0; will-change:transform; }
+    /* 向左補位演出中：R2～R4 各軸不裁切（格子要能跨軸滑動），改由整塊嫌犯牆裁切，新嫌犯從 R4 右緣滑進來 */
+    #board .main-block.sliding { overflow:hidden; }
+    #board .main-block.sliding .reel { overflow:visible; }
     #board .cell { position:relative; height:var(--rowh); padding:var(--pad); will-change:transform; }
     #board .cell .tile { position:relative; width:100%; height:100%; display:grid; place-items:center; border-radius:10px; overflow:hidden; transition:opacity .2s, filter .2s; }
     /* 中間格框：位置與格子完全重疊（同 R2～R4 列位置）；框線粗細與光暈由 Gemini 樣式決定（2～3px＋box-shadow，2026-12-03 使用者「框太粗」） */
@@ -238,7 +241,10 @@
               <option value="win100" data-zh="得分 100x 以上" data-en="Win 100x+">得分 100x 以上</option>
             </select>
           </label>
-          <label class="debug-rng-field" for="rngInput">RNG<input id="rngInput" type="text" autocomplete="off" spellcheck="false" placeholder="99-A/NB/off/-/8f3a21b0"></label>
+          <label class="debug-rng-field" for="cardRangeSelect">Card BG Range
+            <select id="cardRangeSelect"><option value="">Auto</option></select>
+          </label>
+          <label class="debug-rng-field" for="rngInput">RNG<input id="rngInput" type="text" autocomplete="off" spellcheck="false" placeholder="99-A/NB/on/-/8f3a21b0"></label>
           <button id="setRngResetBtn" type="button">Reset</button>
         </div>
       </div>
@@ -258,7 +264,9 @@
         <article class="change-log-entry">
           <h4>v0（0.0.0.1）</h4>
           <ol>
-            <li>發想初版：R1 通緝令、R2～R4 人群（Ways 判法消除、掉落補人、R1 換通緝對象再判定）、倍數數列 ×1～×2048（同 H015，每消除一次往後一格）；賠率取自競品賠率 ÷7（取 5／6／8／10／11／12／13／14／15+ 共 9 層對應 1～9 人）；未調 RTP。（12/03）</li>
+            <li>發想初版：R1 通緝令、R2～R4 人群（Ways 判法消除、向左補位、R1 換通緝對象再判定）、倍數數列 ×1～×2048（同 H015，每消除一次往後一格）；賠率取自競品賠率 ÷7（取 5／6／8／10／11／12／13／14／15+ 共 9 層對應 1～9 人）；未調 RTP。（12/03）</li>
+            <li>調性 A：R1 分開局最上／開局中間／往下滾入三組權重，R2～R4 分開局／補位兩組權重；純遊戲 RTP 96%、Hit Rate 23.8%、有得分時連消 57.6／25.8／10.3／4.0／2.3%（對齊 SA BG）。（12/04）</li>
+            <li>卡片系統：64 區間倍率卡（同 H032），最高 (4000, 5000]＝上限 5000x；卡片權重重解，RTP 96%、Hit Rate 23.77%、連消分布對齊 SA；Config 99-A＝卡片開、99-A-Base＝自然機率；Set RNG 加卡片 BG 區間。（12/04）</li>
           </ol>
         </article>
       </div>
@@ -277,7 +285,7 @@
       </div>
     </section>
 
-    <div class="footer-note">發想版：賠率取自競品賠率 ÷7（取 9 層），未調 RTP；嫌犯用 emoji。</div>
+    <div class="footer-note">發想版：賠率取自競品賠率 ÷7（取 9 層）；權重調性 A＋卡片（上限 5000x）：純遊戲 RTP 96%，Hit Rate 與連消分布對齊 SA；嫌犯用 emoji。</div>
   </main>
 
   <dialog id="helpDialog" aria-labelledby="helpDialogTitle">
@@ -308,13 +316,98 @@
         CLN: [0.25, 0.3, 0.5, 1.25, 2, 3, 6, 12, 25],
       };
       const payOf = (sym, n) => PAY[sym][Math.min(n, 9) - 1];
-      const BOARD_W = [6, 8, 10, 12, 14, 16];               // R2～R4 開場與補牌示意權重（未調 RTP）
-      const TARGET_W = [10, 12, 14, 16, 18, 20];            // R1 示意權重
+      // ── 權重（2026-12-04 調性 A：純遊戲 RTP 96%、Hit Rate 與有得分時連消分布對齊 SA BG）；順序同 SYMS：🦹 👽 🤖 🧛 🥷 🤡 ──
+      //   R1 三組：開局最上格（＝第 2 個通緝對象）、開局中間格（＝第 1 個通緝對象，排除最上格）、之後往下滾進來的新符號（排除相鄰格；開局最下格也用這組，只是示意不會被兌獎）
+      const R1_TOP0_W = [25, 18, 16, 100, 100, 10];
+      const R1_MID0_W = [10, 10, 11, 18, 20, 100];
+      const R1_ROLL_W = [155, 140, 100, 910, 820, 850];
+      //   R2～R4 兩組、每軸各一：開局盤面、向左補位進來的新嫌犯（以落點那一軸的權重抽）
+      const BOARD0_W = [[87, 43, 34, 24, 36, 10], [11, 12, 33, 12, 10, 18], [21, 10, 12, 10, 10, 12]];
+      const REFILL_W = [[10, 24, 60, 33, 39, 33], [21, 16, 24, 14, 20, 10], [13, 14, 10, 21, 12, 14]];
       // 倍數數列（同 H015 賞金列車）：每轉從 ×1 開始，每消除 1 次往後一格，到 ×2048 停住
       const LADDER = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048];
       const ladderAt = (i) => LADDER[Math.min(i, LADDER.length - 1)];
       const MAX_CASCADE = 50;
       const CONFIG_NAME = "99-A", VERSION = "0.0.0.1";
+      // ── 卡片系統（倍率區間卡，做法同 H015／H032）：每轉先依權重抽一張區間卡，再用自然機率重抽整局，直到總倍數（÷押注）落在 (min, max]
+      //   64 區間同 H032，最高一張 (4000, 5000]＝上限 5000x，超過 5000x 的區間權重 0；權重總和 10^9
+      //   權重由自然機率（4×10^9 轉）的區間出現率指數傾斜解出：RTP 96%、Hit Rate 23.77%（(-1,0] 卡 76.23%）、有得分時連消分布對齊 SA BG
+      //   retry_limit：高倍區間自然出現率很低（(4000,5000] 約 1.2×10^-6），抽到時平均要重抽約 85 萬次，上限放寬到 10^7；
+      //   萬一超過上限，改取第一把 ≤ 5000x 的結果（保證不破上限）
+      window.BW_CONFIG = {
+        config_name: CONFIG_NAME, excel_version: VERSION,
+        card_system: {
+          enabled: true, retry_limit: 10000000, weight_threshold: 1000000000, max_win: 5000,
+          profiles: { oldhand: { base_game: [
+            { "type": "range", "min": -1, "max": 0, "weight": 762299999 },
+            { "type": "range", "min": 0, "max": 1, "weight": 109804286 },
+            { "type": "range", "min": 1, "max": 2, "weight": 52450317 },
+            { "type": "range", "min": 2, "max": 3, "weight": 22404187 },
+            { "type": "range", "min": 3, "max": 4, "weight": 11810237 },
+            { "type": "range", "min": 4, "max": 5, "weight": 10248414 },
+            { "type": "range", "min": 5, "max": 6, "weight": 4991199 },
+            { "type": "range", "min": 6, "max": 7, "weight": 3664630 },
+            { "type": "range", "min": 7, "max": 8, "weight": 3404754 },
+            { "type": "range", "min": 8, "max": 9, "weight": 1960545 },
+            { "type": "range", "min": 9, "max": 10, "weight": 1836441 },
+            { "type": "range", "min": 10, "max": 15, "weight": 5745623 },
+            { "type": "range", "min": 15, "max": 20, "weight": 2691878 },
+            { "type": "range", "min": 20, "max": 25, "weight": 1587918 },
+            { "type": "range", "min": 25, "max": 30, "weight": 901288 },
+            { "type": "range", "min": 30, "max": 35, "weight": 848682 },
+            { "type": "range", "min": 35, "max": 40, "weight": 499810 },
+            { "type": "range", "min": 40, "max": 45, "weight": 430857 },
+            { "type": "range", "min": 45, "max": 50, "weight": 296018 },
+            { "type": "range", "min": 50, "max": 60, "weight": 429190 },
+            { "type": "range", "min": 60, "max": 70, "weight": 321782 },
+            { "type": "range", "min": 70, "max": 80, "weight": 226281 },
+            { "type": "range", "min": 80, "max": 90, "weight": 190175 },
+            { "type": "range", "min": 90, "max": 100, "weight": 131079 },
+            { "type": "range", "min": 100, "max": 120, "weight": 176390 },
+            { "type": "range", "min": 120, "max": 140, "weight": 129867 },
+            { "type": "range", "min": 140, "max": 160, "weight": 86234 },
+            { "type": "range", "min": 160, "max": 180, "weight": 72631 },
+            { "type": "range", "min": 180, "max": 200, "weight": 50823 },
+            { "type": "range", "min": 200, "max": 250, "weight": 83018 },
+            { "type": "range", "min": 250, "max": 300, "weight": 53992 },
+            { "type": "range", "min": 300, "max": 350, "weight": 34382 },
+            { "type": "range", "min": 350, "max": 400, "weight": 25872 },
+            { "type": "range", "min": 400, "max": 450, "weight": 17971 },
+            { "type": "range", "min": 450, "max": 500, "weight": 13253 },
+            { "type": "range", "min": 500, "max": 550, "weight": 11582 },
+            { "type": "range", "min": 550, "max": 600, "weight": 8651 },
+            { "type": "range", "min": 600, "max": 650, "weight": 6414 },
+            { "type": "range", "min": 650, "max": 700, "weight": 6058 },
+            { "type": "range", "min": 700, "max": 750, "weight": 5559 },
+            { "type": "range", "min": 750, "max": 800, "weight": 3867 },
+            { "type": "range", "min": 800, "max": 850, "weight": 3555 },
+            { "type": "range", "min": 850, "max": 900, "weight": 2963 },
+            { "type": "range", "min": 900, "max": 950, "weight": 2463 },
+            { "type": "range", "min": 950, "max": 1000, "weight": 2377 },
+            { "type": "range", "min": 1000, "max": 2000, "weight": 18977 },
+            { "type": "range", "min": 2000, "max": 3000, "weight": 4691 },
+            { "type": "range", "min": 3000, "max": 4000, "weight": 1839 },
+            { "type": "range", "min": 4000, "max": 5000, "weight": 981 },
+            { "type": "range", "min": 5000, "max": 6000, "weight": 0 },
+            { "type": "range", "min": 6000, "max": 7000, "weight": 0 },
+            { "type": "range", "min": 7000, "max": 8000, "weight": 0 },
+            { "type": "range", "min": 8000, "max": 9000, "weight": 0 },
+            { "type": "range", "min": 9000, "max": 10000, "weight": 0 },
+            { "type": "range", "min": 10000, "max": 20000, "weight": 0 },
+            { "type": "range", "min": 20000, "max": 30000, "weight": 0 },
+            { "type": "range", "min": 30000, "max": 40000, "weight": 0 },
+            { "type": "range", "min": 40000, "max": 50000, "weight": 0 },
+            { "type": "range", "min": 50000, "max": 60000, "weight": 0 },
+            { "type": "range", "min": 60000, "max": 70000, "weight": 0 },
+            { "type": "range", "min": 70000, "max": 80000, "weight": 0 },
+            { "type": "range", "min": 80000, "max": 90000, "weight": 0 },
+            { "type": "range", "min": 90000, "max": 100000, "weight": 0 },
+            { "type": "range", "min": 100000, "max": 9999999, "weight": 0 }
+          ] } },
+        },
+      };
+      const CARDS = window.BW_CONFIG.card_system.profiles.oldhand.base_game, CARD_CAP = window.BW_CONFIG.card_system.max_win, RETRY_LIMIT = window.BW_CONFIG.card_system.retry_limit;
+      const cardOn = () => window.DEMOGAME_CARD_SYSTEM_ENABLED !== false;
       const BETS = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 30, 40, 60, 100, 200, 300, 600, 1000, 1500, 2000, 3000, 5000];
       const st = { betIndex: 0, balance: 100000, busy: false, auto: false, rounds: 0, hits: 0, caught: 0, steps: 0, bet: 0, win: 0, frames: [], frameIndex: -1 };
       const zh = () => ($("languageSelect").value || "zh") !== "en";
@@ -329,10 +422,11 @@
       };
       const reels = [...document.querySelectorAll("#board .reel")];
       // R1：上下相鄰不重複（每抽一格都排除相鄰那格），換上來的兌獎符號一定和上一個不同
-      const r1Next = (...ex) => pick(SYMS, TARGET_W, ex.filter(Boolean));
-      const genR1 = () => { const a = r1Next(); const b = r1Next(a); return [a, b, r1Next(b)]; };
-      const boardSym = () => pick(SYMS, BOARD_W);
-      const genCol = (c) => c === 0 ? genR1() : [0, 1, 2].map(() => boardSym());
+      const r1Next = (...ex) => pick(SYMS, R1_ROLL_W, ex.filter(Boolean));
+      const genR1 = () => { const a = pick(SYMS, R1_TOP0_W); const b = pick(SYMS, R1_MID0_W, [a]); return [a, b, r1Next(b)]; };
+      const boardSym0 = (c) => pick(SYMS, BOARD0_W[c]);     // c：0＝R2、1＝R3、2＝R4
+      const refillSym = (c) => pick(SYMS, REFILL_W[c]);
+      const genCol = (c) => c === 0 ? genR1() : [0, 1, 2].map(() => boardSym0(c - 1));
 
       // Ways 判法：從 R2 開始往右逐軸，每一軸都要有通緝對象才延伸，中間斷掉就停；連到的軸上所有通緝對象都抓走
       function findWays(grid, target) {
@@ -349,9 +443,9 @@
       // ── 整局結果（同步，在 demogameRng.run 內一次算完；演出只照這份結果播）──
       //   第 k 次消除（k 從 0 起）：得分＝賠率 × 押注 × 數列第 k 格（目前倍數，先算分）→ 算完數列往後一格
       //   （同 H015：本段結算用當下倍數，完成消除後再推進 1 階；本作沒有炸彈，所以第 1 次 ×1、第 2 次 ×2、第 3 次 ×4…）
-      //   R2～R4 被抓走的格子由上方補新嫌犯；R1 往下滾一格（新符號排除原最上格）
+      //   R2～R4 向左補位：同一列（橫排）右邊的嫌犯往左移補空位、新嫌犯從 R4 右邊進來補滿該列；R1 往下滾一格（新符號排除原最上格）
       function computeRound(bet) {
-        const start = { r1: genR1(), grid: [0, 1, 2].map(() => [boardSym(), boardSym(), boardSym()]) };
+        const start = { r1: genR1(), grid: [0, 1, 2].map((c) => [boardSym0(c), boardSym0(c), boardSym0(c)]) };
         let cur = start, total = 0, caught = 0;
         const steps = [];
         while (steps.length < MAX_CASCADE) {
@@ -359,11 +453,14 @@
           if (!cells.length) break;
           const idx = steps.length, n = cells.length, mul = ladderAt(idx), raw = payOf(target, n) * bet, win = raw * mul;
           const gone = [[], [], []]; cells.forEach(([c, r]) => gone[c].push(r));
-          const fresh = gone.map((g) => g.map(() => boardSym()));
-          const grid = cur.grid.map((col, c) => [...fresh[c], ...[0, 1, 2].filter((r) => !gone[c].includes(r)).map((r) => col[r])]);
+          // 逐列（r＝0 上、1 中、2 下）：留下的格子依原順序往左靠，右邊空出的格數補新嫌犯
+          const keepR = [0, 1, 2].map((r) => [0, 1, 2].filter((c) => !gone[c].includes(r)));
+          const fresh = keepR.map((k) => Array.from({ length: 3 - k.length }, (_, j) => refillSym(k.length + j)));   // 落點軸＝k.length＋j
+          const grid = [[], [], []];
+          keepR.forEach((k, r) => [...k.map((c) => cur.grid[c][r]), ...fresh[r]].forEach((v, c) => { grid[c][r] = v; }));
           const r1new = r1Next(cur.r1[0]);
           const after = { r1: [r1new, cur.r1[0], cur.r1[1]], grid };
-          steps.push({ before: cur, target, reach, cells, n, raw, idx, mul, win, gone, fresh, r1new, after, totalAfter: total + win });
+          steps.push({ before: cur, target, reach, cells, n, raw, idx, mul, win, gone, keepR, fresh, r1new, after, totalAfter: total + win });
           total += win; caught += n; cur = after;
         }
         const endIdx = Math.min(steps.length, LADDER.length - 1);
@@ -378,12 +475,29 @@
         win100: (r, bet) => r.total / bet >= 100,
       };
       const SCRIPT_TRIES = 300000;
-      function scriptedRound(script, bet) {
+      function scriptedRound(script, bet, capOn = false) {
         const rule = SCRIPT_RULES[script];
-        if (!rule) return { res: computeRound(bet), tries: 1, ok: true };
         let last = null;
-        for (let t = 1; t <= SCRIPT_TRIES; t++) { last = computeRound(bet); if (rule(last, bet)) return { res: last, tries: t, ok: true }; }
+        for (let t = 1; t <= SCRIPT_TRIES; t++) { last = computeRound(bet); if (rule(last, bet) && (!capOn || last.total / bet <= CARD_CAP)) return { res: last, tries: t, ok: true }; }
         return { res: last, tries: SCRIPT_TRIES, ok: false };
+      }
+      const pickCard = () => { let r = Math.random() * CARDS.reduce((a, c) => a + c.weight, 0); for (const c of CARDS) { if ((r -= c.weight) < 0) return c; } return CARDS[0]; };
+      const cardHit = (c, m) => m > c.min && m <= c.max;
+      // card：是否走卡片；rangeIdx：Set RNG 指定的區間卡索引（""＝Auto）；script：腳本（卡片開時另加 ≤ 5000x 上限）
+      //   回傳 { res, card, retries（失敗重抽次數）, limit（是否超過重抽上限）, script, tries, ok }
+      function acceptedRound(bet, { card = false, rangeIdx = "", script = "" } = {}) {
+        if (SCRIPT_RULES[script]) return { ...scriptedRound(script, bet, card), script, card: null, retries: 0, limit: false };
+        const c = rangeIdx !== "" ? CARDS[Number(rangeIdx)] : card ? pickCard() : null;
+        if (!c) return { res: computeRound(bet), card: null, retries: 0, limit: false, ok: true };
+        let res = null;
+        for (let t = 0; t < RETRY_LIMIT; t++) { res = computeRound(bet); if (cardHit(c, res.total / bet)) return { res, card: c, retries: t, limit: false, ok: true }; }
+        do { res = computeRound(bet); } while (res.total / bet > CARD_CAP);
+        return { res, card: c, retries: RETRY_LIMIT, limit: true, ok: true };
+      }
+      const cardLabel = (c) => `(${c.min}, ${c.max}]`;
+      function buildCardRangeOptions() {
+        const sel = $("cardRangeSelect"); if (!sel) return;
+        sel.innerHTML = '<option value="">Auto</option>' + CARDS.map((c, i) => (c.weight > 0 ? `<option value="${i}">${cardLabel(c)}</option>` : "")).join("");
       }
 
       function cellEl(sym) {
@@ -441,25 +555,29 @@
           setTimeout(() => { setCol(0, [nu, top, mid]); res(); }, ms + 20);
         });
       }
-      // 掉落補位（R2～R4）：上方符號往下掉、新符號從盤面上方掉進來，落地回彈（節奏參考 H039）
-      function dropCol(reel, gone, fresh) {
-        if (!gone.length) return Promise.resolve();
-        const old = colSyms(reel), keep = [0, 1, 2].filter((r) => !gone.includes(r)), k = gone.length;
-        const next = [...fresh, ...keep.map((r) => old[r])], from = [...fresh.map((_, i) => i - k), ...keep];
-        setCol(reel, next);
-        const h = rowH(reel), ms = Math.max(60, 300 / speed());
-        colCells(reel).forEach((n, i) => {
-          const dy = (from[i] - i) * h;
-          if (!dy) return;
-          n.animate([
-            { transform: `translateY(${dy}px)` },
-            { transform: "translateY(0)", offset: 0.72 },
-            { transform: `translateY(${-h * 0.09}px)`, offset: 0.86 },
-            { transform: "translateY(0)" },
-          ], { duration: ms, easing: "ease-in" });
-          if (i < k) n.querySelector(".tile")?.animate([{ filter: "brightness(2)" }, { filter: "brightness(1)" }], { duration: ms * 1.4 });
+      // 向左補位（R2～R4）：同一列右邊的嫌犯往左滑補空位、新嫌犯從盤面右側（R4 右邊）滑進來，到位小回彈（節奏參考 H039 掉落）
+      function slideLeft(s) {
+        if (!s.cells.length) return Promise.resolve();
+        const block = document.querySelector("#board .main-block");
+        s.after.grid.forEach((col, c) => setCol(c + 1, col));
+        const w = reels[2].getBoundingClientRect().left - reels[1].getBoundingClientRect().left, ms = Math.max(60, 300 / speed());
+        block.classList.add("sliding");
+        s.keepR.forEach((k, r) => {
+          for (let c = 0; c < 3; c++) {
+            const from = c < k.length ? k[c] : 3 + (c - k.length);   // 來源欄：留下的格子＝原欄位；新嫌犯＝R4 右邊第 1、2、3 格
+            const dx = (from - c) * w;
+            if (!dx) continue;
+            const n = colCells(c + 1)[r];
+            n.animate([
+              { transform: `translateX(${dx}px)` },
+              { transform: "translateX(0)", offset: 0.72 },
+              { transform: `translateX(${w * 0.09}px)`, offset: 0.86 },
+              { transform: "translateX(0)" },
+            ], { duration: ms, easing: "ease-in" });
+            if (c >= k.length) n.querySelector(".tile")?.animate([{ filter: "brightness(2)" }, { filter: "brightness(1)" }], { duration: ms * 1.4 });
+          }
         });
-        return new Promise((r) => setTimeout(r, ms + 20));
+        return new Promise((res) => setTimeout(() => { block.classList.remove("sliding"); res(); }, ms + 20));
       }
       // 消失：縮小＋閃光＋碎片四散
       function shatter(els) {
@@ -553,14 +671,19 @@
         const bet = BETS[st.betIndex];
         let code = null;
         try { code = window.demogameRng?.takeInput() || null; } catch (e) { say(e.message); log(`Error | ${e.message}`, "error"); return; }
+        // RNG 碼選項欄：腳本名稱，或 r<卡片區間索引>；卡片開關看碼的 on／off（重跑局不看畫面設定）
         const script = code ? (SCRIPT_RULES[code.opts] ? code.opts : "") : $("scriptSelect").value;
+        const rangeIdx = code ? ((/^r(\d+)$/.exec(code.opts) || [])[1] || "") : (script ? "" : $("cardRangeSelect").value);
+        const card = code ? code.card : cardOn();
         const seed = code ? code.seed : (window.demogameRng?.newSeed() ?? (Math.random() * 2 ** 32) >>> 0);
-        const drawn = window.demogameRng ? window.demogameRng.run(seed, () => scriptedRound(script, bet)) : scriptedRound(script, bet);
+        const go = () => acceptedRound(bet, { card, rangeIdx, script });
+        const drawn = window.demogameRng ? window.demogameRng.run(seed, go) : go();
         const res = drawn.res;
         st.busy = true; $("spinBtn").disabled = true; updateControls();
         st.balance -= bet; st.bet += bet; renderCredit(0);
         log(`#${st.rounds + 1} Normal Bet | Bet ${fmt(bet)}${script ? ` | Script ${script}` : ""}${code ? " | Replay" : ""}`, "mode");
-        log(`RNG ${window.demogameRng ? window.demogameRng.format({ config: CONFIG_NAME, mode: "NB", card: false, opts: script, seed }) : seed}`, "rng");
+        log(`RNG ${window.demogameRng ? window.demogameRng.format({ config: CONFIG_NAME, mode: "NB", card, opts: script || (rangeIdx !== "" ? `r${rangeIdx}` : ""), seed }) : seed}`, "rng");
+        if (drawn.card) log(`Card ${cardLabel(drawn.card)}${rangeIdx !== "" ? " (set)" : ""} | Retry ${drawn.retries.toLocaleString("en-US")}${drawn.limit ? `（超過上限 ${RETRY_LIMIT.toLocaleString("en-US")}，改取第一把 ≤ ${CARD_CAP}x）` : ""}`, drawn.limit ? "error" : "info");
         if (script) log(drawn.ok ? `Script ${script} | ${drawn.tries} draws` : `Error | Script ${script} 重抽 ${SCRIPT_TRIES} 次未符合，採用最後一把`, drawn.ok ? "info" : "error");
         clearJudge(); say(zh() ? "轉動中…" : "Spinning…");
         const s0 = res.start, sp = speed();
@@ -571,7 +694,7 @@
         markTarget(); $("targetValue").textContent = EMOJI[s0.r1[1]];
         await Promise.all(jobs.slice(1, 4));
 
-        // 依結果逐次演出：高亮（以目前倍數計分）→ 消失 → 倍數數列往後一格＋R2～R4 掉落補位＋R1 往下滾一格
+        // 依結果逐次演出：高亮（以目前倍數計分）→ 消失 → 倍數數列往後一格＋R2～R4 向左補位＋R1 往下滾一格
         for (let k = 0; k < res.steps.length; k++) {
           const s = res.steps[k];
           markCells(s.cells);
@@ -583,7 +706,7 @@
           const els = s.cells.map(([c, r]) => reels[c + 1].querySelectorAll(".cell")[r]);
           await shatter(els);
           clearHits();
-          await Promise.all([rollLadderTo(s.idx + 1), rollR1(s.r1new), ...s.gone.map((g, c) => dropCol(c + 1, g, s.fresh[c]))]);
+          await Promise.all([rollLadderTo(s.idx + 1), rollR1(s.r1new), slideLeft(s)]);
           markTarget();
           $("targetValue").textContent = EMOJI[s.after.r1[1]];
           await sleep(160);
@@ -640,7 +763,7 @@
           previousStep: () => showFrame(st.frameIndex - 1),
           nextStep: () => showFrame(st.frameIndex + 1),
           debugChange: () => toggleDebug(debugOn()),
-          resetRng: () => { $("rngInput").value = ""; $("scriptSelect").value = ""; },
+          resetRng: () => { $("rngInput").value = ""; $("scriptSelect").value = ""; $("cardRangeSelect").value = ""; },
           clearLog: () => { $("liveLogBody").innerHTML = ""; },
           languageChange: applyLanguage,
           reset: resetSession,
@@ -661,17 +784,22 @@
         if (window.demogameHelp?.open) window.demogameHelp.open({ config: HELP_CFG, configOptions: { type: "count" }, baseBet: 1, bet: () => BETS[st.betIndex], format: fmt });
         else $("helpDialog").showModal();
       }
-      window.bwDebug = { findWays, payOf, genR1, r1Next, computeRound, HELP_CFG, renderLadder, rollLadderTo };   // 驗證用
+      window.bwDebug = { findWays, payOf, genR1, r1Next, computeRound, acceptedRound, CARDS, HELP_CFG, renderLadder, rollLadderTo };   // 驗證用
       // 共用批次模擬：用與畫面相同的 computeRound 產生一局（只有一般押注、沒有 FG）
       window.demogameSimulationModes = [{ value: "NB", label: "Normal Bet" }];
       window.demogameSimulateRound = ({ bet } = {}) => {
-        const b = Number(bet) || BETS[st.betIndex], r = computeRound(b), m = r.total / b;
-        return { multiplier: m, lineMultiplier: m, fgTriggered: false, maxMultiplier: m, retryLimitExceeded: false, retryCount: 0, bgCascade: r.steps.length, fgCascades: [] };
+        const b = Number(bet) || BETS[st.betIndex], a = acceptedRound(b, { card: cardOn() }), r = a.res, m = r.total / b;
+        return { multiplier: m, lineMultiplier: m, fgTriggered: false, maxMultiplier: m, retryLimitExceeded: a.limit, retryCount: a.retries, bgCascade: r.steps.length, fgCascades: [] };
       };
 
       for (let c = 0; c < 4; c++) setCol(c, genCol(c));
-      buildBetMenu(); setBet(0); renderStats(); applyLanguage(); renderLadder(0);
-      document.addEventListener("DOMContentLoaded", () => log(`Config ${CONFIG_NAME} loaded | Version ${VERSION} | Card System Off`, "result"));
+      buildBetMenu(); setBet(0); renderStats(); applyLanguage(); renderLadder(0); buildCardRangeOptions();
+      // 指定卡片區間與 RNG 碼、腳本互斥
+      $("cardRangeSelect").addEventListener("change", () => { if ($("cardRangeSelect").value) { $("rngInput").value = ""; $("scriptSelect").value = ""; } });
+      $("scriptSelect").addEventListener("change", () => { if ($("scriptSelect").value) $("cardRangeSelect").value = ""; });
+      $("rngInput").addEventListener("input", () => { if ($("rngInput").value.trim()) $("cardRangeSelect").value = ""; });
+      document.addEventListener("demogame:card-system-change", (e) => log(`Card System ${e.detail?.enabled ? "On" : "Off"}`, "info"));
+      document.addEventListener("DOMContentLoaded", () => setTimeout(() => log(`Config ${CONFIG_NAME} loaded | Version ${VERSION} | Card System ${cardOn() ? "On" : "Off"}`, "result"), 0));
     })();
   </script>
   <!-- 其他/game_help.md 的內嵌副本（離線雙擊時使用；以 http 開啟時優先讀 ./其他/game_help.md；md 改了要同步）-->
@@ -706,8 +834,8 @@
 
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
-| 主要標題 | 消除與掉落 | CASCADE |
-| 規則說明 | ▪ 被抓走的嫌犯消除後，上方的嫌犯往下掉補位，空格由盤面上方補入新嫌犯。 | ▪ CAUGHT SUSPECTS ARE REMOVED; SUSPECTS ABOVE FALL DOWN AND NEW SUSPECTS DROP IN FROM THE TOP. |
+| 主要標題 | 消除與補位 | CASCADE |
+| 規則說明 | ▪ 被抓走的嫌犯消除後，同一列右邊的嫌犯往左移補位，空格由盤面右側補入新嫌犯。 | ▪ CAUGHT SUSPECTS ARE REMOVED; SUSPECTS TO THE RIGHT IN THE SAME ROW SHIFT LEFT, AND NEW SUSPECTS ENTER FROM THE RIGHT SIDE. |
 | 規則說明 | ▪ 同時 R1 往下滾 {1} 格，換上新的通緝對象。 | ▪ AT THE SAME TIME, R1 SCROLLS DOWN BY {1} POSITION TO SHOW A NEW TARGET. |
 | 規則說明 | ▪ 以新的通緝對象再判定一次，直到抓不到為止。 | ▪ THE NEW TARGET IS CHECKED AGAIN UNTIL NO MORE SUSPECTS CAN BE CAUGHT. |
 
@@ -736,10 +864,10 @@
 | 規則說明 | ▪ [MINI] 為紅利彩金，依照投注選項改變。 | ▪ [MINI] WILL CHANGE IF THE PLAYER SELECTS A DIFFERENT BET OPTION. |
 | 規則說明 | ▪ 玩家投注越高，觸發 OP JACKPOT 特色的機會越高。 | ▪ THE HIGHER THE BET, THE HIGHER THE CHANCE TO TRIGGER THE OP JACKPOT FEATURE. |
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-03 13:35"; window.DEMOGAME_TUNING_CODE = "N5Y86X";   // 最後更新（Get-Date）與唯一碼，每次更新都換</script>
-  <script>window.DEMOGAME_PRODUCT_LINE = "99"; window.DEMOGAME_CARD_SYSTEM_SUPPORTED = false; window.DEMOGAME_VERSION_OVERRIDE = "0.0.0.1";</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-04 13:32"; window.DEMOGAME_TUNING_CODE = "K7WP4T";   // 最後更新（Get-Date）與唯一碼，每次更新都換</script>
+  <script>window.DEMOGAME_PRODUCT_LINE = "99"; window.DEMOGAME_CARD_SYSTEM_SUPPORTED = true; window.DEMOGAME_VERSION_OVERRIDE = "0.0.0.1";</script>
   <script>window.DEMOGAME_HISTORY = false; window.DEMOGAME_WIN_DETAIL = false; window.DEMOGAME_INFO_BAR = false;</script>
-  <script>window.DEMOGAME_OVERVIEW = { expect: "R1 通緝令中間格是本局通緝對象。R2～R4 用 Ways 判法：R2 要有通緝對象，往右逐軸都有才延伸，斷掉就停，連到的軸上所有通緝對象一起抓走，依抓到人數給賠率。倍數數列同 H015 賞金列車：×1、×2、×4…×2048，每轉從 ×1 開始，每次消除以目前倍數計分，算完往後一格（到 ×2048 停住）。消除後人群往下掉、上方補人，R1 往下滾一格換下一個通緝對象（一定和上一個不同），再抓一次，直到抓不到為止。", changes: ["改為消除玩法：R2 起逐軸相連（Ways）、掉落補人、R1 換通緝對象再判定。", "倍數改為 H015 數列（×1～×2048，每消除一次往後一格），拿掉 R5 倍數軸。", "賠率改用競品賠率表 ÷7：取 5／6／8／10／11／12／13／14／15+ 共 9 層，依序對應抓到 1～9 人；未調 RTP。"] };</script>
+  <script>window.DEMOGAME_OVERVIEW = { expect: "R1 通緝令中間格是本局通緝對象。R2～R4 用 Ways 判法：R2 要有通緝對象，往右逐軸都有才延伸，斷掉就停，連到的軸上所有通緝對象一起抓走，依抓到人數給賠率。倍數數列同 H015 賞金列車：×1、×2、×4…×2048，每轉從 ×1 開始，每次消除以目前倍數計分，算完往後一格（到 ×2048 停住）。消除後同一列右邊的嫌犯往左補位、新嫌犯從右側進來，R1 往下滾一格換下一個通緝對象（一定和上一個不同），再抓一次，直到抓不到為止。", changes: ["改為消除玩法：R2 起逐軸相連（Ways）、掉落補人、R1 換通緝對象再判定。", "倍數改為 H015 數列（×1～×2048，每消除一次往後一格），拿掉 R5 倍數軸。", "賠率改用競品賠率表 ÷7：取 5／6／8／10／11／12／13／14／15+ 共 9 層，依序對應抓到 1～9 人；未調 RTP。", "消除後改為向左補位：同一列右邊往左移、新嫌犯從 R4 右邊進來（R1 照舊往下滾）。", "調性 A：純遊戲 RTP 96%，Hit Rate 23.8%、有得分時連消分布對齊 SA（JILI Super Ace）BG。", "加卡片系統：每轉先抽倍率區間卡再重抽到落進區間，最高 5000x；RTP 96%、Hit Rate 與連消分布維持對齊 SA。"] };</script>
   <script src="../../../demogame_common.js?v=20261203-114416"></script>
   <script>window.bwBindCommonControls();</script>
 </body>

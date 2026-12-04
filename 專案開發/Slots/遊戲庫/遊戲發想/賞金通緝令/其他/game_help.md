@@ -28,8 +28,8 @@
 
 | Item | 繁中 | 英文 |
 | --- | --- | --- |
-| 主要標題 | 消除與掉落 | CASCADE |
-| 規則說明 | ▪ 被抓走的嫌犯消除後，上方的嫌犯往下掉補位，空格由盤面上方補入新嫌犯。 | ▪ CAUGHT SUSPECTS ARE REMOVED; SUSPECTS ABOVE FALL DOWN AND NEW SUSPECTS DROP IN FROM THE TOP. |
+| 主要標題 | 消除與補位 | CASCADE |
+| 規則說明 | ▪ 被抓走的嫌犯消除後，同一列右邊的嫌犯往左移補位，空格由盤面右側補入新嫌犯。 | ▪ CAUGHT SUSPECTS ARE REMOVED; SUSPECTS TO THE RIGHT IN THE SAME ROW SHIFT LEFT, AND NEW SUSPECTS ENTER FROM THE RIGHT SIDE. |
 | 規則說明 | ▪ 同時 R1 往下滾 {1} 格，換上新的通緝對象。 | ▪ AT THE SAME TIME, R1 SCROLLS DOWN BY {1} POSITION TO SHOW A NEW TARGET. |
 | 規則說明 | ▪ 以新的通緝對象再判定一次，直到抓不到為止。 | ▪ THE NEW TARGET IS CHECKED AGAIN UNTIL NO MORE SUSPECTS CAN BE CAUGHT. |
 
