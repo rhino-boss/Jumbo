@@ -311,7 +311,11 @@ window.JADE_FROG_CONFIG_99A = {
         8,
         16,
         32,
-        64
+        64,
+        128,
+        256,
+        512,
+        1024
       ],
       "bg_start": 0,
       "fg_start": 3,
