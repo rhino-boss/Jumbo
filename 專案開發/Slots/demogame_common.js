@@ -5598,7 +5598,10 @@
       let st = fgState();
       // 最後一場開轉時遊戲已把剩餘歸 0：這一局還沒結束（Spin 鈕忙碌）就維持顯示 總場數/總場數
       const sp = $("spinBtn"), busy = sp && (sp.disabled || /^(next spin|queued|已排入)$/i.test(sp.textContent.trim()));
-      if (st) fgLastTotal = st.total; else if (fgLastTotal && busy && !document.querySelector("[data-hold-stop]")) st = { cur: fgLastTotal, total: fgLastTotal }; else fgLastTotal = 0;
+      // 遊戲已明確回到 BG（局數框藏起來且歸 0/0）就不再維持：自動轉／加速時 Spin 鈕一直忙碌，否則 FG 結束後 BG 還會掛著 N/N（H026 彩罐熱舞，2026-12-04 使用者）
+      const fgPill = $("fgLeftPill"), fgVal = $("fgLeftValue");
+      const backToBase = !!(fgPill && fgVal && (fgPill.classList.contains("hidden") || fgPill.hidden) && /^0\/0$/.test(fgVal.textContent.replace(/\s/g, "")));
+      if (st) fgLastTotal = st.total; else if (fgLastTotal && busy && !backToBase && !document.querySelector("[data-hold-stop]")) st = { cur: fgLastTotal, total: fgLastTotal }; else fgLastTotal = 0;
       const key = st ? st.cur + "/" + st.total : "";
       if (key === fgKey) return;
       fgKey = key;
