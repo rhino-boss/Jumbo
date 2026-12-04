@@ -267,6 +267,7 @@
             <li>發想初版：R1 通緝令、R2～R4 人群（Ways 判法消除、向左補位、R1 換通緝對象再判定）、倍數數列 ×1～×2048（同 H015，每消除一次往後一格）；賠率取自競品賠率 ÷7（取 5／6／8／10／11／12／13／14／15+ 共 9 層對應 1～9 人）；未調 RTP。（12/03）</li>
             <li>調性 A：R1 分開局最上／開局中間／往下滾入三組權重，R2～R4 分開局／補位兩組權重；純遊戲 RTP 96%、Hit Rate 23.8%、有得分時連消 57.6／25.8／10.3／4.0／2.3%（對齊 SA BG）。（12/04）</li>
             <li>卡片系統：64 區間倍率卡（同 H032），最高 (4000, 5000]＝上限 5000x；卡片權重重解，RTP 96%、Hit Rate 23.77%、連消分布對齊 SA；Config 99-A＝卡片開、99-A-Base＝自然機率；Set RNG 加卡片 BG 區間。（12/04）</li>
+            <li>同軸成堆（候選 A）：R2～R4 開局與補位各加成堆機率，每次消除抓 1 人占比 47.3% → 44.5%（2 人以上變多）；自然權重與卡片權重重解，RTP 96%、Hit Rate 23.77%、連消分布維持對齊 SA。（12/04）</li>
           </ol>
         </article>
       </div>
@@ -285,7 +286,7 @@
       </div>
     </section>
 
-    <div class="footer-note">發想版：賠率取自競品賠率 ÷7（取 9 層）；權重調性 A＋卡片（上限 5000x）：純遊戲 RTP 96%，Hit Rate 與連消分布對齊 SA；嫌犯用 emoji。</div>
+    <div class="footer-note">發想版：賠率取自競品賠率 ÷7（取 9 層）；權重調性 A＋同軸成堆（抓 1 人 44.5%）＋卡片（上限 5000x）：純遊戲 RTP 96%，Hit Rate 與連消分布對齊 SA；嫌犯用 emoji。</div>
   </main>
 
   <dialog id="helpDialog" aria-labelledby="helpDialogTitle">
@@ -316,14 +317,17 @@
         CLN: [0.25, 0.3, 0.5, 1.25, 2, 3, 6, 12, 25],
       };
       const payOf = (sym, n) => PAY[sym][Math.min(n, 9) - 1];
-      // ── 權重（2026-12-04 調性 A：純遊戲 RTP 96%、Hit Rate 與有得分時連消分布對齊 SA BG）；順序同 SYMS：🦹 👽 🤖 🧛 🥷 🤡 ──
+      // ── 權重（2026-12-04 調性 A＋成堆版「A」：抓 1 人占比 44.5%；純遊戲 RTP 96%、Hit Rate 與有得分時連消分布對齊 SA BG）；順序同 SYMS：🦹 👽 🤖 🧛 🥷 🤡 ──
       //   R1 三組：開局最上格（＝第 2 個通緝對象）、開局中間格（＝第 1 個通緝對象，排除最上格）、之後往下滾進來的新符號（排除相鄰格；開局最下格也用這組，只是示意不會被兌獎）
-      const R1_TOP0_W = [25, 18, 16, 100, 100, 10];
-      const R1_MID0_W = [10, 10, 11, 18, 20, 100];
-      const R1_ROLL_W = [155, 140, 100, 910, 820, 850];
+      const R1_TOP0_W = [18, 13, 13, 76, 76, 11];
+      const R1_MID0_W = [10, 10, 13, 18, 20, 91];
+      const R1_ROLL_W = [13, 13, 10, 89, 75, 85];
       //   R2～R4 兩組、每軸各一：開局盤面、向左補位進來的新嫌犯（以落點那一軸的權重抽）
-      const BOARD0_W = [[87, 43, 34, 24, 36, 10], [11, 12, 33, 12, 10, 18], [21, 10, 12, 10, 10, 12]];
-      const REFILL_W = [[10, 24, 60, 33, 39, 33], [21, 16, 24, 14, 20, 10], [13, 14, 10, 21, 12, 14]];
+      const BOARD0_W = [[80, 43, 35, 22, 34, 10], [10, 11, 32, 11, 10, 16], [24, 10, 14, 10, 10, 15]];
+      const REFILL_W = [[10, 20, 64, 33, 33, 30], [22, 18, 21, 14, 20, 10], [12, 15, 10, 24, 12, 15]];
+      //   同軸成堆（R2、R3、R4 各一）：開局第 2、3 列各自以 STACK0 機率複製同軸上一格；補位新嫌犯落在第 2、3 列時以 STACK 機率複製同軸上一格（已補好的格子）
+      const STACK0 = [0.114, 0.003, 0.045];
+      const STACK = [0.004, 0.256, 0.029];
       // 倍數數列（同 H015 賞金列車）：每轉從 ×1 開始，每消除 1 次往後一格，到 ×2048 停住
       const LADDER = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048];
       const ladderAt = (i) => LADDER[Math.min(i, LADDER.length - 1)];
@@ -331,7 +335,7 @@
       const CONFIG_NAME = "99-A", VERSION = "0.0.0.1";
       // ── 卡片系統（倍率區間卡，做法同 H015／H032）：每轉先依權重抽一張區間卡，再用自然機率重抽整局，直到總倍數（÷押注）落在 (min, max]
       //   64 區間同 H032，最高一張 (4000, 5000]＝上限 5000x，超過 5000x 的區間權重 0；權重總和 10^9
-      //   權重由自然機率（4×10^9 轉）的區間出現率指數傾斜解出：RTP 96%、Hit Rate 23.77%（(-1,0] 卡 76.23%）、有得分時連消分布對齊 SA BG
+      //   權重由自然機率（10^9 轉）的區間出現率指數傾斜解出（每張卡相對自然機率限制在 1/3～3 倍，避免高倍卡被砍光）：RTP 96%、Hit Rate 23.77%（(-1,0] 卡 76.23%）、有得分時連消分布對齊 SA BG
       //   retry_limit：高倍區間自然出現率很低（(4000,5000] 約 1.2×10^-6），抽到時平均要重抽約 85 萬次，上限放寬到 10^7；
       //   萬一超過上限，改取第一把 ≤ 5000x 的結果（保證不破上限）
       window.BW_CONFIG = {
@@ -339,55 +343,55 @@
         card_system: {
           enabled: true, retry_limit: 10000000, weight_threshold: 1000000000, max_win: 5000,
           profiles: { oldhand: { base_game: [
-            { "type": "range", "min": -1, "max": 0, "weight": 762299999 },
-            { "type": "range", "min": 0, "max": 1, "weight": 109804286 },
-            { "type": "range", "min": 1, "max": 2, "weight": 52450317 },
-            { "type": "range", "min": 2, "max": 3, "weight": 22404187 },
-            { "type": "range", "min": 3, "max": 4, "weight": 11810237 },
-            { "type": "range", "min": 4, "max": 5, "weight": 10248414 },
-            { "type": "range", "min": 5, "max": 6, "weight": 4991199 },
-            { "type": "range", "min": 6, "max": 7, "weight": 3664630 },
-            { "type": "range", "min": 7, "max": 8, "weight": 3404754 },
-            { "type": "range", "min": 8, "max": 9, "weight": 1960545 },
-            { "type": "range", "min": 9, "max": 10, "weight": 1836441 },
-            { "type": "range", "min": 10, "max": 15, "weight": 5745623 },
-            { "type": "range", "min": 15, "max": 20, "weight": 2691878 },
-            { "type": "range", "min": 20, "max": 25, "weight": 1587918 },
-            { "type": "range", "min": 25, "max": 30, "weight": 901288 },
-            { "type": "range", "min": 30, "max": 35, "weight": 848682 },
-            { "type": "range", "min": 35, "max": 40, "weight": 499810 },
-            { "type": "range", "min": 40, "max": 45, "weight": 430857 },
-            { "type": "range", "min": 45, "max": 50, "weight": 296018 },
-            { "type": "range", "min": 50, "max": 60, "weight": 429190 },
-            { "type": "range", "min": 60, "max": 70, "weight": 321782 },
-            { "type": "range", "min": 70, "max": 80, "weight": 226281 },
-            { "type": "range", "min": 80, "max": 90, "weight": 190175 },
-            { "type": "range", "min": 90, "max": 100, "weight": 131079 },
-            { "type": "range", "min": 100, "max": 120, "weight": 176390 },
-            { "type": "range", "min": 120, "max": 140, "weight": 129867 },
-            { "type": "range", "min": 140, "max": 160, "weight": 86234 },
-            { "type": "range", "min": 160, "max": 180, "weight": 72631 },
-            { "type": "range", "min": 180, "max": 200, "weight": 50823 },
-            { "type": "range", "min": 200, "max": 250, "weight": 83018 },
-            { "type": "range", "min": 250, "max": 300, "weight": 53992 },
-            { "type": "range", "min": 300, "max": 350, "weight": 34382 },
-            { "type": "range", "min": 350, "max": 400, "weight": 25872 },
-            { "type": "range", "min": 400, "max": 450, "weight": 17971 },
-            { "type": "range", "min": 450, "max": 500, "weight": 13253 },
-            { "type": "range", "min": 500, "max": 550, "weight": 11582 },
-            { "type": "range", "min": 550, "max": 600, "weight": 8651 },
-            { "type": "range", "min": 600, "max": 650, "weight": 6414 },
-            { "type": "range", "min": 650, "max": 700, "weight": 6058 },
-            { "type": "range", "min": 700, "max": 750, "weight": 5559 },
-            { "type": "range", "min": 750, "max": 800, "weight": 3867 },
-            { "type": "range", "min": 800, "max": 850, "weight": 3555 },
-            { "type": "range", "min": 850, "max": 900, "weight": 2963 },
-            { "type": "range", "min": 900, "max": 950, "weight": 2463 },
-            { "type": "range", "min": 950, "max": 1000, "weight": 2377 },
-            { "type": "range", "min": 1000, "max": 2000, "weight": 18977 },
-            { "type": "range", "min": 2000, "max": 3000, "weight": 4691 },
-            { "type": "range", "min": 3000, "max": 4000, "weight": 1839 },
-            { "type": "range", "min": 4000, "max": 5000, "weight": 981 },
+            { "type": "range", "min": -1, "max": 0, "weight": 762299997 },
+            { "type": "range", "min": 0, "max": 1, "weight": 102911145 },
+            { "type": "range", "min": 1, "max": 2, "weight": 55442016 },
+            { "type": "range", "min": 2, "max": 3, "weight": 24303881 },
+            { "type": "range", "min": 3, "max": 4, "weight": 12308380 },
+            { "type": "range", "min": 4, "max": 5, "weight": 10580791 },
+            { "type": "range", "min": 5, "max": 6, "weight": 5185464 },
+            { "type": "range", "min": 6, "max": 7, "weight": 3859550 },
+            { "type": "range", "min": 7, "max": 8, "weight": 3456340 },
+            { "type": "range", "min": 8, "max": 9, "weight": 1958441 },
+            { "type": "range", "min": 9, "max": 10, "weight": 2010059 },
+            { "type": "range", "min": 10, "max": 15, "weight": 5877088 },
+            { "type": "range", "min": 15, "max": 20, "weight": 2774614 },
+            { "type": "range", "min": 20, "max": 25, "weight": 1635450 },
+            { "type": "range", "min": 25, "max": 30, "weight": 955370 },
+            { "type": "range", "min": 30, "max": 35, "weight": 890396 },
+            { "type": "range", "min": 35, "max": 40, "weight": 542147 },
+            { "type": "range", "min": 40, "max": 45, "weight": 462606 },
+            { "type": "range", "min": 45, "max": 50, "weight": 319426 },
+            { "type": "range", "min": 50, "max": 60, "weight": 477414 },
+            { "type": "range", "min": 60, "max": 70, "weight": 341887 },
+            { "type": "range", "min": 70, "max": 80, "weight": 245732 },
+            { "type": "range", "min": 80, "max": 90, "weight": 203103 },
+            { "type": "range", "min": 90, "max": 100, "weight": 143732 },
+            { "type": "range", "min": 100, "max": 120, "weight": 193537 },
+            { "type": "range", "min": 120, "max": 140, "weight": 133923 },
+            { "type": "range", "min": 140, "max": 160, "weight": 89085 },
+            { "type": "range", "min": 160, "max": 180, "weight": 74971 },
+            { "type": "range", "min": 180, "max": 200, "weight": 53096 },
+            { "type": "range", "min": 200, "max": 250, "weight": 84734 },
+            { "type": "range", "min": 250, "max": 300, "weight": 50680 },
+            { "type": "range", "min": 300, "max": 350, "weight": 31871 },
+            { "type": "range", "min": 350, "max": 400, "weight": 23863 },
+            { "type": "range", "min": 400, "max": 450, "weight": 16073 },
+            { "type": "range", "min": 450, "max": 500, "weight": 11471 },
+            { "type": "range", "min": 500, "max": 550, "weight": 9193 },
+            { "type": "range", "min": 550, "max": 600, "weight": 6637 },
+            { "type": "range", "min": 600, "max": 650, "weight": 4648 },
+            { "type": "range", "min": 650, "max": 700, "weight": 4649 },
+            { "type": "range", "min": 700, "max": 750, "weight": 3981 },
+            { "type": "range", "min": 750, "max": 800, "weight": 2676 },
+            { "type": "range", "min": 800, "max": 850, "weight": 2539 },
+            { "type": "range", "min": 850, "max": 900, "weight": 1951 },
+            { "type": "range", "min": 900, "max": 950, "weight": 1565 },
+            { "type": "range", "min": 950, "max": 1000, "weight": 1575 },
+            { "type": "range", "min": 1000, "max": 2000, "weight": 8734 },
+            { "type": "range", "min": 2000, "max": 3000, "weight": 2086 },
+            { "type": "range", "min": 3000, "max": 4000, "weight": 905 },
+            { "type": "range", "min": 4000, "max": 5000, "weight": 528 },
             { "type": "range", "min": 5000, "max": 6000, "weight": 0 },
             { "type": "range", "min": 6000, "max": 7000, "weight": 0 },
             { "type": "range", "min": 7000, "max": 8000, "weight": 0 },
@@ -445,7 +449,7 @@
       //   （同 H015：本段結算用當下倍數，完成消除後再推進 1 階；本作沒有炸彈，所以第 1 次 ×1、第 2 次 ×2、第 3 次 ×4…）
       //   R2～R4 向左補位：同一列（橫排）右邊的嫌犯往左移補空位、新嫌犯從 R4 右邊進來補滿該列；R1 往下滾一格（新符號排除原最上格）
       function computeRound(bet) {
-        const start = { r1: genR1(), grid: [0, 1, 2].map((c) => [boardSym0(c), boardSym0(c), boardSym0(c)]) };
+        const start = { r1: genR1(), grid: [0, 1, 2].map((c) => { const col = [boardSym0(c)]; for (let r = 1; r < 3; r++) col.push(Math.random() < STACK0[c] ? col[r - 1] : boardSym0(c)); return col; }) };
         let cur = start, total = 0, caught = 0;
         const steps = [];
         while (steps.length < MAX_CASCADE) {
@@ -455,9 +459,15 @@
           const gone = [[], [], []]; cells.forEach(([c, r]) => gone[c].push(r));
           // 逐列（r＝0 上、1 中、2 下）：留下的格子依原順序往左靠，右邊空出的格數補新嫌犯
           const keepR = [0, 1, 2].map((r) => [0, 1, 2].filter((c) => !gone[c].includes(r)));
-          const fresh = keepR.map((k) => Array.from({ length: 3 - k.length }, (_, j) => refillSym(k.length + j)));   // 落點軸＝k.length＋j
-          const grid = [[], [], []];
-          keepR.forEach((k, r) => [...k.map((c) => cur.grid[c][r]), ...fresh[r]].forEach((v, c) => { grid[c][r] = v; }));
+          //   新嫌犯落點軸＝k.length＋j；落在第 2、3 列時以 STACK 機率複製同軸上一列（上一列已先補好）
+          const grid = [[], [], []], fresh = [[], [], []];
+          keepR.forEach((k, r) => {
+            for (let c = 0; c < 3; c++) {
+              if (c < k.length) { grid[c][r] = cur.grid[k[c]][r]; continue; }
+              const v = r > 0 && Math.random() < STACK[c] ? grid[c][r - 1] : refillSym(c);
+              grid[c][r] = v; fresh[r].push(v);
+            }
+          });
           const r1new = r1Next(cur.r1[0]);
           const after = { r1: [r1new, cur.r1[0], cur.r1[1]], grid };
           steps.push({ before: cur, target, reach, cells, n, raw, idx, mul, win, gone, keepR, fresh, r1new, after, totalAfter: total + win });
@@ -864,10 +874,10 @@
 | 規則說明 | ▪ [MINI] 為紅利彩金，依照投注選項改變。 | ▪ [MINI] WILL CHANGE IF THE PLAYER SELECTS A DIFFERENT BET OPTION. |
 | 規則說明 | ▪ 玩家投注越高，觸發 OP JACKPOT 特色的機會越高。 | ▪ THE HIGHER THE BET, THE HIGHER THE CHANCE TO TRIGGER THE OP JACKPOT FEATURE. |
   </script>
-  <script>window.DEMOGAME_LAST_TUNING = "2026-12-04 13:32"; window.DEMOGAME_TUNING_CODE = "K7WP4T";   // 最後更新（Get-Date）與唯一碼，每次更新都換</script>
+  <script>window.DEMOGAME_LAST_TUNING = "2026-12-04 15:00"; window.DEMOGAME_TUNING_CODE = "H6TQ9D";   // 最後更新（Get-Date）與唯一碼，每次更新都換</script>
   <script>window.DEMOGAME_PRODUCT_LINE = "99"; window.DEMOGAME_CARD_SYSTEM_SUPPORTED = true; window.DEMOGAME_VERSION_OVERRIDE = "0.0.0.1";</script>
   <script>window.DEMOGAME_HISTORY = false; window.DEMOGAME_WIN_DETAIL = false; window.DEMOGAME_INFO_BAR = false;</script>
-  <script>window.DEMOGAME_OVERVIEW = { expect: "R1 通緝令中間格是本局通緝對象。R2～R4 用 Ways 判法：R2 要有通緝對象，往右逐軸都有才延伸，斷掉就停，連到的軸上所有通緝對象一起抓走，依抓到人數給賠率。倍數數列同 H015 賞金列車：×1、×2、×4…×2048，每轉從 ×1 開始，每次消除以目前倍數計分，算完往後一格（到 ×2048 停住）。消除後同一列右邊的嫌犯往左補位、新嫌犯從右側進來，R1 往下滾一格換下一個通緝對象（一定和上一個不同），再抓一次，直到抓不到為止。", changes: ["改為消除玩法：R2 起逐軸相連（Ways）、掉落補人、R1 換通緝對象再判定。", "倍數改為 H015 數列（×1～×2048，每消除一次往後一格），拿掉 R5 倍數軸。", "賠率改用競品賠率表 ÷7：取 5／6／8／10／11／12／13／14／15+ 共 9 層，依序對應抓到 1～9 人；未調 RTP。", "消除後改為向左補位：同一列右邊往左移、新嫌犯從 R4 右邊進來（R1 照舊往下滾）。", "調性 A：純遊戲 RTP 96%，Hit Rate 23.8%、有得分時連消分布對齊 SA（JILI Super Ace）BG。", "加卡片系統：每轉先抽倍率區間卡再重抽到落進區間，最高 5000x；RTP 96%、Hit Rate 與連消分布維持對齊 SA。"] };</script>
+  <script>window.DEMOGAME_OVERVIEW = { expect: "R1 通緝令中間格是本局通緝對象。R2～R4 用 Ways 判法：R2 要有通緝對象，往右逐軸都有才延伸，斷掉就停，連到的軸上所有通緝對象一起抓走，依抓到人數給賠率。倍數數列同 H015 賞金列車：×1、×2、×4…×2048，每轉從 ×1 開始，每次消除以目前倍數計分，算完往後一格（到 ×2048 停住）。消除後同一列右邊的嫌犯往左補位、新嫌犯從右側進來，R1 往下滾一格換下一個通緝對象（一定和上一個不同），再抓一次，直到抓不到為止。", changes: ["改為消除玩法：R2 起逐軸相連（Ways）、掉落補人、R1 換通緝對象再判定。", "倍數改為 H015 數列（×1～×2048，每消除一次往後一格），拿掉 R5 倍數軸。", "賠率改用競品賠率表 ÷7：取 5／6／8／10／11／12／13／14／15+ 共 9 層，依序對應抓到 1～9 人；未調 RTP。", "消除後改為向左補位：同一列右邊往左移、新嫌犯從 R4 右邊進來（R1 照舊往下滾）。", "調性 A：純遊戲 RTP 96%，Hit Rate 23.8%、有得分時連消分布對齊 SA（JILI Super Ace）BG。", "加卡片系統：每轉先抽倍率區間卡再重抽到落進區間，最高 5000x；RTP 96%、Hit Rate 與連消分布維持對齊 SA。", "R2～R4 同軸成堆：嫌犯較常 2～3 個疊在同一軸，每次抓 1 人的占比降到約 44.5%。"] };</script>
   <script src="../../../demogame_common.js?v=20261203-114416"></script>
   <script>window.bwBindCommonControls();</script>
 </body>
