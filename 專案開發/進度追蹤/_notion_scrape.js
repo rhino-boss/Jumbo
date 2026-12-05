@@ -31,7 +31,12 @@
   }
   const out = [];
   for (const [key, tab] of VIEWS) {
-    const t = [...document.querySelectorAll('[role="tab"]')].find(e => e.innerText.trim() === tab);
+    let t = [...document.querySelectorAll('[role="tab"]')].find(e => e.innerText.trim() === tab);
+    if (!t) { // 視窗窄時視圖會收進「N more…」選單
+      const more = [...document.querySelectorAll('[role="button"]')].find(e => /more…/.test(e.innerText));
+      if (more) { more.click(); await sleep(1000);
+        t = [...document.querySelectorAll('[role="menuitem"], [role="option"]')].find(e => e.innerText.trim() === tab); }
+    }
     if (!t) { out.push("## " + key + "\n（找不到視圖：" + tab + "）"); continue; }
     t.click(); await sleep(2500);
     out.push("## " + key + "\n" + await scrape());
